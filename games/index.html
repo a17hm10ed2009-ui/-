@@ -1451,7 +1451,7 @@ const GameModes={
     if(def.min<=1&&def.max>1)return on?['solo','local','online']:['solo','local'];
     return on?['local','online']:['local'];
   },
-  info:{solo:{e:'👤',t:'فردي',d:'لوحدك وبتكسر رقمك القياسي'},local:{e:'👥',t:'جماعي على نفس الجهاز',d:'مع صحابك على موبايل واحد'},bot:{e:'🤖',t:'ضد الروبوت',d:'الكمبيوتر يلعب ضدك'},online:{e:'🌐',t:'على الشبكة',d:''}},
+  info:{solo:{e:'👤',t:'فردي',d:'لوحدك وبتكسر رقمك القياسي'},local:{e:'👥',t:'جماعي على نفس الجهاز',d:'مع صحابك على موبايل واحد'},bot:{e:'🤖',t:'ضد الروبوت',d:'الكمبيوتر يلعب ضدك'},online:{e:'🌐',t:'على الشبكة',d:'انت وخصمك على موبايلين بكود غرفة'}},
   start:function(def,mode){
     if(mode==='solo')return openSetup(def,{min:1,max:1,cfg:{}});
     if(mode==='bot')return openSetup(def,{min:1,max:1,cfg:{mode:'cpu'}});
@@ -4778,17 +4778,33 @@ const Rooms={
     }
     throw new Error('NOCODE');
   },
+  /* Blind join: the rules let a signed-in user write themselves into a room's players
+     array without being a member yet, so we write first and read after. Room capacity and
+     state are then enforced here, because the rules cannot check them on this path. */
   async join(code){
     const {db,F}=Net.fb;const uid=Net.user.uid;
     code=(code||'').trim().toUpperCase();
     const ref=F.doc(db,'rooms',code);
+    try{
+      await F.updateDoc(ref,{players:F.arrayUnion(uid)});
+    }catch(e){
+      const c=(e&&e.code)||'';
+      if(/not-found|permission-denied|invalid-argument|failed-precondition/i.test(c))throw new Error('NOTFOUND');
+      throw e;
+    }
     const snap=await F.getDoc(ref);
     if(!snap.exists())throw new Error('NOTFOUND');
     const d=snap.data();
-    if(d.players.indexOf(uid)>-1)return code;
-    if(d.players.length>=2)throw new Error('FULL');
-    const names=Object.assign({},d.names||{});names[uid]=myName();
-    await F.updateDoc(ref,{players:d.players.concat([uid]),names:names,status:'playing',updatedAt:F.serverTimestamp()});
+    const players=d.players||[];
+    if(players.indexOf(uid)<0)throw new Error('NOTFOUND');
+    if(players.length>2||d.status==='left'||d.status==='done'){
+      try{await F.updateDoc(ref,{players:F.arrayRemove(uid)})}catch(e){}
+      throw new Error(players.length>2?'FULL':'ENDED');
+    }
+    if(d.status==='waiting'){
+      const names=Object.assign({},d.names||{});names[uid]=myName();
+      try{await F.updateDoc(ref,{names:names,status:'playing',updatedAt:F.serverTimestamp()})}catch(e){}
+    }
     return code;
   },
   sub(code,cb){
@@ -4823,7 +4839,7 @@ const OG={
       st.b.forEach(function(v,i){
         const c=h('button','',v===1?'✕':v===2?'◯':'');
         c.style.cssText='aspect-ratio:1/1;border-radius:18px;border:1px solid var(--line);background:#141d28;font-size:50px;font-weight:900;font-family:inherit;color:'+(v===1?'#60a5fa':'#f472b6')+';cursor:pointer';
-        if(!v&&ctx.myTurn)c.onclick=function(){ctx.move({b:st.b.map(function(x,j){return j===i?ctx.idx+1:x}),turn:1-ctx.idx,last:i})};
+        if(!v&&ctx.myTurn)c.onclick=function(){const nb=st.b.map(function(x,j){return j===i?ctx.idx+1:x});ctx.move({b:nb,turn:1-ctx.idx,last:i,win:OG.xo.win(nb)})};
         g.appendChild(c);
       });
       return g;
@@ -4927,7 +4943,7 @@ function onlineScreen(def){
     }).catch(function(e){
       joinBtn.disabled=false;
       const m=(e&&e.message)||'';const code2=(e&&e.code)||'';
-      st.textContent=m==='NOTFOUND'?'مفيش غرفة بالكود ده. اتأكد من الحروف الستة.':m==='FULL'?'الغرفة مليانة.':/permission-denied/i.test(code2)?'مقدرناش ندخل الغرفة دي. اتأكد من الكود، ولو الكود صح اطلب من صاحبك يعمل غرفة جديدة.':netErrMsg(e);
+      st.textContent=m==='NOTFOUND'?'مفيش غرفة بالكود ده. اتأكد من الحروف الستة.':m==='FULL'?'الغرفة دي مليانة بلاعبين. اطلب من صاحبك يعمل غرفة جديدة.':m==='ENDED'?'الغرفة دي خلصت أو اتقفلت. اطلب من صاحبك يعمل غرفة جديدة.':/permission-denied/i.test(code2)?'مقدرناش ندخل الغرفة دي. اتأكد من الكود، ولو الكود صح اطلب من صاحبك يعمل غرفة جديدة.':netErrMsg(e);
     });
   });
   const newBtn=btn('اعمل غرفة جديدة','primary wide big',function(){
@@ -4956,14 +4972,17 @@ function watch(code,def){
     if(room.error){st.textContent=room.error;return}
     On.last=room;
     if(room.players.length<2){st.textContent='مستنيين الخصم ينضم…';return}
-    if(room.status==='left'){st.textContent='الخصم خرج من الغرفة.';return}
+    if(room.status==='left'){
+      show(stage('bad',[h('div','em','🚪'),h('div','who','الخصم خرج من الغرفة'),h('div','hint','تقدر تعمل غرفة جديدة أو ترجع للعبة.')]),btn('رجوع','primary wide big',function(){onCleanup();goHome()}));
+      return;
+    }
     startBoard(room,def);
   });
   clearInterval(On.presenceT);
   On.presenceT=setInterval(function(){
-    if(On.code&&Net.user)Rooms.move(On.code,{presence:{[Net.user.uid]:Date.now()}}).catch(function(){});
+    if(On.code&&Net.user)Rooms.move(On.code,{['presence.'+Net.user.uid]:Date.now()}).catch(function(){});
   },15000);
-  if(Net.user)Rooms.move(code,{presence:{[Net.user.uid]:Date.now()}}).catch(function(){});
+  if(Net.user)Rooms.move(code,{['presence.'+Net.user.uid]:Date.now()}).catch(function(){});
 }
 let boardBound=false;
 function startBoard(room,def){
@@ -4980,12 +4999,15 @@ function startBoard(room,def){
   const nm2=h('div','pill'+(idx===1?' turn':''),(room.names[other]||'الخصم')+(onlineNow?' 🟢':' ⚪'));
   kids(head,[nm1,nm2,h('div','pill',ad===OG.hang?(st.phase==='set'?'كتابة الكلمة':'تخمين'):(myTurn?'دورك':'دور الخصم'))]);
   const bodyBox=h('div');
-  const ctx={idx:idx,myTurn:myTurn,move:function(patch){Rooms.move(On.code,{state:Object.assign({},st,patch),updatedAt:null}).catch(function(e){toastN(netErrMsg(e))})}};
+  const ctx={idx:idx,myTurn:myTurn,move:function(patch){Rooms.move(On.code,{state:Object.assign({},st,patch)}).catch(function(e){toastN(netErrMsg(e))})}};
   bodyBox.appendChild(ad.view(st,ctx));
+  let banner=null;
+  if(st.win){const i2=(st.win===-1)?-1:st.win-1;banner=h('div','who',st.win===-1?'تعادل!':(i2===idx?'كسبت! 🎉':'الخصم كسب 😅'));}
+  else if(ad===OG.hang&&st.winner){banner=h('div','who',st.winner===1?(idx===1?'خمّنتها! 🎉':'الخصم خمّنها 😅'):(idx===0?'الخصم اتعلّق! 🎉':'اتعلّقت 😅'));}
   const foot=h('div','mini',onlineNow?'':'الخصم مش متصل دلوقتي. لو خرج، اطلع واعمل غرفة جديدة.');
   const quit=btn('اخرج من الغرفة','wide',function(){onCleanup();goHome()});
   if(!boardBound){boardBound=true}
-  show(head,bodyBox,foot,quit);
+  if(banner)show(head,banner,bodyBox,foot,quit);else show(head,bodyBox,foot,quit);
 }
 function toastN(m){const t=$('#toast');t.textContent=m;t.classList.add('show');setTimeout(function(){t.classList.remove('show')},2400)}
 
