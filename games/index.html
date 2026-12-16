@@ -235,6 +235,31 @@ canvas#snake{width:100%;height:auto;display:block;border-radius:18px;background:
 .kl{margin:0;padding:0;list-style:none;display:grid;gap:5px;text-align:right;font-size:14px}
 .kl li{background:#0f1720;border-radius:10px;padding:7px 11px}
 .lives{font-size:22px;letter-spacing:3px;margin:4px 0}
+
+/* ===== color pass ===== */
+body{background:radial-gradient(900px 520px at 88% -8%,#2b1a4d 0%,transparent 62%),radial-gradient(800px 520px at -5% 2%,#0d3b3d 0%,transparent 58%),radial-gradient(700px 500px at 50% 110%,#3a1530 0%,transparent 60%),#0b0f14 fixed}
+.hero h1 span{background:linear-gradient(90deg,#22d3a6,#60a5fa 55%,#c084fc);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sect{color:var(--sc,#fbbf24)}
+.sect::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--sc,#fbbf24);box-shadow:0 0 12px var(--sc,#fbbf24)}
+.sect::after{background:linear-gradient(90deg,var(--sc,#243140),transparent)}
+.card{--c:#22d3a6;--c2:#15a06a;position:relative;overflow:hidden;border-color:#2b3a4d;box-shadow:0 12px 26px -18px var(--c)}
+.card::before{content:"";position:absolute;inset:0;background:linear-gradient(100deg,var(--c),transparent 62%);opacity:.16;pointer-events:none}
+.card::after{content:"";position:absolute;top:0;bottom:0;right:0;width:4px;background:linear-gradient(180deg,var(--c),var(--c2))}
+.card .ico{background:linear-gradient(145deg,var(--c),var(--c2));border:0;box-shadow:0 8px 18px -10px var(--c)}
+.card .ico svg path{fill:#fff!important;stroke:#fff!important}
+.card .ico svg path[fill="none"]{fill:none!important}
+.card .arrow{color:var(--c)}
+.card .minp{color:var(--c);border-color:var(--c);background:#0f1720}
+.card .best{color:var(--c)}
+.stage{border-top:3px solid var(--ac1,var(--line))}
+.btn.primary{background:linear-gradient(135deg,var(--ac1,#2ee0b0),var(--ac2,#15a06a));color:var(--act,#04170f);box-shadow:0 10px 26px -14px var(--ac1,#22d3a6)}
+.chips button.on{background:var(--ac2,#16342c);border-color:var(--ac1,#1f7a5f);color:var(--act,var(--accent))}
+.pill.turn{background:var(--ac2,#1b2f27);border-color:var(--ac1,#1f7a5f);color:var(--act,#7ef0c4)}
+#partyTitle{background:linear-gradient(90deg,var(--ac1,#eaf1f8),#fff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sbrow{border-right:3px solid var(--ac1,transparent)}
+.kc{min-height:58px;border-radius:12px;border:1px solid var(--line);background:#1b2534;color:#fff;font:inherit;font-weight:800;font-size:12.5px;padding:3px;display:grid;place-items:center;cursor:pointer;line-height:1.25;word-break:break-word;text-align:center}
+.kc.done{border-color:transparent;opacity:.92;text-shadow:0 1px 2px #000}
+div.kc{cursor:default}
 </style>
 </head>
 <body>
@@ -250,9 +275,11 @@ canvas#snake{width:100%;height:auto;display:block;border-radius:18px;background:
     <h1>ألعاب <span>أحمد</span></h1>
     <p>ألعاب جماعية وفردية، على نفس الموبايل مع أصحابك</p>
   </div>
-  <div class="sect">ألعاب الجماعة</div>
+  <div class="sect" style="--sc:#f472b6">ألعاب الجماعة</div>
   <div class="cards" id="partyCards"></div>
-  <div class="sect">ألعاب فردية وثنائية</div>
+  <div class="sect" style="--sc:#22d3ee">ألعاب سريعة (فردي وثنائي)</div>
+  <div class="cards" id="quickCards"></div>
+  <div class="sect" style="--sc:#a3e635">ألعاب فردية وثنائية</div>
   <div class="cards">
     <button class="card" data-go="memory">
       <div class="ico"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path fill="#60a5fa" d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg></div>
@@ -381,7 +408,6 @@ canvas#snake{width:100%;height:auto;display:block;border-radius:18px;background:
   <button class="btn primary wide" id="snakeBtn" style="margin-top:14px">ابدأ</button>
 </section>
 
-<!-- ============ PARTY ============ -->
 <section class="screen" id="screen-party">
   <div class="hdr">
     <button class="iconbtn" id="partyBack" aria-label="رجوع">›</button>
@@ -1218,11 +1244,11 @@ D.bomb=['اذكر أكلة مصرية','اذكر لاعب كورة','اذكر د
 const G=window.__games;
 const body=$('#partyBody'), ttl=$('#partyTitle');
 let tInt=0,tOut=0;
-const S={names:[],scores:[],cfg:{},def:null,phase:'setup'};
+const S={names:[],scores:[],cfg:{},def:null,phase:'setup',cleanup:null};
 function stop(){clearInterval(tInt);clearTimeout(tOut);tInt=0;tOut=0}
 function h(tag,cls,txt){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
 function kids(p,list){list.forEach(function(k){if(k)p.appendChild(k)});return p}
-function show(){stop();body.innerHTML='';kids(body,[].slice.call(arguments));try{window.scrollTo(0,0)}catch(e){}}
+function show(){stop();if(S.cleanup){const c=S.cleanup;S.cleanup=null;c()}body.innerHTML='';kids(body,[].slice.call(arguments));try{window.scrollTo(0,0)}catch(e){}}
 function btn(label,cls,fn){const b=h('button','btn '+(cls||''),label);b.onclick=function(){G.sfx.tap();fn()};return b}
 function stage(cls,list){return kids(h('div','stage '+(cls||'')),list)}
 function bag(arr){let q=[];return function(){if(!q.length)q=G.shuffle(arr.slice());return q.pop()}}
@@ -1276,8 +1302,10 @@ function randIdx(n){return Math.floor(Math.random()*n)}
 
 /* ---------- setup ---------- */
 const NK='games.party.names';
+function theme(def){const c=def.c||['#2ee0b0','#15a06a','#04170f'];const s=$('#screen-party').style;s.setProperty('--ac1',c[0]);s.setProperty('--ac2',c[1]);s.setProperty('--act',c[2])}
+function launch(def){if(def.direct){S.def=def;S.phase='game';theme(def);ttl.textContent=def.em+' '+def.title;S.scores=[];def.run([],{})}else openSetup(def)}
 function openSetup(def){
-  S.def=def;S.phase='setup';ttl.textContent=def.em+' '+def.title;
+  S.def=def;S.phase='setup';theme(def);ttl.textContent=def.em+' '+def.title;
   const saved=G.store.get(NK,[]);
   const vals=[];
   const n0=Math.max(def.min,Math.min(def.max,saved.length||def.min));
@@ -1736,19 +1764,672 @@ const GAMES=[
  opts:[{k:'rounds',label:'عدد الأسئلة',def:8,ch:[[6,'٦'],[8,'٨'],[12,'١٢']]}]}
 ];
 
+/* ================= BATCH 2 ================= */
+const ad=function(n){return String(n).replace(/\d/g,function(d){return '٠١٢٣٤٥٦٧٨٩'[d]})};
+D.code=['قطة','نار','قمر','بحر','جبل','مفتاح','باب','كتاب','ساعة','نجمة','سيارة','طيارة','مدرسة','دكتور','ملك','ملكة','سيف','درع','تاج','كنز','خريطة','جزيرة','صحراء','نخلة','جمل','أسد','ثعبان','نسر','سمكة','حوت','فيل','قرد','وردة','شجرة','ورقة','مطر','ثلج','سحابة','برق','رعد','شمس','ظل','نور','ليل','صباح','قهوة','شاي','عيش','جبنة','عسل','سكر','ملح','تفاحة','موزة','بطيخ','طماطم','بيتزا','كشري','فراخ','لحمة','سمك','بيضة','لبن','ماء','زجاجة','كوباية','طبق','ملعقة','سكينة','كرسي','سرير','شباك','سقف','حيطة','مراية','تليفزيون','موبايل','كمبيوتر','كاميرا','سماعة','شاحن','روبوت','قمر صناعي','صاروخ','محطة','قطر','مترو','سفينة','غواصة','كوبري','نفق','مطار','ملعب','كورة','هدف','حكم','لاعب','مدرب','جائزة','كأس','ميدالية','سباق','دراجة','عجلة','شنطة','نضارة','حذاء','قبعة','جاكيت','خاتم','سلسلة','ساعة يد','عطر','فرشاة','مقص','قلم','ورقة','مسطرة','سبورة','امتحان','واجب','مسرح','فيلم','أغنية','جيتار','طبلة','بيانو','رسمة','لوحة','متحف','هرم','معبد','قلعة','سور','بوابة','سوق','مصنع','مزرعة','حديقة','ملاهي','سيرك','مهرج','ساحر','شرطي','لص','جاسوس','قبطان','طيار','رائد فضاء','فارس','تنين','عفريت','جنية'];
+D.letters=['ا','ب','ت','ج','ح','د','ر','س','ش','ص','ع','ف','ق','ك','ل','م','ن','ه','و','ي'];
+D.cats5=['اسم ولد/بنت','حيوان','أكل أو نبات','جماد','بلد أو مدينة'];
+D.proverbs=[
+['اللي ملوش كبير','يشتري له كبير',['يعيش لوحده','يبقى صغير','يسمع كلام الناس']],
+['الباب اللي يجيلك منه الريح','سدّه واستريح',['افتحه أكتر','سيبه كده','اقفله بالمفتاح بس']],
+['اللي يخاف من العفريت','يطلع له',['يهرب منه','ينام بدري','يضحك عليه']],
+['ابن الوز','عوّام',['طيّار','جعان','نعسان']],
+['الصبر','مفتاح الفرج',['نص الطريق','طعمه مر','للضعفاء']],
+['من شبّ على شيء','شاب عليه',['نسيه','اتعوّد غيره','فرح بيه']],
+['اللي فات','مات',['راح ورجع','يتنسى بسرعة','نتعلم منه بس']],
+['حبل الكدب','قصير',['طويل','مقطوع','تقيل']],
+['الطيور على أشكالها','تقع',['تطير','تغني','تهاجر']],
+['اضرب الحديد','وهو سخن',['وانت تعبان','بكرة','من غير شاكوش']],
+['السكوت','من دهب',['علامة الرضا','مفتاح الراحة','أحسن من الكلام']],
+['اللي يتلسع من الشوربة','ينفخ في الزبادي',['يبطل أكل','يشرب ميه ساقعة','يستنى لبكرة']],
+['العجلة','من الشيطان',['تضيع الوقت','فيها البركة','أسرع طريق']],
+['اللي اختشوا','ماتوا',['سافروا','نجحوا','اتجوزوا']],
+['جه يكحلها','عماها',['زينها','خلصها بسرعة','وقع في الحيرة']],
+['يا فرحة','ما تمت',['كملت','بعدت','اتسرقت']],
+['القرد في عين أمه','غزال',['أسد','جميل جدًا','ضعيف']],
+['الجار قبل','الدار',['الطريق','المدرسة','السفر']],
+['العلم في الصغر','كالنقش على الحجر',['يضيع بالكبر','عمره قصير','بيتغير']],
+['من جدّ','وجد',['تعب','سبق','اتأخر']],
+['جحا أولى','بلحم ثوره',['بنصيحته','بفلوسه','بحماره']],
+['خير الكلام','ما قل ودل',['ما طال وزاد','اللي بيضحك','أحلاه الهزار']],
+['العصفور في الإيد','ولا عشرة على الشجرة',['أحسن من الصقر','يطير بسرعة','يغني أحلى']],
+['اللي إيده في الميه','مش زي اللي إيده في النار',['يغرق','يبرد','يتبل']],
+['إن كان حبيبك عسل','ما تلحسوش كله',['اشتري منه كتير','خد الباقي','شاركه']],
+['الأيد البطالة','نجسة',['فاضية','نشيطة','ضعيفة']]
+];
+D.hang={
+'حيوانات':['أسد','فيل','زرافة','تمساح','حصان','ثعلب','دولفين','عصفور','سلحفاة','نمر','ذئب','خروف','حمامة','غزال','أرنب','جمل','حمار','ببغاء'],
+'أكل':['كشري','طعمية','ملوخية','مكرونة','شاورما','بطاطس','بسبوسة','كنافة','برتقال','بطيخ','سمك','عدس','فراخ','جبنة','شوكولاتة','عصير مانجو'],
+'دول ومدن':['مصر','السعودية','الإمارات','المغرب','تونس','الأردن','فلسطين','لبنان','اليابان','البرازيل','ألمانيا','القاهرة','الإسكندرية','أسوان','الأقصر','دمياط'],
+'أشياء':['مفتاح','كرسي','تليفزيون','مروحة','كمبيوتر','شاشة','سماعة','نضارة','مظلة','ساعة','حقيبة','قلم','دفتر','مراية','تلاجة','مصباح'],
+'تقنية وألعاب':['برمجة','إنترنت','موبايل','لوحة مفاتيح','ماينكرافت','يوتيوب','روبوت','تطبيق','خوارزمية','سيرفر','فيروس','بلوتوث','كاميرا','ذكاء اصطناعي','واي فاي','فورتنايت']
+};
+
+/* ---- shared: duo series ---- */
+function duoSeries(names,rounds,startRound,again,o){
+  o=o||{};
+  const sc=[0,0];let r=0;
+  function next(){
+    if(r>=rounds)return finish(names,sc,{again:again,sub:'بعد '+rounds+' جولات'});
+    const first=r%2;r++;
+    startRound(first,r,function(w){
+      if(w>=0)sc[w]++;
+      const msg=w<0?'تعادل!':'🎉 '+names[w]+' كسب الجولة';
+      show(stage(w<0?'':'ok',[h('div','em',w<0?'🤝':'🏅'),h('div','who',msg)]),board(names,sc),
+        btn(r<rounds?'الجولة اللي بعدها':'النتيجة النهائية','primary wide big',next));
+      if(w>=0)G.sfx.win();else G.sfx.tap();
+    },sc);
+  }
+  next();
+}
+function duoNames(names,cfg){
+  const a=names[0]||'لاعب 1';
+  return cfg.mode==='cpu'?[a,'الكمبيوتر']:[a,names[1]||'لاعب 2'];
+}
+function hud(names,turnIdx,extra){
+  const d=h('div','hud');
+  names.forEach(function(n,i){d.appendChild(h('div','pill'+(i===turnIdx?' turn':''),(i===turnIdx?'▶ ':'')+n))});
+  if(extra)d.appendChild(h('div','pill',extra));
+  return d;
+}
+
+/* ---- كلمة السر ---- */
+function codeRun(names,cfg){
+  ttl.textContent='🗝️ كلمة السر';
+  const T=[[],[]];names.forEach(function(n,i){T[i%2].push(i)});
+  const tn=['الفريق الأحمر','الفريق الأزرق'];
+  const words=G.shuffle(D.code.slice()).slice(0,25);
+  const start=randIdx(2);
+  const key=[];for(let i=0;i<25;i++)key.push(2);
+  const order=G.shuffle(words.map(function(w,i){return i}));
+  let k=0;
+  for(let i=0;i<9;i++)key[order[k++]]=start;
+  for(let i=0;i<8;i++)key[order[k++]]=1-start;
+  key[order[k++]]=3;
+  const rev=words.map(function(){return false});
+  const left=[0,0];left[start]=9;left[1-start]=8;
+  const spy=[T[0][randIdx(T[0].length)],T[1][randIdx(T[1].length)]];
+  let turn=start,guesses=0;
+  const COL=['#dc2626','#2563eb','#6b7280','#111'];
+  const CN=['🟥','🟦','⬜','☠️'];
+  function intro(){
+    show(stage('',[h('div','em','🗝️'),h('div','who','كلمة السر'),
+      h('div','hint','قائد كل فريق يعرف مفتاح الألوان ويدّي تلميحات من كلمة واحدة + رقم (مثلاً «بحر ٢»). الفريق يخمّن الكروت. لو لمستوا كرت الجاسوس ☠️ تخسروا فورًا.'),
+      h('div','tag','الأحمر: '+T[0].map(function(i){return names[i]}).join('، ')),h('div','tag','الأزرق: '+T[1].map(function(i){return names[i]}).join('، ')),
+      h('div','hint','قائد الأحمر: '+names[spy[0]]+' · قائد الأزرق: '+names[spy[1]]),
+      h('div','hint',tn[start]+' يبدأ (عنده ٩ كلمات).')]),
+      btn('القائدين يشوفوا المفتاح','primary wide big',function(){peek(0,true)}));
+  }
+  function peek(t,intro){
+    const sp=spy[t];
+    show(passStage(names[sp],'إنت قائد '+tn[t]+'. الباقي يبعدوا عيونهم!','🕵️'),btn('أنا '+names[sp]+' — اكشف المفتاح','primary wide big',function(){
+      const g=h('div','mem');g.style.gridTemplateColumns='repeat(5,1fr)';g.style.gap='5px';
+      words.forEach(function(w,i){const c=h('div','kc',w);c.style.background=COL[key[i]];g.appendChild(c)});
+      show(stage('',[h('div','hint','المفتاح (احفظه!)'),g]),btn(intro&&t===0?'خبّي — القائد التاني':'خبّي وابدأ اللعب','primary wide big',function(){
+        if(intro&&t===0)peek(1,true);else board2();
+      }));
+    }));
+  }
+  function board2(){
+    const top=h('div','hud');
+    top.appendChild(h('div','pill turn','دور '+tn[turn]));
+    const p0=h('div','pill','🟥 '+left[0]),p1=h('div','pill','🟦 '+left[1]);
+    top.appendChild(p0);top.appendChild(p1);
+    const g=h('div','mem');g.style.gridTemplateColumns='repeat(5,1fr)';g.style.gap='5px';
+    function cells(){
+      g.innerHTML='';
+      words.forEach(function(w,i){
+        const c=h('button','kc'+(rev[i]?' done':''),w);
+        if(rev[i]){c.style.background=COL[key[i]];c.textContent=w;c.disabled=true}
+        else c.onclick=function(){pick(i)};
+        g.appendChild(c);
+      });
+    }
+    function pick(i){
+      rev[i]=true;const kk=key[i];guesses++;
+      if(kk===3){G.sfx.bad();vib(200);return end(1-turn,'كرت الجاسوس ☠️! '+tn[turn]+' خسر.')}
+      if(kk<2)left[kk]--;
+      if(left[0]===0)return end(0,'الأحمر لقى كل كلماته!');
+      if(left[1]===0)return end(1,'الأزرق لقى كل كلماته!');
+      if(kk===turn){G.sfx.good();vib(30)}else{G.sfx.bad();turn=1-turn;guesses=0;toast2('انتهى الدور — '+tn[turn])}
+      refresh();
+    }
+    function refresh(){
+      top.innerHTML='';top.appendChild(h('div','pill turn','دور '+tn[turn]));top.appendChild(h('div','pill','🟥 '+left[0]));top.appendChild(h('div','pill','🟦 '+left[1]));cells();
+    }
+    function toast2(m){const t=$('#toast');t.textContent=m;t.classList.add('show');setTimeout(function(){t.classList.remove('show')},1600)}
+    cells();
+    const ctr=kids(h('div','two'),[btn('إنهاء الدور','warn',function(){turn=1-turn;guesses=0;refresh()}),btn('القائد يشوف المفتاح','',function(){peek(turn,false)})]);
+    ctr.style.marginTop='12px';
+    show(top,g,ctr);
+  }
+  function end(w,msg){
+    S.scores=[0,0];
+    const g=h('div','mem');g.style.gridTemplateColumns='repeat(5,1fr)';g.style.gap='5px';
+    words.forEach(function(wd,i){const c=h('div','kc',wd);c.style.background=COL[key[i]];g.appendChild(c)});
+    show(stage('ok',[h('div','em','🏆'),h('div','who','فاز '+tn[w]),h('div','hint',msg),g]),kids(h('div','stack'),[btn('لعبة جديدة بنفس الفرق','primary wide big',function(){codeRun(names,cfg)}),btn('رجوع للإعدادات','wide',function(){openSetup(S.def)}),btn('الرئيسية','ghost wide',goHome)]));
+    G.sfx.win();vib([60,40,60]);
+  }
+  intro();
+}
+
+/* ---- المافيا ---- */
+function mafiaRun(names,cfg){
+  ttl.textContent='🎩 المافيا';
+  const n=names.length;
+  const nm=n<=6?1:(n<=9?2:3);
+  const roles=[];for(let i=0;i<nm;i++)roles.push('mafia');roles.push('doctor');roles.push('detective');
+  while(roles.length<n)roles.push('citizen');
+  G.shuffle(roles);
+  const RN={mafia:'مافيا 🎩',doctor:'دكتور 🩺',detective:'مخبر 🔍',citizen:'مواطن 🙂'};
+  const RD={mafia:'بتصحى بالليل مع باقي المافيا وتختاروا حد تقتلوه. اتخفى وقت النقاش!',doctor:'كل ليلة تختار واحد تحميه من القتل (ممكن تحمي نفسك).',detective:'كل ليلة تختار واحد وتعرف هو مافيا ولا لأ.',citizen:'مفيش قدرة خاصة. اكتشف المافيا وصوّت بذكاء.'};
+  const alive=names.map(function(){return true});
+  function cnt(){let m=0,o=0;roles.forEach(function(r,i){if(alive[i]){if(r==='mafia')m++;else o++}});return [m,o]}
+  function win(){const c=cnt();if(c[0]===0)return 'citizens';if(c[0]>=c[1])return 'mafia';return null}
+  function reveal(i){
+    show(passStage(names[i],'اتأكد إن محدش شايف الشاشة.','🎩'),btn('أنا '+names[i]+' — اكشف دوري','primary wide big',function(){
+      const mates=roles[i]==='mafia'?names.filter(function(x,j){return roles[j]==='mafia'&&j!==i}):[];
+      show(stage(roles[i]==='mafia'?'bad':'ok',[h('div','hint','دورك'),h('div','who',RN[roles[i]]),h('div','hint',RD[roles[i]]),mates.length?h('div','tag','زملاؤك: '+mates.join('، ')):null]),
+        btn(i+1<n?'فهمت — خبّي الشاشة':'فهمت — ابدأ الليل','primary wide big',function(){if(i+1<n)reveal(i+1);else night(1)}));
+    }));
+  }
+  function pickList(prompt,sub,exclude,cb){
+    const list=h('div','plist');
+    names.forEach(function(x,i){if(alive[i]&&i!==exclude)list.appendChild(btn(x,'big',function(){cb(i)}))});
+    show(stage('',[h('div','em','🌙'),h('div','who',prompt),h('div','hint',sub)]),list);
+  }
+  function night(d){
+    ttl.textContent='🎩 المافيا — الليلة '+d;
+    let kill=-1,save=-1;
+    show(stage('',[h('div','em','🌙'),h('div','who','الليل نزل'),h('div','hint','الكل يقفل عينيه ومحدش يفتح غير لما أقول. اللي هيفتح عينه هو بس اللي يمسك الموبايل.')]),
+      btn('ابدأ','primary wide big',mafiaStep));
+    function sleep(txt,fn){show(stage('',[h('div','em','😴'),h('div','who',txt),h('div','hint','قفّلوا عينيكم تاني.')]),btn('كمّل','primary wide big',fn))}
+    function mafiaStep(){pickList('🎩 المافيا تفتح عينها','اتفقوا بالإشارة واختاروا اللي هتقتلوه.',-1,function(i){kill=i;sleep('المافيا تنام',docStep)})}
+    function docStep(){pickList('🩺 الدكتور يفتح عينه','اختار اللي هتحميه الليلة.',-1,function(i){save=i;sleep('الدكتور ينام',detStep)})}
+    function detStep(){pickList('🔍 المخبر يفتح عينه','اختار اللي عاوز تتأكد منه.',-1,function(i){
+      const r=roles[i]==='mafia';
+      show(stage(r?'bad':'ok',[h('div','em',r?'🎩':'🙂'),h('div','who',names[i]+': '+(r?'مافيا!':'مش مافيا')),h('div','hint','افتكر ده.')]),btn('فهمت','primary wide big',function(){sleep('المخبر ينام',morning)}));
+    })}
+    function morning(){
+      let msg;
+      if(kill>=0&&kill!==save&&alive[kill]){alive[kill]=false;msg='💀 '+names[kill]+' اتقتل الليلة! كان '+RN[roles[kill]]}
+      else msg='🩺 محدش مات الليلة. الدكتور أنقذ حد، أو المافيا ملحقتش!';
+      const w=win();
+      if(w)return end(w,msg);
+      const tb=timerBox(cfg.min*60);
+      show(tb.node,stage('hot',[h('div','em','☀️'),h('div','who','الصبح طلع'),h('div','hint',msg),h('div','hint','اتناقشوا: مين شكله مش طبيعي؟ المافيا تتمثل إنها مواطنة.'),h('div','tag','الأحياء: '+names.filter(function(x,i){return alive[i]}).join('، '))]),
+        btn('خلصنا — نصوّت','primary wide big',vote));
+      countdown(cfg.min*60,tb,function(){vib([200,80,200]);vote()});
+    }
+    function vote(){
+      const list=h('div','plist');
+      names.forEach(function(x,i){if(alive[i])list.appendChild(btn(x,'big',function(){out(i)}))});
+      list.appendChild(btn('مفيش اتفاق','ghost wide',function(){night(d+1)}));
+      show(stage('hot',[h('div','em','🗳️'),h('div','who','مين هيتطرد؟'),h('div','hint','اتفقوا واختاروا.')]),list);
+    }
+    function out(i){
+      alive[i]=false;const w=win();
+      const st=stage(roles[i]==='mafia'?'ok':'bad',[h('div','em',roles[i]==='mafia'?'🎯':'😢'),h('div','who',names[i]+' اتطرد'),h('div','hint','وكان '+RN[roles[i]])]);
+      if(w)return end(w,names[i]+' اتطرد وكان '+RN[roles[i]]);
+      show(st,btn('الليلة اللي بعدها','primary wide big',function(){night(d+1)}));
+    }
+  }
+  function end(w,msg){
+    const ul=h('ul','kl');names.forEach(function(x,i){ul.appendChild(h('li',null,x+': '+RN[roles[i]]+(alive[i]?'':' (مات)')))});
+    show(stage(w==='mafia'?'bad':'ok',[h('div','em',w==='mafia'?'🎩':'🏆'),h('div','who',w==='mafia'?'المافيا كسبت!':'المواطنين كسبوا!'),h('div','hint',msg),ul]),
+      kids(h('div','stack'),[btn('لعبة جديدة بنفس اللاعبين','primary wide big',function(){mafiaRun(names,cfg)}),btn('رجوع للإعدادات','wide',function(){openSetup(S.def)}),btn('الرئيسية','ghost wide',goHome)]));
+    G.sfx.win();vib([60,40,60]);
+  }
+  reveal(0);
+}
+
+/* ---- حرف وكلمة ---- */
+const lettBag=bag(D.letters);
+function lettRun(names,cfg){
+  S.scores=names.map(function(){return 0});
+  ttl.textContent='✍️ حرف وكلمة';
+  function round(r){
+    if(r>cfg.rounds)return finish(names,S.scores,{again:function(){lettRun(names,cfg)}});
+    const L=lettBag();
+    show(stage('hot',[h('div','hint','الجولة '+r+' من '+cfg.rounds),h('div','em','🔤'),h('div','hint','الحرف:'),h('div','word',L),h('div','hint','كل واحد يكتب على ورقة (أو يقول بصوت عالي) كلمة بتبدأ بالحرف ده لكل فئة، وأول واحد يخلص يدوس ستوب!')]),btn('ابدأ','primary wide big',function(){play(r,L)}));
+  }
+  function play(r,L){
+    const tb=timerBox(cfg.sec);
+    const cats=h('div','stack');D.cats5.forEach(function(c){cats.appendChild(h('div','tag',c))});
+    show(tb.node,stage('hot',[h('div','hint','الحرف'),h('div','word',L),cats]),btn('✋ ستووب!','dang wide big',function(){judge(r,L)}));
+    countdown(cfg.sec,tb,function(){vib([200,80,200]);judge(r,L)});
+  }
+  function judge(r,L){
+    const pts=names.map(function(){return D.cats5.map(function(){return 0})});
+    const wrap=h('div');
+    const tot=h('div','tag','');
+    function sum(){return names.map(function(n,i){return pts[i].reduce(function(a,b){return a+b},0)})}
+    function paintTot(){tot.textContent=names.map(function(n,i){return n+': '+sum()[i]}).join(' · ')}
+    D.cats5.forEach(function(c,ci){
+      const box=h('div','panelbox');box.appendChild(h('h3',null,c));
+      const row=h('div','chips');
+      names.forEach(function(n,pi){
+        const b=h('button','',n);
+        b.onclick=function(){pts[pi][ci]=pts[pi][ci]===0?5:(pts[pi][ci]===5?10:0);b.className=pts[pi][ci]?'on':'';b.textContent=n+(pts[pi][ci]?' · '+pts[pi][ci]:'');paintTot()};
+        row.appendChild(b);
+      });
+      box.appendChild(row);wrap.appendChild(box);
+    });
+    paintTot();
+    show(stage('',[h('div','em','⚖️'),h('div','who','التصحيح'),h('div','hint','دوس على اسم اللاعب لكل فئة: مرة = ٥ نقط (كلمة صح)، مرتين = ١٠ (كلمة محدش جابها)، تلات = صفر.'),tot]),wrap,
+      btn(r<cfg.rounds?'الجولة اللي بعدها':'النتيجة النهائية','primary wide big',function(){sum().forEach(function(v,i){S.scores[i]+=v});round(r+1)}));
+  }
+  round(1);
+}
+
+/* ---- تحدي الأمثال ---- */
+const prvNext=bag(D.proverbs);
+function prvRun(names,cfg){
+  S.scores=names.map(function(){return 0});
+  ttl.textContent='📜 تحدي الأمثال';
+  const turns=[];for(let r=0;r<cfg.rounds;r++)names.forEach(function(n,i){turns.push(i)});
+  function turn(k){
+    if(k>=turns.length)return finish(names,S.scores,{again:function(){prvRun(names,cfg)}});
+    const p=turns[k],q=prvNext();
+    show(passStage(names[p],'كمّل المثل. عندك ١٢ ثانية.','📜'),board(names,S.scores),btn('ابدأ','primary wide big',function(){play(k,p,q)}));
+  }
+  function play(k,p,q){
+    const opts=G.shuffle([q[1]].concat(q[2]));const tb=timerBox(12);
+    const list=h('div','stack');
+    opts.forEach(function(o){list.appendChild(btn(o,'big',function(){res(k,p,q,o)}))});
+    show(tb.node,stage('',[h('div','hint','كمّل المثل'),h('div','word',q[0]+' …')]),list);
+    body.querySelector('.word').style.fontSize='28px';
+    countdown(12,tb,function(){res(k,p,q,null)});
+  }
+  function res(k,p,q,o){
+    const ok=o===q[1];if(ok)S.scores[p]++;
+    show(stage(ok?'ok':'bad',[h('div','em',ok?'✅':'❌'),h('div','who',ok?'صح!':(o===null?'الوقت خلص':'غلط')),h('div','hint','المثل كامل:'),h('div','word',q[0]+' '+q[1])]),board(names,S.scores),
+      btn(k+1<turns.length?'اللي بعده':'النتيجة النهائية','primary wide big',function(){turn(k+1)}));
+    body.querySelectorAll('.word')[0].style.fontSize='26px';
+    if(ok)G.sfx.good();else G.sfx.bad();
+  }
+  turn(0);
+}
+
+/* ---- 2048 ---- */
+function g2048(){
+  ttl.textContent='🔢 ٢٠٤٨';
+  const BK='games.best.2048';let best=G.store.get(BK,0);
+  let grid,score,over,won;
+  const TC={2:'#3b4a5c',4:'#47607a',8:'#d97706',16:'#ea580c',32:'#dc2626',64:'#be123c',128:'#a16207',256:'#a3a317',512:'#65a30d',1024:'#16a34a',2048:'#22d3a6'};
+  const hd=h('div','hud'),sc=h('div','pill'),bs=h('div','pill');hd.appendChild(sc);hd.appendChild(bs);
+  const bd=h('div','b2048');
+  bd.style.cssText='display:grid;grid-template-columns:repeat(4,1fr);gap:8px;background:#0f1720;padding:8px;border-radius:18px;border:1px solid var(--line);touch-action:none;user-select:none';
+  const msg=h('div','mini','اسحب بصباعك في أي اتجاه لدمج الأرقام المتشابهة');
+  function newGame(){grid=[];for(let i=0;i<16;i++)grid.push(0);score=0;over=false;won=false;spawn();spawn();paint()}
+  function spawn(){const e=[];grid.forEach(function(v,i){if(!v)e.push(i)});if(!e.length)return -1;const i=e[randIdx(e.length)];grid[i]=Math.random()<.9?2:4;return i}
+  function line(a){
+    const t=a.filter(Boolean);let gain=0;
+    for(let i=0;i<t.length-1;i++){if(t[i]===t[i+1]){t[i]*=2;gain+=t[i];t.splice(i+1,1)}}
+    while(t.length<4)t.push(0);return {l:t,g:gain};
+  }
+  function move(d){
+    if(over)return;
+    let moved=false,gain=0;const ng=grid.slice();
+    for(let k=0;k<4;k++){
+      const idx=[];for(let j=0;j<4;j++){idx.push(d===0?k*4+j:d===1?k*4+3-j:d===2?j*4+k:(3-j)*4+k)}
+      const r=line(idx.map(function(i){return grid[i]}));
+      idx.forEach(function(i,j){if(ng[i]!==r.l[j])moved=true;ng[i]=r.l[j]});gain+=r.g;
+    }
+    if(!moved)return;
+    grid=ng;score+=gain;const ni=spawn();
+    if(score>best){best=score;G.store.set(BK,best)}
+    if(gain){G.sfx.good();vib(15)}
+    if(!won&&grid.indexOf(2048)>-1){won=true;msg.textContent='🎉 وصلت ٢٠٤٨! كمّل لو عاوز أكتر'}
+    paint(ni);
+    if(!can()){over=true;msg.textContent='خلصت الحركات! نتيجتك '+ad(score);G.sfx.bad();
+      show(hd,bd,stage('bad',[h('div','em','😵'),h('div','who','انتهت اللعبة'),h('div','hint','النتيجة '+ad(score)+' · الأفضل '+ad(best))]),btn('لعبة جديدة','primary wide big',function(){newGame();mount()}));}
+  }
+  function can(){
+    if(grid.indexOf(0)>-1)return true;
+    for(let r=0;r<4;r++)for(let c=0;c<4;c++){const v=grid[r*4+c];if(c<3&&grid[r*4+c+1]===v)return true;if(r<3&&grid[(r+1)*4+c]===v)return true}
+    return false;
+  }
+  function paint(ni){
+    sc.textContent='النقاط: '+ad(score);bs.textContent='الأفضل: '+ad(best);bd.innerHTML='';
+    grid.forEach(function(v,i){
+      const c=h('div','',v?ad(v):'');
+      c.style.cssText='aspect-ratio:1/1;border-radius:12px;display:grid;place-items:center;font-weight:900;font-size:'+(v>=1024?'20px':v>=128?'25px':'30px')+';background:'+(v?(TC[v]||'#7c3aed'):'#18212c')+';color:#fff'+(i===ni?';animation:pop .2s ease':'');
+      bd.appendChild(c);
+    });
+  }
+  function mount(){
+    const nw=btn('لعبة جديدة','wide',function(){newGame();mount()});nw.style.marginTop='12px';
+    show(hd,bd,msg,nw);
+    document.addEventListener('keydown',key);S.cleanup=function(){document.removeEventListener('keydown',key)};
+  }
+  let sx=0,sy=0;
+  bd.addEventListener('touchstart',function(e){sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
+  bd.addEventListener('touchmove',function(e){e.preventDefault()},{passive:false});
+  bd.addEventListener('touchend',function(e){
+    const t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy;
+    if(Math.max(Math.abs(dx),Math.abs(dy))<24)return;
+    if(Math.abs(dx)>Math.abs(dy))move(dx<0?0:1);else move(dy<0?2:3);
+  },{passive:true});
+  bd.addEventListener('pointerdown',function(e){if(e.pointerType==='mouse'){sx=e.clientX;sy=e.clientY;bd.setPointerCapture(e.pointerId)}});
+  bd.addEventListener('pointerup',function(e){if(e.pointerType!=='mouse')return;const dx=e.clientX-sx,dy=e.clientY-sy;if(Math.max(Math.abs(dx),Math.abs(dy))<24)return;if(Math.abs(dx)>Math.abs(dy))move(dx<0?0:1);else move(dy<0?2:3)});
+  function key(e){const m={ArrowLeft:0,ArrowRight:1,ArrowUp:2,ArrowDown:3}[e.key];if(m!==undefined&&$('#screen-party').classList.contains('active')){e.preventDefault();move(m)}}
+  newGame();mount();
+}
+
+/* ---- المشنقة ---- */
+function hangRun(){
+  ttl.textContent='🪢 المشنقة';
+  const BK='games.best.hangman';let best=G.store.get(BK,0),streak=0;
+  const KEYS='ابتثجحخدذرزسشصضطظعغفقكلمنهوي'.split('');
+  const nmz=function(c){return c.replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/ؤ/g,'و').replace(/ئ/g,'ي')};
+  const bags={};
+  function menu(){
+    const cats=Object.keys(D.hang);
+    const ch=h('div','chips');
+    cats.concat(['مختلط']).forEach(function(c){const b=h('button','',c);b.onclick=function(){G.sfx.tap();game(c)};ch.appendChild(b)});
+    const bx=h('div','panelbox');bx.appendChild(h('p','rules','خمّن الكلمة حرف حرف قبل ما الراجل يتعلق. عندك ٦ غلطات. كل كلمة تجيبها صح بتزود السلسلة.'));bx.appendChild(h('div','optlabel','اختار الفئة'));bx.appendChild(ch);bx.appendChild(h('div','tag','أطول سلسلة: '+ad(best)));
+    show(bx);
+  }
+  function game(cat){
+    const pool=cat==='مختلط'?[].concat.apply([],Object.keys(D.hang).map(function(k){return D.hang[k]})):D.hang[cat];
+    bags[cat]=bags[cat]||bag(pool);
+    const word=bags[cat]();const wn=nmz(word);const used={};let wrong=0;
+    const svg=h('div');svg.style.cssText='display:grid;place-items:center;margin:4px 0';
+    const wd=h('div','word');wd.style.cssText='letter-spacing:6px;font-size:34px;direction:rtl';
+    const kb=h('div');kb.style.cssText='display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:10px';
+    const info=h('div','hud');
+    function draw(){
+      const p=['<circle cx="150" cy="52" r="16"/>','<line x1="150" y1="68" x2="150" y2="118"/>','<line x1="150" y1="80" x2="128" y2="104"/>','<line x1="150" y1="80" x2="172" y2="104"/>','<line x1="150" y1="118" x2="132" y2="150"/>','<line x1="150" y1="118" x2="168" y2="150"/>'];
+      svg.innerHTML='<svg viewBox="0 0 220 170" width="200" height="155" fill="none" stroke="#8fa3b8" stroke-width="5" stroke-linecap="round"><line x1="30" y1="160" x2="130" y2="160"/><line x1="60" y1="160" x2="60" y2="14"/><line x1="60" y1="14" x2="150" y2="14"/><line x1="150" y1="14" x2="150" y2="36"/><g stroke="#f472b6">'+p.slice(0,wrong).join('')+'</g></svg>';
+      let t='';for(let i=0;i<word.length;i++){const ch=word[i];t+=ch===' '?'  ':(used[nmz(ch)]?ch:'_ ')}
+      wd.textContent=t.trim();
+      info.innerHTML='';info.appendChild(h('div','pill','الفئة: '+(cat==='مختلط'?'؟':cat)));info.appendChild(h('div','pill','الغلطات: '+wrong+'/6'));info.appendChild(h('div','pill','السلسلة: '+ad(streak)));
+    }
+    KEYS.forEach(function(k){
+      const b=h('button','key',k);b.style.minHeight='46px';
+      b.onclick=function(){
+        if(used[k])return;used[k]=1;
+        if(wn.indexOf(k)>-1){b.classList.add('good');G.sfx.good()}else{b.classList.add('bad');wrong++;G.sfx.bad()}
+        draw();check();
+      };
+      kb.appendChild(b);
+    });
+    function check(){
+      const solved=wn.split('').every(function(c){return c===' '||used[c]});
+      if(solved){streak++;if(streak>best){best=streak;G.store.set(BK,best)}G.sfx.win();vib(40);
+        show(stage('ok',[h('div','em','🎉'),h('div','who','صح! '+word),h('div','hint','السلسلة '+ad(streak))]),btn('الكلمة اللي بعدها','primary wide big',function(){game(cat)}),btn('غيّر الفئة','wide',menu));
+        body.lastChild.style.marginTop='8px'}
+      else if(wrong>=6){const s=streak;streak=0;G.sfx.bad();vib([200,80,200]);
+        show(stage('bad',[h('div','em','💀'),h('div','who','اتعلّق!'),h('div','hint','الكلمة كانت:'),h('div','word',word),h('div','hint','سلسلتك كانت '+ad(s))]),btn('جرّب كلمة تانية','primary wide big',function(){game(cat)}),btn('غيّر الفئة','wide',menu))}
+    }
+    draw();show(info,svg,stage('',[wd]),kb);
+  }
+  menu();
+}
+
+/* ---- XO ---- */
+function xoRun(names0,cfg){
+  const names=duoNames(names0,cfg);ttl.textContent='❌⭕ إكس أو';
+  const L=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+  function winner(b){for(const l of L){if(b[l[0]]&&b[l[0]]===b[l[1]]&&b[l[1]]===b[l[2]])return b[l[0]]}return b.indexOf(0)<0?-1:0}
+  function mm(b,p,me){const w=winner(b);if(w===me)return 10;if(w===-1)return 0;if(w)return -10;
+    let best=p===me?-99:99;
+    for(let i=0;i<9;i++)if(!b[i]){b[i]=p;const v=mm(b,p===1?2:1,me);b[i]=0;if(p===me)best=Math.max(best,v-0);else best=Math.min(best,v)}
+    return best}
+  function cpuMove(b){
+    const emp=[];b.forEach(function(v,i){if(!v)emp.push(i)});
+    function tryWin(p){for(const i of emp){b[i]=p;const w=winner(b)===p;b[i]=0;if(w)return i}return -1}
+    if(cfg.lvl==='easy'){let m=tryWin(2);if(m<0&&Math.random()<.6)m=tryWin(1);return m>=0?m:emp[randIdx(emp.length)]}
+    let bs=-99,bm=[];
+    emp.forEach(function(i){b[i]=2;const v=mm(b,1,2);b[i]=0;if(v>bs){bs=v;bm=[i]}else if(v===bs)bm.push(i)});
+    return bm[randIdx(bm.length)];
+  }
+  duoSeries(names,cfg.rounds,function(first,r,done,sc){
+    const b=[0,0,0,0,0,0,0,0,0];let turn=first;
+    const hu=h('div'),g=h('div');g.style.cssText='display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:360px;margin:0 auto';
+    function paint(){
+      hu.innerHTML='';hu.appendChild(hud(names,turn,'جولة '+r+'/'+cfg.rounds));
+      g.innerHTML='';
+      b.forEach(function(v,i){
+        const c=h('button','',v===1?'✕':v===2?'◯':'');
+        c.style.cssText='aspect-ratio:1/1;border-radius:18px;border:1px solid var(--line);background:#141d28;font-size:52px;font-weight:900;color:'+(v===1?'#60a5fa':'#f472b6')+';cursor:pointer;font-family:inherit';
+        c.onclick=function(){play(i)};g.appendChild(c);
+      });
+    }
+    function play(i){
+      if(b[i])return;if(cfg.mode==='cpu'&&turn===1)return;
+      b[i]=turn+1;G.sfx.tap();after();
+    }
+    function after(){
+      const w=winner(b);
+      if(w){paint();return setTimeout(function(){done(w===-1?-1:w-1)},500)}
+      turn=1-turn;paint();
+      if(cfg.mode==='cpu'&&turn===1)tOut=setTimeout(function(){b[cpuMove(b)]=2;G.sfx.tap();after()},450);
+    }
+    show(hu,g,h('div','mini','الدور على '+names[turn]));paint();
+    if(cfg.mode==='cpu'&&turn===1)tOut=setTimeout(function(){b[cpuMove(b)]=2;after()},450);
+  },function(){xoRun(names0,cfg)});
+}
+
+/* ---- كونكت ٤ ---- */
+function c4Run(names0,cfg){
+  const names=duoNames(names0,cfg);ttl.textContent='🔴🟡 كونكت ٤';
+  const R=6,C=7;
+  function win(b,p){
+    for(let r=0;r<R;r++)for(let c=0;c<C;c++){
+      if(b[r*C+c]!==p)continue;
+      const D4=[[0,1],[1,0],[1,1],[1,-1]];
+      for(const d of D4){let k=1;while(k<4){const rr=r+d[0]*k,cc=c+d[1]*k;if(rr<0||rr>=R||cc<0||cc>=C||b[rr*C+cc]!==p)break;k++}if(k===4)return true}
+    }return false;
+  }
+  function drop(b,c,p){for(let r=R-1;r>=0;r--){if(!b[r*C+c]){b[r*C+c]=p;return r}}return -1}
+  function undo(b,c){for(let r=0;r<R;r++){if(b[r*C+c]){b[r*C+c]=0;return}}}
+  function full(b){for(let c=0;c<C;c++)if(!b[c])return false;return true}
+  function score(b,p){
+    let s=0;const q=p===1?2:1;
+    for(let r=0;r<R;r++)if(b[r*C+3]===p)s+=3;
+    const D4=[[0,1],[1,0],[1,1],[1,-1]];
+    for(let r=0;r<R;r++)for(let c=0;c<C;c++)for(const d of D4){
+      const er=r+d[0]*3,ec=c+d[1]*3;if(er<0||er>=R||ec<0||ec>=C)continue;
+      let a=0,o=0;for(let k=0;k<4;k++){const v=b[(r+d[0]*k)*C+c+d[1]*k];if(v===p)a++;else if(v===q)o++}
+      if(!o){if(a===3)s+=5;else if(a===2)s+=2}if(!a){if(o===3)s-=6;else if(o===2)s-=1}
+    }return s;
+  }
+  function nega(b,depth,al,be,p){
+    const q=p===1?2:1;
+    if(win(b,q))return -1000-depth;
+    if(full(b)||depth===0)return score(b,p)-score(b,q);
+    const ord=[3,2,4,1,5,0,6];let best=-9999;
+    for(const c of ord){if(b[c])continue;drop(b,c,p);const v=-nega(b,depth-1,-be,-al,q);undo(b,c);if(v>best)best=v;if(best>al)al=best;if(al>=be)break}
+    return best;
+  }
+  function cpu(b){
+    const ok=[];for(let c=0;c<C;c++)if(!b[c])ok.push(c);
+    for(const c of ok){drop(b,c,2);const w=win(b,2);undo(b,c);if(w)return c}
+    for(const c of ok){drop(b,c,1);const w=win(b,1);undo(b,c);if(w)return c}
+    if(cfg.lvl==='easy'){return Math.random()<.7?ok[randIdx(ok.length)]:(ok.indexOf(3)>-1?3:ok[0])}
+    let best=-99999,mv=[];
+    const ord=[3,2,4,1,5,0,6].filter(function(c){return ok.indexOf(c)>-1});
+    for(const c of ord){drop(b,c,2);const v=-nega(b,4,-9999,9999,1);undo(b,c);if(v>best){best=v;mv=[c]}else if(v===best)mv.push(c)}
+    return mv[randIdx(mv.length)];
+  }
+  duoSeries(names,cfg.rounds,function(first,r,done){
+    const b=[];for(let i=0;i<R*C;i++)b.push(0);let turn=first,locked=false;
+    const hu=h('div'),g=h('div');g.style.cssText='display:grid;grid-template-columns:repeat(7,1fr);gap:5px;background:#1e3a8a;padding:8px;border-radius:18px;max-width:380px;margin:0 auto';
+    const cols=h('div');cols.style.cssText='display:grid;grid-template-columns:repeat(7,1fr);gap:5px;max-width:380px;margin:0 auto 6px;padding:0 8px';
+    for(let c=0;c<C;c++){const bt=h('button','','⬇');bt.style.cssText='min-height:46px;border-radius:12px;border:1px solid var(--line);background:#182130;color:var(--text);font-size:16px;cursor:pointer';bt.onclick=function(){play(c)};cols.appendChild(bt)}
+    function paint(last){
+      hu.innerHTML='';hu.appendChild(hud(names,turn,'جولة '+r+'/'+cfg.rounds));
+      g.innerHTML='';
+      b.forEach(function(v,i){const c=h('div');c.style.cssText='aspect-ratio:1/1;border-radius:50%;background:'+(v===1?'#ef4444':v===2?'#facc15':'#0b1220')+(i===last?';animation:pop .25s ease':'');g.appendChild(c)});
+    }
+    function play(c){
+      if(locked||b[c])return;if(cfg.mode==='cpu'&&turn===1)return;
+      put(c);
+    }
+    function put(c){
+      const p=turn+1;const r0=drop(b,c,p);G.sfx.tap();vib(10);
+      if(win(b,p)){paint(r0*C+c);locked=true;return setTimeout(function(){done(turn)},700)}
+      if(full(b)){paint(r0*C+c);locked=true;return setTimeout(function(){done(-1)},500)}
+      turn=1-turn;paint(r0*C+c);
+      if(cfg.mode==='cpu'&&turn===1){locked=true;tOut=setTimeout(function(){locked=false;put(cpu(b))},500)}
+    }
+    show(hu,cols,g);paint(-1);
+    if(cfg.mode==='cpu'&&turn===1){locked=true;tOut=setTimeout(function(){locked=false;put(cpu(b))},500)}
+  },function(){c4Run(names0,cfg)});
+}
+
+/* ---- هوكي هواء ---- */
+function hockeyRun(names0,cfg){
+  const names=duoNames(names0,cfg);ttl.textContent='🏒 هوكي هواء';
+  const W=360,H=560,PR=30,UR=15,GW=140,WIN=5;
+  const cv=h('canvas');cv.width=W;cv.height=H;
+  cv.style.cssText='width:100%;max-width:380px;display:block;margin:0 auto;border-radius:18px;border:1px solid var(--line);touch-action:none;background:#0c1620';
+  const ctx=cv.getContext('2d');
+  const sc=[0,0];
+  const pad=[{x:W/2,y:H-90,vx:0,vy:0},{x:W/2,y:90,vx:0,vy:0}];
+  const puck={x:W/2,y:H/2,vx:0,vy:0};
+  let state='ready',raf=0,last=0,pausedUntil=0,serve=0;
+  const hu=h('div','hud');
+  function hudp(){hu.innerHTML='';hu.appendChild(h('div','pill','⬆ '+names[1]+': '+sc[1]));hu.appendChild(h('div','pill','⬇ '+names[0]+': '+sc[0]));hu.appendChild(h('div','pill','الأول لـ'+WIN))}
+  const ptr={};
+  function pos(e){const r=cv.getBoundingClientRect();return {x:(e.clientX-r.left)/r.width*W,y:(e.clientY-r.top)/r.height*H}}
+  cv.addEventListener('pointerdown',function(e){
+    const p=pos(e);const side=p.y>H/2?0:1;
+    if(cfg.mode==='cpu'&&side===1)return;
+    ptr[e.pointerId]=side;try{cv.setPointerCapture(e.pointerId)}catch(x){}
+    mv(e);
+  });
+  function mv(e){
+    const side=ptr[e.pointerId];if(side===undefined)return;
+    const p=pos(e);const pd=pad[side];
+    pd.tx=Math.max(PR,Math.min(W-PR,p.x));
+    pd.ty=side===0?Math.max(H/2+PR,Math.min(H-PR,p.y)):Math.max(PR,Math.min(H/2-PR,p.y));
+  }
+  cv.addEventListener('pointermove',mv);
+  function up(e){delete ptr[e.pointerId]}
+  cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+  function reset(who){
+    puck.x=W/2;puck.y=H/2+(who===0?60:-60);puck.vx=0;puck.vy=0;
+    pad[0].x=W/2;pad[0].y=H-90;pad[1].x=W/2;pad[1].y=90;pad[0].tx=pad[0].x;pad[0].ty=pad[0].y;pad[1].tx=pad[1].x;pad[1].ty=pad[1].y;
+  }
+  function step(dt){
+    // paddles
+    for(let i=0;i<2;i++){
+      const p=pad[i];
+      if(i===1&&cfg.mode==='cpu'){
+        const sp=cfg.lvl==='easy'?3.2:5.6;
+        let tx=W/2,ty=70;
+        if(puck.y<H/2+20){tx=puck.x;ty=Math.min(H/2-PR,Math.max(PR+10,puck.y-30))}
+        else if(puck.y>H/2)ty=70;
+        p.tx=tx;p.ty=ty;
+        const dx=p.tx-p.x,dy=p.ty-p.y,d=Math.hypot(dx,dy)||1,m=Math.min(sp,d);
+        p.vx=dx/d*m;p.vy=dy/d*m;p.x+=p.vx;p.y+=p.vy;
+      }else if(p.tx!==undefined){
+        const dx=p.tx-p.x,dy=p.ty-p.y,m=Math.min(1,18/(Math.hypot(dx,dy)||1));
+        p.vx=dx*m;p.vy=dy*m;p.x+=p.vx;p.y+=p.vy;
+      }
+    }
+    puck.x+=puck.vx;puck.y+=puck.vy;puck.vx*=.995;puck.vy*=.995;
+    // walls
+    if(puck.x<UR){puck.x=UR;puck.vx=Math.abs(puck.vx)}
+    if(puck.x>W-UR){puck.x=W-UR;puck.vx=-Math.abs(puck.vx)}
+    const inGoal=puck.x>W/2-GW/2+UR&&puck.x<W/2+GW/2-UR;
+    if(puck.y<UR&&!inGoal){puck.y=UR;puck.vy=Math.abs(puck.vy)}
+    if(puck.y>H-UR&&!inGoal){puck.y=H-UR;puck.vy=-Math.abs(puck.vy)}
+    if(puck.y<-UR)return goal(0);
+    if(puck.y>H+UR)return goal(1);
+    for(let i=0;i<2;i++){
+      const p=pad[i];const dx=puck.x-p.x,dy=puck.y-p.y,d=Math.hypot(dx,dy);
+      if(d<PR+UR&&d>0){
+        const nx=dx/d,ny=dy/d;
+        puck.x=p.x+nx*(PR+UR);puck.y=p.y+ny*(PR+UR);
+        const rvx=puck.vx-p.vx,rvy=puck.vy-p.vy;const dot=rvx*nx+rvy*ny;
+        if(dot<0){puck.vx=rvx-2*dot*nx+p.vx;puck.vy=rvy-2*dot*ny+p.vy}
+        const sp=Math.hypot(puck.vx,puck.vy);
+        if(sp<3){puck.vx=nx*3.5;puck.vy=ny*3.5}
+        if(sp>16){puck.vx*=16/sp;puck.vy*=16/sp}
+        G.sfx.tap();vib(8);
+      }
+    }
+  }
+  function goal(who){
+    sc[who]++;G.sfx.good();vib(80);hudp();
+    if(sc[who]>=WIN){state='over';cancelAnimationFrame(raf);return setTimeout(function(){finish(names,[sc[0],sc[1]],{again:function(){hockeyRun(names0,cfg)},unit:' هدف'})},500)}
+    state='pause';pausedUntil=performance.now()+900;serve=1-who;reset(serve);
+  }
+  function draw(){
+    ctx.clearRect(0,0,W,H);
+    ctx.strokeStyle='#1d3345';ctx.lineWidth=3;
+    ctx.beginPath();ctx.moveTo(0,H/2);ctx.lineTo(W,H/2);ctx.stroke();
+    ctx.beginPath();ctx.arc(W/2,H/2,48,0,7);ctx.stroke();
+    ctx.fillStyle='#22d3a6';ctx.fillRect(W/2-GW/2,0,GW,6);ctx.fillStyle='#f472b6';ctx.fillRect(W/2-GW/2,H-6,GW,6);
+    [[pad[0],'#f472b6'],[pad[1],'#22d3a6']].forEach(function(a){
+      const p=a[0];ctx.beginPath();ctx.arc(p.x,p.y,PR,0,7);ctx.fillStyle=a[1];ctx.shadowColor=a[1];ctx.shadowBlur=14;ctx.fill();
+      ctx.beginPath();ctx.arc(p.x,p.y,PR*.55,0,7);ctx.fillStyle='rgba(0,0,0,.25)';ctx.shadowBlur=0;ctx.fill();
+    });
+    ctx.beginPath();ctx.arc(puck.x,puck.y,UR,0,7);ctx.fillStyle='#f8fafc';ctx.shadowColor='#fff';ctx.shadowBlur=10;ctx.fill();ctx.shadowBlur=0;
+  }
+  function loop(ts){
+    raf=requestAnimationFrame(loop);
+    if(state==='play'){let n=Math.min(3,Math.max(1,Math.round((ts-last)/16.7)));for(let i=0;i<n&&state==='play';i++)step()}
+    else if(state==='pause'&&ts>pausedUntil){state='play'}
+    last=ts;draw();
+  }
+  const startBtn=btn('ابدأ','primary wide big',function(){
+    if(state==='ready'){state='play';startBtn.style.display='none';reset(randIdx(2))}
+  });
+  hudp();reset(0);
+  show(hu,cv,startBtn,h('div','mini',cfg.mode==='cpu'?'اسحب صباعك في نصك السفلي لتحريك المضرب وسدد في الهدف اللي فوق.':'كل لاعب يحرك مضربه في نصه (فوق وتحت). الأول لـ'+WIN+' يكسب.'));
+  S.cleanup=function(){cancelAnimationFrame(raf);state='over'};
+  last=performance.now();raf=requestAnimationFrame(loop);
+  window.__hockey={pad:pad,puck:puck,sc:sc,get state(){return state}};
+}
+
+/* ---- register batch 2 ---- */
+const MODE={k:'mode',label:'نمط اللعب',def:'cpu',ch:[['cpu','ضد الكمبيوتر'],['two','لاعبين على نفس الجهاز']]};
+const LVL={k:'lvl',label:'مستوى الكمبيوتر',def:'hard',ch:[['easy','سهل'],['hard','صعب']]};
+GAMES.push(
+{id:'code',em:'🗝️',title:'كلمة السر',desc:'فريقين، قائد بيلمّح، والباقي يخمّن الكلمات',min:4,max:10,run:codeRun,
+ rules:'شبكة ٢٥ كلمة. قائد كل فريق يعرف الكلمات بتاعة فريقه ويدي تلميح بكلمة واحدة ورقم. الفريق يخمّن. الفريق اللي يلاقي كلماته الأول يكسب، وكرت الجاسوس ☠️ معناه خسارة فورية. الفرق بتتقسم بالترتيب والقائد بيتحدد عشوائيًا.',opts:[]},
+{id:'mafia',em:'🎩',title:'المافيا',desc:'ليل ونهار: المافيا بتقتل والمواطنين بتدوّر',min:5,max:12,run:mafiaRun,badge:'٥+ لاعبين',
+ rules:'الموبايل هو الراوي. كل لاعب يشوف دوره في السر (مافيا، دكتور، مخبر، مواطن). بالليل المافيا تقتل والدكتور يحمي والمخبر يتأكد، وبالنهار تناقشوا وصوّتوا.',
+ opts:[{k:'min',label:'وقت النقاش',def:3,ch:[[2,'دقيقتين'],[3,'٣ دقايق'],[5,'٥ دقايق']]}]},
+{id:'lett',em:'✍️',title:'حرف وكلمة',desc:'كلمة لكل فئة تبدأ بنفس الحرف، وأسرع واحد يكسب',min:2,max:8,run:lettRun,badge:'٢+ لاعبين',
+ rules:'حرف عشوائي وخمس فئات (اسم، حيوان، أكل أو نبات، جماد، بلد). كل لاعب يكتب إجاباته على ورقة. بعد الوقت صححوا: ٥ نقط للكلمة الصح و١٠ لو محدش جابها.',
+ opts:[{k:'sec',label:'وقت الجولة',def:60,ch:[[45,'٤٥ ث'],[60,'٦٠ ث'],[90,'٩٠ ث']]},{k:'rounds',label:'عدد الجولات',def:5,ch:[[3,'٣'],[5,'٥'],[8,'٨']]}]},
+{id:'prv',em:'📜',title:'تحدي الأمثال',desc:'كمّل المثل الشعبي من أربع اختيارات',min:2,max:10,run:prvRun,badge:'٢+ لاعبين',
+ rules:'كل لاعب بيشوف أول المثل ويختار الباقي الصح في ١٢ ثانية. نقطة لكل إجابة صح.',
+ opts:[{k:'rounds',label:'أدوار كل لاعب',def:3,ch:[[2,'٢'],[3,'٣'],[5,'٥']]}]},
+{id:'g2048',em:'🔢',title:'٢٠٤٨',desc:'اسحب ودمّج الأرقام لحد ما توصل ٢٠٤٨',min:1,max:1,run:g2048,direct:1,sect:'quick',badge:'فردي'},
+{id:'hang',em:'🪢',title:'المشنقة',desc:'خمّن الكلمة حرف حرف قبل ما الراجل يتعلق',min:1,max:1,run:hangRun,direct:1,sect:'quick',badge:'فردي'},
+{id:'xo',em:'❌',title:'إكس أو',desc:'ضد الكمبيوتر أو صاحبك على نفس الموبايل',min:1,max:2,run:xoRun,sect:'quick',badge:'١-٢ لاعبين',
+ rules:'اكتب اسمك، ولو هتلعب ضد صاحبك اكتب اسمه كمان. أول واحد يجمع ٣ في صف يكسب الجولة.',opts:[MODE,LVL,{k:'rounds',label:'عدد الجولات',def:3,ch:[[3,'٣'],[5,'٥']]}]},
+{id:'c4',em:'🔴',title:'كونكت ٤',desc:'ربّع ٤ قطع في صف قبل خصمك',min:1,max:2,run:c4Run,sect:'quick',badge:'١-٢ لاعبين',
+ rules:'اكتب اسمك، ولو هتلعب ضد صاحبك اكتب اسمه كمان. ارمي القطع في الأعمدة، وأول واحد يعمل ٤ في صف (أفقي أو رأسي أو قُطري) يكسب.',opts:[MODE,LVL,{k:'rounds',label:'عدد الجولات',def:3,ch:[[3,'٣'],[5,'٥']]}]},
+{id:'hockey',em:'🏒',title:'هوكي هواء',desc:'مضربين وقرص على نفس الشاشة، الأول لـ٥',min:1,max:2,run:hockeyRun,sect:'quick',badge:'١-٢ لاعبين',
+ rules:'تحرك مضربك بصباعك في نصك من الشاشة وتسدد القرص في هدف الخصم. لاعبين على نفس الموبايل (واحد فوق وواحد تحت) أو ضد الكمبيوتر.',opts:[MODE,LVL]}
+);
+
 /* ---------- wire up ---------- */
-const pc=$('#partyCards');
+const COLORS={spy:['#fb7185','#be123c','#fff'],who:['#fbbf24','#d97706','#1a1204'],taboo:['#f87171','#b91c1c','#fff'],wyr:['#a78bfa','#6d28d9','#fff'],char:['#f472b6','#be185d','#fff'],tf:['#38bdf8','#0369a1','#fff'],three:['#a3e635','#4d7c0f','#102004'],td:['#fb923c','#c2410c','#fff'],bomb:['#f97316','#991b1b','#fff'],mf:['#2dd4bf','#0f766e','#fff'],code:['#818cf8','#4338ca','#fff'],mafia:['#c084fc','#7e22ce','#fff'],lett:['#34d399','#047857','#fff'],prv:['#fcd34d','#b45309','#1a1204'],g2048:['#fbbf24','#ea580c','#1a1204'],hang:['#fb7185','#9f1239','#fff'],xo:['#60a5fa','#1d4ed8','#fff'],c4:['#f87171','#d97706','#fff'],hockey:['#22d3ee','#0e7490','#04222b']};
+const CONT={party:$('#partyCards'),quick:$('#quickCards')};
 GAMES.forEach(function(def){
+  def.c=COLORS[def.id];
   const c=h('button','card');
+  c.style.setProperty('--c',def.c[0]);c.style.setProperty('--c2',def.c[1]);
   const ico=h('div','ico');ico.appendChild(h('span','em',def.em));
   const t=h('div','txt');
-  kids(t,[h('div','t',def.title),h('div','d',def.desc),h('span','minp',def.min+'+ لاعبين')]);
+  kids(t,[h('div','t',def.title),h('div','d',def.desc),h('span','minp',def.badge||(def.min+'+ لاعبين'))]);
   kids(c,[ico,t,h('div','arrow','‹')]);
-  c.onclick=function(){G.sfx.tap();G.go('party');openSetup(def)};
-  pc.appendChild(c);
+  c.onclick=function(){G.sfx.tap();G.go('party');launch(def)};
+  CONT[def.sect||'party'].appendChild(c);
 });
-$('#partyBack').onclick=function(){G.sfx.tap();if(S.phase==='game'&&S.def){openSetup(S.def)}else goHome()};
-G.party={games:GAMES,open:function(id){const d=GAMES.filter(function(x){return x.id===id})[0];G.go('party');openSetup(d)},S:S,D:D};
+const OLDC={memory:['#60a5fa','#1d4ed8'],reaction:['#fbbf24','#d97706'],word:['#a78bfa','#6d28d9'],snake:['#22d3a6','#0f766e']};
+$$('.card[data-go]').forEach(function(c){const o=OLDC[c.getAttribute('data-go')];if(o){c.style.setProperty('--c',o[0]);c.style.setProperty('--c2',o[1])}});
+$('#partyBack').onclick=function(){G.sfx.tap();if(S.phase==='game'&&S.def&&!S.def.direct){openSetup(S.def)}else goHome()};
+G.party={games:GAMES,open:function(id){const d=GAMES.filter(function(x){return x.id===id})[0];G.go('party');launch(d)},S:S,D:D};
 
 })();
 </script>
