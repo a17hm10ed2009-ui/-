@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>جمعيتنا</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f6f4ef;--card:#fff;--tx:#1d2a24;--mut:#6b7770;--ac:#0f7b5f;--acs:#e0f2ec;--bd:#e3dfd6;--bad:#c2410c;--bads:#fdeadf;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121a16;--card:#1b2620;--tx:#eaf2ee;--mut:#93a39a;--ac:#34c79a;--acs:#173b2f;--bd:#2b3a32;--bad:#fb9a6a;--bads:#3a2417;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#121a16;--card:#1b2620;--tx:#eaf2ee;--mut:#93a39a;--ac:#34c79a;--acs:#173b2f;--bd:#2b3a32;--bad:#fb9a6a;--bads:#3a2417;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:Tahoma,"Segoe UI",system-ui,sans-serif;line-height:1.5}
+.w{max-width:680px;margin:0 auto;padding:16px}
+h1{font-size:22px;margin:4px 0 14px}h2{font-size:16px;margin:0 0 10px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px;margin-bottom:12px}
+.tabs{display:flex;gap:6px;overflow-x:auto;margin-bottom:12px}
+.tab{flex:1;min-width:64px;padding:9px 6px;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:10px;font:inherit;font-size:13px;cursor:pointer}
+.tab.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+input,select,button{font:inherit;color:var(--tx)}
+input,select{width:100%;padding:10px;border:1px solid var(--bd);border-radius:10px;background:var(--bg)}
+label{display:block;font-size:13px;color:var(--mut);margin:8px 0 4px}
+.btn{background:var(--ac);color:#fff;border:0;border-radius:10px;padding:11px 16px;cursor:pointer;width:100%;margin-top:10px}
+.btn.s{background:var(--acs);color:var(--ac);width:auto;padding:6px 10px;margin:0;font-size:13px}
+.btn.g{background:transparent;color:var(--mut);border:1px solid var(--bd)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.bar{height:8px;border-radius:6px;background:var(--bd);overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;background:var(--ac)}
+.m{padding:10px 0;border-top:1px solid var(--bd)}.m:first-of-type{border-top:0}
+.tag{font-size:12px;padding:2px 8px;border-radius:20px;background:var(--acs);color:var(--ac)}
+.tag.b{background:var(--bads);color:var(--bad)}
+.mut{color:var(--mut);font-size:13px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.big{font-size:20px;font-weight:700}
+.x{background:none;border:0;color:var(--bad);cursor:pointer;font-size:18px}
+#toast{display:none;position:fixed;bottom:calc(20px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);background:var(--tx);color:var(--bg);padding:10px 16px;border-radius:20px;font-size:14px;z-index:9}
+</style>
+</head>
+<body>
+<div class="w" id="app"></div>
+<div id="toast"></div>
+<script>
+const KEY="gameya_v1";
+let S=null,R=0;
+try{S=JSON.parse(localStorage.getItem(KEY)||"null")}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const L="ar-EG-u-nu-latn";
+const fd=d=>new Date(d).toLocaleDateString(L,{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+const ft=d=>new Date(d).toLocaleTimeString(L,{hour:"numeric",minute:"2-digit"});
+const ord=["الأول","الثاني","الثالث","الرابع","الخامس","السادس","السابع","الثامن","التاسع","العاشر"];
+const $=s=>document.querySelector(s);
+let CF=null,TT;
+function msg(t){const e=$("#toast");e.textContent=t;e.style.display="block";clearTimeout(TT);TT=setTimeout(()=>e.style.display="none",2500)}
+function ask(k,fn){if(CF===k){CF=null;fn()}else{CF=k;msg("اضغط تاني للتأكيد");setTimeout(()=>{if(CF===k)CF=null},3000)}}
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function nextFri(){const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()+((5-d.getDay()+7)%7));return d.toISOString().slice(0,10)}
+function dueOf(r){const d=new Date(S.start+"T23:59:00");d.setDate(d.getDate()+7*r);return d}
+let SN=5,SV=[];
+function addSetup(){SV=Array.from({length:SN},(_,i)=>$("#n"+i).value);SN++;setup()}
+function setup(){
+ $("#app").innerHTML=`<h1>🤝 جمعيتنا</h1><div class="card"><h2>إعداد الجمعية</h2>
+ ${Array.from({length:SN},(_,i)=>`<label>اسم الشخص ${ord[i]} (بترتيب الاستلام)</label><input id="n${i}" placeholder="الاسم" value="${esc(SV[i]||"")}">`).join("")}
+ ${SN<10?'<button class="btn s" style="margin-top:10px" onclick="addSetup()">➕ إضافة شخص</button>':""}
+ <label>المبلغ على كل شخص (جنيه)</label><input id="amt" type="number" value="200">
+ <label>تاريخ أول جمعة (استلام الشخص الأول)</label><input id="st" type="date" value="${nextFri()}">
+ <button class="btn" onclick="start()">ابدأ الجمعية</button></div>`}
+function start(){
+ const names=Array.from({length:SN},(_,i)=>$("#n"+i).value.trim());
+ if(names.some(n=>!n))return msg("اكتب كل الأسماء");
+ const amount=+$("#amt").value,st=$("#st").value;
+ if(!amount||!st)return msg("اكمل البيانات");
+ S={names,join:names.map(()=>0),amount,start:st,pays:[]};R=0;save();render()}
+function stat(r,m){const p=S.pays.filter(x=>x.r===r&&x.m===m);const paid=p.reduce((a,x)=>a+x.a,0);return{p,paid,left:Math.max(0,S.amount-paid)}}
+function render(){
+ if(!S)return setup();
+ const J=S.join||S.names.map(()=>0);
+ const rows=S.names.map((n,m)=>({n,m,...stat(R,m)})).filter(x=>J[x.m]<=R);
+ const tot=S.amount*rows.length;
+ const col=rows.reduce((a,x)=>a+Math.min(x.paid,S.amount),0);
+ const over=new Date()>dueOf(R);
+ const all=S.pays.filter(x=>x.r===R).sort((a,b)=>b.t-a.t);
+ $("#app").innerHTML=`<div class="row"><h1>🤝 جمعيتنا</h1><button class="btn s g" onclick="resetAll()">جمعية جديدة</button></div>
+ <div class="tabs">${S.names.map((n,i)=>`<button class="tab ${i===R?"on":""}" onclick="R=${i};render()">${ord[i]}<br><small>${esc(n)}</small></button>`).join("")}</div>
+ <div class="card"><div class="mut">الدور ${ord[R]} — يستلم:</div>
+ <div class="big">${esc(S.names[R])}</div>
+ <div class="mut">يوم الاستلام: ${fd(dueOf(R))}</div>
+ <div class="g2" style="margin-top:10px"><div><div class="mut">اتجمع</div><div class="big">${col} / ${tot}</div></div><div><div class="mut">المتبقي</div><div class="big" style="color:${tot-col?"var(--bad)":"var(--ac)"}">${tot-col}</div></div></div>
+ <div class="bar"><i style="width:${col/tot*100}%"></i></div>
+ ${col>=tot?'<p><span class="tag">✅ المبلغ اكتمل وجاهز للتسليم</span></p>':over?'<p><span class="tag b">⚠️ فات ميعاد الجمعة وفيه متبقي</span></p>':""}</div>
+ <div class="card"><h2>الأفراد والمدفوعات</h2>
+ ${rows.map(x=>`<div class="m"><div class="row"><b>${esc(x.n)}</b>${x.left?`<span class="tag b">متبقي ${x.left}</span>`:'<span class="tag">دفع كامل ✓</span>'}</div>
+ <div class="mut">دفع ${x.paid} من ${S.amount}</div><div class="bar"><i style="width:${Math.min(100,x.paid/S.amount*100)}%"></i></div></div>`).join("")}</div>
+ <div class="card"><h2>تسجيل دفعة</h2>
+ <label>مين دفع؟</label><select id="pm">${rows.map(x=>`<option value="${x.m}">${esc(x.n)}</option>`).join("")}</select>
+ <label>المبلغ</label><input id="pa" type="number" placeholder="مثلاً ${S.amount}">
+ <label>اليوم والساعة</label><input id="pt" type="datetime-local" value="${nowLocal()}">
+ <button class="btn" onclick="pay()">حفظ الدفعة</button></div>
+ <div class="card"><h2>تعديل بيانات الجمعية</h2>
+ <div class="g2"><div><label>المبلغ على كل شخص</label><input id="sa" type="number" value="${S.amount}"></div><div><label>تاريخ أول جمعة</label><input id="ss" type="date" value="${S.start}"></div></div>
+ <button class="btn" onclick="saveS()">حفظ التعديل</button></div>
+ <div class="card"><h2>ترتيب الأشخاص (رقم الدور)</h2>
+ ${S.names.map((n,i)=>`<div class="m row">${ED&&ED.k==="n"&&ED.i===i?`<input id="en" value="${esc(n)}"><button class="btn s" onclick="saveN(${i})">حفظ</button><button class="btn s g" onclick="ED=null;render()">إلغاء</button>`:`<b>${esc(n)} <button class="x" style="font-size:14px" onclick="ED={k:'n',i:${i}};render()">✏️</button></b>`}<select style="width:auto" onchange="mv(${i},+this.value-1)">${S.names.map((_,k)=>`<option value="${k+1}" ${k===i?"selected":""}>${k+1}</option>`).join("")}</select></div>`).join("")}</div>
+ ${S.names.length<10?`<div class="card"><h2>إضافة شخص جديد</h2>
+ <label>الاسم</label><input id="an" placeholder="الاسم">
+ <label>يبدأ يدفع من دور</label><select id="aj">${S.names.map((n,i)=>`<option value="${i}" ${i===R?"selected":""}>${ord[i]} — ${esc(n)}</option>`).join("")}</select>
+ <div class="mut">ترتيب استلامه بيبقى بعد آخر شخص.</div>
+ <button class="btn" onclick="addP()">➕ إضافة الشخص</button></div>`:""}
+ <div class="card"><h2>سجل الدفعات</h2>
+ ${all.length?all.map(x=>ED&&ED.k==="p"&&ED.id===x.id?`<div class="m"><label>الشخص</label><select id="ep">${S.names.map((n,i)=>`<option value="${i}" ${i===x.m?"selected":""}>${esc(n)}</option>`).join("")}</select><label>المبلغ</label><input id="ea" type="number" value="${x.a}"><label>اليوم والساعة</label><input id="et" type="datetime-local" value="${loc(x.t)}"><div class="g2"><button class="btn" onclick="saveP(${x.id})">حفظ</button><button class="btn g" onclick="ED=null;render()">إلغاء</button></div></div>`:`<div class="m row"><div><b>${esc(S.names[x.m])}</b> — ${x.a} جنيه<div class="mut">${fd(x.t)} • ${ft(x.t)}</div></div><span><button class="x" onclick="ED={k:'p',id:${x.id}};render()">✏️</button><button class="x" onclick="del(${x.id})">🗑</button></span></div>`).join(""):'<div class="mut">مفيش دفعات لسه</div>'}</div>`}
+function nowLocal(){const d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,16)}
+function pay(){
+ const m=+$("#pm").value,a=+$("#pa").value,t=new Date($("#pt").value).getTime();
+ if(!a||a<=0||isNaN(t))return msg("اكتب المبلغ والوقت");
+ S.pays.push({id:Date.now(),r:R,m,a,t});save();render()}
+function del(id){ask("d"+id,()=>{S.pays=S.pays.filter(x=>x.id!==id);save();render()})}
+let ED=null;
+function loc(t){const d=new Date(t);d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,16)}
+function saveN(i){const v=$("#en").value.trim();if(!v)return msg("اكتب الاسم");S.names[i]=v;ED=null;save();render();msg("تم التعديل")}
+function saveP(id){const p=S.pays.find(x=>x.id===id);const a=+$("#ea").value,t=new Date($("#et").value).getTime();if(!a||a<=0||isNaN(t))return msg("اكتب المبلغ والوقت");p.m=+$("#ep").value;p.a=a;p.t=t;ED=null;save();render();msg("تم التعديل")}
+function saveS(){const a=+$("#sa").value,s=$("#ss").value;if(!a||!s)return msg("اكمل البيانات");S.amount=a;S.start=s;save();render();msg("تم الحفظ")}
+function mv(i,j){if(i===j)return;const n=S.names.length,J=S.join||S.names.map(()=>0);const idx=[...Array(n).keys()];idx.splice(j,0,idx.splice(i,1)[0]);const map={};idx.forEach((o,nw)=>map[o]=nw);S.names=idx.map(o=>S.names[o]);S.join=idx.map((o,nw)=>Math.min(J[o],nw));S.pays.forEach(p=>p.m=map[p.m]);save();render();msg("تم تغيير الترتيب")}
+function addP(){const n=$("#an").value.trim();if(!n)return msg("اكتب الاسم");if(S.names.length>=10)return msg("الحد الأقصى ١٠ أشخاص");if(!S.join)S.join=S.names.map(()=>0);S.names.push(n);S.join.push(+$("#aj").value);save();render();msg("تمت الإضافة")}
+function resetAll(){ask("r",()=>{S=null;SN=5;SV=[];save();render()})}
+render();
+</script>
+</body>
+</html>
