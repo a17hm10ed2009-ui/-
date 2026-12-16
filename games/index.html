@@ -4844,7 +4844,7 @@ const ProfileStore=(function(){
 /* ================= play map ================= */
 (function mapUI(){
   const home=$('#screen-home'),mv=$('#mapView');
-  const REG=[{k:'comp',t:'ألعاب تنافسية',e:'🏆',c:'#fb923c'},{k:'party',t:'ألعاب الجماعة',e:'🎉',c:'#f472b6'},{k:'quick',t:'ألعاب سريعة',e:'⚡',c:'#22d3ee'},{k:'solo',t:'فردي وثنائي',e:'🎯',c:'#a3e635'}];
+  const REG=[{k:'comp',t:'ألعاب تنافسية',i:'trophy',c:'#fb923c'},{k:'party',t:'ألعاب الجماعة',i:'mask',c:'#f472b6'},{k:'quick',t:'ألعاب سريعة',i:'bolt',c:'#22d3ee'},{k:'solo',t:'فردي وثنائي',i:'target',c:'#a3e635'}];
   let view=G.store.get('games.view','grid'),flt={cat:'all',q:''};
   const items=G.homeUI.items;
   function stateOf(it){const P=G.profileData?G.profileData():null;if(!P)return 0;if(P.mastered&&P.mastered[it.key])return 2;if((P.plays&&P.plays[it.key])||(P.time&&P.time[it.key]>=20))return 1;return 0}
@@ -4853,7 +4853,7 @@ const ProfileStore=(function(){
     $$('#viewSeg button').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-v')===view)});
     if(view!=='map'){mv.innerHTML='';return}
     mv.innerHTML='';
-    const leg=h('div','mleg');[['st0','جديدة'],['st1','لعبتها'],['st2','متقنة ⭐']].forEach(function(l){const s=h('span','');s.appendChild(h('i','lg '+l[0]));s.appendChild(document.createTextNode(l[1]));leg.appendChild(s)});
+    const leg=h('div','mleg');[['st0','جديدة'],['st1','لعبتها'],['st2','متقنة']].forEach(function(l){const s=h('span','');s.appendChild(h('i','lg '+l[0]));s.appendChild(document.createTextNode(l[1]));leg.appendChild(s)});
     mv.appendChild(leg);
     REG.forEach(function(rg){
       const its=items.filter(function(i){return i.g===rg.k});
@@ -4861,7 +4861,7 @@ const ProfileStore=(function(){
       if(flt.cat!=='all'&&flt.cat!==rg.k)return;
       const played=its.filter(function(i){return stateOf(i)>0}).length;
       const reg=h('div','mreg');reg.style.setProperty('--rc',rg.c);
-      const hd=h('div','mrh');hd.appendChild(h('span','mre',rg.e));hd.appendChild(h('span','mrt',rg.t));hd.appendChild(h('span','mrp',ad(played)+' / '+ad(its.length)));
+      const hd=h('div','mrh');const mre=h('span','mre');mre.innerHTML=icoSvg(rg.i,18,rg.c);hd.appendChild(mre);hd.appendChild(h('span','mrt',rg.t));hd.appendChild(h('span','mrp',ad(played)+' / '+ad(its.length)));
       reg.appendChild(hd);
       const grid=h('div','mgrid');const nodes=[];
       its.forEach(function(it,k){
