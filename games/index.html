@@ -455,7 +455,7 @@ body.bright .obcard{background:#fff;border-color:#bae6fd}
   </div>
   <div class="pwbar" id="pwbar" hidden></div>
   <div class="pfcard" id="pfcard"></div>
-  <div class="srch"><span class="si">🔍</span><input id="hsearch" type="search" placeholder="دوّر على لعبة…" autocomplete="off" enterkeyhint="search"><button class="sx" id="hclear" aria-label="مسح" hidden>✕</button></div>
+  <div class="srch"><span class="si"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#8fa3b8" stroke-width="2" stroke-linecap="round"><circle cx="10.6" cy="10.6" r="6.4"/><path d="M15.4 15.4 21 21"/></svg></span><input id="hsearch" type="search" placeholder="دوّر على لعبة…" autocomplete="off" enterkeyhint="search"><button class="sx" id="hclear" aria-label="مسح" hidden>✕</button></div>
   <div class="rec" id="recent" hidden><div class="rt">⏱ آخر ما لعبت</div><div class="rrow" id="recentRow"></div></div>
   <div class="cat" id="cats"></div>
   <div class="seg" id="viewSeg"><button data-v="grid" class="on">الشبكة</button><button data-v="map">الخريطة</button></div>
@@ -1544,23 +1544,23 @@ const GameModes={
   }
 };
 function modePicker(def,modes){
-  S.def=def;S.phase='setup';theme(def);ttl.textContent=def.em+' '+def.title;
+  S.def=def;S.phase='setup';theme(def);ttl.textContent=def.title;
   const wrap=h('div','stack');
-  wrap.appendChild(stage('',[h('div','em',def.em),h('div','who','اختار طريقة اللعب'),h('div','hint',def.desc)]));
+  wrap.appendChild(stage('',[gameIconBox(def),h('div','who','اختار طريقة اللعب'),h('div','hint',def.desc)]));
   (modes.indexOf('online')>-1?modes:modes.concat(['online'])).forEach(function(m){
     const inf=GameModes.info[m];const dis=m==='online'&&(!def.online||!GameModes.online.enabled);
     const b=h('button','modec'+(dis?' off':''));b.disabled=dis;
-    const ic=h('span','mi2',inf.e);const tx=h('span','mt');tx.appendChild(h('b',null,inf.t));tx.appendChild(h('small',null,dis?(m==='online'&&!def.online?'اللعبة دي لسه مش متاحة أونلاين.':GameModes.online.note):inf.d));
+    const ic=h('span','mi2');ic.innerHTML=icoSvg(m==='solo'?'person':m==='local'?'group':m==='bot'?'robot':'globe',26,'#fff');const tx=h('span','mt');tx.appendChild(h('b',null,inf.t));tx.appendChild(h('small',null,dis?(m==='online'&&!def.online?'اللعبة دي لسه مش متاحة أونلاين.':GameModes.online.note):inf.d));
     b.appendChild(ic);b.appendChild(tx);if(dis)b.appendChild(h('span','soon','قريبًا'));
     if(!dis)b.onclick=function(){G.sfx.tap();GameModes.start(def,m)};
     wrap.appendChild(b);
   });
   show(wrap);
 }
-function launch(def){try{if(G.sessionStart)G.sessionStart('p:'+def.id)}catch(e){}if(G.playWith==='online'&&def.online)return GameModes.online.open(def);if(def.direct&&!def.online){S.def=def;S.phase='game';theme(def);ttl.textContent=def.em+' '+def.title;S.scores=[];def.run([],{})}else{const m=GameModes.available(def);if(m.length>=2)modePicker(def,m);else openSetup(def)}}
+function launch(def){try{if(G.sessionStart)G.sessionStart('p:'+def.id)}catch(e){}if(G.playWith==='online'&&def.online)return GameModes.online.open(def);if(def.direct&&!def.online){S.def=def;S.phase='game';theme(def);ttl.textContent=def.title;S.scores=[];def.run([],{})}else{const m=GameModes.available(def);if(m.length>=2)modePicker(def,m);else openSetup(def)}}
 function openSetup(def,pre){
   if(pre){def=Object.assign({},def,{min:pre.min,max:pre.max,opts:(def.opts||[]).filter(function(o){return !(pre.cfg&&(o.k in pre.cfg))})})}
-  S.def=def;S.phase='setup';theme(def);ttl.textContent=def.em+' '+def.title;
+  S.def=def;S.phase='setup';theme(def);ttl.textContent=def.title;
   const saved=G.store.get(NK,[]).length?G.store.get(NK,[]):[(G.profile&&G.profile.name())||''];
   const vals=[];
   const n0=Math.max(def.min,Math.min(def.max,saved.length||def.min));
@@ -4498,6 +4498,69 @@ GAMES.push(
 {id:'fish',em:'🎣',title:'صيد السمك',desc:'كل واحد حوضه، اصطاد أكتر في الوقت',min:2,max:4,run:fishRun,sect:'comp',comp:1,badge:'٢-٤ في نفس الوقت',rules:'كل لاعب ليه حوض. السمك بيعدي والاصطياد بالدوس. الصغير +١، الدهبي +٣، والكورة الحمرا الشوكية −٢. أكتر نقط في الوقت يكسب.',opts:[{k:'sec',label:'الوقت',def:45,ch:[[30,'٣٠ ث'],[45,'٤٥ ث'],[60,'٦٠ ث']]}]}
 );
 
+/* ================= inline SVG icon set (no emoji, no fonts) ================= */
+var ICO={
+  person:'<circle cx="12" cy="7.6" r="3.6"/><path d="M4.6 20c0-4.3 3.4-6.5 7.4-6.5s7.4 2.2 7.4 6.5"/>',
+  group:'<circle cx="8.2" cy="8.4" r="2.8"/><circle cx="15.8" cy="8.4" r="2.8"/><path d="M2.6 19.4c0-3.1 2.3-4.8 5.6-4.8s5.6 1.7 5.6 4.8"/><path d="M12.8 19.4c0-3.1 2.3-4.8 5.6-4.8s3 .5 3 4.8"/>',
+  globe:'<circle cx="12" cy="12" r="8.4"/><path d="M3.6 12h16.8M12 3.6c2.4 2.3 3.6 5.2 3.6 8.4s-1.2 6.1-3.6 8.4c-2.4-2.3-3.6-5.2-3.6-8.4S9.6 5.9 12 3.6z"/>',
+  robot:'<rect x="4.2" y="7.6" width="15.6" height="11.2" rx="3"/><circle cx="9" cy="12.6" r="1.5"/><circle cx="15" cy="12.6" r="1.5"/><path d="M12 4v3.6M9.6 16.4h4.8"/>',
+  phone:'<rect x="6.6" y="2.6" width="10.8" height="18.8" rx="2.6"/><path d="M10.4 5.6h3.2"/>',
+  grid9:'<path d="M9 3.6v16.8M15 3.6v16.8M3.6 9h16.8M3.6 15h16.8"/>',
+  disc4:'<circle cx="8" cy="8" r="3"/><circle cx="16" cy="8" r="3"/><circle cx="8" cy="16" r="3"/><circle cx="16" cy="16" r="3"/>',
+  gallows:'<path d="M5 21h8M7.5 21V4h8v3"/><circle cx="15.5" cy="10" r="2.6"/><path d="M15.5 12.6v4"/>',
+  spy:'<path d="M3.6 13.4h16.8"/><path d="M6.6 13.4c0-3.4 2.4-5.6 5.4-5.6s5.4 2.2 5.4 5.6"/><path d="M8 17.4h8"/><circle cx="9.6" cy="10.6" r="1.2"/><circle cx="14.4" cy="10.6" r="1.2"/>',
+  quiz:'<circle cx="12" cy="12" r="8.4"/><path d="M9.4 9.4c0-1.6 1.2-2.6 2.7-2.6s2.6 1 2.6 2.4c0 1.6-1.6 1.9-2.4 2.8"/><circle cx="12.2" cy="16.6" r="1"/>',
+  flag:'<path d="M6 21V3.6M6 4.4h11l-2 4 2 4H6"/>',
+  brain:'<path d="M9.6 4.4a3 3 0 0 0-3 3 3 3 0 0 0-1.4 5.4 3 3 0 0 0 2 5.2 3 3 0 0 0 4.4 1.6V4.4a3 3 0 0 0-2 0z"/><path d="M14.4 4.4a3 3 0 0 1 3 3 3 3 0 0 1 1.4 5.4 3 3 0 0 1-2 5.2 3 3 0 0 1-4.4 1.6"/>',
+  dice:'<rect x="4" y="4" width="16" height="16" rx="3.4"/><circle cx="8.6" cy="8.6" r="1.3"/><circle cx="15.4" cy="8.6" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="8.6" cy="15.4" r="1.3"/><circle cx="15.4" cy="15.4" r="1.3"/>',
+  cards:'<rect x="3.4" y="6" width="10" height="14" rx="2"/><path d="M8 3.4h8.6a2 2 0 0 1 2 2V17"/>',
+  domino:'<rect x="4" y="2.6" width="16" height="18.8" rx="2.6"/><path d="M4 12h16"/><circle cx="9" cy="7.4" r="1.2"/><circle cx="15" cy="16.6" r="1.2"/>',
+  puzzle:'<path d="M9.4 4.6a2.2 2.2 0 0 1 4.4 0c0 .8.6 1.2 1.4 1.2h1.6a1.6 1.6 0 0 1 1.6 1.6v2c0 .8.4 1.4 1.2 1.4a2.2 2.2 0 0 1 0 4.4c-.8 0-1.2.6-1.2 1.4v2a1.6 1.6 0 0 1-1.6 1.6h-2c-.8 0-1.4.4-1.4 1.2"/>',
+  word:'<path d="M3.6 18.4 7.8 6l4.2 12.4M5.2 14.4h5.2M15 10.6c1.4-.8 4.4-.8 4.4 2.2v5.6M19.4 13.6c-3.2 0-4.6.9-4.6 2.6 0 1.4 1.2 2.2 2.6 2.2 1.4 0 2-.8 2-2"/>',
+  numbers:'<path d="M7 4.4 9 19.6M15 4.4l2 15.2M3.8 9.6h16.4M4.6 14.4h16.4"/>',
+  timer:'<circle cx="12" cy="13" r="7.4"/><path d="M12 9.4V13l2.6 1.8M9.6 3.4h4.8"/>',
+  target:'<circle cx="12" cy="12" r="8.4"/><circle cx="12" cy="12" r="4.4"/><circle cx="12" cy="12" r="1.2"/>',
+  ball:'<circle cx="12" cy="12" r="8.4"/><path d="M12 3.6v4.2M6.4 7.4l3 3M17.6 7.4l-3 3M8.4 20l1.6-4.4h4l1.6 4.4"/>',
+  car:'<path d="M4 15.4h16M5.4 15.4V11l2.2-3.6h8.8L18.6 11v4.4"/><circle cx="8" cy="17.6" r="1.6"/><circle cx="16" cy="17.6" r="1.6"/>',
+  fish:'<path d="M20 12c-2.6 3.4-5.6 5-9 5-3.6 0-6.4-2.2-6.4-5S7.4 7 11 7c3.4 0 6.4 1.6 9 5z"/><path d="M20 12l2.4-3.4v6.8L20 12z"/><circle cx="8.6" cy="10.8" r="1"/>',
+  snake:'<path d="M4 17.6c3.6 0 3.6-4.4 0-4.4h6.4c3.6 0 3.6-4.4 0-4.4H6.6"/><circle cx="18.4" cy="17.6" r="2.2"/>',
+  tank:'<rect x="3.4" y="12" width="12" height="6" rx="2"/><path d="M6 12V9.4h6.4V12M12.4 10.6h5.4"/><circle cx="6.4" cy="18.4" r="1.4"/><circle cx="12.4" cy="18.4" r="1.4"/>',
+  sumo:'<circle cx="8.4" cy="12" r="4.4"/><circle cx="15.6" cy="12" r="4.4"/>',
+  hammer:'<path d="M13.6 4.4l6 6-2.4 2.4-6-6z"/><path d="M11.6 10.4 4.4 17.6a2 2 0 0 0 2.8 2.8l7.2-7.2"/>',
+  trophy:'<path d="M8 4.4h8v4.4a4 4 0 0 1-8 0z"/><path d="M8 5.6H5.4a3 3 0 0 0 3 3.4M16 5.6h2.6a3 3 0 0 1-3 3.4M12 12.8v3.4M8.4 19.6h7.2"/>',
+  music:'<circle cx="7.4" cy="17" r="2.6"/><circle cx="17" cy="14.6" r="2.6"/><path d="M10 17V6.6l9.6-2v10"/>',
+  bomb:'<circle cx="11" cy="14" r="6.4"/><path d="M15.6 9.4l2-2M17.6 7.4l1.4-3M19 4.4l2 1"/>',
+  rocket:'<path d="M12 3.6c3.4 2 5 5.2 5 8.8l-2.6 3.2h-4.8L7 12.4c0-3.6 1.6-6.8 5-8.8z"/><circle cx="12" cy="9.6" r="1.8"/><path d="M9.6 15.6 8 21l4-2 4 2-1.6-5.4"/>',
+  bulb:'<path d="M9 16.4a6 6 0 1 1 6 0v2.2H9z"/><path d="M9.6 20.6h4.8"/>',
+  bolt:'<path d="M13.4 2.6 5.6 13.6h5l-1.4 7.8 8-11.2h-5z"/>',
+  brick:'<rect x="3.4" y="4.4" width="17.2" height="15.2" rx="2"/><path d="M3.4 9.6h17.2M3.4 14.6h17.2M9.6 4.4v5.2M15 9.6v5M9.6 14.6v5"/>',
+  mirror:'<circle cx="12" cy="12" r="8.4"/><path d="M12 7.6v8.8M9 10.4h6"/>',
+  mask:'<path d="M4 7.6c2.6-1.2 5.2-1.8 8-1.8s5.4.6 8 1.8c0 6.4-3.4 10.6-8 10.6S4 14 4 7.6z"/><circle cx="9.4" cy="10.6" r="1.3"/><circle cx="14.6" cy="10.6" r="1.3"/>',
+  arrows:'<path d="M4 8.4h13l-3-3M20 15.6H7l3 3"/>',
+  star:'<path d="M12 3.6l2.6 5.4 5.8.8-4.2 4.1 1 5.9-5.2-2.8-5.2 2.8 1-5.9L3.6 9.8l5.8-.8z"/>',
+  map:'<path d="M3.6 6.4 9 4.4l6 2 5.4-2v13.2l-5.4 2-6-2-5.4 2z"/><path d="M9 4.4v13.2M15 6.4v13.2"/>',
+  clock:'<circle cx="12" cy="12" r="8.4"/><path d="M12 7.4V12l3.4 2"/>'
+};
+var GICON={xo:'grid9',c4:'disc4',hang:'gallows',hang2:'gallows',bigxo:'grid9',
+  spy:'spy',who:'mask',taboo:'mask',wyr:'mask',mafia:'mask',det:'mask',lie:'mask',code:'mask',char:'mask',story:'bulb',prv:'mask',
+  capital:'globe',flag:'flag',riddle:'brain',timeline:'clock',three:'numbers',tf:'quiz',td:'quiz',num:'numbers',math:'numbers',
+  wordle:'word',unsc:'word',word:'word',memory:'puzzle',simon:'puzzle',nummem:'numbers',odd:'puzzle',typeen:'word',type:'word',mines:'bomb',tetris:'puzzle',g2048:'numbers',
+  domino:'domino',snl:'snake',sdk:'cards',bomb:'bomb',
+  sumo:'sumo',tank:'tank',curve:'snake',fish:'fish',
+  hockey:'ball',duel:'arrows',rps:'target',tug:'hammer',pong:'ball',breakout:'brick',flappy:'rocket',catch:'target',
+  mole:'hammer',reaction:'bolt',snake:'snake',fast:'bolt',lett:'word',g20:'numbers',twist:'bulb',mf:'mask',
+  capital2:'globe',rps2:'target',num2:'numbers',nump:'numbers'};
+function icoName(id){return GICON[id]||'star'}
+function icoSvg(name,size,color){
+  const p=ICO[name]||ICO.star;
+  return '<svg viewBox="0 0 24 24" width="'+size+'" height="'+size+'" fill="none" stroke="'+(color||'currentColor')+'" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+p+'</svg>';
+}
+function gameIcon(def,size,color){return icoSvg(icoName(def&&def.id),size||26,color||'#fff')}
+function gameIconBox(def,cls){
+  const d=document.createElement('div');d.className=cls||'em';d.style.cssText='display:grid;place-items:center';
+  d.innerHTML=gameIcon(def,34,'#fff');return d;
+}
+
 /* ---------- wire up ---------- */
 const COLORS={det:['#818cf8','#3730a3','#fff'],rps:['#f59e0b','#b45309','#1a1204'],duel:['#f43f5e','#9f1239','#fff'],snl:['#4ade80','#15803d','#052e16'],sdk:['#38bdf8','#1d4ed8','#fff'],type:['#e879f9','#a21caf','#fff'],spy:['#fb7185','#be123c','#fff'],who:['#fbbf24','#d97706','#1a1204'],taboo:['#f87171','#b91c1c','#fff'],wyr:['#a78bfa','#6d28d9','#fff'],char:['#f472b6','#be185d','#fff'],tf:['#38bdf8','#0369a1','#fff'],three:['#a3e635','#4d7c0f','#102004'],td:['#fb923c','#c2410c','#fff'],bomb:['#f97316','#991b1b','#fff'],mf:['#2dd4bf','#0f766e','#fff'],code:['#818cf8','#4338ca','#fff'],mafia:['#c084fc','#7e22ce','#fff'],lett:['#34d399','#047857','#fff'],prv:['#fcd34d','#b45309','#1a1204'],g2048:['#fbbf24','#ea580c','#1a1204'],hang:['#fb7185','#9f1239','#fff'],xo:['#60a5fa','#1d4ed8','#fff'],c4:['#f87171','#d97706','#fff'],hockey:['#22d3ee','#0e7490','#04222b']};
 const CONT={party:$('#partyCards'),quick:$('#quickCards'),comp:$('#compCards')};
@@ -4505,7 +4568,7 @@ GAMES.forEach(function(def){
   def.c=COLORS[def.id]||COLORS_EXTRA[def.id];
   const c=h('button','card');c.setAttribute('data-gid',def.id);
   c.style.setProperty('--c',def.c[0]);c.style.setProperty('--c2',def.c[1]);
-  const ico=h('div','ico');ico.appendChild(h('span','em',def.em));
+  const ico=h('div','ico');ico.innerHTML=gameIcon(def,28,'#fff');
   const t=h('div','txt');
   kids(t,[h('div','t',def.title),h('div','d',def.desc),h('span','minp',def.badge||(def.min+'+ لاعبين'))]);
   kids(c,[ico,t,h('div','arrow','‹')]);
@@ -4807,9 +4870,9 @@ const ProfileStore=(function(){
         const n=h('button','mnode st'+st+(it.el.classList.contains('hide')?' dim':''));
         n.style.gridRow=String(row+1);n.style.gridColumn=String(col+1);
         n.style.setProperty('--c',it.el.style.getPropertyValue('--c')||rg.c);n.style.setProperty('--c2',it.el.style.getPropertyValue('--c2')||rg.c);
-        const mi=h('span','mi');const ic=$('.ico',it.el);mi.innerHTML=ic?ic.innerHTML:'🎮';
+        const mi=h('span','mi');const ic=$('.ico',it.el);mi.innerHTML=ic?ic.innerHTML:icoSvg('star',26,'#fff');
         n.appendChild(mi);
-        if(st)n.appendChild(h('span','mb',st===2?'⭐':'✓'));
+        if(st){const mb=h('span','mb');mb.innerHTML=st===2?icoSvg('star',13,'#fff'):'<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12.5 9.5 17.5 19.5 7"/></svg>';n.appendChild(mb)}
         n.appendChild(h('span','ml',it.title));
         n.setAttribute('aria-label',it.title);
         n.onclick=function(){it.el.click()};
@@ -5081,7 +5144,7 @@ function onCleanup(){
   On.code=null;
 }
 function onlineScreen(def){
-  S.def=def;S.phase='setup';theme(def);ttl.textContent=def.em+' '+def.title;
+  S.def=def;S.phase='setup';theme(def);ttl.textContent=def.title;
   onCleanup();
   const box=h('div','stack');
   box.appendChild(stage('',[h('div','em','🌐'),h('div','who','اللعب على الشبكة'),h('div','hint','انت وخصمك على موبايلين. واحد يعمل غرفة ويبعت الكود للتاني.')]));
@@ -5298,7 +5361,7 @@ GameModes.online.open=function(def){
       const inf=PW[k];
       const b=h('button','pwcard'+(G.playWith===k?' on':''));
       b.style.setProperty('--c',inf.c);
-      b.appendChild(h('span','pwi',inf.e));
+      const pi=h('span','pwi');pi.innerHTML=icoSvg(k==='solo'?'person':k==='local'?'group':'globe',28,'#fff');b.appendChild(pi);
       const tx=h('span','pwt');
       tx.appendChild(h('b',null,inf.t));tx.appendChild(h('small',null,inf.d));
       b.appendChild(tx);
@@ -5333,7 +5396,7 @@ GameModes.online.open=function(def){
     bar.hidden=false;
     const b=h('button','pwpill');
     b.style.setProperty('--c',inf.c);
-    b.appendChild(h('span','pwe',inf.e));
+    const pe=h('span','pwe');pe.innerHTML=icoSvg(G.playWith==='solo'?'person':G.playWith==='local'?'group':'globe',16,'currentColor');b.appendChild(pe);
     b.appendChild(h('span','pwtxt','بتلعب: '+inf.t));
     b.appendChild(h('span','pwchg','تغيير'));
     b.onclick=function(){G.sfx.tap();G.go('start');renderStart()};
