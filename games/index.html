@@ -5340,6 +5340,7 @@ GameModes.online.open=function(def){
     bar.appendChild(b);
   }
   G.goSignin=function(){G.go('signin');renderSignin()};
+  G.startScreen=function(){G.go('start');renderStart()};
   G.enterApp=enter;
   netOnUser(function(u){
     if(u&&signin.classList.contains('active'))enter();
@@ -5412,7 +5413,7 @@ function renderOnboard(){
     try{G.reRenderProfile&&G.reRenderProfile()}catch(e){}
     G.sfx.good();vib(20);
     try{sessionStorage.setItem('games.started','1')}catch(e){}
-    G.go('home');try{G.refilter&&G.refilter()}catch(e){}
+    try{G.startScreen?G.startScreen():G.go('home')}catch(e){}
   };
   card.appendChild(go);
   paintBtn();paintPrev();
