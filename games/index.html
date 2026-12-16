@@ -3178,6 +3178,251 @@ GAMES.push(
  rules:'واحد فوق وواحد تحت. بعد العد التنازلي دوس على زرارك بأسرع ما تقدر. اللي يسحب العلامة لآخر ناحيته يكسب.',opts:[{k:'rounds',label:'عدد الجولات',def:3,ch:[[3,'٣'],[5,'٥']]}]}
 );
 
+/* ================= BATCH 5 ================= */
+const CT=[['EG','مصر','القاهرة'],['SA','السعودية','الرياض'],['AE','الإمارات','أبو ظبي'],['QA','قطر','الدوحة'],['KW','الكويت','مدينة الكويت'],['BH','البحرين','المنامة'],['OM','عُمان','مسقط'],['JO','الأردن','عمّان'],['LB','لبنان','بيروت'],['SY','سوريا','دمشق'],['IQ','العراق','بغداد'],['LY','ليبيا','طرابلس'],['TN','تونس','تونس'],['DZ','الجزائر','الجزائر'],['MA','المغرب','الرباط'],['SD','السودان','الخرطوم'],['YE','اليمن','صنعاء'],['MR','موريتانيا','نواكشوط'],['SO','الصومال','مقديشو'],['FR','فرنسا','باريس'],['DE','ألمانيا','برلين'],['IT','إيطاليا','روما'],['ES','إسبانيا','مدريد'],['GB','بريطانيا','لندن'],['TR','تركيا','أنقرة'],['RU','روسيا','موسكو'],['CN','الصين','بكين'],['JP','اليابان','طوكيو'],['IN','الهند','نيودلهي'],['BR','البرازيل','برازيليا'],['AR','الأرجنتين','بوينس آيرس'],['CA','كندا','أوتاوا'],['US','أمريكا','واشنطن'],['AU','أستراليا','كانبيرا'],['ZA','جنوب أفريقيا','بريتوريا'],['NG','نيجيريا','أبوجا'],['KE','كينيا','نيروبي'],['ET','إثيوبيا','أديس أبابا'],['KR','كوريا الجنوبية','سول'],['ID','إندونيسيا','جاكرتا'],['PK','باكستان','إسلام آباد'],['SE','السويد','ستوكهولم'],['NO','النرويج','أوسلو'],['GR','اليونان','أثينا'],['PT','البرتغال','لشبونة'],['NL','هولندا','أمستردام'],['CH','سويسرا','برن'],['MX','المكسيك','مكسيكو سيتي']];
+function flag(c){return String.fromCodePoint(0x1F1E6+c.charCodeAt(0)-65,0x1F1E6+c.charCodeAt(1)-65)}
+D.riddles=[
+['شيء كل ما أخدت منه كبر؟',['الحفرة','الشمعة','الجبل','الماء'],0],['له أسنان ومبيعضّش؟',['المشط','الكلب','الفيل','القرش'],0],
+['بيمشي من غير رجلين وبيبكي من غير عينين؟',['السحاب','النهر','الريح','الظل'],0],['بيكتب ومبيقراش؟',['القلم','الكتاب','الدفتر','الورقة'],0],
+['بيسمع من غير ودن وبيتكلم من غير لسان؟',['الصدى','التليفون','الراديو','الببغاء'],0],['أخت خالك وليست خالتك؟',['أمك','جدتك','عمتك','بنت خالك'],0],
+['له رقبة ومالوش راس؟',['الزجاجة','الزرافة','الكرسي','الشجرة'],0],['بيجري ومبيمشيش؟',['الماء','الحصان','الريح','الوقت'],0],
+['لو نطقت اسمه اتكسر؟',['الصمت','الزجاج','الباب','القلب'],0],['كل ما نشّفت بيه اتبلّ؟',['المنشفة','الشمس','النار','المروحة'],0],
+['له عين ومبيشوفش؟',['الإبرة','التمساح','الكاميرا','العصفور'],0],['فيه مدن من غير بيوت وأنهار من غير ميه؟',['الخريطة','الحلم','الفيلم','الصورة'],0],
+['كل ما زاد نقص؟',['العمر','الماء','الأكل','المال'],0],['كام شهر في السنة فيهم ٢٨ يوم؟',['١','٦','١٢','٢'],2],
+['إيه الناتج: ٢ + ٢ × ٢؟',['٦','٨','٤','١٠'],0],['لو في ٣ تفاحات وأخدت منهم ٢، كام تفاحة معاك؟',['١','٢','٣','٥'],1],
+['إيه اللي بيطلع لفوق وبينزل لتحت من غير ما يتحرك؟',['السلم','الدرج','الدرجة','الحرارة'],3],['شيء بتملكه بس الناس بتستخدمه أكتر منك؟',['اسمك','موبايلك','كتابك','بيتك'],0]
+];
+D.guess20={'حيوان':['أسد','فيل','جمل','دولفين','بطريق','قطة','نسر','تمساح','حصان','زرافة','قرد','ببغاء'],'شيء':['مفتاح','موبايل','كرسي','ساعة','مظلة','نضارة','شاحن','تلاجة','فرشة أسنان','كتاب','كورة','لابتوب'],'أكلة':['كشري','بيتزا','فول','شاورما','آيس كريم','طعمية','مكرونة','برجر','كنافة','عيش','بطيخ','شوكولاتة'],'مكان':['مطار','مدرسة','الهرم','المول','مستشفى','ملعب كورة','السينما','البحر','المطبعة','محطة مترو','حديقة','مطعم'],'شخصية':['محمد صلاح','عادل إمام','ميسي','سبونج بوب','سبايدر مان','إيلون ماسك','أم كلثوم','نيمار','ميكي ماوس','هاري بوتر','عمرو دياب','أحمد حلمي']};
+
+/* ---- shared quiz ---- */
+function makeQuiz(opt){
+  return function(names,cfg){
+    S.scores=names.map(function(){return 0});
+    ttl.textContent=opt.em+' '+opt.title;
+    const turns=[];for(let r=0;r<cfg.rounds;r++)names.forEach(function(n,i){turns.push(i)});
+    const nextQ=opt.make();const BK='games.best.'+opt.id;
+    turn(0);
+    function turn(k){
+      if(k>=turns.length)return finish(names,S.scores,{unit:' صح',again:function(){opt.run(names,cfg)},sub:'رقمك القياسي في الدور الواحد: '+ad(G.store.get(BK,0))});
+      const p=turns[k];
+      show(passStage(names[p],cfg.q+' أسئلة. جاوب بسرعة وبتركيز.',opt.em),board(names,S.scores,{unit:' صح'}),btn('ابدأ','primary wide big',function(){q(k,p,0,0)}));
+    }
+    function q(k,p,i,got){
+      if(i>=cfg.q){S.scores[p]+=got;if(got>G.store.get(BK,0))G.store.set(BK,got);
+        show(stage(got>=cfg.q/2?'ok':'bad',[h('div','em',got>=cfg.q/2?'👏':'💪'),h('div','who',names[p]+': '+ad(got)+' من '+ad(cfg.q))]),board(names,S.scores,{unit:' صح'}),
+          btn(k+1<turns.length?'الدور اللي بعده':'النتيجة النهائية','primary wide big',function(){turn(k+1)}));return}
+      const it=nextQ();
+      const st=stage('',[h('div','tag','سؤال '+ad(i+1)+' من '+ad(cfg.q)),h('div','word',it.q),it.sub?h('div','hint',it.sub):null]);
+      const ol=h('div');ol.style.cssText='display:grid;grid-template-columns:1fr 1fr;gap:10px';
+      const bs=[];
+      it.o.forEach(function(o,j){const b=btn(o,'big',function(){
+        bs.forEach(function(x,y){x.disabled=true;if(y===it.a)x.classList.add('good')});
+        const ok=j===it.a;if(ok){got++;G.sfx.good()}else{b.classList.add('dang');G.sfx.bad()}
+        tOut=setTimeout(function(){q(k,p,i+1,got)},ok?600:1100);
+      });b.style.minHeight='64px';b.style.fontSize='17px';bs.push(b);ol.appendChild(b)});
+      show(st,ol);
+      if(it.big)body.querySelector('.word').style.fontSize=it.big;
+    }
+  };
+}
+function capMake(){
+  const bg=bag(CT);
+  return function(){
+    const c=bg();const others=G.shuffle(CT.filter(function(x){return x[0]!==c[0]})).slice(0,3);
+    const opts=G.shuffle([c].concat(others));
+    return {q:'عاصمة '+c[1]+'؟',o:opts.map(function(x){return x[2]}),a:opts.indexOf(c),big:'30px'};
+  };
+}
+function flagMake(){
+  const bg=bag(CT);
+  return function(){
+    const c=bg();const others=G.shuffle(CT.filter(function(x){return x[0]!==c[0]})).slice(0,3);
+    const opts=G.shuffle([c].concat(others));
+    return {q:flag(c[0]),sub:'دي علم أنهي دولة؟',o:opts.map(function(x){return x[1]}),a:opts.indexOf(c),big:'86px'};
+  };
+}
+function riddleMake(){
+  const bg=bag(D.riddles);
+  return function(){
+    const r=bg();const idx=G.shuffle(r[1].map(function(x,i){return i}));
+    return {q:r[0],o:idx.map(function(i){return r[1][i]}),a:idx.indexOf(r[2]),big:'26px'};
+  };
+}
+const capRun=makeQuiz({id:'capital',em:'🏛️',title:'اعرف العاصمة',make:capMake,run:function(n,c){capRun(n,c)}});
+const flagRun=makeQuiz({id:'flag',em:'🚩',title:'خمّن العلم',make:flagMake,run:function(n,c){flagRun(n,c)}});
+const ridRun=makeQuiz({id:'riddle',em:'🧠',title:'ألغاز الذكاء',make:riddleMake,run:function(n,c){ridRun(n,c)}});
+
+/* ---- ٢٠ سؤال ---- */
+const g20Bags={};
+function g20Run(names,cfg){
+  S.scores=names.map(function(){return 0});
+  ttl.textContent='❓ ٢٠ سؤال';
+  const turns=[];for(let r=0;r<cfg.rounds;r++)names.forEach(function(n,i){turns.push(i)});
+  const cats=Object.keys(D.guess20);
+  turn(0);
+  function turn(k){
+    if(k>=turns.length)return finish(names,S.scores,{again:function(){g20Run(names,cfg)},sub:'الجماعة بتكسب بالتخمين، والمفكّر بيكسب لو صمد ٢٠ سؤال'});
+    const p=turns[k];
+    show(passStage(names[p],'هتفكر في حاجة سرية والباقي يسألوك أسئلة إجابتها نعم أو لا. اتأكد إن محدش شايف.','❓'),board(names,S.scores),btn('أنا '+names[p]+' — اكشف الحاجة','primary wide big',function(){
+      const cat=cfg.cat==='مختلط'?cats[randIdx(cats.length)]:cfg.cat;g20Bags[cat]=g20Bags[cat]||bag(D.guess20[cat]);const it=g20Bags[cat]();
+      show(stage('ok',[h('div','hint','فكّر في:'),h('div','word',it),h('div','tag','الفئة: '+cat),h('div','hint','الباقي يسألوك. إجابتك: نعم / لا / ممكن.')]),btn('تمام، ابدأ الأسئلة','primary wide big',function(){play(k,p,it,0)}));
+    }));
+  }
+  function play(k,p,it,qn){
+    const st=stage('',[h('div','hint','الأسئلة اللي اتسألت'),h('div','who',ad(qn)+' / ٢٠'),h('div','hint','المفكّر: '+names[p])]);
+    const row=h('div','stack');
+    row.appendChild(btn('➕ سؤال جديد اتسأل','primary wide big',function(){if(qn+1>20)return;play(k,p,it,qn+1)}));
+    row.appendChild(btn('🎯 حد خمّنها!','good wide big',function(){whoGuessed(k,p,it,qn)}));
+    row.appendChild(btn('عدّى ٢٠ سؤال — المفكّر كسب','warn wide',function(){end(k,p,it,-1)}));
+    show(st,row);
+    if(qn>=20){body.querySelector('.who').textContent='خلصت الـ٢٠ سؤال!'}
+  }
+  function whoGuessed(k,p,it,qn){
+    const list=h('div','plist');
+    names.forEach(function(n,i){if(i!==p)list.appendChild(btn(n,'big',function(){end(k,p,it,i)}))});
+    list.appendChild(btn('رجوع','ghost wide',function(){play(k,p,it,qn)}));
+    show(stage('',[h('div','em','🎯'),h('div','who','مين خمّنها صح؟')]),list);
+  }
+  function end(k,p,it,g){
+    if(g>=0)S.scores[g]++;else S.scores[p]+=2;
+    show(stage(g>=0?'ok':'bad',[h('div','em',g>=0?'🎉':'🤫'),h('div','who',g>=0?names[g]+' خمّنها!':names[p]+' صمد!'),h('div','hint','الحاجة كانت:'),h('div','word',it)]),board(names,S.scores),
+      btn(k+1<turns.length?'الدور اللي بعده':'النتيجة النهائية','primary wide big',function(){turn(k+1)}));
+    if(g>=0)G.sfx.win();
+  }
+}
+
+/* ---- تحدي الذاكرة بالأرقام ---- */
+function numMemRun(){
+  ttl.textContent='🧮 ذاكرة الأرقام';
+  const BK='games.best.nummem';let best=G.store.get(BK,0);
+  function level(n){
+    let s='';for(let i=0;i<n;i++)s+=(i===0?1+randIdx(9):randIdx(10));
+    const st=stage('',[h('div','tag','المستوى '+ad(n)),h('div','word',ad(s)),h('div','hint','احفظ الرقم…')]);
+    body.innerHTML='';
+    show(st);const w=st.querySelector('.word');w.style.cssText='font-size:'+(n>9?'30px':'44px')+';letter-spacing:6px;direction:ltr';
+    const tb=timerBox(1);tb.node.style.display='none';
+    tOut=setTimeout(function(){w.textContent='؟';ask(n,s)},900+n*450);
+  }
+  function ask(n,s){
+    let v='';const disp=h('div','word','');disp.style.cssText='font-size:38px;letter-spacing:6px;direction:ltr;min-height:56px';
+    const pad=h('div');pad.style.cssText='display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px;direction:ltr';
+    function upd(){disp.textContent=ad(v)||'…'}
+    [1,2,3,4,5,6,7,8,9,'⌫',0,'✓'].forEach(function(k){
+      const b=btn(typeof k==='number'?ad(k):k,k==='✓'?'good':(k==='⌫'?'warn':''),function(){
+        if(k==='⌫'){v=v.slice(0,-1);upd()}
+        else if(k==='✓'){check()}
+        else if(v.length<n){v+=k;upd()}
+      });b.style.minHeight='58px';b.style.fontSize='22px';b.style.padding='0';pad.appendChild(b);
+    });
+    function check(){
+      if(v===s){G.sfx.good();vib(30);level(n+1)}
+      else{G.sfx.bad();vib([200,80,200]);const sc=n-1;if(sc>best){best=sc;G.store.set(BK,best)}
+        show(stage('bad',[h('div','em','🧠'),h('div','who','وصلت لمستوى '+ad(n)),h('div','hint','الرقم كان:'),h('div','word',ad(s)),h('div','hint','أفضل مستوى حفظته: '+ad(best))]),btn('العب تاني','primary wide big',function(){level(3)}))}
+    }
+    upd();show(stage('',[h('div','hint','اكتب الرقم اللي شفته'),disp]),pad);
+  }
+  level(3);
+}
+
+/* ---- فلابي ---- */
+function flappyRun(){
+  ttl.textContent='🐦 الطيّار';
+  const W=320,H=480,BK='games.best.flappy';let best=G.store.get(BK,0);
+  const cv=h('canvas');cv.width=W;cv.height=H;cv.style.cssText='width:100%;max-width:340px;display:block;margin:0 auto;border-radius:18px;border:1px solid var(--line);touch-action:none;background:linear-gradient(#0f2a3f,#16384f)';
+  const ctx=cv.getContext('2d');
+  let bird,pipes,score,state,raf=0,fr=0;
+  const hudp=h('div','hud'),sp=h('div','pill',''),bp=h('div','pill','');hudp.appendChild(sp);hudp.appendChild(bp);
+  function reset(){bird={y:H/2,v:0};pipes=[];score=0;fr=0;state='ready';sp.textContent='النقاط: ٠';bp.textContent='الأفضل: '+ad(best)}
+  function flap(){
+    if(state==='ready')state='play';
+    if(state==='play'){bird.v=-6.4;G.sfx.tap()}
+    else if(state==='dead'&&Date.now()-deadAt>500){reset()}
+  }
+  let deadAt=0;
+  cv.addEventListener('pointerdown',function(e){e.preventDefault();flap()});
+  function key(e){if(e.key===' '||e.key==='ArrowUp'){if($('#screen-party').classList.contains('active')){e.preventDefault();flap()}}}
+  function die(){state='dead';deadAt=Date.now();if(score>best){best=score;G.store.set(BK,best)}G.sfx.bad();vib([150,60,150]);bp.textContent='الأفضل: '+ad(best)}
+  function loop(){
+    raf=requestAnimationFrame(loop);
+    if(state==='play'){
+      fr++;bird.v+=.34;bird.y+=bird.v;
+      if(fr%92===1){const gap=150-Math.min(40,score*2);pipes.push({x:W,top:60+Math.random()*(H-gap-120),gap:gap,pass:false})}
+      pipes.forEach(function(p){p.x-=2.4+Math.min(1.6,score*.06)});
+      pipes=pipes.filter(function(p){return p.x>-60});
+      pipes.forEach(function(p){
+        if(!p.pass&&p.x+48<80){p.pass=true;score++;sp.textContent='النقاط: '+ad(score);G.sfx.good()}
+        if(80+13>p.x&&80-13<p.x+48&&(bird.y-13<p.top||bird.y+13>p.top+p.gap))die();
+      });
+      if(bird.y>H-14||bird.y<-20)die();
+    }
+    ctx.clearRect(0,0,W,H);
+    pipes.forEach(function(p){ctx.fillStyle='#22c55e';ctx.fillRect(p.x,0,48,p.top);ctx.fillRect(p.x,p.top+p.gap,48,H);ctx.fillStyle='#15803d';ctx.fillRect(p.x-3,p.top-14,54,14);ctx.fillRect(p.x-3,p.top+p.gap,54,14)});
+    ctx.fillStyle='#14532d';ctx.fillRect(0,H-12,W,12);
+    ctx.save();ctx.translate(80,bird.y);ctx.rotate(Math.max(-.5,Math.min(1,bird.v*.07)));
+    ctx.fillStyle='#fbbf24';ctx.beginPath();ctx.arc(0,0,13,0,7);ctx.fill();ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(5,-4,4,0,7);ctx.fill();ctx.fillStyle='#111';ctx.beginPath();ctx.arc(6,-4,2,0,7);ctx.fill();ctx.fillStyle='#f97316';ctx.beginPath();ctx.moveTo(11,0);ctx.lineTo(20,3);ctx.lineTo(11,6);ctx.fill();ctx.restore();
+    if(state!=='play'){ctx.fillStyle='rgba(0,0,0,.5)';ctx.fillRect(0,H/2-50,W,100);ctx.fillStyle='#fff';ctx.font='bold 26px sans-serif';ctx.textAlign='center';ctx.fillText(state==='ready'?'دوس عشان تطير':'اتخبطت! دوس تاني',W/2,H/2+8)}
+  }
+  reset();show(hudp,cv,h('div','mini','دوس على الشاشة عشان تطير بين المواسير.'));
+  document.addEventListener('keydown',key);S.cleanup=function(){cancelAnimationFrame(raf);document.removeEventListener('keydown',key)};
+  raf=requestAnimationFrame(loop);
+}
+
+/* ---- الصياد ---- */
+function catchRun(){
+  ttl.textContent='🧺 الصياد';
+  const W=320,H=480,BK='games.best.catch';let best=G.store.get(BK,0);
+  const cv=h('canvas');cv.width=W;cv.height=H;cv.style.cssText='width:100%;max-width:340px;display:block;margin:0 auto;border-radius:18px;border:1px solid var(--line);touch-action:none;background:linear-gradient(#1b1038,#2d1752)';
+  const ctx=cv.getContext('2d');
+  let bx=W/2,items,score,lives,state,raf=0,fr=0;
+  const hudp=h('div','hud'),sp=h('div','pill',''),lp=h('div','pill',''),bp=h('div','pill','');hudp.appendChild(sp);hudp.appendChild(lp);hudp.appendChild(bp);
+  function reset(){items=[];score=0;lives=3;fr=0;state='ready';upd()}
+  function upd(){sp.textContent='النقاط: '+ad(score);lp.textContent='❤️'.repeat(lives)+'🖤'.repeat(3-lives);bp.textContent='الأفضل: '+ad(best)}
+  function pos(e){const r=cv.getBoundingClientRect();bx=Math.max(34,Math.min(W-34,(e.clientX-r.left)/r.width*W))}
+  cv.addEventListener('pointerdown',function(e){e.preventDefault();try{cv.setPointerCapture(e.pointerId)}catch(x){}pos(e);if(state==='ready')state='play';else if(state==='dead')reset()});
+  cv.addEventListener('pointermove',function(e){if(e.buttons||e.pointerType==='touch')pos(e)});
+  function loop(){
+    raf=requestAnimationFrame(loop);
+    if(state==='play'){
+      fr++;const rate=Math.max(16,44-Math.floor(score/4));
+      if(fr%rate===0){const bad=Math.random()<.28;items.push({x:20+Math.random()*(W-40),y:-16,bad:bad,v:2+Math.random()*1.2+Math.min(3.5,score*.05)})}
+      items.forEach(function(it){it.y+=it.v});
+      items=items.filter(function(it){
+        if(it.y>H-48&&it.y<H-18&&Math.abs(it.x-bx)<42){
+          if(it.bad){lives--;G.sfx.bad();vib(80);if(lives<=0){state='dead';if(score>best){best=score;G.store.set(BK,best)}}}
+          else{score++;G.sfx.good();vib(10)}
+          upd();return false;
+        }
+        if(it.y>H+16){if(!it.bad){lives--;if(lives<=0){state='dead';if(score>best){best=score;G.store.set(BK,best)}}upd()}return false}
+        return true;
+      });
+    }
+    ctx.clearRect(0,0,W,H);
+    items.forEach(function(it){
+      ctx.beginPath();ctx.arc(it.x,it.y,13,0,7);
+      if(it.bad){ctx.fillStyle='#111827';ctx.fill();ctx.strokeStyle='#ef4444';ctx.lineWidth=3;ctx.stroke();ctx.beginPath();ctx.moveTo(it.x-6,it.y-6);ctx.lineTo(it.x+6,it.y+6);ctx.moveTo(it.x+6,it.y-6);ctx.lineTo(it.x-6,it.y+6);ctx.stroke()}
+      else{ctx.fillStyle='#facc15';ctx.shadowColor='#facc15';ctx.shadowBlur=10;ctx.fill();ctx.shadowBlur=0;ctx.fillStyle='#a16207';ctx.font='bold 14px sans-serif';ctx.textAlign='center';ctx.fillText('★',it.x,it.y+5)}
+    });
+    ctx.fillStyle='#f472b6';ctx.beginPath();ctx.moveTo(bx-38,H-48);ctx.lineTo(bx+38,H-48);ctx.lineTo(bx+28,H-18);ctx.lineTo(bx-28,H-18);ctx.closePath();ctx.fill();
+    ctx.fillStyle='#be185d';ctx.fillRect(bx-38,H-52,76,6);
+    if(state!=='play'){ctx.fillStyle='rgba(0,0,0,.55)';ctx.fillRect(0,H/2-50,W,100);ctx.fillStyle='#fff';ctx.font='bold 22px sans-serif';ctx.textAlign='center';ctx.fillText(state==='ready'?'اسحب السلة والتقط النجوم ★':'خلصت! دوس تاني',W/2,H/2+8)}
+  }
+  reset();show(hudp,cv,h('div','mini','اسحب بصباعك لتحريك السلة. التقط النجوم ★ وابعد عن الكور السودا. لو فاتتك نجمة بتخسر قلب.'));
+  S.cleanup=function(){cancelAnimationFrame(raf)};raf=requestAnimationFrame(loop);
+}
+
+Object.assign(COLORS_EXTRA,{capital:['#f59e0b','#92400e','#1a1204'],flag:['#fb7185','#9f1239','#fff'],riddle:['#a78bfa','#5b21b6','#fff'],g20:['#2dd4bf','#115e59','#fff'],nummem:['#38bdf8','#1e40af','#fff'],flappy:['#fbbf24','#b45309','#1a1204'],catch:['#f472b6','#7e22ce','#fff']});
+const QOPT=[{k:'q',label:'عدد الأسئلة في الدور',def:5,ch:[[5,'٥'],[8,'٨'],[10,'١٠']]},{k:'rounds',label:'أدوار كل لاعب',def:1,ch:[[1,'١'],[2,'٢'],[3,'٣']]}];
+GAMES.push(
+{id:'g20',em:'❓',title:'٢٠ سؤال',desc:'فكّر في حاجة والباقي يخمّنها بأسئلة نعم/لا',min:3,max:8,run:g20Run,
+ rules:'المفكّر بيشوف حاجة سرية والباقي يسألوه أسئلة إجابتها نعم أو لا (بصوت عالي). عدّاد الأسئلة بيوقف عند ٢٠. اللي يخمّن ياخد نقطة والمفكّر ياخد نقطتين لو صمد.',opts:[{k:'cat',label:'الفئة',def:'مختلط',ch:[['مختلط','مختلط']].concat(Object.keys(D.guess20).map(function(k){return [k,k]}))},{k:'rounds',label:'أدوار كل لاعب',def:1,ch:[[1,'١'],[2,'٢']]}]},
+{id:'capital',em:'🏛️',title:'اعرف العاصمة',desc:'اختار عاصمة الدولة الصح',min:1,max:4,run:capRun,sect:'quick',badge:'١-٤ لاعبين',rules:'أسئلة اختيار من متعدد عن عواصم ٥٠ دولة. لاعب واحد أو بالتناوب.',opts:QOPT},
+{id:'flag',em:'🚩',title:'خمّن العلم',desc:'ده علم أنهي دولة؟',min:1,max:4,run:flagRun,sect:'quick',badge:'١-٤ لاعبين',rules:'هتشوف علم دولة، اختار اسمها الصح. لاعب واحد أو بالتناوب.',opts:QOPT},
+{id:'riddle',em:'🧠',title:'ألغاز الذكاء',desc:'ألغاز وأسئلة منطق قصيرة',min:1,max:4,run:ridRun,sect:'quick',badge:'١-٤ لاعبين',rules:'ألغاز مسلية بأربع اختيارات. لاعب واحد أو بالتناوب.',opts:QOPT},
+{id:'nummem',em:'🧮',title:'ذاكرة الأرقام',desc:'احفظ الرقم الطويل واكتبه',min:1,max:1,run:numMemRun,direct:1,sect:'quick',badge:'فردي'},
+{id:'flappy',em:'🐦',title:'الطيّار',desc:'دوس عشان تطير بين المواسير',min:1,max:1,run:flappyRun,direct:1,sect:'quick',badge:'فردي'},
+{id:'catch',em:'🧺',title:'الصياد',desc:'التقط النجوم وابعد عن القنابل',min:1,max:1,run:catchRun,direct:1,sect:'quick',badge:'فردي'}
+);
+
 /* ---------- wire up ---------- */
 const COLORS={det:['#818cf8','#3730a3','#fff'],rps:['#f59e0b','#b45309','#1a1204'],duel:['#f43f5e','#9f1239','#fff'],snl:['#4ade80','#15803d','#052e16'],sdk:['#38bdf8','#1d4ed8','#fff'],type:['#e879f9','#a21caf','#fff'],spy:['#fb7185','#be123c','#fff'],who:['#fbbf24','#d97706','#1a1204'],taboo:['#f87171','#b91c1c','#fff'],wyr:['#a78bfa','#6d28d9','#fff'],char:['#f472b6','#be185d','#fff'],tf:['#38bdf8','#0369a1','#fff'],three:['#a3e635','#4d7c0f','#102004'],td:['#fb923c','#c2410c','#fff'],bomb:['#f97316','#991b1b','#fff'],mf:['#2dd4bf','#0f766e','#fff'],code:['#818cf8','#4338ca','#fff'],mafia:['#c084fc','#7e22ce','#fff'],lett:['#34d399','#047857','#fff'],prv:['#fcd34d','#b45309','#1a1204'],g2048:['#fbbf24','#ea580c','#1a1204'],hang:['#fb7185','#9f1239','#fff'],xo:['#60a5fa','#1d4ed8','#fff'],c4:['#f87171','#d97706','#fff'],hockey:['#22d3ee','#0e7490','#04222b']};
 const CONT={party:$('#partyCards'),quick:$('#quickCards')};
