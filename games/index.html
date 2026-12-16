@@ -1441,14 +1441,15 @@ function theme(def){document.body.classList.toggle('bright',!!def.comp);const c=
    A future online mode plugs in here: set GameModes.online.enabled=true and provide
    GameModes.online.open(def) (room-code screen). Nothing else needs to change. */
 const GameModes={
-  online:{enabled:false,note:'اللعب عبر الشبكة بيحتاج سيرفر وحساب، لسه مش جاهز.',open:null},
+  online:{enabled:false,note:'اللعب على الشبكة لسه مش متاح.',open:null},
   available:function(def){
-    if(def.direct)return ['solo'];
+    const on=def.online&&GameModes.online.enabled;
+    if(def.direct)return on?['solo','online']:['solo'];
     if(def.modes)return def.modes.slice();
     const mo=(def.opts||[]).filter(function(o){return o.k==='mode'})[0];
-    if(mo)return ['bot','local'];
-    if(def.min<=1&&def.max>1)return ['solo','local'];
-    return ['local'];
+    if(mo)return on?['bot','local','online']:['bot','local'];
+    if(def.min<=1&&def.max>1)return on?['solo','local','online']:['solo','local'];
+    return on?['local','online']:['local'];
   },
   info:{solo:{e:'👤',t:'فردي',d:'لوحدك وبتكسر رقمك القياسي'},local:{e:'👥',t:'جماعي على نفس الجهاز',d:'مع صحابك على موبايل واحد'},bot:{e:'🤖',t:'ضد الروبوت',d:'الكمبيوتر يلعب ضدك'},online:{e:'🌐',t:'على الشبكة',d:''}},
   start:function(def,mode){
@@ -1458,24 +1459,24 @@ const GameModes={
       const mo=(def.opts||[]).filter(function(o){return o.k==='mode'})[0];
       return openSetup(def,{min:Math.max(2,def.min),max:Math.max(2,def.max),cfg:mo?{mode:'two'}:{}});
     }
-    if(mode==='online'&&GameModes.online.enabled&&GameModes.online.open)return GameModes.online.open(def);
+    if(mode==='online')return GameModes.online.open(def);
   }
 };
 function modePicker(def,modes){
   S.def=def;S.phase='setup';theme(def);ttl.textContent=def.em+' '+def.title;
   const wrap=h('div','stack');
   wrap.appendChild(stage('',[h('div','em',def.em),h('div','who','اختار طريقة اللعب'),h('div','hint',def.desc)]));
-  modes.concat(['online']).forEach(function(m){
-    const inf=GameModes.info[m];const dis=m==='online'&&!GameModes.online.enabled;
+  (modes.indexOf('online')>-1?modes:modes.concat(['online'])).forEach(function(m){
+    const inf=GameModes.info[m];const dis=m==='online'&&(!def.online||!GameModes.online.enabled);
     const b=h('button','modec'+(dis?' off':''));b.disabled=dis;
-    const ic=h('span','mi2',inf.e);const tx=h('span','mt');tx.appendChild(h('b',null,inf.t));tx.appendChild(h('small',null,dis?GameModes.online.note:inf.d));
+    const ic=h('span','mi2',inf.e);const tx=h('span','mt');tx.appendChild(h('b',null,inf.t));tx.appendChild(h('small',null,dis?(m==='online'&&!def.online?'اللعبة دي لسه مش متاحة أونلاين.':GameModes.online.note):inf.d));
     b.appendChild(ic);b.appendChild(tx);if(dis)b.appendChild(h('span','soon','قريبًا'));
     if(!dis)b.onclick=function(){G.sfx.tap();GameModes.start(def,m)};
     wrap.appendChild(b);
   });
   show(wrap);
 }
-function launch(def){try{if(G.sessionStart)G.sessionStart('p:'+def.id)}catch(e){}if(def.direct){S.def=def;S.phase='game';theme(def);ttl.textContent=def.em+' '+def.title;S.scores=[];def.run([],{})}else{const m=GameModes.available(def);if(m.length>=2)modePicker(def,m);else openSetup(def)}}
+function launch(def){try{if(G.sessionStart)G.sessionStart('p:'+def.id)}catch(e){}if(def.direct&&!def.online){S.def=def;S.phase='game';theme(def);ttl.textContent=def.em+' '+def.title;S.scores=[];def.run([],{})}else{const m=GameModes.available(def);if(m.length>=2)modePicker(def,m);else openSetup(def)}}
 function openSetup(def,pre){
   if(pre){def=Object.assign({},def,{min:pre.min,max:pre.max,opts:(def.opts||[]).filter(function(o){return !(pre.cfg&&(o.k in pre.cfg))})})}
   S.def=def;S.phase='setup';theme(def);ttl.textContent=def.em+' '+def.title;
@@ -2577,10 +2578,10 @@ GAMES.push(
  rules:'كل لاعب بيشوف أول المثل ويختار الباقي الصح في ١٢ ثانية. نقطة لكل إجابة صح.',
  opts:[{k:'rounds',label:'أدوار كل لاعب',def:3,ch:[[2,'٢'],[3,'٣'],[5,'٥']]}]},
 {id:'g2048',em:'🔢',title:'٢٠٤٨',desc:'اسحب ودمّج الأرقام لحد ما توصل ٢٠٤٨',min:1,max:1,run:g2048,direct:1,sect:'quick',badge:'فردي'},
-{id:'hang',em:'🪢',title:'المشنقة',desc:'خمّن الكلمة حرف حرف قبل ما الراجل يتعلق',min:1,max:1,run:hangRun,direct:1,sect:'quick',badge:'فردي'},
-{id:'xo',em:'❌',title:'إكس أو',desc:'ضد الكمبيوتر أو صاحبك على نفس الموبايل',min:1,max:2,run:xoRun,sect:'quick',badge:'١-٢ لاعبين',
+{id:'hang',em:'🪢',title:'المشنقة',desc:'خمّن الكلمة حرف حرف قبل ما الراجل يتعلق',min:1,max:1,online:'hang',run:hangRun,direct:1,sect:'quick',badge:'فردي'},
+{id:'xo',em:'❌',title:'إكس أو',desc:'ضد الكمبيوتر أو صاحبك على نفس الموبايل',min:1,max:2,online:'xo',run:xoRun,sect:'quick',badge:'١-٢ لاعبين',
  rules:'اكتب اسمك، ولو هتلعب ضد صاحبك اكتب اسمه كمان. أول واحد يجمع ٣ في صف يكسب الجولة.',opts:[MODE,LVL,{k:'rounds',label:'عدد الجولات',def:3,ch:[[3,'٣'],[5,'٥']]}]},
-{id:'c4',em:'🔴',title:'كونكت ٤',desc:'ربّع ٤ قطع في صف قبل خصمك',min:1,max:2,run:c4Run,sect:'quick',badge:'١-٢ لاعبين',
+{id:'c4',em:'🔴',title:'كونكت ٤',desc:'ربّع ٤ قطع في صف قبل خصمك',min:1,max:2,online:'c4',run:c4Run,sect:'quick',badge:'١-٢ لاعبين',
  rules:'اكتب اسمك، ولو هتلعب ضد صاحبك اكتب اسمه كمان. ارمي القطع في الأعمدة، وأول واحد يعمل ٤ في صف (أفقي أو رأسي أو قُطري) يكسب.',opts:[MODE,LVL,{k:'rounds',label:'عدد الجولات',def:3,ch:[[3,'٣'],[5,'٥']]}]},
 {id:'hockey',em:'🏒',title:'هوكي هواء',desc:'مضربين وقرص على نفس الشاشة، الأول لـ٥',min:1,max:2,run:hockeyRun,sect:'quick',badge:'١-٢ لاعبين',
  rules:'تحرك مضربك بصباعك في نصك من الشاشة وتسدد القرص في هدف الخصم. لاعبين على نفس الموبايل (واحد فوق وواحد تحت) أو ضد الكمبيوتر.',opts:[MODE,LVL]}
@@ -4169,7 +4170,7 @@ function unscRun(names,cfg){
 Object.assign(COLORS_EXTRA,{wordle:['#4ade80','#166534','#052e16'],mole:['#fb923c','#7c2d12','#fff'],bigxo:['#60a5fa','#be185d','#fff'],hang2:['#fb7185','#7f1d1d','#fff'],unsc:['#c084fc','#4c1d95','#fff']});
 GAMES.push(
 {id:'unsc',em:'🔀',title:'فك الحروف',desc:'رتّب الحروف المتلخبطة وكوّن الكلمة',min:1,max:4,run:unscRun,sect:'quick',badge:'١-٤ لاعبين',rules:'حروف كلمة عربية متلخبطة. دوس عليها بالترتيب الصح لتكوين الكلمة. أكبر عدد كلمات في الوقت يكسب.',opts:[{k:'sec',label:'وقت الدور',def:60,ch:[[45,'٤٥ ث'],[60,'٦٠ ث'],[90,'٩٠ ث']]},{k:'rounds',label:'أدوار كل لاعب',def:1,ch:[[1,'١'],[2,'٢']]}]},
-{id:'hang2',em:'🪢',title:'مشنقة لاعبين',desc:'واحد يكتب كلمة سرية والتاني يخمّنها',min:2,max:2,run:hang2Run,sect:'quick',badge:'لاعبين',rules:'لاعب بيكتب كلمة سرية (بتظهر نقط) والتاني يخمّنها حرف حرف قبل ما يتعلق. بالتناوب.',opts:[{k:'rounds',label:'عدد الجولات',def:4,ch:[[2,'٢'],[4,'٤'],[6,'٦']]}]},
+{id:'hang2',em:'🪢',title:'مشنقة لاعبين',desc:'واحد يكتب كلمة سرية والتاني يخمّنها',min:2,max:2,online:'hang',run:hang2Run,sect:'quick',badge:'لاعبين',rules:'لاعب بيكتب كلمة سرية (بتظهر نقط) والتاني يخمّنها حرف حرف قبل ما يتعلق. بالتناوب.',opts:[{k:'rounds',label:'عدد الجولات',def:4,ch:[[2,'٢'],[4,'٤'],[6,'٦']]}]},
 {id:'bigxo',em:'⭕',title:'إكس أو الكبير',desc:'شبكة ٥×٥ ولازم ٤ في صف',min:1,max:2,run:bigxoRun,sect:'quick',badge:'١-٢ لاعبين',rules:'اكتب اسمك، ولو هتلعب ضد صاحبك اكتب اسمه كمان. أول واحد يعمل ٤ في صف على شبكة ٥×٥ يكسب. أصعب من إكس أو العادية.',opts:[MODE,LVL,{k:'rounds',label:'عدد الجولات',def:3,ch:[[1,'١'],[3,'٣'],[5,'٥']]}]},
 {id:'wordle',em:'🔤',title:'Word Guess',desc:'خمّن كلمة إنجليزي من ٥ حروف في ٦ محاولات',min:1,max:1,run:wordleRun,direct:1,sect:'quick',badge:'فردي'},
 {id:'mole',em:'🔨',title:'اضرب الخلد',desc:'اضرب الخلد وابعد عن القنابل في ٣٠ ثانية',min:1,max:1,run:moleRun,direct:1,sect:'quick',badge:'فردي'}
@@ -4432,7 +4433,7 @@ GAMES.forEach(function(def){
 });
 const OLDC={memory:['#60a5fa','#1d4ed8'],reaction:['#fbbf24','#d97706'],word:['#a78bfa','#6d28d9'],snake:['#22d3a6','#0f766e']};
 $$('.card[data-go]').forEach(function(c){const o=OLDC[c.getAttribute('data-go')];if(o){c.style.setProperty('--c',o[0]);c.style.setProperty('--c2',o[1])}});
-$('#partyBack').onclick=function(){G.sfx.tap();if(S.phase==='game'&&S.def&&!S.def.direct){openSetup(S.def)}else goHome()};
+$('#partyBack').onclick=function(){G.sfx.tap();try{onCleanup()}catch(e){};if(S.phase==='game'&&S.def&&!S.def.direct){openSetup(S.def)}else goHome()};
 G.party={games:GAMES,open:function(id){const d=GAMES.filter(function(x){return x.id===id})[0];G.go('party');launch(d)},S:S,D:D};
 
 /* ---------- home: search, catalogue, recent ---------- */
@@ -4505,7 +4506,7 @@ const ProfileStore=(function(){
 (function profileUI(){
   const nz2=function(s){return (s||'').replace(/[\u064B-\u0652\u0640]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').trim().toLowerCase()};
   let P=ProfileStore.load();
-  function save(){return ProfileStore.save(P)}
+  function save(){try{netPushProfileSoon()}catch(e){}return ProfileStore.save(P)}
   const items=G.homeUI.items;
   const byKey={};items.forEach(function(i){byKey[i.key]=i});
   const AV=['😎','🦁','🐯','🦊','🐼','🐸','🦄','🐲','🤖','👾','⚽','🚀'];
@@ -4587,6 +4588,7 @@ const ProfileStore=(function(){
   }
   function renderProfile(){
     scr.innerHTML='';
+    try{scr.appendChild(acctNode())}catch(e){}
     const t=totals();
     const head=h('div','panelbox');head.style.textAlign='center';
     const av=avNode(104,56);av.style.margin='0 auto 10px';head.appendChild(av);
@@ -4620,6 +4622,7 @@ const ProfileStore=(function(){
   }
   function toastP(m){const t=$('#toast');t.textContent=m;t.classList.add('show');setTimeout(function(){t.classList.remove('show')},2200)}
   renderCard();
+  G.reRenderProfile=renderProfile;
   G.profileData=function(){return P};
   G.profile={name:function(){return P.name},reload:function(){P=ProfileStore.load();renderCard()}};
 })();
@@ -4685,6 +4688,378 @@ const ProfileStore=(function(){
   new MutationObserver(function(){if(home.classList.contains('active')&&view==='map')render()}).observe(home,{attributes:true,attributeFilter:['class']});
   render();
 })();
+
+/* ================= online: Firebase auth + profile sync + rooms ================= */
+/* Loaded lazily: nothing here touches the network until the user taps an online control.
+   If Firebase cannot load, every game keeps working exactly as before on localStorage. */
+const FB_CFG={apiKey:"AIzaSyDn7C402lYFbx3VnoSGgnIk01F3riNB9Cw",authDomain:"instinct-games-app.firebaseapp.com",projectId:"instinct-games-app",storageBucket:"instinct-games-app.firebasestorage.app",messagingSenderId:"700671571971",appId:"1:700671571971:web:4ab0abd873cc7b1151b636"};
+const FB_VER='11.6.0';
+const Net={fb:null,user:null,p:null,cbs:[],err:null};
+function netLoad(){
+  if(Net.p)return Net.p;
+  Net.p=(async function(){
+    const b='https://www.gstatic.com/firebasejs/'+FB_VER+'/';
+    const mods=await Promise.all([import(b+'firebase-app.js'),import(b+'firebase-auth.js'),import(b+'firebase-firestore.js')]);
+    const app=mods[0].initializeApp(FB_CFG);
+    const auth=mods[1].getAuth(app),db=mods[2].getFirestore(app);
+    Net.fb={app:app,auth:auth,db:db,A:mods[1],F:mods[2]};
+    mods[1].onAuthStateChanged(auth,function(u){Net.user=u;try{if(u)localStorage.setItem('games.fb.once','1')}catch(e){}Net.cbs.forEach(function(cb){try{cb(u)}catch(e){}}) });
+    return Net.fb;
+  })().catch(function(e){Net.err=e;Net.p=null;throw e});
+  return Net.p;
+}
+function netOnUser(cb){Net.cbs.push(cb);if(Net.user!==null||Net.fb)cb(Net.user)}
+function netErrMsg(e){
+  const m=(e&&(e.code||e.message))||'';
+  if(/permission-denied/i.test(m))return 'الصلاحيات في السيرفر مش سامحة بالخطوة دي.';
+  if(/network|unavailable|offline/i.test(m))return 'مفيش إنترنت دلوقتي.';
+  if(/popup-closed|popup-blocked|cancelled-popup/i.test(m))return 'اتقفلت نافذة تسجيل الدخول.';
+  if(/auth\/unauthorized-domain/i.test(m))return 'الدومين مش مسموح في إعدادات Firebase.';
+  if(/too-many-requests/i.test(m))return 'محاولات كتير، استنى شوية.';
+  return 'حصلت مشكلة: '+(m||'غير معروف');
+}
+async function netEnsureUser(){
+  const fb=await netLoad();
+  if(fb.auth.currentUser)return fb.auth.currentUser;
+  const cred=await fb.A.signInAnonymously(fb.auth);
+  return cred.user;
+}
+function myName(){try{return (G.profile&&G.profile.name())||'لاعب'}catch(e){return 'لاعب'}}
+function bestMap(){const o={};try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.indexOf('games.best.')===0)o[k]=localStorage.getItem(k)}}catch(e){}return o}
+function mergeProfiles(local,remote){
+  if(!remote)return local;
+  const out={name:local.name||remote.name,avatar:(local.avatar&&local.avatar.t==='photo')||!remote.avatar?local.avatar:remote.avatar,points:{},time:{},plays:{},mastered:{}};
+  ['points','time','plays'].forEach(function(f){
+    const a=(remote[f]||{}),b=(local[f]||{}),o={};
+    Object.keys(a).forEach(function(k){o[k]=a[k]});Object.keys(b).forEach(function(k){o[k]=Math.max(o[k]||0,b[k])});
+    out[f]=o;
+  });
+  out.mastered=Object.assign({},remote.mastered||{},local.mastered||{});
+  return out;
+}
+const ProfileSync={
+  async push(){
+    if(!Net.user||!Net.fb)return;
+    const {db,F}=Net.fb;const P=ProfileStore.load();
+    try{await F.setDoc(F.doc(db,'users',Net.user.uid),{name:P.name,avatar:P.avatar,points:P.points,time:P.time,plays:P.plays,mastered:P.mastered,bests:bestMap(),updatedAt:F.serverTimestamp()},{merge:true})}catch(e){}
+  },
+  async pullMerge(){
+    if(!Net.user||!Net.fb)return null;
+    const {db,F}=Net.fb;const ref=F.doc(db,'users',Net.user.uid);
+    const snap=await F.getDoc(ref);
+    const local=ProfileStore.load();
+    const merged=mergeProfiles(local,snap.exists()?snap.data():null);
+    ProfileStore.save(merged);
+    await F.setDoc(ref,{name:merged.name,avatar:merged.avatar,points:merged.points,time:merged.time,plays:merged.plays,mastered:merged.mastered,bests:bestMap(),updatedAt:F.serverTimestamp()},{merge:true});
+    try{G.profile.reload()}catch(e){}
+    return merged;
+  }
+};
+let pushT=0;
+function netPushProfileSoon(){clearTimeout(pushT);pushT=setTimeout(function(){ProfileSync.push()},1200)}
+
+/* ---------------- rooms ---------------- */
+function roomCode(){
+  const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let s='';
+  for(let i=0;i<6;i++)s+=A[Math.floor(Math.random()*A.length)];
+  return s;
+}
+const Rooms={
+  async create(game,state){
+    const {db,F}=Net.fb;const uid=Net.user.uid;
+    for(let i=0;i<8;i++){
+      const code=roomCode();const ref=F.doc(db,'rooms',code);
+      let snap=null;try{snap=await F.getDoc(ref)}catch(e){snap=null}
+      if(snap&&snap.exists())continue;
+      const doc={game:game,code:code,host:uid,players:[uid],names:{},status:'waiting',state:state||{},presence:{},createdAt:F.serverTimestamp(),updatedAt:F.serverTimestamp()};
+      doc.names[uid]=myName();
+      await F.setDoc(ref,doc);
+      return code;
+    }
+    throw new Error('NOCODE');
+  },
+  async join(code){
+    const {db,F}=Net.fb;const uid=Net.user.uid;
+    code=(code||'').trim().toUpperCase();
+    const ref=F.doc(db,'rooms',code);
+    const snap=await F.getDoc(ref);
+    if(!snap.exists())throw new Error('NOTFOUND');
+    const d=snap.data();
+    if(d.players.indexOf(uid)>-1)return code;
+    if(d.players.length>=2)throw new Error('FULL');
+    const names=Object.assign({},d.names||{});names[uid]=myName();
+    await F.updateDoc(ref,{players:d.players.concat([uid]),names:names,status:'playing',updatedAt:F.serverTimestamp()});
+    return code;
+  },
+  sub(code,cb){
+    const {db,F}=Net.fb;
+    return F.onSnapshot(F.doc(db,'rooms',code),function(s){cb(s.exists()?Object.assign({id:s.id},s.data()):null)},
+      function(e){cb({error:netErrMsg(e)})});
+  },
+  async move(code,patch){
+    const {db,F}=Net.fb;
+    const o=Object.assign({updatedAt:F.serverTimestamp()},patch);
+    await F.updateDoc(F.doc(db,'rooms',code),o);
+  },
+  async leave(code){
+    if(!Net.fb||!Net.user)return;
+    const {db,F}=Net.fb;
+    try{await F.updateDoc(F.doc(db,'rooms',code),{status:'left',updatedAt:F.serverTimestamp()})}catch(e){}
+  }
+};
+
+/* ---------------- online game adapters ----------------
+   Each adapter: title, init(hostUid) -> state, view(st,ctx) -> DOM, canMove(st,idx) */
+function oName(room,uid){return (room.names&&room.names[uid])||'لاعب'}
+const OG={
+  xo:{
+    em:'❌',title:'إكس أو أونلاين',
+    init:function(){return {b:[0,0,0,0,0,0,0,0,0],turn:0,last:-1,win:0}},
+    win:function(b){const L=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+      for(const l of L){if(b[l[0]]&&b[l[0]]===b[l[1]]&&b[l[1]]===b[l[2]])return b[l[0]]}
+      return b.indexOf(0)<0?-1:0},
+    view:function(st,ctx){
+      const g=h('div');g.style.cssText='display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:340px;margin:0 auto';
+      st.b.forEach(function(v,i){
+        const c=h('button','',v===1?'✕':v===2?'◯':'');
+        c.style.cssText='aspect-ratio:1/1;border-radius:18px;border:1px solid var(--line);background:#141d28;font-size:50px;font-weight:900;font-family:inherit;color:'+(v===1?'#60a5fa':'#f472b6')+';cursor:pointer';
+        if(!v&&ctx.myTurn)c.onclick=function(){ctx.move({b:st.b.map(function(x,j){return j===i?ctx.idx+1:x}),turn:1-ctx.idx,last:i})};
+        g.appendChild(c);
+      });
+      return g;
+    }
+  },
+  c4:{
+    em:'🔴',title:'كونكت ٤ أونلاين',
+    init:function(){return {b:new Array(42).fill(0),turn:0,last:-1,win:0}},
+    win:function(b,p){const R=6,C=7;
+      for(let r=0;r<R;r++)for(let c=0;c<C;c++){if(b[r*C+c]!==p)continue;
+        const D=[[0,1],[1,0],[1,1],[1,-1]];
+        for(const d of D){let k=1;while(k<4){const rr=r+d[0]*k,cc=c+d[1]*k;if(rr<0||rr>=R||cc<0||cc>=C||b[rr*C+cc]!==p)break;k++}if(k===4)return true}}
+      return false},
+    view:function(st,ctx){
+      const C=7,R=6;const wrap=h('div');
+      const cols=h('div');cols.style.cssText='display:grid;grid-template-columns:repeat(7,1fr);gap:5px;max-width:360px;margin:0 auto 6px';
+      for(let c=0;c<C;c++){const bt=h('button','','⬇');bt.style.cssText='min-height:44px;border-radius:12px;border:1px solid var(--line);background:#182130;color:var(--text);font-size:15px;cursor:pointer';
+        if(ctx.myTurn)bt.onclick=function(){drop(c)};cols.appendChild(bt)}
+      const g=h('div');g.style.cssText='display:grid;grid-template-columns:repeat(7,1fr);gap:5px;background:#1e3a8a;padding:8px;border-radius:18px;max-width:360px;margin:0 auto';
+      st.b.forEach(function(v){const c=h('div');c.style.cssText='aspect-ratio:1/1;border-radius:50%;background:'+(v===1?'#ef4444':v===2?'#facc15':'#0b1220');g.appendChild(c)});
+      function drop(c){
+        const b=st.b.slice();let row=-1;
+        for(let r=R-1;r>=0;r--){if(!b[r*C+c]){row=r;break}}
+        if(row<0)return;
+        b[row*C+c]=ctx.idx+1;
+        const w=OG.c4.win(b,ctx.idx+1);
+        ctx.move({b:b,turn:1-ctx.idx,last:row*C+c,win:w?ctx.idx+1:0});
+      }
+      wrap.appendChild(cols);wrap.appendChild(g);return wrap;
+    }
+  },
+  hang:{
+    em:'🪢',title:'المشنقة أونلاين',
+    init:function(){return {word:'',phase:'set',used:{},wrong:0,winner:0}},
+    view:function(st,ctx){
+      const nmz=function(c){return c.replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/ؤ/g,'و').replace(/ئ/g,'ي')};
+      const wrap=h('div');
+      if(!st.word&&st.phase==='set'){
+        if(ctx.idx!==0){wrap.appendChild(stage('',[h('div','em','✍️'),h('div','who','مستنيين الخصم يكتب الكلمة'),h('div','hint','هيوصل الكود على طول.')]));return wrap}
+        const inp=h('input');inp.type='password';inp.dir='rtl';inp.placeholder='اكتب كلمة سرية للخصم';
+        inp.style.cssText='width:100%;min-height:56px;border-radius:16px;border:2px solid var(--ac1);background:#0f1720;color:var(--text);font:inherit;font-size:20px;padding:0 14px;outline:none';
+        const hint=h('div','mini','٣ حروف على الأقل، حروف عربي.');
+        wrap.appendChild(stage('',[h('div','em','✍️'),h('div','who','انت اللي هتكتب الكلمة'),h('div','hint','الخصم هيخمّنها حرف حرف.')]));
+        wrap.appendChild(inp);wrap.appendChild(hint);
+        wrap.appendChild(btn('ابعت الكلمة','primary wide big',function(){
+          const w=inp.value.trim();
+          if(w.replace(/ /g,'').length<3||/[^\u0621-\u064A\u064B-\u0652 ]/.test(w)){hint.textContent='حروف عربي بس، ٣ على الأقل';G.sfx.bad();return}
+          ctx.move({word:w,phase:'guess',used:{},wrong:0});
+        }));
+        return wrap;
+      }
+      const wn=nmz(st.word||'');const used=st.used||{};
+      const wd=h('div','word');wd.style.cssText='letter-spacing:6px;font-size:30px;direction:rtl;text-align:center;margin:8px 0';
+      let t='';for(let i=0;i<(st.word||'').length;i++){const ch=st.word[i];t+=ch===' '?'  ':(used[nmz(ch)]?ch:'_ ')}
+      wd.textContent=t.trim();
+      const svg=h('div');svg.style.cssText='display:grid;place-items:center';
+      const p=['<circle cx="150" cy="52" r="16"/>','<line x1="150" y1="68" x2="150" y2="118"/>','<line x1="150" y1="80" x2="128" y2="104"/>','<line x1="150" y1="80" x2="172" y2="104"/>','<line x1="150" y1="118" x2="132" y2="150"/>','<line x1="150" y1="118" x2="168" y2="150"/>'];
+      svg.innerHTML='<svg viewBox="0 0 220 170" width="170" height="130" fill="none" stroke="#8fa3b8" stroke-width="5" stroke-linecap="round"><line x1="30" y1="160" x2="130" y2="160"/><line x1="60" y1="160" x2="60" y2="14"/><line x1="60" y1="14" x2="150" y2="14"/><line x1="150" y1="14" x2="150" y2="36"/><g stroke="#f472b6">'+p.slice(0,st.wrong||0).join('')+'</g></svg>';
+      const kb=h('div');kb.style.cssText='display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:8px';
+      const KEYS='ابتثجحخدذرزسشصضطظعغفقكلمنهوي'.split('');
+      const canGuess=ctx.idx===1&&!st.winner&&st.phase==='guess';
+      KEYS.forEach(function(k){
+        const b=h('button','key',k);b.style.minHeight='44px';
+        if(used[k])b.classList.add(wn.indexOf(k)>-1?'good':'bad');
+        if(canGuess&&!used[k])b.onclick=function(){
+          const u=Object.assign({},used);u[k]=1;
+          const wrong=(st.wrong||0)+(wn.indexOf(k)>-1?0:1);
+          const solved=wn.split('').every(function(c){return c===' '||u[c]});
+          ctx.move({used:u,wrong:wrong,winner:solved?1:(wrong>=6?2:0)});
+        };
+        kb.appendChild(b);
+      });
+      const who=st.winner?h('div','who',st.winner===1?'اللي خمّن كسب! 🎉':'اللي كتب الكلمة كسب! 💀'):h('div','hint',(ctx.idx===1?'دورك تخمّن':'الخصم بيخمّن')+' · الغلطات '+ad(st.wrong||0)+'/6');
+      kids(wrap,[who,svg,stage('',[wd]),kb]);
+      return wrap;
+    }
+  }
+};
+
+/* ---------------- online UI ---------------- */
+const On={code:null,unsub:null,presenceT:0,def:null,last:null,joining:false};
+function onCleanup(){
+  if(On.unsub){try{On.unsub()}catch(e){}On.unsub=null}
+  clearInterval(On.presenceT);
+  if(On.code)Rooms.leave(On.code);
+  On.code=null;
+}
+function onlineScreen(def){
+  S.def=def;S.phase='setup';theme(def);ttl.textContent=def.em+' '+def.title;
+  onCleanup();
+  const box=h('div','stack');
+  box.appendChild(stage('',[h('div','em','🌐'),h('div','who','اللعب على الشبكة'),h('div','hint','انت وخصمك على موبايلين. واحد يعمل غرفة ويبعت الكود للتاني.')]));
+  const st=h('div','mini','');st.style.textAlign='center';
+  const codeIn=h('input');codeIn.type='text';codeIn.placeholder='كود الغرفة (٦ حروف)';codeIn.maxLength=6;
+  codeIn.style.cssText='width:100%;min-height:56px;border-radius:16px;border:2px solid var(--ac1);background:#0f1720;color:var(--text);font:inherit;font-size:22px;font-weight:900;text-align:center;letter-spacing:6px;outline:none;text-transform:uppercase';
+  const joinBtn=btn('انضم بالكود','wide big',function(){
+    const c=codeIn.value.trim();if(c.length<5){st.textContent='اكتب كود الغرفة كامل';return}
+    st.textContent='بندور على الغرفة…';joinBtn.disabled=true;
+    netEnsureUser().then(function(){return Rooms.join(c)}).then(function(code){
+      watch(code,def);
+    }).catch(function(e){
+      joinBtn.disabled=false;
+      const m=(e&&e.message)||'';const code2=(e&&e.code)||'';
+      st.textContent=m==='NOTFOUND'?'مفيش غرفة بالكود ده. اتأكد من الحروف الستة.':m==='FULL'?'الغرفة مليانة.':/permission-denied/i.test(code2)?'مقدرناش ندخل الغرفة دي. اتأكد من الكود، ولو الكود صح اطلب من صاحبك يعمل غرفة جديدة.':netErrMsg(e);
+    });
+  });
+  const newBtn=btn('اعمل غرفة جديدة','primary wide big',function(){
+    st.textContent='بنجهز الغرفة…';newBtn.disabled=true;
+    netEnsureUser().then(function(){return Rooms.create(def.id,OG[def.online].init())}).then(function(code){
+      watch(code,def);
+    }).catch(function(e){newBtn.disabled=false;st.textContent=netErrMsg(e)});
+  });
+  kids(box,[newBtn,h('div','optlabel','أو'),codeIn,joinBtn,st]);
+  show(box);
+}
+function watch(code,def){
+  On.code=code;On.def=def;
+  const box=h('div','stack');
+  const big=h('div','word');big.style.cssText='font-size:44px;letter-spacing:10px;text-align:center;font-weight:900;color:var(--ac1)';big.textContent=code;
+  const st=h('div','hint','');st.style.textAlign='center';
+  const share=btn('انسخ الكود وابعته لصاحبك','wide',function(){
+    try{navigator.clipboard.writeText(code)}catch(e){}
+    st.textContent='الكود: '+code;G.sfx.good();
+  });
+  const cancel=btn('إلغاء','wide',function(){onCleanup();goHome()});
+  kids(box,[stage('',[h('div','em','🔗'),h('div','who','غرفة '+def.title),h('div','hint','ابعت الكود ده لخصمك عشان ينضم.')]),big,share,st,cancel]);
+  show(box);
+  On.unsub=Rooms.sub(code,function(room){
+    if(!room){st.textContent='الغرفة اتقفلت.';return}
+    if(room.error){st.textContent=room.error;return}
+    On.last=room;
+    if(room.players.length<2){st.textContent='مستنيين الخصم ينضم…';return}
+    if(room.status==='left'){st.textContent='الخصم خرج من الغرفة.';return}
+    startBoard(room,def);
+  });
+  clearInterval(On.presenceT);
+  On.presenceT=setInterval(function(){
+    if(On.code&&Net.user)Rooms.move(On.code,{presence:{[Net.user.uid]:Date.now()}}).catch(function(){});
+  },15000);
+  if(Net.user)Rooms.move(code,{presence:{[Net.user.uid]:Date.now()}}).catch(function(){});
+}
+let boardBound=false;
+function startBoard(room,def){
+  const ad=OG[def.online];const uid=Net.user.uid;
+  const idx=room.players.indexOf(uid);
+  if(idx<0){show(stage('bad',[h('div','em','🚫'),h('div','who','انت مش في الغرفة دي')]),btn('رجوع','wide big',goHome));return}
+  const other=room.players[1-idx];
+  const st=room.state||{};
+  const myTurn=(st.turn===idx)&&!st.winner&&!(ad===OG.hang&&!st.word);
+  const pres=room.presence||{};const lastSeen=pres[other]||0;
+  const onlineNow=(Date.now()-lastSeen)<70000;
+  const head=h('div','hud');
+  const nm1=h('div','pill'+(idx===0?' turn':''),'انت: '+(room.names[uid]||'أنا'));
+  const nm2=h('div','pill'+(idx===1?' turn':''),(room.names[other]||'الخصم')+(onlineNow?' 🟢':' ⚪'));
+  kids(head,[nm1,nm2,h('div','pill',ad===OG.hang?(st.phase==='set'?'كتابة الكلمة':'تخمين'):(myTurn?'دورك':'دور الخصم'))]);
+  const bodyBox=h('div');
+  const ctx={idx:idx,myTurn:myTurn,move:function(patch){Rooms.move(On.code,{state:Object.assign({},st,patch),updatedAt:null}).catch(function(e){toastN(netErrMsg(e))})}};
+  bodyBox.appendChild(ad.view(st,ctx));
+  const foot=h('div','mini',onlineNow?'':'الخصم مش متصل دلوقتي. لو خرج، اطلع واعمل غرفة جديدة.');
+  const quit=btn('اخرج من الغرفة','wide',function(){onCleanup();goHome()});
+  if(!boardBound){boardBound=true}
+  show(head,bodyBox,foot,quit);
+}
+function toastN(m){const t=$('#toast');t.textContent=m;t.classList.add('show');setTimeout(function(){t.classList.remove('show')},2400)}
+
+/* ---------------- account UI in the profile screen ---------------- */
+function acctNode(){
+  const box=h('div','panelbox');box.appendChild(h('h3',null,'الحساب'));
+  const st=h('div','mini','مش متصل. كل حاجة بتتسجل على الموبايل ده بس.');
+  const row=h('div','two');
+  const gbtn=btn('تسجيل الدخول بجوجل','primary wide',async function(){
+    st.textContent='بنجهز تسجيل الدخول…';
+    try{
+      const fb=await netLoad();
+      const prov=new fb.A.GoogleAuthProvider();
+      const res=await fb.A.signInWithPopup(fb.auth,prov);
+      st.textContent='بنزامن بياناتك…';
+      await ProfileSync.pullMerge();
+      st.textContent='متصل كـ '+(res.user.displayName||res.user.email||'حسابك');
+      render();
+    }catch(e){st.textContent=netErrMsg(e)}
+  });
+  const obtn=btn('اتصل بالشبكة من غير حساب','wide',async function(){
+    st.textContent='بنتصل…';
+    try{await netEnsureUser();st.textContent='متصل بشكل مؤقت. سجّل بجوجل عشان بياناتك تتحفظ في حسابك.';render()}
+    catch(e){st.textContent=netErrMsg(e)}
+  });
+  kids(row,[gbtn,obtn]);box.appendChild(row);box.appendChild(st);
+  function render(){
+    box.innerHTML='';box.appendChild(h('h3',null,'الحساب'));
+    if(Net.user&&!Net.user.isAnonymous){
+      const u=Net.user;const r=h('div','pfrow');
+      const av=h('div','pfav');av.style.cssText='width:48px;height:48px;font-size:22px';
+      if(u.photoURL){const im=h('img');im.src=u.photoURL;im.alt='';av.appendChild(im)}else av.textContent='🙂';
+      r.appendChild(av);
+      const mid=h('div','pfmid');mid.appendChild(h('div','pfname',u.displayName||'حسابك'));mid.appendChild(h('div','pfstats',u.email||'متصل بجوجل'));
+      r.appendChild(mid);box.appendChild(r);
+      const rr=h('div','two');rr.style.marginTop='10px';
+      kids(rr,[btn('زامن بياناتي دلوقتي','primary',async function(){try{await ProfileSync.pullMerge();toastN('اتزامنت بياناتك')}catch(e){toastN(netErrMsg(e))}}),btn('تسجيل الخروج','ghost',async function(){try{await Net.fb.A.signOut(Net.fb.auth)}catch(e){}toastN('اتسجلت الخروج')})]);
+      box.appendChild(rr);
+    }else if(Net.user&&Net.user.isAnonymous){
+      const r=h('div','two');
+      kids(r,[btn('تسجيل الدخول بجوجل','primary wide',async function(){
+        try{const fb=Net.fb;const prov=new fb.A.GoogleAuthProvider();
+          const anon=fb.auth.currentUser;
+          const res=await fb.A.signInWithPopup(fb.auth,prov);
+          await ProfileSync.pullMerge();
+          toastN('اتصلت كـ '+(res.user.displayName||'حسابك'));
+          try{document.querySelector('#pfbody').innerHTML='';G.profileReload&&G.profileReload()}catch(e){}
+          redrawProfile();
+        }catch(e){toastN(netErrMsg(e))}
+      }),btn('اتصل مؤقتًا','ghost',async function(){toastN('انت متصل بشكل مؤقت بالفعل')})]);
+      box.appendChild(h('div','mini','متصل مؤقتًا (من غير حساب). سجّل بجوجل عشان بياناتك تتزامن بين الأجهزة.'));
+      box.appendChild(r);
+    }else{
+      const row2=h('div','two');
+      kids(row2,[gbtn,obtn]);box.appendChild(row2);
+      box.appendChild(h('div','mini','تسجيل الدخول بيخلي نقاطك وأرقامك القياسية تتحفظ في حسابك وتتفتح على أي جهاز. من غير حساب، كل حاجة بتفضل على الموبايل ده.'));
+    }
+  }
+  render();
+  netOnUser(function(){render()});
+  return box;
+}
+function redrawProfile(){try{if(G.reRenderProfile)G.reRenderProfile()}catch(e){}}
+G.net=Net;G.rooms=Rooms;G.profileSync=ProfileSync;
+try{window.__games.net=Net;window.__games.rooms=Rooms;window.__games.profileSync=ProfileSync;window.__games.OG=OG}catch(e){}
+/* returning visitors: restore a previous sign-in in the background (only if they signed in before) */
+try{if(localStorage.getItem('games.fb.once'))setTimeout(function(){netLoad().then(function(){return ProfileSync.pullMerge()}).then(function(){redrawProfile()}).catch(function(){})},900)}catch(e){}
+/* the online entry point used by the mode picker */
+GameModes.online.enabled=true;
+GameModes.online.note='';
+GameModes.online.open=function(def){
+  if(!def.online){toastN('اللعبة دي مش بتتلعب على الشبكة');return}
+  onlineScreen(def);
+};
 
 })();
 </script>
