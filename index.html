@@ -28,6 +28,10 @@ label{display:block;font-size:13px;color:var(--mut);margin:8px 0 4px}
 .m{padding:10px 0;border-top:1px solid var(--bd)}.m:first-of-type{border-top:0}
 .tag{font-size:12px;padding:2px 8px;border-radius:20px;background:var(--acs);color:var(--ac)}
 .tag.b{background:var(--bads);color:var(--bad)}
+.tag.done{background:var(--bd);color:var(--mut)}
+.tag.next{background:transparent;color:var(--mut);border:1px solid var(--bd)}
+.filelbl{display:block;text-align:center;cursor:pointer}
+.money{font-variant-numeric:tabular-nums}
 .mut{color:var(--mut);font-size:13px}
 .g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .big{font-size:20px;font-weight:700}
@@ -52,8 +56,12 @@ let CF=null,TT;
 function msg(t){const e=$("#toast");e.textContent=t;e.style.display="block";clearTimeout(TT);TT=setTimeout(()=>e.style.display="none",2500)}
 function ask(k,fn){if(CF===k){CF=null;fn()}else{CF=k;msg("اضغط تاني للتأكيد");setTimeout(()=>{if(CF===k)CF=null},3000)}}
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-function nextFri(){const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()+((5-d.getDay()+7)%7));return d.toISOString().slice(0,10)}
+function localISO(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function nextFri(){const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()+((5-d.getDay()+7)%7));return localISO(d)}
 function dueOf(r){const d=new Date(S.start+"T23:59:00");d.setDate(d.getDate()+7*r);return d}
+function fmtAmt(n){return (Math.round(n*100)/100).toLocaleString("en-US")}
+function payersAt(r){const J=S.join||S.names.map(()=>0);return S.names.map((n,m)=>({n,m})).filter(x=>J[x.m]<=r)}
+function turns(){return S.names.map((n,i)=>({i,n,date:dueOf(i),amount:S.amount*payersAt(i).length}))}
 let SN=5,SV=[];
 function addSetup(){SV=Array.from({length:SN},(_,i)=>$("#n"+i).value);SN++;setup()}
 function setup(){
@@ -86,6 +94,9 @@ function render(){
  <div class="g2" style="margin-top:10px"><div><div class="mut">اتجمع</div><div class="big">${col} / ${tot}</div></div><div><div class="mut">المتبقي</div><div class="big" style="color:${tot-col?"var(--bad)":"var(--ac)"}">${tot-col}</div></div></div>
  <div class="bar"><i style="width:${col/tot*100}%"></i></div>
  ${col>=tot?'<p><span class="tag">✅ المبلغ اكتمل وجاهز للتسليم</span></p>':over?'<p><span class="tag b">⚠️ فات ميعاد الجمعة وفيه متبقي</span></p>':""}</div>
+ <div class="card"><h2>جدول الاستلام</h2>
+ <div class="mut" style="margin-bottom:6px">كل جمعة واحد بيستلم، والحالة بتتحدّث لوحدها.</div>
+ ${turns().map(t=>`<div class="m row"><div><b>${ord[t.i]} — ${esc(t.n)}</b><div class="mut">${fd(t.date)}</div></div><div style="text-align:left"><div class="money big">${fmtAmt(t.amount)}</div>${t.i===R?'<span class="tag">الدور الحالي</span>':t.i<R?'<span class="tag done">خلص ✓</span>':`<span class="tag next">بعد ${t.i-R} ${t.i-R===1?"جمعة":t.i-R===2?"جمعتين":"جمع"}</span>`}</div></div>`).join("")}</div>
  <div class="card"><h2>الأفراد والمدفوعات</h2>
  ${rows.map(x=>`<div class="m"><div class="row"><b>${esc(x.n)}</b>${x.left?`<span class="tag b">متبقي ${x.left}</span>`:'<span class="tag">دفع كامل ✓</span>'}</div>
  <div class="mut">دفع ${x.paid} من ${S.amount}</div><div class="bar"><i style="width:${Math.min(100,x.paid/S.amount*100)}%"></i></div></div>`).join("")}</div>
@@ -104,6 +115,12 @@ function render(){
  <label>يبدأ يدفع من دور</label><select id="aj">${S.names.map((n,i)=>`<option value="${i}" ${i===R?"selected":""}>${ord[i]} — ${esc(n)}</option>`).join("")}</select>
  <div class="mut">ترتيب استلامه بيبقى بعد آخر شخص.</div>
  <button class="btn" onclick="addP()">➕ إضافة الشخص</button></div>`:""}
+ <div class="card"><h2>نسخة احتياطية والتقويم</h2>
+ <div class="mut">نزّل بياناتك كملف، وارجعها في أي وقت أو على أي موبايل.</div>
+ <div class="g2" style="margin-top:8px"><button class="btn s" style="width:100%;margin:0" onclick="exportJSON()">⬇️ تنزيل نسخة</button><label class="btn s filelbl" style="width:100%;margin:0">⬆️ استرجاع<input type="file" accept=".json,application/json" style="display:none" onchange="importJSON(event)"></label></div>
+ <button class="btn s g" style="width:100%;margin-top:8px" onclick="exportICS()">📅 تصدير التقويم (.ics)</button>
+ <div class="mut" style="margin-top:8px">التقويم فيه حدث استلام لكل جمعة، وحدث دفع في نفس اليوم بالمطلوب من كل فرد.</div>
+ ${PEND?`<div class="m" style="border-top:1px solid var(--bd);margin-top:10px"><b>استرجاع نسخة (${PEND.names.length} أشخاص)</b><div class="mut">هتستبدل بياناتك الحالية: ${esc(PEND.names.join("، "))}</div><div class="g2" style="margin-top:8px"><button class="btn s" style="width:100%;margin:0" onclick="applyImport()">تأكيد الاسترجاع</button><button class="btn s g" style="width:100%;margin:0" onclick="PEND=null;render()">إلغاء</button></div></div>`:""}</div>
  <div class="card"><h2>سجل الدفعات</h2>
  ${all.length?all.map(x=>ED&&ED.k==="p"&&ED.id===x.id?`<div class="m"><label>الشخص</label><select id="ep">${S.names.map((n,i)=>`<option value="${i}" ${i===x.m?"selected":""}>${esc(n)}</option>`).join("")}</select><label>المبلغ</label><input id="ea" type="number" value="${x.a}"><label>اليوم والساعة</label><input id="et" type="datetime-local" value="${loc(x.t)}"><div class="g2"><button class="btn" onclick="saveP(${x.id})">حفظ</button><button class="btn g" onclick="ED=null;render()">إلغاء</button></div></div>`:`<div class="m row"><div><b>${esc(S.names[x.m])}</b> — ${x.a} جنيه<div class="mut">${fd(x.t)} • ${ft(x.t)}</div></div><span><button class="x" onclick="ED={k:'p',id:${x.id}};render()">✏️</button><button class="x" onclick="del(${x.id})">🗑</button></span></div>`).join(""):'<div class="mut">مفيش دفعات لسه</div>'}</div>`}
 function nowLocal(){const d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,16)}
@@ -120,6 +137,50 @@ function saveS(){const a=+$("#sa").value,s=$("#ss").value;if(!a||!s)return msg("
 function mv(i,j){if(i===j)return;const n=S.names.length,J=S.join||S.names.map(()=>0);const idx=[...Array(n).keys()];idx.splice(j,0,idx.splice(i,1)[0]);const map={};idx.forEach((o,nw)=>map[o]=nw);S.names=idx.map(o=>S.names[o]);S.join=idx.map((o,nw)=>Math.min(J[o],nw));S.pays.forEach(p=>p.m=map[p.m]);save();render();msg("تم تغيير الترتيب")}
 function addP(){const n=$("#an").value.trim();if(!n)return msg("اكتب الاسم");if(S.names.length>=10)return msg("الحد الأقصى ١٠ أشخاص");if(!S.join)S.join=S.names.map(()=>0);S.names.push(n);S.join.push(+$("#aj").value);save();render();msg("تمت الإضافة")}
 function resetAll(){ask("r",()=>{S=null;SN=5;SV=[];save();render()})}
+let PEND=null;
+function dl(name,text,type){
+ const b=new Blob([text],{type:type||"application/octet-stream"});const u=URL.createObjectURL(b);
+ const a=document.createElement("a");a.href=u;a.download=name;document.body.appendChild(a);a.click();
+ setTimeout(()=>{URL.revokeObjectURL(u);a.remove()},1500)}
+function exportJSON(){
+ const pack={app:"gameya",v:1,savedAt:new Date().toISOString(),data:S};
+ dl("gameya-backup-"+localISO(new Date())+".json",JSON.stringify(pack,null,2),"application/json");msg("نزلت النسخة ✓")}
+function importJSON(ev){
+ const f=ev.target.files&&ev.target.files[0];if(!f)return;
+ const rd=new FileReader();
+ rd.onload=()=>{
+  let d=null;
+  try{const j=JSON.parse(rd.result);d=j&&j.data?j.data:j}catch(e){d=null}
+  const good=d&&Array.isArray(d.names)&&d.names.length&&typeof d.amount==="number"&&d.amount>0&&typeof d.start==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(d.start);
+  if(!good){msg("الملف ده مش نسخة صحيحة");ev.target.value="";return}
+  if(!Array.isArray(d.pays))d.pays=[];
+  if(!Array.isArray(d.join)||d.join.length!==d.names.length)d.join=d.names.map(()=>0);
+  d.names=d.names.map(n=>String(n));
+  d.pays=d.pays.filter(p=>p&&typeof p.a==="number"&&typeof p.m==="number"&&p.m>=0&&p.m<d.names.length);
+  PEND=d;ev.target.value="";render();msg("راجع الاسترجاع تحت")};
+ rd.readAsText(f)}
+function applyImport(){if(!PEND)return;S=PEND;PEND=null;R=0;save();render();msg("تم استرجاع البيانات ✓")}
+function icsEsc(t){return String(t).replace(/\\/g,"\\\\").replace(/;/g,"\\;").replace(/,/g,"\\,").replace(/\r?\n/g,"\\n")}
+function icsFold(l){const enc=new TextEncoder();const out=[];let cur="";for(const ch of l){if(enc.encode(cur+ch).length>73){out.push(cur);cur=" "+ch}else cur+=ch}out.push(cur);return out.join("\r\n")}
+function exportICS(){
+ const nw=new Date();
+ const stamp=nw.toISOString().replace(/-/g,"").replace(/:/g,"").replace(/\.\d{3}/,"");
+ const L2=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Gameya//Arabic Planner//AR","CALSCALE:GREGORIAN","METHOD:PUBLISH","X-WR-CALNAME:"+icsEsc("جمعيتنا")];
+ turns().forEach(t=>{
+  const d1=localISO(t.date).replace(/-/g,"");
+  const nx=new Date(t.date);nx.setDate(nx.getDate()+1);
+  const d2=localISO(nx).replace(/-/g,"");
+  const pay=payersAt(t.i);
+  L2.push("BEGIN:VEVENT","UID:payout-"+t.i+"-"+d1+"@gameya","DTSTAMP:"+stamp,"DTSTART;VALUE=DATE:"+d1,"DTEND;VALUE=DATE:"+d2,
+   icsFold("SUMMARY:"+icsEsc("استلام الجمعية — "+t.n)),
+   icsFold("DESCRIPTION:"+icsEsc("الدور "+ord[t.i]+" • المبلغ "+fmtAmt(t.amount)+" جنيه • عدد الدافعين "+pay.length)),
+   "TRANSP:TRANSPARENT","END:VEVENT");
+  L2.push("BEGIN:VEVENT","UID:pay-"+t.i+"-"+d1+"@gameya","DTSTAMP:"+stamp,"DTSTART;VALUE=DATE:"+d1,"DTEND;VALUE=DATE:"+d2,
+   icsFold("SUMMARY:"+icsEsc("دفع الجمعية — الدور "+ord[t.i])),
+   icsFold("DESCRIPTION:"+icsEsc("المطلوب "+fmtAmt(S.amount)+" جنيه من كل فرد\nبيستلم: "+t.n+"\nالدافعين: "+pay.map(p=>p.n).join("، "))),
+   "TRANSP:TRANSPARENT","END:VEVENT")});
+ L2.push("END:VCALENDAR");
+ dl("gameya-calendar.ics",L2.join("\r\n")+"\r\n","text/calendar;charset=utf-8");msg("نزل ملف التقويم ✓")}
 render();
 </script>
 </body>
