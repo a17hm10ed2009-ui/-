@@ -4637,7 +4637,25 @@ GAMES.forEach(function(def){
   const t=h('div','txt');
   kids(t,[h('div','t',def.title),h('div','d',def.desc),h('span','minp',def.badge||(def.min+'+ لاعبين'))]);
   kids(c,[ico,t,h('div','arrow','‹')]);
-  c.onclick=function(){G.sfx.tap();G.go('party');launch(def)};
+  c.onclick=function(){G.sfx.tap();G.go('party');launch(def)}
+  ;(function(){
+    var pct=0,note='لسه ما لعبتش';
+    try{
+      if(def.id==='kwords'){
+        var tp=JSON.parse(localStorage.getItem('games.kw.tprog')||'{}');
+        var gp=JSON.parse(localStorage.getItem('games.kw.progress')||'{}');
+        var tot=(window.__KW_THEMES?0:0)+(window.__KW_LEVELS||[]).length;
+        var got=Math.max(tp.max||0,gp.max||0);
+        if(tot>0){pct=Math.round(Math.min(1,got/tot)*100);note='مستوى '+(got+1)}
+      }else{
+        var recent=[];try{recent=JSON.parse(localStorage.getItem('games.recent')||'[]')}catch(e){recent=[]}
+        var plays=recent.filter(function(x){return x==='p:'+def.id}).length;
+        if(plays>0){pct=Math.min(100,plays*25);note='لعبتها '+plays+' مرة'}
+      }
+    }catch(e){}
+    var pr=h('div','cprog');var bar=h('i');bar.style.width=pct+'%';pr.appendChild(bar);
+    t.appendChild(pr);t.appendChild(h('div','cnote',note));
+  })();;
   CONT[def.sect||'party'].appendChild(c);
 });
 const OLDC={memory:['#60a5fa','#1d4ed8'],reaction:['#fbbf24','#d97706'],word:['#a78bfa','#6d28d9'],snake:['#22d3a6','#0f766e']};
@@ -7356,6 +7374,23 @@ function renderOnboard(){
   setInterval(sync,1500);
   const css=document.createElement('style');
   css.textContent=`
+
+  /* ---- design tokens: one language for every screen and game ---- */
+  :root{
+    --ds-r-sm:10px; --ds-r-md:14px; --ds-r-lg:18px; --ds-r-xl:22px;
+    --ds-shadow-1:0 2px 6px #0006; --ds-shadow-2:0 8px 22px #0007; --ds-shadow-3:0 14px 34px #0008;
+    --ds-motion:140ms cubic-bezier(.2,.8,.2,1);
+    --ds-ink:#e8eef7; --ds-ink-dim:#94a3b8; --ds-surface:#111c2b; --ds-line:#22303f;
+    --ds-accent:#22d3a6; --ds-accent-2:#38bdf8;
+  }
+  .card{border-radius:var(--ds-r-lg) !important;box-shadow:var(--ds-shadow-1);
+    transition:transform var(--ds-motion),box-shadow var(--ds-motion),border-color var(--ds-motion)}
+  .card:active{transform:scale(.975);box-shadow:var(--ds-shadow-2)}
+  .card .cprog{height:5px;border-radius:99px;background:#0b1220;overflow:hidden;margin-top:6px}
+  .card .cprog i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--ds-accent),var(--ds-accent-2))}
+  .card .cnote{font-size:10px;color:var(--ds-ink-dim);margin-top:3px;font-weight:700}
+  .screen{animation:dsIn var(--ds-motion)}
+  @keyframes dsIn{from{opacity:.4;transform:translateY(6px)}to{opacity:1;transform:none}}
   .hfab{display:none !important}
   .hfab .hfabi{font-size:19px;font-weight:900;line-height:1;font-style:normal;font-family:Georgia,serif}
   .hfab .hfabl{position:absolute;top:47px;left:50%;transform:translateX(-50%);white-space:nowrap;
