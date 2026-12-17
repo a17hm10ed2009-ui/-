@@ -6078,6 +6078,21 @@ function renderOnboard(){
   if((G.onlineKeys||[]).indexOf('p:spy')<0)(G.onlineKeys=G.onlineKeys||[]).push('p:spy');
 })();
 
+
+/* ================= header sweep: no emoji glyphs in any game header ================= */
+(function headerClean(){
+  const t=$('#partyTitle');
+  if(!t)return;
+  const RE=/[\u{1F000}-\u{1FAFF}\u{2190}-\u{21FF}\u{2300}-\u{23FF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{FE0F}\u{200D}\u{20E3}]/gu;
+  function clean(el){
+    const cur=el.textContent||'';
+    const nx=cur.replace(RE,'').replace(/\s{2,}/g,' ').trim();
+    if(nx!==cur)el.textContent=nx||cur;
+  }
+  new MutationObserver(function(){clean(t)}).observe(t,{childList:true,characterData:true,subtree:true});
+  clean(t);
+})();
+
 })();
 </script>
 </body>
