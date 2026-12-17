@@ -4282,13 +4282,93 @@ function unscRun(names,cfg){
   }
 }
 
+
+/* ---- بلياردو: لعبة جديدة غير مكررة ---- */
+function billiardsRun(){
+  ttl.textContent='🎱 بلياردو';
+  const W=420,H=700,R=11,LEFT=36,RIGHT=384,TOP=36,BOTTOM=664,POCKETS=[[LEFT,TOP],[W/2,TOP],[RIGHT,TOP],[LEFT,BOTTOM],[W/2,BOTTOM],[RIGHT,BOTTOM]];
+  const BK='games.best.billiards';let best=G.store.get(BK,0),shots=0,balls=[],drag=null,raf=0,ended=false,last=0;
+  const cv=h('canvas');cv.width=W;cv.height=H;cv.style.cssText='width:min(100%,360px);height:auto;display:block;margin:0 auto;border-radius:18px;border:1px solid var(--line);touch-action:none;background:#0b382b';
+  const ctx=cv.getContext('2d'),hud=h('div','hud'),shotP=h('div','pill'),bestP=h('div','pill'),msg=h('div','mini','اسحب من الكرة البيضاء للخلف ثم ارفع إصبعك لتسدد.');
+  hud.appendChild(shotP);hud.appendChild(bestP);
+  function reset(){
+    shots=0;ended=false;drag=null;balls=[{x:W*.27,y:H*.5,vx:0,vy:0,cue:true,n:0,alive:true}];
+    const rackX=W*.69,rackY=H*.5,cols=['#facc15','#2563eb','#dc2626','#7c3aed','#f97316','#16a34a','#e5e7eb','#92400e','#ec4899','#0ea5e9'];
+    let n=1;
+    for(let row=0;row<4;row++)for(let col=0;col<=row;col++){
+      balls.push({x:rackX+row*R*1.85,y:rackY+(col-row/2)*R*2.05,vx:0,vy:0,c:cols[(n-1)%cols.length],n:n++,alive:true});
+    }
+    paintHud();draw();
+  }
+  function paintHud(){shotP.textContent='التسديدات: '+ad(shots);bestP.textContent='أفضل نتيجة: '+(best?ad(best)+' تسديدة':'—')}
+  function moving(){return balls.some(function(b){return b.alive&&(Math.abs(b.vx)+Math.abs(b.vy)>.08)})}
+  function pos(e){const q=cv.getBoundingClientRect();return {x:(e.clientX-q.left)*W/q.width,y:(e.clientY-q.top)*H/q.height}}
+  cv.addEventListener('pointerdown',function(e){
+    if(ended||moving())return;const p=pos(e),cue=balls[0];
+    if(Math.hypot(p.x-cue.x,p.y-cue.y)<R*3){drag={x:p.x,y:p.y};try{cv.setPointerCapture(e.pointerId)}catch(x){}draw()}
+  });
+  cv.addEventListener('pointermove',function(e){if(drag){drag.p=pos(e);draw()}});
+  cv.addEventListener('pointerup',function(e){
+    if(!drag)return;const p=pos(e),cue=balls[0],dx=drag.x-p.x,dy=drag.y-p.y,len=Math.hypot(dx,dy);drag=null;
+    if(len>9){const power=Math.min(13,len*.105);cue.vx=dx/len*power;cue.vy=dy/len*power;shots++;paintHud();G.sfx.tap();msg.textContent='اتابع حركة الكرات…';}
+    draw();
+  });
+  cv.addEventListener('pointercancel',function(){drag=null;draw()});
+  function pocket(b){
+    for(let i=0;i<POCKETS.length;i++)if(Math.hypot(b.x-POCKETS[i][0],b.y-POCKETS[i][1])<25){b.alive=false;b.vx=b.vy=0;return true}
+    return false;
+  }
+  function step(){
+    const active=balls.filter(function(b){return b.alive});
+    active.forEach(function(b){
+      b.x+=b.vx;b.y+=b.vy;b.vx*=.991;b.vy*=.991;
+      if(Math.abs(b.vx)+Math.abs(b.vy)<.035)b.vx=b.vy=0;
+      if(b.x<LEFT+R){b.x=LEFT+R;b.vx=Math.abs(b.vx)*.88}
+      if(b.x>RIGHT-R){b.x=RIGHT-R;b.vx=-Math.abs(b.vx)*.88}
+      if(b.y<TOP+R){b.y=TOP+R;b.vy=Math.abs(b.vy)*.88}
+      if(b.y>BOTTOM-R){b.y=BOTTOM-R;b.vy=-Math.abs(b.vy)*.88}
+      if(!b.cue)pocket(b);
+    });
+    const live=balls.filter(function(b){return b.alive});
+    for(let i=0;i<live.length;i++)for(let j=i+1;j<live.length;j++){
+      const a=live[i],b=live[j],dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||.001;
+      if(d<R*2){const nx=dx/d,ny=dy/d,over=R*2-d;a.x-=nx*over/2;a.y-=ny*over/2;b.x+=nx*over/2;b.y+=ny*over/2;
+        const rel=(a.vx-b.vx)*nx+(a.vy-b.vy)*ny;if(rel>0){a.vx-=rel*nx*.94;a.vy-=rel*ny*.94;b.vx+=rel*nx*.94;b.vy+=rel*ny*.94}}
+    }
+    if(!balls[0].alive){balls[0]={x:W*.27,y:H*.5,vx:0,vy:0,cue:true,n:0,alive:true};msg.textContent='الكرة البيضاء رجعت لمكانها — حاول تاني.'}
+    if(!balls.slice(1).some(function(b){return b.alive})&&!ended){
+      ended=true;cancelAnimationFrame(raf);if(!best||shots<best){best=shots;G.store.set(BK,best)}
+      paintHud();msg.textContent='ممتاز! دخلت كل الكرات في '+ad(shots)+' تسديدات.';
+      const again=btn('العب من جديد','primary wide big',function(){reset();msg.textContent='اسحب من الكرة البيضاء للخلف ثم ارفع إصبعك لتسدد.';loop(performance.now())});
+      show(stage('ok',[h('div','em','🏆'),h('div','who','خلصت الطاولة!'),h('div','hint','عدد التسديدات: '+ad(shots))]),again,btn('العودة للألعاب','wide',goHome));
+    }
+  }
+  function draw(){
+    ctx.clearRect(0,0,W,H);ctx.fillStyle='#6b3f22';ctx.fillRect(0,0,W,H);
+    ctx.fillStyle='#0d6548';ctx.fillRect(LEFT,TOP,RIGHT-LEFT,BOTTOM-TOP);
+    ctx.strokeStyle='#b68a55';ctx.lineWidth=5;ctx.strokeRect(LEFT+5,TOP+5,RIGHT-LEFT-10,BOTTOM-TOP-10);
+    ctx.strokeStyle='#ffffff22';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(W*.27,TOP+8);ctx.lineTo(W*.27,BOTTOM-8);ctx.stroke();
+    POCKETS.forEach(function(p){ctx.beginPath();ctx.arc(p[0],p[1],22,0,Math.PI*2);ctx.fillStyle='#080b10';ctx.fill();ctx.strokeStyle='#d6b47a';ctx.lineWidth=3;ctx.stroke()});
+    balls.forEach(function(b){if(!b.alive)return;ctx.beginPath();ctx.arc(b.x+2,b.y+3,R,0,Math.PI*2);ctx.fillStyle='#0006';ctx.fill();
+      const g=ctx.createRadialGradient(b.x-4,b.y-5,1,b.x,b.y,R);g.addColorStop(0,'#fff');g.addColorStop(.22,b.cue?'#fff':b.c);g.addColorStop(1,b.cue?'#cbd5e1':'#111827');ctx.beginPath();ctx.arc(b.x,b.y,R,0,Math.PI*2);ctx.fillStyle=g;ctx.fill();
+      if(!b.cue){ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(b.x,b.y,5.5,0,Math.PI*2);ctx.fill();ctx.fillStyle='#111827';ctx.font='bold 8px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(b.n,b.x,b.y)}
+    });
+    if(drag){const cue=balls[0],p=drag.p||drag,dx=cue.x-p.x,dy=cue.y-p.y,d=Math.hypot(dx,dy)||1;ctx.setLineDash([7,6]);ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(cue.x,cue.y);ctx.lineTo(cue.x+dx/d*150,cue.y+dy/d*150);ctx.stroke();ctx.setLineDash([]);ctx.strokeStyle='#fbbf24';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(cue.x-dx/d*8,cue.y-dy/d*8);ctx.lineTo(cue.x-dx/d*Math.min(80,d),cue.y-dy/d*Math.min(80,d));ctx.stroke()}
+  }
+  function loop(ts){if(ended)return;raf=requestAnimationFrame(loop);const dt=Math.min(2,(ts-last||16)/16);last=ts;for(let k=0;k<dt;k++)step();draw()}
+  S.cleanup=function(){cancelAnimationFrame(raf);ended=true};
+  reset();show(hud,cv,msg,btn('إعادة ترتيب الكرات','wide',function(){cancelAnimationFrame(raf);reset();loop(performance.now())}));
+  loop(performance.now());
+}
+
 Object.assign(COLORS_EXTRA,{wordle:['#4ade80','#166534','#052e16'],mole:['#fb923c','#7c2d12','#fff'],bigxo:['#60a5fa','#be185d','#fff'],hang2:['#fb7185','#7f1d1d','#fff'],unsc:['#c084fc','#4c1d95','#fff']});
 GAMES.push(
 {id:'unsc',em:'🔀',title:'فك الحروف',desc:'رتّب الحروف المتلخبطة وكوّن الكلمة',min:1,max:4,run:unscRun,sect:'quick',badge:'١-٤ لاعبين',rules:'حروف كلمة عربية متلخبطة. دوس عليها بالترتيب الصح لتكوين الكلمة. أكبر عدد كلمات في الوقت يكسب.',opts:[{k:'sec',label:'وقت الدور',def:60,ch:[[45,'٤٥ ث'],[60,'٦٠ ث'],[90,'٩٠ ث']]},{k:'rounds',label:'أدوار كل لاعب',def:1,ch:[[1,'١'],[2,'٢']]}]},
 {id:'hang2',em:'🪢',title:'مشنقة لاعبين',desc:'واحد يكتب كلمة سرية والتاني يخمّنها',min:2,max:2,online:'hang',run:hang2Run,sect:'quick',badge:'لاعبين',rules:'لاعب بيكتب كلمة سرية (بتظهر نقط) والتاني يخمّنها حرف حرف قبل ما يتعلق. بالتناوب.',opts:[{k:'rounds',label:'عدد الجولات',def:4,ch:[[2,'٢'],[4,'٤'],[6,'٦']]}]},
 {id:'bigxo',em:'⭕',title:'إكس أو الكبير',desc:'شبكة ٥×٥ ولازم ٤ في صف',min:1,max:2,run:bigxoRun,sect:'quick',badge:'١-٢ لاعبين',rules:'اكتب اسمك، ولو هتلعب ضد صاحبك اكتب اسمه كمان. أول واحد يعمل ٤ في صف على شبكة ٥×٥ يكسب. أصعب من إكس أو العادية.',opts:[MODE,LVL,{k:'rounds',label:'عدد الجولات',def:3,ch:[[1,'١'],[3,'٣'],[5,'٥']]}]},
 {id:'wordle',em:'🔤',title:'Word Guess',desc:'خمّن كلمة إنجليزي من ٥ حروف في ٦ محاولات',min:1,max:1,run:wordleRun,direct:1,sect:'quick',badge:'فردي'},
-{id:'mole',em:'🔨',title:'اضرب الخلد',desc:'اضرب الخلد وابعد عن القنابل في ٣٠ ثانية',min:1,max:1,run:moleRun,direct:1,sect:'quick',badge:'فردي'}
+{id:'mole',em:'🔨',title:'اضرب الخلد',desc:'اضرب الخلد وابعد عن القنابل في ٣٠ ثانية',min:1,max:1,run:moleRun,direct:1,sect:'quick',badge:'فردي'},
+{id:'billiards',em:'🎱',title:'بلياردو',desc:'سدّد الكرة البيضاء وحاول تدخل كل الكرات بأقل عدد من التسديدات',min:1,max:1,run:billiardsRun,direct:1,sect:'quick',badge:'فردي'}
 );
 
 /* ================= BATCH 8: simultaneous competitive games ================= */
