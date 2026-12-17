@@ -8307,6 +8307,48 @@ function renderOnboard(){
   };
 })();
 
+/* ================= صور الألعاب على الكروت ================= */
+(function gameArt(){
+  const A={
+    xo:'<svg viewBox="0 0 100 62"><rect width="100" height="62" rx="10" fill="#0f3d33"/><g stroke="#2f6b52" stroke-width="2"><path d="M33 8v46M67 8v46M8 22h84M8 42h84"/></g><g stroke="#34e0b0" stroke-width="5" stroke-linecap="round" fill="none"><path d="M13 12l14 14M27 12L13 26"/></g><circle cx="50" cy="34" r="9" fill="none" stroke="#f5b301" stroke-width="5"/><g stroke="#f8fafc" stroke-width="5" stroke-linecap="round" fill="none"><path d="M77 44l14 14M91 44L77 58"/></g></svg>',
+    c4:'<svg viewBox="0 0 100 62"><rect width="100" height="62" rx="10" fill="#1e3a8a"/><g fill="#0b1220"><circle cx="20" cy="16" r="7"/><circle cx="40" cy="16" r="7"/><circle cx="60" cy="16" r="7"/><circle cx="80" cy="16" r="7"/><circle cx="20" cy="34" r="7"/><circle cx="80" cy="34" r="7"/><circle cx="20" cy="52" r="7"/><circle cx="60" cy="52" r="7"/></g><g fill="#ef4444"><circle cx="40" cy="34" r="7"/><circle cx="60" cy="34" r="7"/><circle cx="40" cy="52" r="7"/><circle cx="80" cy="52" r="7"/></g><circle cx="20" cy="52" r="7" fill="#facc15"/></svg>',
+    ludo:'<svg viewBox="0 0 100 62"><rect width="100" height="62" rx="10" fill="#0b1220"/><rect x="10" y="6" width="80" height="50" rx="6" fill="#f8fafc"/><rect x="14" y="10" width="24" height="18" rx="4" fill="#ef4444"/><rect x="62" y="10" width="24" height="18" rx="4" fill="#22c55e"/><rect x="14" y="34" width="24" height="18" rx="4" fill="#eab308"/><rect x="62" y="34" width="24" height="18" rx="4" fill="#3b82f6"/><g fill="#cbd5e1"><rect x="42" y="10" width="16" height="18"/><rect x="42" y="34" width="16" height="18"/><rect x="14" y="30" width="24" height="4"/><rect x="62" y="30" width="24" height="4"/></g><circle cx="50" cy="31" r="7" fill="#0f766e"/></svg>',
+    domino:'<svg viewBox="0 0 100 62"><rect width="100" height="62" rx="10" fill="#0b1220"/><g><rect x="18" y="10" width="26" height="44" rx="6" fill="#f8fafc"/><path d="M18 32h26" stroke="#94a3b8" stroke-width="2"/><circle cx="26" cy="20" r="3" fill="#0f172a"/><circle cx="36" cy="20" r="3" fill="#0f172a"/><circle cx="31" cy="42" r="3" fill="#0f172a"/></g><g transform="rotate(12 66 31)"><rect x="53" y="10" width="26" height="44" rx="6" fill="#f8fafc"/><path d="M53 32h26" stroke="#94a3b8" stroke-width="2"/><circle cx="61" cy="20" r="3" fill="#0f172a"/><circle cx="71" cy="20" r="3" fill="#0f172a"/><circle cx="61" cy="42" r="3" fill="#0f172a"/><circle cx="71" cy="42" r="3" fill="#0f172a"/></g></svg>',
+    cards:'<svg viewBox="0 0 100 62"><rect width="100" height="62" rx="10" fill="#0f2a22"/><g transform="rotate(-16 40 34)"><rect x="24" y="12" width="26" height="40" rx="5" fill="#e2e8f0"/></g><g transform="rotate(-4 50 34)"><rect x="37" y="10" width="26" height="42" rx="5" fill="#f8fafc"/><path d="M50 36c-6-5-9-9-9-13a5 5 0 019-3 5 5 0 019 3c0 4-3 8-9 13z" fill="#ef4444"/></g><g transform="rotate(12 66 34)"><rect x="52" y="12" width="26" height="40" rx="5" fill="#cbd5e1"/></g></svg>',
+    tavla:'<svg viewBox="0 0 100 62"><rect width="100" height="62" rx="10" fill="#0f2a22"/><rect x="10" y="8" width="80" height="46" rx="6" fill="#123027"/><g fill="#3f7f63"><path d="M14 8h8l-4 14zM30 8h8l-4 14zM46 8h8l-4 14zM62 8h8l-4 14zM78 8h8l-4 14z"/><path d="M14 54h8l-4-14zM30 54h8l-4-14zM46 54h8l-4-14zM62 54h8l-4-14zM78 54h8l-4-14z"/></g><circle cx="26" cy="20" r="5" fill="#f5f0e6"/><circle cx="58" cy="42" r="5" fill="#0b1220" stroke="#e2e8f0" stroke-width="1.5"/><g><rect x="66" y="34" width="16" height="16" rx="4" fill="#f8fafc"/><circle cx="71" cy="39" r="1.8" fill="#0f172a"/><circle cx="77" cy="45" r="1.8" fill="#0f172a"/></g></svg>',
+    dama:'<svg viewBox="0 0 100 62"><rect width="100" height="62" rx="10" fill="#0f2a22"/><g><rect x="18" y="8" width="64" height="46" rx="4" fill="#3f7f63"/><g fill="#0f2a22"><rect x="18" y="8" width="16" height="11.5"/><rect x="50" y="8" width="16" height="11.5"/><rect x="34" y="19.5" width="16" height="11.5"/><rect x="66" y="19.5" width="16" height="11.5"/><rect x="18" y="31" width="16" height="11.5"/><rect x="50" y="31" width="16" height="11.5"/><rect x="34" y="42.5" width="16" height="11.5"/><rect x="66" y="42.5" width="16" height="11.5"/></g></g><circle cx="34" cy="46" r="7" fill="#f8fafc" stroke="#0b1220" stroke-width="1.5"/><circle cx="58" cy="26" r="7" fill="#0b1220" stroke="#e2e8f0" stroke-width="1.5"/></svg>',
+    chess:'<svg viewBox="0 0 100 62"><rect width="100" height="62" rx="10" fill="#0f2a22"/><g><rect x="20" y="8" width="60" height="46" rx="3" fill="#3f7f63"/><g fill="#0f2a22"><rect x="20" y="8" width="15" height="11.5"/><rect x="50" y="8" width="15" height="11.5"/><rect x="35" y="19.5" width="15" height="11.5"/><rect x="65" y="19.5" width="15" height="11.5"/><rect x="20" y="31" width="15" height="11.5"/><rect x="50" y="31" width="15" height="11.5"/><rect x="35" y="42.5" width="15" height="11.5"/><rect x="65" y="42.5" width="15" height="11.5"/></g></g><g fill="#f8fafc" stroke="#0b1220" stroke-width="1"><path d="M46 10h3v3h3v3h-3v3h-3v-3h-3v-3h3z"/><path d="M40 22c2-1.4 4-2 6.5-2s4.5.6 6.5 2l-1.5 8h-10z"/><rect x="40" y="31" width="13" height="3.5" rx="1.5"/></g></svg>',
+    tarneeb:'<svg viewBox="0 0 100 62"><rect width="100" height="62" rx="10" fill="#0f2a22"/><g transform="rotate(-14 32 34)"><rect x="18" y="14" width="24" height="36" rx="4" fill="#e2e8f0"/><path d="M30 38c-5-4-7-7-7-10a4 4 0 017-2 4 4 0 017 2c0 3-2 6-7 10z" fill="#ef4444"/></g><g transform="rotate(10 66 34)"><rect x="52" y="14" width="24" height="36" rx="4" fill="#f8fafc"/><path d="M64 20l4 5-4 5-4-5z" fill="#0f172a"/><rect x="62" y="32" width="4" height="10" rx="1.5" fill="#0f172a"/></g><circle cx="50" cy="31" r="5" fill="#34e0b0"/></svg>',
+    hunt:'<svg viewBox="0 0 100 62"><rect width="100" height="62" rx="10" fill="#0f3d33"/><rect x="0" y="44" width="100" height="18" fill="#1b5e46"/><rect x="58" y="24" width="6" height="26" fill="#8a5a2b"/><circle cx="61" cy="18" r="14" fill="#2fa86a"/><circle cx="50" cy="24" r="9" fill="#38bd78"/><g><circle cx="30" cy="34" r="6" fill="#f8fafc"/><path d="M24 44c0-4 3-7 6-7s6 3 6 7z" fill="#f8fafc"/></g><g><circle cx="80" cy="30" r="7" fill="#0b1220" stroke="#34e0b0" stroke-width="2"/><path d="M74 24l-6-6" stroke="#34e0b0" stroke-width="2"/></g><path d="M14 20l10 4-10 4z" fill="#f5b301" opacity=".85"/></svg>',
+    spy:'<svg viewBox="0 0 100 62"><rect width="100" height="62" rx="10" fill="#0f2a22"/><g fill="#0b1220"><ellipse cx="50" cy="34" rx="22" ry="5"/><path d="M32 32c0-10 8-18 18-18s18 8 18 18z"/></g><rect x="34" y="30" width="32" height="7" rx="3" fill="#34e0b0"/><circle cx="43" cy="34" r="2.5" fill="#0b1220"/><circle cx="57" cy="34" r="2.5" fill="#0b1220"/><g fill="#f8fafc" opacity=".85"><circle cx="20" cy="16" r="2"/><circle cx="80" cy="18" r="2"/><circle cx="70" cy="48" r="2"/></g></svg>',
+    draw:'<svg viewBox="0 0 100 62"><rect width="100" height="62" rx="10" fill="#0f2a22"/><rect x="8" y="8" width="84" height="46" rx="6" fill="#f8fafc"/><path d="M18 40c6-16 12 6 18-8s10 10 16-4 8 8 12 2" fill="none" stroke="#0f766e" stroke-width="3" stroke-linecap="round"/><g transform="rotate(35 66 44)"><rect x="63" y="18" width="7" height="24" rx="2" fill="#f5b301"/><path d="M63 42h7l-3.5 7z" fill="#0b1220"/></g></svg>'
+  };
+  G.ART=A;
+  const css=document.createElement('style');
+  css.textContent=`
+  .card.hasart{flex-direction:column;align-items:stretch;gap:9px;padding:10px 10px 12px}
+  .card.hasart .art{width:100%;aspect-ratio:100/62;border-radius:14px;overflow:hidden;background:#0b1220;line-height:0}
+  .card.hasart .art svg{display:block;width:100%;height:100%}
+  .card.hasart .ico{display:none}
+  .card.hasart .txt{padding:0 2px}
+  .card.hasart .arrow{display:none}
+  .card.hasart .t{font-size:14.5px}
+  .card.hasart .d{font-size:11.5px;line-height:1.35}
+  `;
+  document.head.appendChild(css);
+  try{
+    GAMES.forEach(function(def){
+      if(!A[def.id])return;
+      const card=document.querySelector('.card[data-gid="'+def.id+'"]');
+      if(!card||card.querySelector('.art'))return;
+      card.classList.add('hasart');
+      const art=h('div','art');
+      art.innerHTML=A[def.id];
+      card.insertBefore(art,card.firstChild);
+    });
+  }catch(e){}
+})();
+
 })();
 </script>
 <script>if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("./sw.js").catch(function(){})})}</script>
