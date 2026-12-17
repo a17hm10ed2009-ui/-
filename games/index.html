@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<meta name="build" content="v34">
+<meta name="build" content="v35">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Play Games — ألعاب</title>
@@ -10624,7 +10624,20 @@ window.__COVERS=(window.__COVERS||{});
 
 <script>
 (function(){
-  window.__BUILD='v34';
+  window.__BUILD='v35';
+(function(){try{
+  if(!navigator.onLine)return;
+  var last=0;try{last=parseInt(localStorage.getItem('gameya.warm')||'0',10)||0}catch(e){}
+  if(Date.now()-last < 86400000)return;
+  var f=document.createElement('iframe');
+  f.setAttribute('aria-hidden','true');
+  f.style.cssText='position:absolute;left:-9999px;top:0;width:1px;height:1px;opacity:0;pointer-events:none;border:0';
+  f.src='../';
+  f.onload=function(){try{localStorage.setItem('gameya.warm',String(Date.now()))}catch(e){}
+    setTimeout(function(){try{f.parentNode.removeChild(f)}catch(e){}},5000)};
+  document.body.appendChild(f);
+}catch(e){}})();
+
   function bind(){
     if(!window.__coverFor)return false;
     var cards=document.querySelectorAll('[data-gid]');
