@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<meta name="build" content="v36">
+<meta name="build" content="v38">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Play Games — ألعاب</title>
@@ -648,6 +648,14 @@ body.bright .obcard{background:#fff;border-color:#bae6fd}
 
 <div class="overlay" id="overlay"><div class="ovpanel" id="ovPanel"></div></div>
 <div class="toast" id="toast"></div>
+<script>
+/* the app's real scroller is <body> (html,body{height:100%} + body overflow-y:auto), not the window.
+   Defined as a plain global script so every module below can share it. */
+function scEl(){try{var b=document.body;if(b&&b.scrollHeight>b.clientHeight+2)return b}catch(e){}return document.scrollingElement||document.documentElement}
+function scY(){try{return scEl().scrollTop||0}catch(e){return 0}}
+function scTo(y){try{scEl().scrollTop=y||0}catch(e){}try{window.scrollTo(0,y||0)}catch(e){}}
+window.__scY=scY;window.__scTo=scTo;window.__scEl=scEl;
+</script>
 
 <script>
 (function(){
@@ -778,12 +786,17 @@ function toast(msg){
 
 /* ================= router ================= */
 const screens=$$('.screen');
+/* the app's real scroller is <body> (html,body{height:100%} + body overflow-y:auto),
+   so window.scrollTo/scrollY do nothing. Everything that remembers a position uses these. */
+function scEl(){try{const b=document.body;if(b&&b.scrollHeight>b.clientHeight+2)return b}catch(e){}return document.scrollingElement||document.documentElement}
+function scY(){try{return scEl().scrollTop||0}catch(e){return 0}}
+function scTo(y){try{scEl().scrollTop=y||0}catch(e){}try{window.scrollTo(0,y||0)}catch(e){}}
 function go(name){
   try{if(name!=='home'&&document.querySelector('.screen.active')&&document.querySelector('.screen.active').id==='screen-home'&&window.__games&&window.__games.onLeaveHome)window.__games.onLeaveHome()}catch(e){}
   if(name!=='snake') snakeStop();
   if(name!=='reaction') reactLeave();
   screens.forEach(s=>s.classList.toggle('active', s.id==='screen-'+name));
-  try{window.scrollTo(0,0)}catch(e){}
+  scTo(0);
   if(name==='home'){renderHome();try{if(window.__games&&window.__games.homeRestore)window.__games.homeRestore()}catch(e){}}
   else if(name==='memory') memEnter();
   else if(name==='reaction') reactEnter();
@@ -1497,7 +1510,7 @@ const S={names:[],scores:[],cfg:{},def:null,phase:'setup',cleanup:null};
 function stop(){clearInterval(tInt);clearTimeout(tOut);tInt=0;tOut=0}
 function h(tag,cls,txt){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
 function kids(p,list){list.forEach(function(k){if(k)p.appendChild(k)});return p}
-function show(){stop();if(S.cleanup){const c=S.cleanup;S.cleanup=null;c()}body.innerHTML='';kids(body,[].slice.call(arguments));try{window.scrollTo(0,0)}catch(e){}}
+function show(){stop();if(S.cleanup){const c=S.cleanup;S.cleanup=null;c()}body.innerHTML='';kids(body,[].slice.call(arguments));try{scTo(0)}catch(e){}}
 function btn(label,cls,fn){const b=h('button','btn '+(cls||''),label);b.onclick=function(){G.sfx.tap();fn()};return b}
 function stage(cls,list){return kids(h('div','stage '+(cls||'')),list)}
 function bag(arr){let q=[];return function(){if(!q.length)q=G.shuffle(arr.slice());return q.pop()}}
@@ -5020,15 +5033,17 @@ G.party={games:GAMES,open:function(id){const d=GAMES.filter(function(x){return x
   inp.addEventListener('input',function(){q=nz(inp.value);apply()});
   const HOMEPOS={y:0,cat:'all',q:''};
   let scrollT=0;
-  window.addEventListener('scroll',function(){
+  document.addEventListener('scroll',function(ev){
+    const t=ev&&ev.target;
+    if(t&&t!==document&&t!==document.body&&t!==document.documentElement)return;
     const a=document.querySelector('.screen.active');
     if(!a||a.id!=='screen-home')return;
     clearTimeout(scrollT);
-    scrollT=setTimeout(function(){HOMEPOS.y=window.scrollY||window.pageYOffset||0;},90);
-  },{passive:true});
+    scrollT=setTimeout(function(){HOMEPOS.y=scY();},90);
+  },{capture:true,passive:true});
   G.homeState=function(){return HOMEPOS};
   G.onLeaveHome=function(){
-    HOMEPOS.y=window.scrollY||window.pageYOffset||0;
+    HOMEPOS.y=scY();
     HOMEPOS.cat=cat;
     HOMEPOS.q=inp.value||'';
   };
@@ -5040,8 +5055,9 @@ G.party={games:GAMES,open:function(id){const d=GAMES.filter(function(x){return x
     apply();
     const y=s2.y||0;
     requestAnimationFrame(function(){requestAnimationFrame(function(){
-      try{window.scrollTo(0,y)}catch(e){}
-      setTimeout(function(){try{window.scrollTo(0,y)}catch(e){}},60);
+      scTo(y);
+      setTimeout(function(){scTo(y)},60);
+      setTimeout(function(){if(Math.abs(scY()-y)>4)scTo(y)},240);
     })});
   };
   function clearS(){inp.value='';q='';apply();inp.focus()}
@@ -10634,7 +10650,7 @@ window.__COVERS=(window.__COVERS||{});
 
 <script>
 (function(){
-  window.__BUILD='v36';
+  window.__BUILD='v38';
 (function(){try{
   if(!navigator.onLine)return;
   var last=0;try{last=parseInt(localStorage.getItem('gameya.warm')||'0',10)||0}catch(e){}
