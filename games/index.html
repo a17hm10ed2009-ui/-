@@ -4585,6 +4585,9 @@ function gameIconBox(def,cls){
   d.innerHTML=gameIcon(def,34,'#fff');return d;
 }
 
+COLORS_EXTRA.hunt=['#34e0b0','#0f766e','#052e16'];
+GAMES.push({id:'hunt',em:'target',title:'العجلة والاستخباء',desc:'العجلة تختار شرطي والباقي يستخبوا في الصورة',min:3,max:8,run:function(){try{toast('دي لعبة أونلاين — العب على الشبكة')}catch(e){}},sect:'party',badge:'٣-٨ أونلاين',online:'hide'});
+
 /* ---------- wire up ---------- */
 const COLORS={det:['#818cf8','#3730a3','#fff'],rps:['#f59e0b','#b45309','#1a1204'],duel:['#f43f5e','#9f1239','#fff'],snl:['#4ade80','#15803d','#052e16'],sdk:['#38bdf8','#1d4ed8','#fff'],type:['#e879f9','#a21caf','#fff'],spy:['#fb7185','#be123c','#fff'],who:['#fbbf24','#d97706','#1a1204'],taboo:['#f87171','#b91c1c','#fff'],wyr:['#a78bfa','#6d28d9','#fff'],char:['#f472b6','#be185d','#fff'],tf:['#38bdf8','#0369a1','#fff'],three:['#a3e635','#4d7c0f','#102004'],td:['#fb923c','#c2410c','#fff'],bomb:['#f97316','#991b1b','#fff'],mf:['#2dd4bf','#0f766e','#fff'],code:['#818cf8','#4338ca','#fff'],mafia:['#c084fc','#7e22ce','#fff'],lett:['#34d399','#047857','#fff'],prv:['#fcd34d','#b45309','#1a1204'],g2048:['#fbbf24','#ea580c','#1a1204'],hang:['#fb7185','#9f1239','#fff'],xo:['#60a5fa','#1d4ed8','#fff'],c4:['#f87171','#d97706','#fff'],hockey:['#22d3ee','#0e7490','#04222b']};
 const CONT={party:$('#partyCards'),quick:$('#quickCards'),comp:$('#compCards')};
@@ -5036,7 +5039,8 @@ const Rooms={
     const d=snap.data();
     const players=d.players||[];
     if(players.indexOf(uid)<0)throw new Error('NOTFOUND');
-    const cap=(d.game==='spy'?8:(d.game==='ludo'||d.game==='domino')?4:2);
+    const CAP={spy:8,hunt:8,draw:6,ludo:4,domino:4};
+    const cap=CAP[d.game]||2;
     if(players.length>cap||d.status==='left'||d.status==='done'){
       try{await F.updateDoc(ref,{players:F.arrayRemove(uid)})}catch(e){}
       throw new Error(players.length>2?'FULL':'ENDED');
@@ -5257,7 +5261,8 @@ function startBoard(room,def){
   const bodyBox=h('div');
   const ctx={idx:idx,uid:uid,players:players,myTurn:myTurn,
     publishWord:function(w){Rooms.move(On.code,{['state.word']:w}).catch(function(){})},
-    move:function(patch){Rooms.move(On.code,{state:Object.assign({},st,patch)}).catch(function(e){toastN(netErrMsg(e))})}};
+    move:function(patch){Rooms.move(On.code,{state:Object.assign({},st,patch)}).catch(function(e){toastN(netErrMsg(e))})},
+    reset:function(){if(!ad.reset)return;try{Rooms.move(On.code,{state:ad.reset(st)}).catch(function(e){toastN(netErrMsg(e))})}catch(e){}}};
   if(ad.needsSecret){
     const k=On.code+':'+uid+':'+(st.round||0);
     if(SpySec[k])st.mine=SpySec[k];
@@ -5367,7 +5372,7 @@ GameModes.online.open=function(def){
     local:{e:'👥',t:'مع أصحابي على نفس الجهاز',d:'بالتناوب أو في نفس الوقت على موبايل واحد',c:'#f472b6'},
     online:{e:'🌐',t:'أونلاين بكود',d:'انت وخصمك على موبايلين — إكس أو، كونكت ٤، المشنقة',c:'#60a5fa'}
   };
-  G.onlineKeys=['p:xo','p:c4','p:hang','p:hang2'];
+  G.onlineKeys=(G.onlineKeys||[]).concat(['p:xo','p:c4','p:hang','p:hang2']);
   function getPW(){try{return sessionStorage.getItem('games.pw')||''}catch(e){return G.playWith||''}}
   function setPW(v){G.playWith=v;try{sessionStorage.setItem('games.pw',v);sessionStorage.setItem('games.started','1')}catch(e){}}
   G.playWith=getPW();
@@ -6069,6 +6074,10 @@ function renderOnboard(){
     if(!st||!st.enc||!st.enc[uid])return null;
     try{myKeys=myKeys||loadKeys()||await makeKeys();return await decWith(myKeys.priv,st.enc[uid])}catch(e){return null}
   };
+  G.spyEncrypt=async function(obj){
+    myKeys=myKeys||loadKeys()||await makeKeys();
+    return await encFor(myKeys.pub,obj);
+  };
   G.spyEnsureKeys=async function(uid,roomCode){
     myKeys=myKeys||loadKeys()||await makeKeys();
     return myKeys.pub;
@@ -6091,6 +6100,233 @@ function renderOnboard(){
   }
   new MutationObserver(function(){clean(t)}).observe(t,{childList:true,characterData:true,subtree:true});
   clean(t);
+})();
+
+
+/* ================= العجلة والاستخباء (٣-٨ لاعبين) ================= */
+(function hideGame(){
+  const SPOTS=[
+    {id:'tree',t:'الشجرة',x:52,y:150},
+    {id:'door',t:'الباب',x:120,y:120},
+    {id:'box',t:'الصندوق',x:186,y:196},
+    {id:'window',t:'الشباك',x:250,y:112},
+    {id:'car',t:'العربية',x:300,y:180},
+    {id:'shadow',t:'الضل',x:88,y:222},
+    {id:'well',t:'البير',x:214,y:150},
+    {id:'tent',t:'الخيمة',x:322,y:96}
+  ];
+  const SpinFired={};
+  function scene(canvas){
+    const ns='http://www.w3.org/2000/svg';
+    const svg=document.createElementNS(ns,'svg');
+    svg.setAttribute('viewBox','0 0 360 260');svg.setAttribute('width','100%');
+    svg.style.cssText='display:block;border-radius:18px;background:linear-gradient(#bde3ff,#e8f6ff 60%,#d6f0c8)';
+    svg.innerHTML=''+
+      '<rect x="0" y="196" width="360" height="64" fill="#bfe6a6"/>'+
+      '<circle cx="316" cy="44" r="22" fill="#ffd166"/>'+
+      '<rect x="96" y="96" width="76" height="104" rx="6" fill="#f4e3c8" stroke="#c9a97c" stroke-width="2"/>'+
+      '<rect x="108" y="118" width="20" height="22" rx="3" fill="#9ad0f5"/>'+
+      '<rect x="138" y="118" width="20" height="22" rx="3" fill="#9ad0f5"/>'+
+      '<rect x="122" y="158" width="26" height="42" rx="3" fill="#8a5a2b"/>'+
+      '<rect x="238" y="92" width="52" height="46" rx="5" fill="#f4e3c8" stroke="#c9a97c" stroke-width="2"/>'+
+      '<rect x="246" y="100" width="36" height="30" rx="3" fill="#9ad0f5"/>'+
+      '<rect x="40" y="120" width="10" height="76" fill="#8a5a2b"/>'+
+      '<circle cx="45" cy="106" r="34" fill="#5bbf6a"/><circle cx="28" cy="120" r="22" fill="#4aa958"/><circle cx="62" cy="120" r="22" fill="#6ccd7a"/>'+
+      '<rect x="172" y="176" width="34" height="24" rx="4" fill="#c98a4b" stroke="#8a5a2b" stroke-width="2"/>'+
+      '<rect x="270" y="168" width="64" height="26" rx="8" fill="#ef6f6c"/><rect x="286" y="152" width="32" height="18" rx="5" fill="#ffb3b1"/>'+
+      '<circle cx="284" cy="196" r="7" fill="#333"/><circle cx="322" cy="196" r="7" fill="#333"/>'+
+      '<ellipse cx="92" cy="216" rx="34" ry="12" fill="#9fb8c9" opacity=".55"/>'+
+      '<ellipse cx="214" cy="150" rx="18" ry="12" fill="#7f8c8d"/><rect x="206" y="150" width="16" height="24" fill="#95a5a6"/>'+
+      '<path d="M306 96 L340 96 L323 62 Z" fill="#f7b267" stroke="#d98b3a" stroke-width="2"/>';
+    SPOTS.forEach(function(s){
+      const g=document.createElementNS(ns,'g');
+      g.setAttribute('data-spot',s.id);g.style.cursor='pointer';
+      const hit=document.createElementNS(ns,'circle');
+      hit.setAttribute('cx',s.x);hit.setAttribute('cy',s.y);hit.setAttribute('r','18');
+      hit.setAttribute('fill','rgba(255,255,255,0)');hit.setAttribute('stroke','rgba(20,20,40,.35)');
+      hit.setAttribute('stroke-dasharray','4 4');hit.setAttribute('stroke-width','2');
+      g.appendChild(hit);
+      const lab=document.createElementNS(ns,'text');
+      lab.setAttribute('x',s.x);lab.setAttribute('y',s.y+4);lab.setAttribute('text-anchor','middle');
+      lab.setAttribute('font-size','10');lab.setAttribute('fill','#243b53');lab.setAttribute('font-weight','700');
+      lab.textContent=s.t;
+      g.appendChild(lab);
+      if(canvas)canvas(g,s);
+      svg.appendChild(g);
+    });
+    return svg;
+  }
+  function hidersOf(st,players){return players.filter(function(u){return u!==st.cop})}
+  function budgetOf(st,players){return hidersOf(st,players).length+2}
+  function allFoundOf(st,players){
+    const hs=hidersOf(st,players);const f=st.found||[];
+    return hs.length>0&&hs.every(function(u){return f.indexOf(u)>-1});
+  }
+  function spotName(id){const s=SPOTS.filter(function(x){return x.id===id})[0];return s?s.t:'؟'}
+
+  OG.hide={
+    em:'target',title:'العجلة والاستخباء',maxPlayers:8,ownHeader:true,needsSecret:true,
+    winIndex:function(){return null},
+    init:function(){return {phase:'lobby',keys:{},enc:{},round:1,spin:null,cop:null,hid:{},spots:{},searches:[],found:[],winner:0,score:{}}},
+    reset:function(st){return {phase:'lobby',keys:st.keys||{},enc:{},round:(st.round||1)+1,spin:null,cop:null,hid:{},spots:{},searches:[],found:[],winner:0,score:st.score||{}}},
+    view:function(st,ctx,names){
+      const wrap=h('div');
+      const players=ctx.players||[];
+      const me=ctx.uid;
+      const n=players.length;
+      const isCop=st.cop===me;
+      const hiders=hidersOf(st,players);
+      const score=st.score||{};
+      const box=h('div','hud');
+      players.forEach(function(u,i){
+        box.appendChild(h('div','pill'+(u===st.cop?' turn':''),(names[i]||('لاعب '+ad(i+1)))+((score[u]||0)?(' · '+ad(score[u])):'')));
+      });
+      wrap.appendChild(box);
+
+      if(st.phase==='lobby'){
+        wrap.appendChild(h('div','mini','العجلة بتختار شرطي، والباقي يستخبوا في الصورة. لازم ٣ لاعبين على الأقل. الشرطي مش بيشوف مكان حد.'));
+        const missing=players.filter(function(u){return !(st.keys||{})[u]}).length;
+        wrap.appendChild(h('div','hint',missing?('مستنيين '+ad(missing)+' يجهّز…'):'كله جاهز'));
+        if(ctx.idx===0){
+          const b=btn('لُف العجلة','primary wide big',function(){
+            const target=Math.floor(Math.random()*n);
+            ctx.move({phase:'spin',spin:{target:target,seq:((st.spin&&st.spin.seq)||0)+1},cop:players[target],hid:{},spots:{},searches:[],found:[],winner:0});
+          });
+          b.disabled=(n<3||missing>0);wrap.appendChild(b);
+        }else wrap.appendChild(h('div','hint','مستنيين صاحب الغرفة يلف العجلة.'));
+        return wrap;
+      }
+
+      if(st.phase==='spin'){
+        const segs=Math.max(n,2);
+        const target=(st.spin&&st.spin.target)||0;
+        const deg=360*4+(360/segs)*target;
+        wrap.appendChild(stage('',[h('div','who','العجلة بتلف…'),h('div','hint','مين هيبقى الشرطي؟')]));
+        const w=h('div','wheel');
+        wrap.appendChild(w);
+        requestAnimationFrame(function(){requestAnimationFrame(function(){w.style.transform='rotate('+deg+'deg)'})});
+        const key='spin:'+((st.spin&&st.spin.seq)||0);
+        if(!SpinFired[key]){
+          SpinFired[key]=1;
+          setTimeout(function(){try{ctx.move({phase:'hide'})}catch(e){}},2500);
+        }
+        return wrap;
+      }
+
+      if(st.phase==='hide'){
+        const hidCount=Object.keys(st.hid||{}).length;
+        if(isCop){
+          wrap.appendChild(stage('',[h('div','who','انت الشرطي'),h('div','hint','اقفل عينيك لحد ما الباقي يستخبوا.')]));
+          wrap.appendChild(h('div','mini','مستخبي '+ad(hidCount)+' من '+ad(hiders.length)));
+          if(hidCount>=hiders.length)wrap.appendChild(btn('يلا نبدأ التفتيش','primary wide big',function(){ctx.move({phase:'search'})}));
+          return wrap;
+        }
+        const mine=(st.mine&&st.mine.spot)||null;
+        const locked=mine||((st.hid||{})[me]);
+        wrap.appendChild(stage('',[h('div','who',locked?'انت مستخبي':'اختار مخباك'),h('div','hint',locked?'الشرطي مش عارف مكانك.':'دوس على مكان في الصورة. مكانك بيتشفر بمفتاحك انت بس.')]));
+        const sc=scene(function(g,s){
+          if(locked)return;
+          g.onclick=function(){
+            if(g.getAttribute('data-lock'))return;
+            g.setAttribute('data-lock','1');g.style.opacity='.45';
+            G.spyEncrypt({spot:s.id}).then(function(b64){
+              ctx.move({enc:Object.assign({},st.enc,{[me]:b64}),hid:Object.assign({},st.hid,{[me]:1})});
+            }).catch(function(){g.removeAttribute('data-lock');g.style.opacity='1'});
+          };
+        });
+        wrap.appendChild(sc);
+        if(locked)wrap.appendChild(h('div','hint',hidCount>=hiders.length?'كله مستخبي — مستنيين الشرطي يفتّش.':('مستنيين باقي اللاعبين… ('+ad(hidCount)+' من '+ad(hiders.length)+')')));
+        return wrap;
+      }
+
+      if(st.phase==='search'||st.phase==='result'){
+        const found=st.found||[];
+        const budget=budgetOf(st,players);
+        const used=(st.searches||[]).length;
+        const allFound=allFoundOf(st,players);
+        const over=used>=budget;
+        const searching=(st.phase==='search');
+        wrap.appendChild(stage('',[h('div','who',searching?(isCop?'دورك تفتّش':'الشرطي بيفتّش'):'خلصت الجولة'),
+          h('div','hint','بحث '+ad(used)+' من '+ad(budget)+' · لقى '+ad(found.length)+' من '+ad(hiders.length))]));
+        const sc=scene(function(g,s){
+          const hit=(st.searches||[]).some(function(x){return x.spot===s.id});
+          if(hit){
+            const c=g.querySelector('circle');
+            if(c){c.setAttribute('fill','rgba(239,68,68,.45)');c.setAttribute('stroke','#ef4444');c.setAttribute('stroke-dasharray','0')}
+          }
+          if(isCop&&searching&&!over&&!hit){
+            g.onclick=function(){ctx.move({searches:(st.searches||[]).concat([{spot:s.id,by:me}])})};
+          }
+        });
+
+        /* a hider whose spot got searched reports it in the clear, once */
+        if(searching&&!isCop&&st.mine&&st.mine.spot&&found.indexOf(me)<0){
+          const mySpot=st.mine.spot;
+          if((st.searches||[]).some(function(x){return x.spot===mySpot})){
+            const sp=Object.assign({},st.spots);sp[me]=mySpot;
+            const f2=found.concat([me]);
+            const all2=hiders.every(function(u){return f2.indexOf(u)>-1});
+            const sc2=Object.assign({},st.score||{});
+            if(all2)sc2[st.cop]=(sc2[st.cop]||0)+1;
+            ctx.move({spots:sp,found:f2,score:sc2,phase:all2?'result':'search',winner:all2?1:0});
+          }
+        }
+        /* once the round is over, everyone still hidden shows where they were */
+        if(!searching&&!isCop&&st.mine&&st.mine.spot&&!((st.spots||{})[me])){
+          const sp=Object.assign({},st.spots);sp[me]=st.mine.spot;
+          ctx.move({spots:sp});
+        }
+
+        if(searching){
+          if(isCop&&(over||allFound)){
+            wrap.appendChild(btn(allFound?'كله اتلقى — اقفل الجولة':'مفيش بحث كمان — اقفل الجولة','primary wide big',function(){
+              const sc3=Object.assign({},st.score||{});
+              if(allFound)sc3[st.cop]=(sc3[st.cop]||0)+1;
+              else hiders.forEach(function(u){sc3[u]=(sc3[u]||0)+1});
+              ctx.move({phase:'result',winner:allFound?1:2,score:sc3});
+            }));
+          }else if(isCop){
+            wrap.appendChild(h('div','mini','دوس على مكان في الصورة تفتّشه. اللي تلاقيه بيتكشف، واللي مش موجود مش هتعرف مكانه.'));
+          }else{
+            wrap.appendChild(h('div','mini',allFound?'اتلقيت!':'لسه مستخبي… الشرطي مش عارف انت فين.'));
+          }
+          wrap.appendChild(sc);
+          return wrap;
+        }
+
+        const copWon=st.winner===1;
+        const sps=Object.keys(st.spots||{});
+        wrap.appendChild(stage(copWon?'bad':'ok',[
+          h('div','who',copWon?(isCop?'كسبت! كله اتلقى':'الشرطي كسب'):(isCop?'اللاجئين كسبوا':'كسبت! الشرطي مجابكش')),
+          h('div','mini',sps.length?('الأماكن: '+sps.map(function(u){
+            return (names[players.indexOf(u)]||'لاعب')+' في '+spotName(st.spots[u]);
+          }).join(' · ')):'محدش اتلقى'),
+          h('div','hint','الدواير الحمرا = أماكن اتفتشت')
+        ]));
+        wrap.appendChild(btn('العب تاني','primary wide big',function(){ctx.reset()}));
+        const sb=h('div','hud');
+        players.forEach(function(u,i){sb.appendChild(h('div','pill',(names[i]||'لاعب')+': '+ad(score[u]||0)))});
+        wrap.appendChild(sb);
+        wrap.appendChild(sc);
+        return wrap;
+      }
+
+      wrap.appendChild(h('div','hint','…'));
+      return wrap;
+    }
+  };
+  const g=GAMES.filter(function(x){return x.id==='hunt'})[0];
+  const tile={id:'hunt',em:'target',title:'العجلة والاستخباء',desc:'العجلة تختار شرطي، والباقي يستخبوا في الصورة',min:3,max:8,run:function(){toast('دي لعبة أونلاين — العب على الشبكة');},sect:'party',badge:'٣-٨ أونلاين',online:'hide'};
+  if(!GAMES.some(function(x){return x.id==='hunt'}))GAMES.push(tile);
+  if((G.onlineKeys||[]).indexOf('p:hunt')<0)(G.onlineKeys=G.onlineKeys||[]).push('p:hunt');
+  const css=document.createElement('style');
+  css.textContent=`
+  .wheel{width:180px;height:180px;margin:14px auto;border-radius:50%;
+    background:conic-gradient(#34e0b0 0 25%,#ffb648 0 50%,#ff7ab8 0 75%,#6fb2ff 0 100%);
+    border:6px solid #fff;box-shadow:0 12px 26px -14px #000;transition:transform 2.4s cubic-bezier(.15,.9,.15,1);position:relative}
+  .wheel::after{content:'';position:absolute;inset:42%;border-radius:50%;background:#14122a;border:3px solid #fff}
+  `;
+  document.head.appendChild(css);
 })();
 
 })();
