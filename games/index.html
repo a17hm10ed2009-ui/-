@@ -4628,6 +4628,104 @@ if((G.onlineKeys||[]).indexOf('p:ludo')<0)(G.onlineKeys=G.onlineKeys||[]).push('
 
 /* ---------- wire up ---------- */
 const COLORS={det:['#818cf8','#3730a3','#fff'],rps:['#f59e0b','#b45309','#1a1204'],duel:['#f43f5e','#9f1239','#fff'],snl:['#4ade80','#15803d','#052e16'],sdk:['#38bdf8','#1d4ed8','#fff'],type:['#e879f9','#a21caf','#fff'],spy:['#fb7185','#be123c','#fff'],who:['#fbbf24','#d97706','#1a1204'],taboo:['#f87171','#b91c1c','#fff'],wyr:['#a78bfa','#6d28d9','#fff'],char:['#f472b6','#be185d','#fff'],tf:['#38bdf8','#0369a1','#fff'],three:['#a3e635','#4d7c0f','#102004'],td:['#fb923c','#c2410c','#fff'],bomb:['#f97316','#991b1b','#fff'],mf:['#2dd4bf','#0f766e','#fff'],code:['#818cf8','#4338ca','#fff'],mafia:['#c084fc','#7e22ce','#fff'],lett:['#34d399','#047857','#fff'],prv:['#fcd34d','#b45309','#1a1204'],g2048:['#fbbf24','#ea580c','#1a1204'],hang:['#fb7185','#9f1239','#fff'],xo:['#60a5fa','#1d4ed8','#fff'],c4:['#f87171','#d97706','#fff'],hockey:['#22d3ee','#0e7490','#04222b']};
+/* ================= خمن الصورة ================= */
+(function guessPic(){
+  function buildQuestions(){
+    const themes=(window.__KW_THEMES||[]);
+    const qs=[];
+    themes.forEach(function(th,ti){
+      const words=(th.words||[]).filter(function(w){return w.length>=3});
+      if(!words.length)return;
+      const correct=words[0];
+      const others=[];
+      themes.forEach(function(o,oi){
+        if(oi===ti)return;
+        (o.words||[]).forEach(function(w){if(w!==correct)others.push(w)});
+      });
+      if(others.length<3)return;
+      const opts=[correct];
+      let guard=0;
+      while(opts.length<4&&guard<200){
+        guard++;
+        const cand=others[Math.floor(Math.random()*others.length)];
+        if(opts.indexOf(cand)<0)opts.push(cand);
+      }
+      if(opts.length<4)return;
+      G.shuffle(opts);
+      qs.push({scene:th.scene,theme:th.name,answer:correct,opts:opts});
+    });
+    return qs;
+  }
+  const CSS=`
+  .gp{display:flex;flex-direction:column;gap:10px}
+  .gpimg{background:#0b1220;border:1px solid #1e2b3c;border-radius:16px;overflow:hidden;line-height:0}
+  .gpimg svg{width:100%;height:auto;display:block}
+  .gpopts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .gpopts button{height:52px;border-radius:12px;background:#16202e;border:1px solid #2a3a4d;color:#e2e8f0;
+    font-family:inherit;font-weight:900;font-size:16px}
+  .gpopts button.ok{background:#14532d;border-color:#22c55e;color:#dcfce7}
+  .gpopts button.no{background:#4c1d1d;border-color:#ef4444;color:#fecaca}
+  `;
+  const st=document.createElement('style');st.textContent=CSS;document.head.appendChild(st);
+
+  G.guessPicRun=function(names,cfg){
+    const qs=buildQuestions();
+    if(!qs.length){toast('مفيش صور كفاية');return}
+    let i=0,score=0,answered=false;
+    const ROUND=10;
+    function paint(){
+      const wrap=h('div','gp');
+      const q=qs[i%qs.length];
+      const hud=h('div','hud');
+      hud.appendChild(h('div','pill','سؤال '+ad((i%ROUND)+1)+' من '+ad(ROUND)));
+      hud.appendChild(h('div','pill','نقطتك: '+ad(score)));
+      wrap.appendChild(hud);
+      const img=h('div','gpimg');img.innerHTML=q.scene;wrap.appendChild(img);
+      wrap.appendChild(h('div','who','إيه اللي في الصورة؟'));
+      const opts=h('div','gpopts');
+      q.opts.forEach(function(o){
+        const b=h('button',null,o);
+        b.onclick=function(){
+          if(answered)return;
+          answered=true;
+          if(o===q.answer){
+            b.classList.add('ok');score+=10;
+            try{G.audio&&G.audio.ok&&G.audio.ok('guesspic')}catch(e){}
+            try{vib&&vib(25)}catch(e){}
+          }else{
+            b.classList.add('no');
+            Array.prototype.forEach.call(opts.children,function(x){if(x.textContent===q.answer)x.classList.add('ok')});
+            try{G.audio&&G.audio.bad&&G.audio.bad('guesspic')}catch(e){}
+          }
+          setTimeout(function(){
+            answered=false;i++;
+            if(i%ROUND===0){roundEnd(score)}else paint();
+          },900);
+        };
+        opts.appendChild(b);
+      });
+      wrap.appendChild(opts);
+      wrap.appendChild(btn('اخرج','wide',function(){goHome()}));
+      show(wrap);
+    }
+    function roundEnd(sc){
+      const wrap=h('div','gp');
+      wrap.appendChild(stage('ok',[h('div','who','خلصت الجولة'),h('div','hint','نقطتك: '+ad(sc))]));
+      wrap.appendChild(btn('جولة تانية','primary wide big',function(){score=0;paint()}));
+      wrap.appendChild(btn('الرئيسية','wide',function(){goHome()}));
+      show(wrap);
+    }
+    paint();
+  };
+
+  try{
+    GAMES.push({id:'guesspic',em:'puzzle',title:'خمن الصورة',desc:'بص على الرسمة واختار الكلمة الصح',
+      min:1,max:1,run:function(n,c){return G.guessPicRun(n,c)},direct:1,sect:'quick',badge:'فردي',
+      rules:'رسمة بتوضح حاجة، وأربع كلمات. اختار الكلمة اللي في الصورة. ١٠ أسئلة في الجولة، وكل إجابة صح بـ١٠ نقط.'});
+    COLORS_EXTRA.guesspic=['#a78bfa','#5b21b6','#1a1024'];
+  }catch(e){}
+})();
+
 const CONT={party:$('#partyCards'),quick:$('#quickCards'),comp:$('#compCards')};
 GAMES.forEach(function(def){
   def.c=COLORS[def.id]||COLORS_EXTRA[def.id];
