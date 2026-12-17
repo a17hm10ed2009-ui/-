@@ -7155,21 +7155,22 @@ function renderOnboard(){
   };
   function sync(){
     const a=document.querySelector('.screen.active');
-    const on=!!a&&(a.id==='screen-party'||a.id==='screen-home');
-    fab.style.display=on?'grid':'none';
-    if(!on&&!ov.hidden)close();
+    const hide=!!a&&(a.id==='screen-signin'||a.id==='screen-onboard');
+    fab.style.display=hide?'none':'grid';
+    if(hide&&!ov.hidden)close();
   }
-  new MutationObserver(sync).observe(document.body,{subtree:true,attributes:true,attributeFilter:['class']});
+  try{new MutationObserver(sync).observe(document.body,{subtree:true,attributes:true,attributeFilter:['class']})}catch(e){}
   sync();
+  setInterval(sync,1500);
   const css=document.createElement('style');
   css.textContent=`
-  .hfab{position:fixed;left:10px;top:10px;z-index:60;width:46px;height:46px;border-radius:50%;
-    background:#141d28;border:1px solid var(--line);color:#cbd5e1;display:none;place-items:center;
+  .hfab{position:fixed;left:10px;top:calc(8px + env(safe-area-inset-top,0px));z-index:60;width:46px;height:46px;border-radius:50%;
+    background:#141d28;border:1px solid var(--line);color:#cbd5e1;display:grid;place-items:center;
     cursor:pointer;font-family:inherit;padding:0;box-shadow:0 4px 14px #0008}
   .hfab .hfabi{font-size:19px;font-weight:900;line-height:1;font-style:normal;font-family:Georgia,serif}
   .hfab .hfabl{position:absolute;top:47px;left:50%;transform:translateX(-50%);white-space:nowrap;
-    font-size:9px;line-height:1.35;color:#dbe6f0;background:rgba(8,14,22,.96);border:1px solid var(--line);
-    border-radius:8px;padding:1px 6px}
+    font-size:11px;font-weight:800;line-height:1.4;color:#eaf2f8;background:#0d1620;border:1px solid var(--line);
+    border-radius:9px;padding:2px 8px;box-shadow:0 4px 10px #0007}
   .hlist{display:flex;flex-direction:column;gap:6px;margin-top:6px;max-height:52vh;overflow:auto}
   .hrow{display:flex;flex-direction:column;gap:2px;text-align:right;background:#141d28;border:1px solid var(--line);
     border-radius:12px;padding:9px 11px;font-family:inherit;cursor:pointer;color:var(--text)}
