@@ -1,6 +1,6 @@
 /* Play Games — shell cache so the app opens instantly and the single-player
    games work offline. Online rooms always go to the network. */
-const CACHE='playgames-v59';
+const CACHE='playgames-v60';
 const SHELL=['./','./index.html','../','../index.html','./icon-192.png','./icon-512.png','./apple-touch-icon.png','./manifest.webmanifest'];
 
 self.addEventListener('install',function(e){
@@ -19,7 +19,9 @@ self.addEventListener('fetch',function(e){
   const u=new URL(req.url);
   if(u.origin!==self.location.origin)return; /* Firebase and anything else: straight to the network */
   if(req.mode==='navigate'){
-    e.respondWith(fetch(req).then(function(r){
+    /* HTML shell: always go to the network (no-store so the browser's HTTP cache
+       cannot serve a previous build), and fall back to the cached shell offline. */
+    e.respondWith(fetch(req,{cache:'no-store'}).then(function(r){
       const copy=r.clone();
       caches.open(CACHE).then(function(c){c.put('./index.html',copy)});
       return r;
