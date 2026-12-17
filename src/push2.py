@@ -1,5 +1,5 @@
 import json,glob,base64,urllib.request,os,sys
-tp=glob.glob('/home/sandbox/.vault/instinct-github-push-token-*/password')[0]
+tp=os.environ.get('TOKEN_FILE') or glob.glob('/home/sandbox/.vault/*github-push-token*/password')[0]
 tok=open(tp).read().strip()
 REPO='a17hm10ed2009-ui/-'
 FILES=[
