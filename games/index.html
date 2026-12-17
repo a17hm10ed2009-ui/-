@@ -300,9 +300,9 @@ div.kc{cursor:default}
 .srch input:focus{border-color:#22d3a6;box-shadow:0 0 0 3px rgba(34,211,166,.15)}
 .srch .si{position:absolute;right:15px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:17px;pointer-events:none}
 .srch .sx{position:absolute;left:6px;top:50%;transform:translateY(-50%);width:38px;height:38px;border:0;border-radius:12px;background:transparent;color:var(--muted);font-size:16px;cursor:pointer}
-.cat{display:flex;gap:7px;overflow-x:auto;padding:2px 1px 10px;margin:0 -2px;scrollbar-width:none}
+.cat{display:flex;gap:7px;overflow-x:auto;padding:2px 14px 10px;margin:0 -14px;scrollbar-width:none;scroll-padding:0 14px;scroll-snap-type:x proximity}
 .cat::-webkit-scrollbar{display:none}
-.cat button{flex:0 0 auto;min-height:42px;padding:0 10px;border-radius:999px;border:1px solid var(--line);background:#0f1720;color:var(--muted);font:inherit;font-weight:800;font-size:12.5px;cursor:pointer;display:inline-flex;align-items:center;gap:5px}
+.cat button{flex:0 0 auto;min-height:42px;padding:0 10px;scroll-snap-align:start;border-radius:999px;border:1px solid var(--line);background:#0f1720;color:var(--muted);font:inherit;font-weight:800;font-size:12.5px;cursor:pointer;display:inline-flex;align-items:center;gap:5px}
 .cat button b{background:#1b2838;color:var(--text);border-radius:99px;min-width:24px;height:22px;display:inline-grid;place-items:center;font-size:12px;padding:0 6px}
 .cat button.on{background:linear-gradient(135deg,#22d3a6,#3b82f6);color:#04170f;border-color:transparent}
 .cat button.on b{background:rgba(255,255,255,.35);color:#04170f}
