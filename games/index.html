@@ -5089,6 +5089,7 @@ const OG={
   },
   hang:{
     em:'🪢',title:'المشنقة أونلاين',
+    winIndex:function(st){return st.winner===1?1:(st.winner===2?0:null)},
     init:function(){return {word:'',phase:'set',used:{},wrong:0,winner:0}},
     view:function(st,ctx){
       const nmz=function(c){return c.replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/ؤ/g,'و').replace(/ئ/g,'ي')};
@@ -5223,8 +5224,11 @@ function startBoard(room,def){
   const names=[(room.names||{})[room.players[0]]||'لاعب ١',(room.names||{})[room.players[1]]||'لاعب ٢'];
   bodyBox.appendChild(ad.view(st,ctx,names));
   let banner=null;
-  if(st.win){const i2=(st.win===-1)?-1:st.win-1;banner=h('div','who',st.win===-1?'تعادل!':(i2===idx?'كسبت! 🎉':'الخصم كسب 😅'));}
-  else if(ad===OG.hang&&st.winner){banner=h('div','who',st.winner===1?(idx===1?'خمّنتها! 🎉':'الخصم خمّنها 😅'):(idx===0?'الخصم اتعلّق! 🎉':'اتعلّقت 😅'));}
+  let winIdx=null;
+  if(ad.winIndex)winIdx=ad.winIndex(st);
+  else if(st.win!==undefined&&st.win!==0&&st.win!==null)winIdx=(st.win===-1)?-1:st.win-1;
+  else if(st.winner)winIdx=st.winner-1;
+  if(winIdx!==null&&winIdx!==undefined)banner=h('div','who',winIdx===-1?'تعادل!':(winIdx===idx?'كسبت! 🎉':'الخصم كسب 😅'));
   const foot=h('div','mini',onlineNow?'':'الخصم مش متصل دلوقتي. لو خرج، اطلع واعمل غرفة جديدة.');
   const quit=btn('اخرج من الغرفة','wide',function(){onCleanup();goHome()});
   if(!boardBound){boardBound=true}
@@ -5717,9 +5721,10 @@ function renderOnboard(){
       init:function(){
         const next=makeFn();const qs=[];
         for(let i=0;i<(qcount||10);i++){const q=next();qs.push({q:q.q,o:q.o,a:q.a,sub:q.sub||''})}
-        return {qs:qs,idx:0,turn:0,score:[0,0],win:0,last:null,answered:false};
+        return {qs:qs,idx:0,turn:0,score:[0,0],win:0,last:null,answered:false,done:false};
       },
       reset:function(st){const fresh=O[key].init();fresh.turn=(st.turn+1)%2;return fresh},
+      winIndex:function(st){return st.done?(st.win?st.win-1:-1):null},
       view:function(st,ctx,names){
         const wrap=h('div');
         wrap.appendChild(scoreBar(names,st,ctx.idx,'سؤال '+ad(Math.min(st.idx+1,st.qs.length))+' من '+ad(st.qs.length)));
@@ -5739,7 +5744,7 @@ function renderOnboard(){
             const ok=j===q.a;
             if(ok)sc[ctx.idx]++;
             const nextIdx=st.idx+1;
-            ctx.move({score:sc,idx:nextIdx,turn:1-ctx.idx,last:ok?ctx.idx+1:2-ctx.idx,answered:false,
+            ctx.move({score:sc,idx:nextIdx,turn:1-ctx.idx,last:ok?ctx.idx+1:2-ctx.idx,answered:false,done:nextIdx>=st.qs.length,
               win:(nextIdx>=st.qs.length)?(sc[0]===sc[1]?0:(sc[0]>sc[1]?1:2)):0});
           };
           g.appendChild(b);
@@ -5842,7 +5847,8 @@ function renderOnboard(){
       const msg=h('div','who','');
       wrap.appendChild(msg);
       const shot=st.shot;
-      if(shot){
+      const showReplay=shot&&st.turn!==ctx.idx;
+      if(showReplay){
         setTimeout(function(){
           ball.style.left=ZX[shot.zone]+'%';ball.style.top='16%';
           keeper.style.left=ZX[shot.keeper]+'%';
@@ -5853,6 +5859,11 @@ function renderOnboard(){
         const who=shot.by===ctx.idx?'انت':'الخصم';
         wrap.appendChild(h('div','mini',who+' سدّد في '+ZONES[shot.zone]+' والحارس طار '+ZONES[shot.keeper]+(shot.goal?' — جول':' — تصدّى')));
       }else if(st.turn===ctx.idx){
+        if(shot){
+          ball.style.left=ZX[shot.zone]+'%';ball.style.top='16%';
+          keeper.style.left=ZX[shot.keeper]+'%';
+          wrap.appendChild(h('div','mini','تسديدتك السابقة: '+ZONES[shot.zone]+(shot.goal?' — جول':' — الحارس سدّها')));
+        }
         msg.textContent='دورك تسدّد — اختار مكان التسديدة';
         const row=h('div','two');row.style.marginTop='10px';
         [0,1,2].forEach(function(i){
