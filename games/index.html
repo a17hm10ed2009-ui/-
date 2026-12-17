@@ -1584,7 +1584,7 @@ function modePicker(def,modes){
   });
   show(wrap);
 }
-function launch(def){try{if(G.sessionStart)G.sessionStart('p:'+def.id)}catch(e){}if(G.playWith==='online'&&def.online)return GameModes.online.open(def);if(def.direct&&!def.online){S.def=def;S.phase='game';theme(def);ttl.textContent=def.title;S.scores=[];def.run([],{})}else{const m=GameModes.available(def);if(m.length>=2)modePicker(def,m);else openSetup(def)}}
+function launch(def){try{if(G.sessionStart)G.sessionStart('p:'+def.id)}catch(e){}if(def.onlineOnly&&def.online&&G.playWith!=='online')return GameModes.online.open(def);if(G.playWith==='online'&&def.online)return GameModes.online.open(def);if(def.direct&&!def.online){S.def=def;S.phase='game';theme(def);ttl.textContent=def.title;S.scores=[];def.run([],{})}else{const m=GameModes.available(def);if(m.length>=2)modePicker(def,m);else openSetup(def)}}
 function openSetup(def,pre){
   if(pre){def=Object.assign({},def,{min:pre.min,max:pre.max,opts:(def.opts||[]).filter(function(o){return !(pre.cfg&&(o.k in pre.cfg))})})}
   S.def=def;S.phase='setup';theme(def);ttl.textContent=def.title;
@@ -4592,11 +4592,11 @@ COLORS_EXTRA.hunt=['#34e0b0','#0f766e','#052e16'];
 COLORS_EXTRA.draw=['#f472b6','#9d174d','#fff'];
 COLORS_EXTRA.ludo=['#eab308','#a16207','#1a1204'];
 COLORS_EXTRA.domino=['#38bdf8','#0369a1','#04222b'];
-GAMES.push({id:'hunt',em:'target',title:'العجلة والاستخباء',desc:'العجلة تختار شرطي والباقي يستخبوا في الصورة',min:3,max:8,run:function(){try{toast('دي لعبة أونلاين — العب على الشبكة')}catch(e){}},sect:'party',badge:'٣-٨ أونلاين',online:'hide'});
-GAMES.push({id:'draw',em:'puzzle',title:'ارسم وخمّن',desc:'واحد يرسم كلمة والباقي يخمّنوا',min:3,max:6,run:function(){try{toast('دي لعبة أونلاين — العب على الشبكة')}catch(e){}},sect:'party',badge:'٣-٦ أونلاين',online:'draw'});
+GAMES.push({id:'hunt',em:'target',title:'العجلة والاستخباء',desc:'العجلة تختار شرطي والباقي يستخبوا في الصورة',min:3,max:8,run:function(names){try{return G.huntLocal(names)}catch(e){toast('حصلت مشكلة، جرّب تاني')}},sect:'party',badge:'٣-٨ أونلاين',online:'hide'});
+GAMES.push({id:'draw',onlineOnly:true,em:'puzzle',title:'ارسم وخمّن',desc:'واحد يرسم كلمة والباقي يخمّنوا',min:3,max:6,run:function(){try{toast('دي لعبة أونلاين — العب على الشبكة')}catch(e){}},sect:'party',badge:'٣-٦ أونلاين',online:'draw'});
 if((G.onlineKeys||[]).indexOf('p:draw')<0)(G.onlineKeys=G.onlineKeys||[]).push('p:draw');
-GAMES.push({id:'ludo',em:'dice',title:'لودو',desc:'ارمي النرد ولفّ القطع حوالين اللوحة',min:2,max:4,run:function(){try{toast('دي لعبة أونلاين — العب على الشبكة')}catch(e){}},sect:'party',badge:'٢-٤ أونلاين',online:'ludo'});
-GAMES.push({id:'domino',em:'domino',title:'دومينو',desc:'وصّل الأحجار من الطرفين وخد الجولة',min:2,max:4,run:function(){try{toast('دي لعبة أونلاين — العب على الشبكة')}catch(e){}},sect:'party',badge:'٢-٤ أونلاين',online:'domino'});
+GAMES.push({id:'ludo',onlineOnly:true,em:'dice',title:'لودو',desc:'ارمي النرد ولفّ القطع حوالين اللوحة',min:2,max:4,run:function(){try{toast('دي لعبة أونلاين — العب على الشبكة')}catch(e){}},sect:'party',badge:'٢-٤ أونلاين',online:'ludo'});
+GAMES.push({id:'domino',onlineOnly:true,em:'domino',title:'دومينو',desc:'وصّل الأحجار من الطرفين وخد الجولة',min:2,max:4,run:function(){try{toast('دي لعبة أونلاين — العب على الشبكة')}catch(e){}},sect:'party',badge:'٢-٤ أونلاين',online:'domino'});
 if((G.onlineKeys||[]).indexOf('p:domino')<0)(G.onlineKeys=G.onlineKeys||[]).push('p:domino');
 if((G.onlineKeys||[]).indexOf('p:ludo')<0)(G.onlineKeys=G.onlineKeys||[]).push('p:ludo');
 
@@ -4605,7 +4605,7 @@ const COLORS={det:['#818cf8','#3730a3','#fff'],rps:['#f59e0b','#b45309','#1a1204
 const CONT={party:$('#partyCards'),quick:$('#quickCards'),comp:$('#compCards')};
 GAMES.forEach(function(def){
   def.c=COLORS[def.id]||COLORS_EXTRA[def.id];
-  const c=h('button','card');c.setAttribute('data-gid',def.id);
+  const c=h('button','card');c.setAttribute('data-gid',def.id);if(def.onlineOnly)c.setAttribute('data-only','1');
   c.style.setProperty('--c',def.c[0]);c.style.setProperty('--c2',def.c[1]);
   const ico=h('div','ico');ico.innerHTML=gameIcon(def,28,'#fff');
   const t=h('div','txt');
@@ -4628,7 +4628,7 @@ G.party={games:GAMES,open:function(id){const d=GAMES.filter(function(x){return x
     g.cont=$('#'+g.k+'Cards');g.sec=$('#st-'+g.k);
     $$('.card',g.cont).forEach(function(c){
       const gid=c.getAttribute('data-gid'),go=c.getAttribute('data-go');
-      const it={g:g.k,el:c,key:(gid?'p:'+gid:'o:'+go),title:$('.t',c).textContent,hay:nz($('.t',c).textContent+' '+$('.d',c).textContent+' العاب العاب play games كتالوج اللعبه العاب اونلاين')};
+      const it={only:c.getAttribute('data-only')==='1',g:g.k,el:c,key:(gid?'p:'+gid:'o:'+go),title:$('.t',c).textContent,hay:nz($('.t',c).textContent+' '+$('.d',c).textContent+' العاب العاب play games كتالوج اللعبه العاب اونلاين')};
       it.open=function(){if(gid)G.party.open(gid);else G.go(go)};
       items.push(it);
       c.addEventListener('click',function(){rec(it.key)});
@@ -4647,7 +4647,7 @@ G.party={games:GAMES,open:function(id){const d=GAMES.filter(function(x){return x
   G.refilter=function(){};
   function apply(){
     let vis=0;const onl=(G.playWith==='online');
-    items.forEach(function(i){const ok=(cat==='all'||cat===i.g)&&(!q||i.hay.indexOf(q)>-1)&&(!onl||(G.onlineKeys||[]).indexOf(i.key)>-1);i.el.classList.toggle('hide',!ok);if(ok)vis++});
+    items.forEach(function(i){const ok=(cat==='all'||cat===i.g)&&(!q||i.hay.indexOf(q)>-1)&&(!onl||(G.onlineKeys||[]).indexOf(i.key)>-1)&&(onl||!i.only);i.el.classList.toggle('hide',!ok);if(ok)vis++});
     try{$('.hero p').textContent=onl?'أونلاين بكود · '+vis+' ألعاب تتلعب مع خصم على موبايلين':'ألعاب جماعية وفردية على نفس الموبايل — '+vis+' لعبة'}catch(e){}
     groups.forEach(function(g){g.sec.classList.toggle('hide',!items.some(function(i){return i.g===g.k&&!i.el.classList.contains('hide')}))});
     G.refilter=apply;
@@ -6353,6 +6353,63 @@ function renderOnboard(){
       return wrap;
     }
   };
+  function spotName(id){const x=SPOTS.filter(function(s){return s.id===id})[0];return x?x.t:'؟'}
+  G.hideScene=scene;
+  G.huntLocal=function(names){
+    const n=(names||[]).length;
+    if(n<3){toast('محتاج ٣ لاعبين على الأقل');return}
+    let cop=Math.floor(Math.random()*n);
+    let spots={},searched=[];
+    const hiders=[];for(let k=0;k<n;k++)if(k!==cop)hiders.push(k);
+    const budget=hiders.length+2;
+    function found(){return hiders.filter(function(k){return searched.indexOf(spots[k])>-1})}
+    function wheel(){
+      const w=h('div','wheel');
+      show(stage('',[h('div','who','العجلة بتلف…'),h('div','hint','مين هيبقى الشرطي؟')]),w);
+      requestAnimationFrame(function(){requestAnimationFrame(function(){w.style.transform='rotate('+(360*4+360/n*cop)+'deg)'})});
+      setTimeout(function(){handoff(0)},2400);
+    }
+    function handoff(k){
+      if(k>=hiders.length)return copTurn();
+      show(stage('',[h('div','who','مرر الموبايل لـ '+names[hiders[k]]),h('div','hint','مفيش حد يشوف الشاشة قبله.')]),
+        btn('أنا '+names[hiders[k]]+' — جاهز','primary wide big',function(){pick(k)}),
+        btn('اخرج','wide',function(){goHome()}));
+    }
+    function pick(k){
+      const who=hiders[k];
+      const sc=scene(function(g,s){g.onclick=function(){spots[who]=s.id;handoff(k+1)}});
+      show(stage('',[h('div','who',names[who]+' — اختار مخباك'),h('div','hint','دوس على مكان في الصورة، والباقي ميشوفوش.')]),sc);
+    }
+    function copTurn(){
+      show(stage('',[h('div','who','مرر الموبايل لـ '+names[cop]),h('div','hint','انت الشرطي. اقفل عينيك لحد دلوقتي.')]),
+        btn('أنا '+names[cop]+' — يلا نفتّش','primary wide big',function(){searchView()}),
+        btn('اخرج','wide',function(){goHome()}));
+    }
+    function searchView(){
+      const f=found();const used=searched.length;
+      const allFound=hiders.length>0&&f.length===hiders.length;
+      const over=used>=budget;
+      const sc=scene(function(g,s){
+        if(searched.indexOf(s.id)>-1){
+          const c=g.querySelector('circle');
+          if(c){c.setAttribute('fill','rgba(239,68,68,.45)');c.setAttribute('stroke','#ef4444');c.setAttribute('stroke-dasharray','0')}
+          return;
+        }
+        if(!over&&!allFound)g.onclick=function(){searched.push(s.id);searchView()};
+      });
+      const parts=[stage('',[h('div','who','دور الشرطي'),h('div','hint','بحث '+ad(used)+' من '+ad(budget)+' · لقى '+ad(f.length)+' من '+ad(hiders.length))]),sc];
+      if(allFound||over)parts.push(btn('شوف النتيجة','primary wide big',function(){result(allFound)}));
+      else parts.push(h('div','mini','دوس على مكان في الصورة تفتّشه.'));
+      show.apply(null,parts);
+    }
+    function result(copWon){
+      const lines=hiders.map(function(k){return names[k]+' في '+spotName(spots[k])}).join(' · ');
+      show(stage(copWon?'bad':'ok',[h('div','who',copWon?'الشرطي كسب':'اللاجئين كسبوا'),h('div','mini','الأماكن: '+lines)]),
+        btn('العب تاني','primary wide big',function(){cop=Math.floor(Math.random()*n);spots={};searched=[];wheel()}),
+        btn('اخرج','wide',function(){goHome()}));
+    }
+    wheel();
+  };
   const g=GAMES.filter(function(x){return x.id==='hunt'})[0];
   const tile={id:'hunt',em:'target',title:'العجلة والاستخباء',desc:'العجلة تختار شرطي، والباقي يستخبوا في الصورة',min:3,max:8,run:function(){toast('دي لعبة أونلاين — العب على الشبكة');},sect:'party',badge:'٣-٨ أونلاين',online:'hide'};
   if(!GAMES.some(function(x){return x.id==='hunt'}))GAMES.push(tile);
@@ -6366,6 +6423,7 @@ function renderOnboard(){
   `;
   document.head.appendChild(css);
 })();
+
 /* ================= ارسم وخمّن (٣-٦ لاعبين) ================= */
 (function drawGame(){
   const WORDS=['قمر','شمس','بيت','عربية','موبايل','شجرة','سمكة','قطة','كلب','كوباية','شوكة','تلاجة','ساعة','كرسي','مفتاح','طيارة','بطيخ','تفاحة','بيضة','شنطة','نضارة','قلم','كتاب','باب','شباك','شمعة','جزمة','قبعة','فيل','زرافة','مروحة','سلم','بطة','جبل','بحر','صحرا','تليفزيون','قطر','لمبة','كوبري','كورة','مثلجات','فراولة','خيار','مسمار','مظلة','ديك','حصان','ساندوتش','شبشب'];
@@ -6555,7 +6613,7 @@ function renderOnboard(){
   };
   const g=GAMES.filter(function(x){return x.id==='draw'})[0];
   if(g){g.online='draw';g.max=6}
-  else GAMES.push({id:'draw',em:'draw',title:'ارسم وخمّن',desc:'واحد يرسم كلمة والباقي يخمّنوا',min:3,max:6,run:function(){toast('دي لعبة أونلاين — العب على الشبكة');},sect:'party',badge:'٣-٦ أونلاين',online:'draw'});
+  else GAMES.push({id:'draw',onlineOnly:true,em:'draw',title:'ارسم وخمّن',desc:'واحد يرسم كلمة والباقي يخمّنوا',min:3,max:6,run:function(){toast('دي لعبة أونلاين — العب على الشبكة');},sect:'party',badge:'٣-٦ أونلاين',online:'draw'});
   if((G.onlineKeys||[]).indexOf('p:draw')<0)(G.onlineKeys=G.onlineKeys||[]).push('p:draw');
 })();
 /* ================= لودو أونلاين ================= */
