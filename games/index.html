@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#14122a">
-<title>ألعاب — أحمد</title>
+<title>كتالوج اللعبة</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path fill='%2322d3a6' d='M12 2.6l2.7 5.9 6.4.7-4.8 4.4 1.3 6.3L12 16.8 6.4 19.9l1.3-6.3-4.8-4.4 6.4-.7z'/></svg>">
 <style>
 :root{
@@ -463,7 +463,7 @@ body.bright .obcard{background:#fff;border-color:#bae6fd}
 
 <section class="screen" id="screen-start">
   <div class="hdr"><div class="sp"></div><button class="iconbtn" id="startSkip" aria-label="تخطي">›</button></div>
-  <div class="hero"><h1>ألعاب <span>أحمد</span></h1><p>ابدأ من هنا</p></div>
+  <div class="hero"><h1>كتالوج <span>اللعبة</span></h1><p>ابدأ من هنا</p></div>
   <div id="startBody"></div>
 </section>
 
@@ -474,7 +474,7 @@ body.bright .obcard{background:#fff;border-color:#bae6fd}
     <button class="iconbtn" id="soundBtn" title="الصوت" aria-label="الصوت"></button>
   </div>
   <div class="hero">
-    <h1>ألعاب <span>أحمد</span></h1>
+    <h1>كتالوج <span>اللعبة</span></h1>
     <p>ألعاب جماعية وفردية، على نفس الموبايل مع أصحابك</p>
   </div>
   <div class="pwbar" id="pwbar" hidden></div>
@@ -4589,10 +4589,13 @@ function gameIconBox(def,cls){
 COLORS_EXTRA.hunt=['#34e0b0','#0f766e','#052e16'];
 COLORS_EXTRA.draw=['#f472b6','#9d174d','#fff'];
 COLORS_EXTRA.ludo=['#eab308','#a16207','#1a1204'];
+COLORS_EXTRA.domino=['#38bdf8','#0369a1','#04222b'];
 GAMES.push({id:'hunt',em:'target',title:'العجلة والاستخباء',desc:'العجلة تختار شرطي والباقي يستخبوا في الصورة',min:3,max:8,run:function(){try{toast('دي لعبة أونلاين — العب على الشبكة')}catch(e){}},sect:'party',badge:'٣-٨ أونلاين',online:'hide'});
 GAMES.push({id:'draw',em:'puzzle',title:'ارسم وخمّن',desc:'واحد يرسم كلمة والباقي يخمّنوا',min:3,max:6,run:function(){try{toast('دي لعبة أونلاين — العب على الشبكة')}catch(e){}},sect:'party',badge:'٣-٦ أونلاين',online:'draw'});
 if((G.onlineKeys||[]).indexOf('p:draw')<0)(G.onlineKeys=G.onlineKeys||[]).push('p:draw');
 GAMES.push({id:'ludo',em:'dice',title:'لودو',desc:'ارمي النرد ولفّ القطع حوالين اللوحة',min:2,max:4,run:function(){try{toast('دي لعبة أونلاين — العب على الشبكة')}catch(e){}},sect:'party',badge:'٢-٤ أونلاين',online:'ludo'});
+GAMES.push({id:'domino',em:'domino',title:'دومينو',desc:'وصّل الأحجار من الطرفين وخد الجولة',min:2,max:4,run:function(){try{toast('دي لعبة أونلاين — العب على الشبكة')}catch(e){}},sect:'party',badge:'٢-٤ أونلاين',online:'domino'});
+if((G.onlineKeys||[]).indexOf('p:domino')<0)(G.onlineKeys=G.onlineKeys||[]).push('p:domino');
 if((G.onlineKeys||[]).indexOf('p:ludo')<0)(G.onlineKeys=G.onlineKeys||[]).push('p:ludo');
 
 /* ---------- wire up ---------- */
@@ -5294,7 +5297,7 @@ function startBoard(room,def){
   const bodyBox=h('div');
   const ctx={idx:idx,uid:uid,players:players,myTurn:myTurn,roomKey:On.code,
     publishWord:function(w){Rooms.move(On.code,{['state.word']:w}).catch(function(){})},
-    move:function(patch){Rooms.move(On.code,{state:Object.assign({},st,patch)}).catch(function(e){toastN(netErrMsg(e))})}};
+    move:function(patch){const base=Object.assign({},st);delete base.mine;Rooms.move(On.code,{state:Object.assign(base,patch)}).catch(function(e){toastN(netErrMsg(e))})}};
   if(ad.needsSecret){
     const k=On.code+':'+uid+':'+(st.round||0);
     if(SpySec[k])st.mine=SpySec[k];
@@ -5416,7 +5419,7 @@ GameModes.online.open=function(def){
     sbody.innerHTML='';
     const card=h('div','signcard');
     card.appendChild(h('div','sigem','🎮'));
-    card.appendChild(h('h1','signame','ألعاب أحمد'));
+    card.appendChild(h('h1','signame','كتالوج اللعبة'));
     card.appendChild(h('div','mini','سجّل دخولك عشان نقاطك وأرقامك القياسية تتحفظ في حسابك وتتفتح على أي جهاز.'));
     const g=h('button','btn primary wide big','تسجيل الدخول بجوجل');
     g.style.marginTop='18px';
@@ -6110,6 +6113,7 @@ function renderOnboard(){
     myKeys=myKeys||loadKeys()||await makeKeys();
     return await encFor(myKeys.pub,obj);
   };
+  G.spyEncryptTo=async function(pubJwk,obj){return await encFor(pubJwk,obj)};
   G.spyEnsureKeys=async function(uid,roomCode){
     myKeys=myKeys||loadKeys()||await makeKeys();
     return myKeys.pub;
@@ -6727,6 +6731,208 @@ function renderOnboard(){
   .ludoboard .yard{border:2px solid;border-radius:10px}
   .ludoboard .lcell{background:#1e293b;border-radius:3px}
   .ludoboard .ltok{position:absolute;width:6.2%;height:6.2%;margin-left:-3.1%;margin-top:-3.1%;border-radius:50%;border:2px solid #fff;box-shadow:0 2px 5px #0007;transition:left .35s ease,top .35s ease;z-index:5}
+  `;
+  document.head.appendChild(css);
+})();
+
+/* ================= دومينو أونلاين (٢-٤ لاعبين) ================= */
+(function dominoOnline(){
+  const MyHand={};
+  const Pending={};
+  function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));const t=a[i];a[i]=a[j];a[j]=t}return a}
+  function pips(h){let s=0;for(let i=0;i<(h||[]).length;i++)s+=h[i];return s}
+  function fits(a,b,e){return a===e||b===e}
+  function tileNode(a,b,cls){
+    const t=h('div','dtile'+(cls?(' '+cls):''));
+    t.appendChild(h('span','dh',ad(a)));
+    t.appendChild(h('i','dsep'));
+    t.appendChild(h('span','dh',ad(b)));
+    return t;
+  }
+
+  OG.domino={
+    em:'domino',title:'دومينو أونلاين',maxPlayers:4,ownHeader:true,needsSecret:true,
+    winIndex:function(){return null},
+    init:function(){return {phase:'lobby',keys:{},enc:{},round:0,turn:0,board:[],ends:[null,null],counts:{},passes:0,winner:0,reveal:{},score:{}}},
+    reset:function(st){return {phase:'lobby',keys:st.keys||{},enc:{},round:(st.round||0)+1,turn:0,board:[],ends:[null,null],counts:{},passes:0,winner:0,reveal:{},score:st.score||{}}},
+    view:function(st,ctx,names){
+      const wrap=h('div');
+      const players=ctx.players||[];
+      const n=players.length;
+      const me=ctx.uid;
+      const score=st.score||{};
+      const board=st.board||[];
+      const ends=st.ends||[null,null];
+      const box=h('div','hud');
+      players.forEach(function(u,i){
+        const c=(st.counts||{})[u];
+        box.appendChild(h('div','pill'+(st.turn===i&&st.phase==='play'?' turn':''),(names[i]||('لاعب '+ad(i+1)))+(c!==undefined?(' · '+ad(c)+' حجر'):'')));
+      });
+      wrap.appendChild(box);
+
+      if(st.phase==='lobby'){
+        wrap.appendChild(h('div','mini','٧ أحجار لكل لاعب. اللي يخلص أحجاره الأول يكسب، ولو الجولة اتقفلت اللي أحجاره أقل هو اللي يكسب. أحجارك مشفّرة بمفتاحك انت بس.'));
+        const missing=players.filter(function(u){return !(st.keys||{})[u]}).length;
+        wrap.appendChild(h('div','hint',missing?('مستنيين '+ad(missing)+' يجهّز…'):'كله جاهز'));
+        if(ctx.idx===0){
+          const b=btn('وزّع الأحجار','primary wide big',function(){
+            b.disabled=true;
+            const tiles=[];
+            for(let a=0;a<=6;a++)for(let c=a;c<=6;c++)tiles.push([a,c]);
+            shuffle(tiles);
+            const keys=st.keys||{};
+            const jobs=players.map(function(u,i){
+              const hand=[];
+              for(let k=i*7;k<i*7+7;k++){hand.push(tiles[k][0],tiles[k][1])}
+              return G.spyEncryptTo(keys[u],{hand:hand}).then(function(b64){return [u,b64]});
+            });
+            Promise.all(jobs).then(function(res){
+              const enc={};const counts={};
+              res.forEach(function(r){enc[r[0]]=r[1];counts[r[0]]=7});
+              ctx.move({phase:'play',enc:enc,counts:counts,board:[],ends:[null,null],turn:0,passes:0,winner:0,reveal:{},round:(st.round||0)+1});
+            }).catch(function(){b.disabled=false});
+          });
+          b.disabled=(n<2||missing>0);
+          wrap.appendChild(b);
+        }else wrap.appendChild(h('div','hint','مستنيين صاحب الغرفة يوزّع.'));
+        return wrap;
+      }
+
+      const hk=ctx.roomKey+':'+(st.round||0);
+      if(st.mine&&st.mine.hand&&!MyHand[hk])MyHand[hk]=st.mine.hand;
+      const hand=MyHand[hk]||[];
+
+      const bd=h('div','dboard');
+      if(!board.length)bd.appendChild(h('div','hint','الطربيزة فاضية — أول حجر أي حجر.'));
+      for(let i=0;i<board.length;i+=2)bd.appendChild(tileNode(board[i],board[i+1]));
+      wrap.appendChild(bd);
+      const er=h('div','dends');
+      er.appendChild(h('div','dend','شمال: '+(ends[0]===null?'—':ad(ends[0]))));
+      er.appendChild(h('div','dend','يمين: '+(ends[1]===null?'—':ad(ends[1]))));
+      wrap.appendChild(er);
+
+      if(st.phase==='reveal'){
+        const rev=st.reveal||{};
+        wrap.appendChild(h('div','who','الجولة اتقفلت — بنكشف الأحجار'));
+        if(ctx.idx===0&&players.every(function(u){return rev[u]})){
+          let best=null,bi=0;
+          players.forEach(function(u,i){const p=pips(rev[u]);if(best===null||p<best){best=p;bi=i}});
+          const sc=Object.assign({},score);sc[players[bi]]=(sc[players[bi]]||0)+1;
+          ctx.move({phase:'result',winner:bi+1,score:sc});
+        }
+        return wrap;
+      }
+
+      if(st.phase==='result'){
+        const w=st.winner-1;
+        wrap.appendChild(stage('ok',[h('div','who',w===ctx.idx?'كسبت!':'كسب '+(names[w]||'لاعب'))]));
+        const rev=st.reveal||{};
+        players.forEach(function(u,i){
+          const hs=rev[u]||[];
+          let txt='';
+          for(let k=0;k<hs.length;k+=2)txt+=(k?' · ':'')+ad(hs[k])+'-'+ad(hs[k+1]);
+          wrap.appendChild(h('div','mini',(names[i]||'لاعب')+': '+(txt||'خلص أحجاره')));
+        });
+        const sb=h('div','hud');
+        players.forEach(function(u,i){sb.appendChild(h('div','pill',(names[i]||'لاعب')+': '+ad(score[u]||0)))});
+        wrap.appendChild(sb);
+        wrap.appendChild(btn('العب تاني','primary wide big',function(){ctx.reset()}));
+        return wrap;
+      }
+
+      if(!hand.length){
+        wrap.appendChild(h('div','hint','بنجهّز أحجارك…'));
+        return wrap;
+      }
+      if(st.turn!==ctx.idx){
+        wrap.appendChild(h('div','who','دور '+(names[st.turn]||('لاعب '+ad(st.turn+1)))+'…'));
+        return wrap;
+      }
+      const empty=!board.length;
+      let playable=0;
+      for(let i=0;i<hand.length;i+=2){
+        if(empty||fits(hand[i],hand[i+1],ends[0])||fits(hand[i],hand[i+1],ends[1]))playable++;
+      }
+      wrap.appendChild(h('div','who',playable?'دورك — دوس على حجر':'مفيش حجر ينفع'));
+      const hb=h('div','dhand');
+      for(let i=0;i<hand.length;i+=2){
+        const a=hand[i],b=hand[i+1],pi=i/2;
+        const ok=empty||fits(a,b,ends[0])||fits(a,b,ends[1]);
+        const tn=tileNode(a,b,ok?'ok':'no');
+        if(ok){
+          const pend=Pending[hk];
+          if(pend&&pend.pi===pi&&ends[0]!==ends[1]){
+            tn.innerHTML='';
+            const pick=h('div','dpick');
+            kids(pick,[btn('شمال','primary',function(){play(pi,'l')}),btn('يمين','primary',function(){play(pi,'r')})]);
+            tn.appendChild(pick);
+          }else{
+            tn.onclick=function(){
+              if(empty){play(pi,'r');return}
+              const canL=fits(a,b,ends[0]),canR=fits(a,b,ends[1]);
+              if(canL&&canR&&ends[0]!==ends[1]){
+                Pending[hk]={pi:pi};
+                tn.innerHTML='';
+                const pick=h('div','dpick');
+                kids(pick,[btn('شمال','primary',function(){play(pi,'l')}),btn('يمين','primary',function(){play(pi,'r')})]);
+                tn.appendChild(pick);
+                return;
+              }
+              play(pi,canL?'l':'r');
+            };
+          }
+        }
+        hb.appendChild(tn);
+      }
+      wrap.appendChild(hb);
+      if(!playable){
+        wrap.appendChild(btn('مفيش — عدّي','wide',function(){
+          const passes=(st.passes||0)+1;
+          if(passes>=n){
+            const rev=Object.assign({},st.reveal);
+            rev[me]=hand.slice();
+            ctx.move({passes:passes,phase:'reveal',reveal:rev});
+          }else{
+            ctx.move({passes:passes,turn:(st.turn+1)%n});
+          }
+        }));
+      }
+      return wrap;
+
+      function play(pi,side){
+        delete Pending[hk];
+        const a=hand[pi*2],b=hand[pi*2+1];
+        const rest=hand.slice(0,pi*2).concat(hand.slice(pi*2+2));
+        const nb=board.concat([a,b]);
+        let e0=ends[0],e1=ends[1];
+        if(!board.length){e0=a;e1=b}
+        else if(side==='l'){e0=(a===e0)?b:a}
+        else{e1=(a===e1)?b:a}
+        const counts=Object.assign({},st.counts);counts[me]=rest.length/2;
+        const won=rest.length===0;
+        const sc=Object.assign({},score);
+        if(won)sc[me]=(sc[me]||0)+1;
+        G.spyEncrypt({hand:rest}).then(function(b64){
+          MyHand[hk]=rest;
+          const enc=Object.assign({},st.enc);enc[me]=b64;
+          ctx.move({enc:enc,board:nb,ends:[e0,e1],counts:counts,passes:0,
+            phase:won?'result':'play',winner:won?ctx.idx+1:0,score:sc,
+            turn:won?st.turn:(st.turn+1)%n});
+        }).catch(function(){});
+      }
+    }
+  };
+  const css=document.createElement('style');
+  css.textContent=`
+  .dboard{display:flex;gap:6px;overflow-x:auto;padding:8px;background:#0b1220;border-radius:14px;min-height:64px;align-items:center}
+  .dtile{display:inline-flex;align-items:center;gap:2px;background:#f8fafc;color:#0f172a;border-radius:8px;padding:6px 8px;font-weight:900;font-size:18px;box-shadow:0 2px 6px #0006;flex:0 0 auto}
+  .dtile .dsep{width:2px;height:20px;background:#94a3b8;display:inline-block;border-radius:2px}
+  .dtile.no{opacity:.35}
+  .dtile.ok{cursor:pointer;border:2px solid #22d3a6}
+  .dhand{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+  .dends{display:flex;gap:8px;margin:8px 0}
+  .dend{flex:1;text-align:center;background:#141d28;border:1px solid var(--line);border-radius:12px;padding:8px;font-weight:800}
+  .dpick{display:flex;gap:4px}
   `;
   document.head.appendChild(css);
 })();
