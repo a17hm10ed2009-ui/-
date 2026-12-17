@@ -4610,7 +4610,7 @@ COLORS_EXTRA.tarneeb=['#22d3a6','#0f766e','#04201a'];
 GAMES.push({id:'hunt',em:'target',title:'العجلة والاستخباء',desc:'العجلة تختار شرطي والباقي يستخبوا في الصورة',min:3,max:8,run:function(names){try{return G.huntLocal(names)}catch(e){toast('حصلت مشكلة، جرّب تاني')}},sect:'party',badge:'٣-٨ أونلاين',online:'hide'});
 GAMES.push({id:'draw',onlineOnly:true,em:'puzzle',title:'ارسم وخمّن',desc:'واحد يرسم كلمة والباقي يخمّنوا',min:3,max:6,run:function(){try{toast('دي لعبة أونلاين — العب على الشبكة')}catch(e){}},sect:'party',badge:'٣-٦ أونلاين',online:'draw'});
 if((G.onlineKeys||[]).indexOf('p:draw')<0)(G.onlineKeys=G.onlineKeys||[]).push('p:draw');
-GAMES.push({id:'ludo',onlineOnly:true,em:'dice',title:'لودو',desc:'ارمي النرد ولفّ القطع حوالين اللوحة',min:2,max:4,run:function(){try{toast('دي لعبة أونلاين — العب على الشبكة')}catch(e){}},sect:'party',badge:'٢-٤ أونلاين',online:'ludo'});
+GAMES.push({id:'ludo',em:'dice',title:'لودو',desc:'ارمي النرد ولفّ القطع حوالين اللوحة لحد البيت',min:2,max:4,run:function(names,cfg){try{return G.ludoLocal(names,cfg)}catch(e){toast('حصلت مشكلة، جرّب تاني')}},sect:'party',badge:'٢-٤ لاعبين',online:'ludo',opts:[{k:'mode',label:'طريقة اللعب',def:'two',ch:[['two','على نفس الموبايل'],['cpu','قصاد الروبوت']]},{k:'lvl',label:'مستوى الروبوت',def:'med',ch:[['easy','سهل'],['med','متوسط'],['hard','صعب']]},{k:'bots',label:'عدد الروبوتات',def:'1',ch:[['1','روبوت واحد'],['2','روبوتين'],['3','تلات روبوتات']]}],rules:'٤ قطع لكل لاعب. لازم ٦ عشان تنزّل قطعة من البيت. ٦ تديك دور تاني. الخانة الآمنة مش بتتاكل فيها. اللي يوصل بقطعه الأربعة للبيت الأول يكسب.'});
 GAMES.push({id:'domino',em:'domino',title:'دومينو',desc:'وصّل الأحجار من الطرفين، اللي يخلّص أحجاره يكسب الجولة',min:2,max:4,run:function(names,cfg){try{return G.dominoLocal(names,cfg)}catch(e){toast('حصلت مشكلة، جرّب تاني')}},sect:'quick',badge:'٢-٤ لاعبين',online:'domino',opts:[{k:'mode',label:'طريقة اللعب',def:'two',ch:[['two','على نفس الموبايل'],['cpu','قصاد الروبوت']]},{k:'lvl',label:'مستوى الروبوت',def:'med',ch:[['easy','سهل'],['med','متوسط'],['hard','صعب']]},{k:'bots',label:'عدد الروبوتات',def:'1',ch:[['1','روبوت واحد'],['2','روبوتين'],['3','تلات روبوتات']]}],rules:'٢٨ حجر (دبل ٦). كل لاعب ٧ أحجار. اللي عنده أعلى دبل يبدأ. حط حجر يطابق طرف من الطرفين. لو مفيش حركة اسحب من الكوم لحد ما تلاقي حجر ينفع، ولو الكوم خلص عدّي دورك. أول واحد يخلص أحجاره يكسب الجولة وياخد مجموع نقاط الباقي. اللعب لحد ١٠٠ نقطة.'});
 GAMES.push({id:'cards',onlineOnly:true,em:'cards',title:'الكوتشينة',desc:'٥ ورقات لكل لاعب، اجمع أكتر ورق',min:2,max:4,run:function(){try{toast('دي لعبة أونلاين — العب على الشبكة')}catch(e){}},sect:'party',badge:'٢-٤ أونلاين',online:'cards'});
 GAMES.push({id:'tavla',em:'dice',title:'طاولة',desc:'باكجامون: ارموا النرد وطلّعوا قطعكم بره',min:2,max:2,run:function(names){try{return G.tavlaLocal(names)}catch(e){toast('حصلت مشكلة، جرّب تاني')}},sect:'party',badge:'٢ لاعبين',online:'tavla'});
@@ -6818,6 +6818,149 @@ function renderOnboard(){
   .ludoboard .ltok{position:absolute;width:6.2%;height:6.2%;margin-left:-3.1%;margin-top:-3.1%;border-radius:50%;border:2px solid #fff;box-shadow:0 2px 5px #0007;transition:left .35s ease,top .35s ease;z-index:5}
   `;
   document.head.appendChild(css);
+  /* ---------- لودو على موبايل واحد + روبوت ---------- */
+  function clone(st){
+    return {turn:st.turn,dice:st.dice,rolled:st.rolled,tokens:(st.tokens||[]).slice(),winner:st.winner||0,turnAt:Date.now()};
+  }
+  function applyMove(st,col,ti,n){
+    const t2=(st.tokens||[]).slice();
+    const d=st.dice,idx=col*4+ti;
+    if(t2[idx]<0)t2[idx]=0; else t2[idx]+=d;
+    const landed=t2[idx];
+    if(landed>=0&&landed<=50){
+      const ti2=trackIdx(col,landed);
+      if(SAFE.indexOf(ti2)<0){
+        for(let oc=0;oc<n;oc++){
+          if(oc===col)continue;
+          for(let ot=0;ot<4;ot++){
+            const oi=oc*4+ot,op=t2[oi];
+            if(op>=0&&op<=50&&trackIdx(oc,op)===ti2)t2[oi]=-1;
+          }
+        }
+      }
+    }
+    let allHome=true;
+    for(let k=0;k<4;k++)if(t2[col*4+k]<FIN)allHome=false;
+    const extra=(d===6)&&!allHome;
+    return {tokens:t2,winner:allHome?col+1:0,turn:extra?col:(st.turn+1)%n,rolled:false,dice:0,turnAt:Date.now()};
+  }
+  function candidates(st,col,n){
+    const toks=st.tokens||[],d=st.dice,out=[];
+    for(let ti=0;ti<4;ti++){
+      const p=toks[col*4+ti];
+      if(p>=FIN)continue;
+      if(p<0){if(d===6)out.push({ti:ti,kind:'out'});continue}
+      if(p+d<=FIN)out.push({ti:ti,kind:'move',to:p+d});
+    }
+    return out;
+  }
+  function botPick(st,col,n,lvl){
+    const c=candidates(st,col,n);
+    if(!c.length)return null;
+    if(lvl==='easy')return c[Math.floor(Math.random()*c.length)];
+    const toks=st.tokens||[];
+    function score(x){
+      let s=0;
+      if(x.kind==='out'){
+        s+=30;
+        const mine=toks.slice(col*4,col*4+4).filter(function(v){return v>=0&&v<FIN}).length;
+        if(!mine)s+=120;
+        return s;
+      }
+      if(x.to>=FIN){s+=400;return s}
+      if(x.to>50){s+=200;return s}
+      const cell=trackIdx(col,x.to);
+      if(SAFE.indexOf(cell)>-1)s+=90;
+      for(let oc=0;oc<n;oc++){
+        if(oc===col)continue;
+        for(let ot=0;ot<4;ot++){
+          const op=toks[oc*4+ot];
+          if(op>=0&&op<=50&&trackIdx(oc,op)===cell)s+=300;
+        }
+      }
+      if(x.to>45)s+=40;
+      return s;
+    }
+    if(lvl==='med'){c.sort(function(a,b){return score(b)-score(a)});return c[0]}
+    c.sort(function(a,b){return score(b)-score(a)});
+    return c[0];
+  }
+  G.ludoLocal=function(names0,cfg0){
+    cfg0=cfg0||{};
+    const lvl=cfg0.lvl||'med';
+    const isBot=cfg0.mode==='cpu';
+    const players=[];
+    if(isBot){
+      const nb=Math.max(1,Math.min(3,parseInt(cfg0.bots||'1',10)||1));
+      players.push({name:(names0&&names0[0])||'انت',bot:false});
+      for(let i=0;i<nb;i++)players.push({name:'روبوت '+(i+1),bot:true});
+    }else{
+      const nm=(names0||[]).filter(function(x){return x&&x.trim()});
+      while(nm.length<2)nm.push('لاعب '+(nm.length+1));
+      nm.slice(0,4).forEach(function(n){players.push({name:n,bot:false})});
+    }
+    const n=players.length;
+    const names=players.map(function(p){return p.name});
+    let st=OG.ludo.init();
+    let handoff=null,botTimer=null,busy=false;
+    const ctx={
+      players:players.map(function(p){return {name:p.name}}),
+      idx:0,
+      roomKey:'local-'+Math.random().toString(36).slice(2),
+      reset:function(){st=OG.ludo.init();handoff=null;render()},
+      move:function(patch){
+        st=Object.assign(clone(st),patch);
+        after();
+      }
+    };
+    function render(){
+      if(handoff!==null){
+        const w=h('div','dm2wrap');
+        const hd=h('div','dm2hand');
+        hd.appendChild(h('div','who','دور '+names[handoff]));
+        hd.appendChild(h('div','hint','سلّم الموبايل وبعدين دوس تحت.'));
+        w.appendChild(hd);
+        w.appendChild(btn('أنا '+names[handoff]+' — ورّيني اللوحة','primary wide big',function(){handoff=null;render()}));
+        show(w);
+        return;
+      }
+      ctx.idx=st.turn;
+      const v=OG.ludo.view(st,ctx,names);
+      const wrap=h('div');
+      if(players[st.turn]&&players[st.turn].bot&&!st.winner){
+        wrap.appendChild(h('div','dm2bot','الروبوت بيلعب…'));
+      }
+      wrap.appendChild(v);
+      wrap.appendChild(btn('اخرج','wide',function(){goHome()}));
+      show(wrap);
+    }
+    function after(){
+      if(st.winner){handoff=null;render();return}
+      const cur=players[st.turn];
+      if(cur.bot){render();scheduleBot();return}
+      if(players.filter(function(p){return !p.bot}).length>1){handoff=st.turn;render();return}
+      render();
+    }
+    function scheduleBot(){
+      if(busy)return;
+      busy=true;
+      setTimeout(function(){
+        busy=false;
+        if(st.winner||!players[st.turn]||!players[st.turn].bot)return;
+        const col=st.turn;
+        const d=1+Math.floor(Math.random()*6);
+        const probe=Object.assign(clone(st),{dice:d,rolled:true});
+        const pick=botPick(probe,col,n,lvl);
+        if(!pick){
+          st=Object.assign(clone(st),{turn:(col+1)%n,rolled:false,dice:0,turnAt:Date.now()});
+          after();return;
+        }
+        st=Object.assign(clone(probe),applyMove(probe,col,pick.ti,n));
+        after();
+      },900);
+    }
+    render();
+  };
 })();
 
 /* ================= دومينو أونلاين (٢-٤ لاعبين) ================= */
