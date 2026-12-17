@@ -7154,148 +7154,329 @@ function renderOnboard(){
   .ludoboard .ltok{position:absolute;width:6.2%;height:6.2%;margin-left:-3.1%;margin-top:-3.1%;border-radius:50%;border:2px solid #fff;box-shadow:0 2px 5px #0007;transition:left .35s ease,top .35s ease;z-index:5}
   `;
   document.head.appendChild(css);
-  /* ---------- لودو على موبايل واحد + روبوت ---------- */
-  function clone(st){
-    return {turn:st.turn,dice:st.dice,rolled:st.rolled,tokens:(st.tokens||[]).slice(),winner:st.winner||0,turnAt:Date.now()};
-  }
-  function applyMove(st,col,ti,n){
-    const t2=(st.tokens||[]).slice();
-    const d=st.dice,idx=col*4+ti;
-    if(t2[idx]<0)t2[idx]=0; else t2[idx]+=d;
-    const landed=t2[idx];
+  /* ---------- لودو: محرك كامل + واجهة ---------- */
+  const LU={};
+  LU.fresh=function(){const t=[];for(let i=0;i<16;i++)t.push(-1);return {tokens:t,turn:0,dice:0,rolled:false,winner:0,turnAt:Date.now()}};
+  LU.cellOf=cellOf; LU.trackIdx=trackIdx; LU.SAFE=SAFE; LU.FIN=FIN;
+  LU.candidates=function(st,col,n){
+    const out=[],d=st.dice||0;
+    if(!d)return out;
+    for(let ti=0;ti<4;ti++){
+      const p=st.tokens[col*4+ti];
+      if(p>=FIN)continue;
+      if(p<0){if(d===6)out.push({ti:ti,from:-1,to:0});continue}
+      if(p+d<=FIN)out.push({ti:ti,from:p,to:p+d});
+    }
+    return out;
+  };
+  LU.apply=function(st,col,ti,n){
+    const t=st.tokens.slice(),d=st.dice,idx=col*4+ti;
+    if(t[idx]<0)t[idx]=0;else t[idx]+=d;
+    const landed=t[idx];
+    let captured=false;
     if(landed>=0&&landed<=50){
-      const ti2=trackIdx(col,landed);
-      if(SAFE.indexOf(ti2)<0){
+      const cell=trackIdx(col,landed);
+      if(SAFE.indexOf(cell)<0){
         for(let oc=0;oc<n;oc++){
           if(oc===col)continue;
           for(let ot=0;ot<4;ot++){
-            const oi=oc*4+ot,op=t2[oi];
-            if(op>=0&&op<=50&&trackIdx(oc,op)===ti2)t2[oi]=-1;
+            const oi=oc*4+ot,op=t[oi];
+            if(op>=0&&op<=50&&trackIdx(oc,op)===cell){t[oi]=-1;captured=true}
           }
         }
       }
     }
     let allHome=true;
-    for(let k=0;k<4;k++)if(t2[col*4+k]<FIN)allHome=false;
+    for(let k=0;k<4;k++)if(t[col*4+k]<FIN)allHome=false;
     const extra=(d===6)&&!allHome;
-    return {tokens:t2,winner:allHome?col+1:0,turn:extra?col:(st.turn+1)%n,rolled:false,dice:0,turnAt:Date.now()};
-  }
-  function candidates(st,col,n){
-    const toks=st.tokens||[],d=st.dice,out=[];
-    for(let ti=0;ti<4;ti++){
-      const p=toks[col*4+ti];
-      if(p>=FIN)continue;
-      if(p<0){if(d===6)out.push({ti:ti,kind:'out'});continue}
-      if(p+d<=FIN)out.push({ti:ti,kind:'move',to:p+d});
-    }
-    return out;
-  }
-  function botPick(st,col,n,lvl){
-    const c=candidates(st,col,n);
+    return {state:{tokens:t,winner:allHome?col+1:0,turn:extra?col:(col+1)%n,rolled:false,dice:0,turnAt:Date.now()},captured:captured,home:landed>=FIN,extra:extra};
+  };
+  LU.botPick=function(st,col,n,lvl){
+    const c=LU.candidates(st,col,n);
     if(!c.length)return null;
     if(lvl==='easy')return c[Math.floor(Math.random()*c.length)];
-    const toks=st.tokens||[];
+    const toks=st.tokens;
     function score(x){
       let s=0;
-      if(x.kind==='out'){
-        s+=30;
-        const mine=toks.slice(col*4,col*4+4).filter(function(v){return v>=0&&v<FIN}).length;
-        if(!mine)s+=120;
+      const mine=toks.slice(col*4,col*4+4);
+      if(x.from<0){
+        s+=40;
+        if(!mine.some(function(v){return v>=0&&v<FIN}))s+=160;
         return s;
       }
-      if(x.to>=FIN){s+=400;return s}
-      if(x.to>50){s+=200;return s}
+      if(x.to>=FIN){s+=500;return s}
+      if(x.to>50){s+=220;return s}
       const cell=trackIdx(col,x.to);
-      if(SAFE.indexOf(cell)>-1)s+=90;
+      if(SAFE.indexOf(cell)>-1)s+=80;
+      let cap=false;
       for(let oc=0;oc<n;oc++){
         if(oc===col)continue;
         for(let ot=0;ot<4;ot++){
           const op=toks[oc*4+ot];
-          if(op>=0&&op<=50&&trackIdx(oc,op)===cell)s+=300;
+          if(op>=0&&op<=50&&trackIdx(oc,op)===cell){s+=420;cap=true}
         }
       }
-      if(x.to>45)s+=40;
+      /* leaving a square where an enemy sits right behind us */
+      const behind=(x.to>=1)?trackIdx(col,x.to-1):-1;
+      if(behind>=0&&SAFE.indexOf(trackIdx(col,x.to))<0){
+        for(let oc=0;oc<n;oc++){
+          if(oc===col)continue;
+          for(let ot=0;ot<4;ot++){
+            const op=toks[oc*4+ot];
+            if(op>=0&&op<=50&&trackIdx(oc,op)===behind)s-=90;
+          }
+        }
+      }
+      s+=x.to*0.5;
       return s;
     }
-    if(lvl==='med'){c.sort(function(a,b){return score(b)-score(a)});return c[0]}
     c.sort(function(a,b){return score(b)-score(a)});
+    if(lvl==='med'){
+      const caps=c.filter(function(x){return x.from<0});
+      return caps.length?caps[0]:c[0];
+    }
     return c[0];
+  };
+  window.__ludo=LU;
+
+  function ludoSounds(kind){
+    try{
+      if(!G.audio)return;
+      if(kind==='dice')G.audio.tap('ludo');
+      else if(kind==='move')G.audio.tap('ludo');
+      else if(kind==='capture')G.audio.bad('ludo');
+      else if(kind==='home')G.audio.ok('ludo');
+      else if(kind==='win')G.audio.win('ludo');
+    }catch(e){}
   }
+
   G.ludoLocal=function(names0,cfg0){
     cfg0=cfg0||{};
-    const lvl=cfg0.lvl||'med';
-    const isBot=cfg0.mode==='cpu';
-    const players=[];
-    if(isBot){
-      const nb=Math.max(1,Math.min(3,parseInt(cfg0.bots||'1',10)||1));
-      players.push({name:(names0&&names0[0])||'انت',bot:false});
-      for(let i=0;i<nb;i++)players.push({name:'روبوت '+(i+1),bot:true});
-    }else{
-      const nm=(names0||[]).filter(function(x){return x&&x.trim()});
-      while(nm.length<2)nm.push('لاعب '+(nm.length+1));
-      nm.slice(0,4).forEach(function(n){players.push({name:n,bot:false})});
-    }
-    const n=players.length;
-    const names=players.map(function(p){return p.name});
-    let st=OG.ludo.init();
-    let handoff=null,botTimer=null,busy=false;
-    const ctx={
-      players:players.map(function(p){return {name:p.name}}),
-      idx:0,
-      roomKey:'local-'+Math.random().toString(36).slice(2),
-      reset:function(){st=OG.ludo.init();handoff=null;render()},
-      move:function(patch){
-        st=Object.assign(clone(st),patch);
-        after();
-      }
-    };
-    function render(){
-      if(handoff!==null){
-        const w=h('div','dm2wrap');
-        const hd=h('div','dm2hand');
-        hd.appendChild(h('div','who','دور '+names[handoff]));
-        hd.appendChild(h('div','hint','سلّم الموبايل وبعدين دوس تحت.'));
-        w.appendChild(hd);
-        w.appendChild(btn('أنا '+names[handoff]+' — ورّيني اللوحة','primary wide big',function(){handoff=null;render()}));
-        show(w);
-        return;
-      }
-      ctx.idx=st.turn;
-      const v=OG.ludo.view(st,ctx,names);
+    let settings={players:2,bots:1,lvl:'med'};
+    try{settings=Object.assign(settings,JSON.parse(localStorage.getItem('games.ludo.cfg')||'{}'))}catch(e){}
+    function saveCfg(){try{localStorage.setItem('games.ludo.cfg',JSON.stringify(settings))}catch(e){}}
+
+    function startScreen(){
       const wrap=h('div');
-      if(players[st.turn]&&players[st.turn].bot&&!st.winner){
-        wrap.appendChild(h('div','dm2bot','الروبوت بيلعب…'));
-      }
-      wrap.appendChild(v);
-      wrap.appendChild(btn('اخرج','wide',function(){goHome()}));
+      wrap.appendChild(h('div','who','لودو'));
+      wrap.appendChild(h('div','hint','٤ قطع لكل لاعب. لازم ٦ عشان تنزّل قطعة. اللي يوصل الأربعة للبيت الأول يكسب.'));
+      const row=h('div','hud');
+      row.appendChild(h('div','pill','عدد اللاعبين'));
+      [2,3,4].forEach(function(n){
+        const b=h('button','pill'+(settings.players===n?' turn':''),ad(n));
+        b.style.fontFamily='inherit';
+        b.onclick=function(){settings.players=n;if(settings.bots>=n)settings.bots=n-1;saveCfg();startScreen()};
+        row.appendChild(b);
+      });
+      wrap.appendChild(row);
+      const brow=h('div','hud');
+      brow.appendChild(h('div','pill','الروبوتات'));
+      [0,1,2,3].forEach(function(n){
+        if(n>settings.players-1)return;
+        const b=h('button','pill'+(settings.bots===n?' turn':''),ad(n));
+        b.style.fontFamily='inherit';
+        b.onclick=function(){settings.bots=n;saveCfg();startScreen()};
+        brow.appendChild(b);
+      });
+      wrap.appendChild(brow);
+      const lrow=h('div','hud');
+      lrow.appendChild(h('div','pill','صعوبة الروبوت'));
+      [['easy','سهل'],['med','متوسط'],['hard','صعب']].forEach(function(d){
+        const b=h('button','pill'+(settings.lvl===d[0]?' turn':''),d[1]);
+        b.style.fontFamily='inherit';
+        b.onclick=function(){settings.lvl=d[0];saveCfg();startScreen()};
+        lrow.appendChild(b);
+      });
+      wrap.appendChild(lrow);
+      wrap.appendChild(btn('ابدأ اللعب','primary wide big',function(){
+        const players=[];
+        players.push({name:(names0&&names0[0])||'انت',bot:false});
+        for(let i=0;i<settings.bots;i++)players.push({name:'روبوت '+(i+1),bot:true});
+        while(players.length<settings.players)players.push({name:'لاعب '+(players.length+1),bot:false});
+        game(players);
+      }));
+      wrap.appendChild(btn('رجوع','wide',function(){goHome()}));
       show(wrap);
     }
-    function after(){
-      if(st.winner){handoff=null;render();return}
-      const cur=players[st.turn];
-      if(cur.bot){render();scheduleBot();return}
-      if(players.filter(function(p){return !p.bot}).length>1){handoff=st.turn;render();return}
-      render();
-    }
-    function scheduleBot(){
-      if(busy)return;
-      busy=true;
-      setTimeout(function(){
-        busy=false;
-        if(st.winner||!players[st.turn]||!players[st.turn].bot)return;
-        const col=st.turn;
-        const d=1+Math.floor(Math.random()*6);
-        const probe=Object.assign(clone(st),{dice:d,rolled:true});
-        const pick=botPick(probe,col,n,lvl);
-        if(!pick){
-          st=Object.assign(clone(st),{turn:(col+1)%n,rolled:false,dice:0,turnAt:Date.now()});
-          after();return;
+
+    function game(players){
+      const n=players.length;
+      const names=players.map(function(p){return p.name});
+      let st=LU.fresh();
+      let paused=false,busy=false,handoff=null,rolling=false;
+      function render(){
+        if(handoff!==null){
+          const w=h('div');
+          const hd=h('div','dm2hand');
+          hd.appendChild(h('div','who','دور '+names[handoff]));
+          hd.appendChild(h('div','hint','سلّم الموبايل وبعدين دوس تحت.'));
+          w.appendChild(hd);
+          w.appendChild(btn('أنا '+names[handoff]+' — ورّيني اللوحة','primary wide big',function(){handoff=null;render()}));
+          show(w);
+          return;
         }
-        st=Object.assign(clone(probe),applyMove(probe,col,pick.ti,n));
-        after();
-      },900);
+        const wrap=h('div');
+        if(paused){
+          wrap.appendChild(stage('',[h('div','who','اللعبة متوقفة'),h('div','hint','دوس كمّل عشان ترجع')]));
+          wrap.appendChild(btn('كمّل','primary wide big',function(){paused=false;render()}));
+          wrap.appendChild(btn('مباراة جديدة','wide',function(){st=LU.fresh();paused=false;render()}));
+          wrap.appendChild(btn('رجوع','wide',function(){goHome()}));
+          show(wrap);return;
+        }
+        const hud=h('div','hud');
+        players.forEach(function(p,i){
+          let done=0;for(let ti=0;ti<4;ti++)if(st.tokens[i*4+ti]>=FIN)done++;
+          hud.appendChild(h('div','pill'+(st.turn===i&&!st.winner?' turn':''),names[i]+' · '+ad(done)+'/٤'));
+        });
+        wrap.appendChild(hud);
+        const board=h('div','ludoboard');
+        [[0,0],[0,9],[9,0],[9,9]].forEach(function(p,i){
+          const y=h('div','yard');
+          y.style.cssText='grid-column:'+(p[1]+1)+' / span 6;grid-row:'+(p[0]+1)+' / span 6;background:'+COLORS[i]+'22;border-color:'+COLORS[i];
+          board.appendChild(y);
+        });
+        TRACK.forEach(function(rc,i){
+          const c=h('div','lcell'+(SAFE.indexOf(i)>-1?' safe':''));
+          c.style.cssText='grid-column:'+(rc[1]+1)+';grid-row:'+(rc[0]+1);
+          if(SAFE.indexOf(i)>-1)c.style.background='#334155';
+          board.appendChild(c);
+        });
+        for(let col=0;col<4;col++)HOME[col].forEach(function(rc){
+          const c=h('div','lcell');
+          c.style.cssText='grid-column:'+(rc[1]+1)+';grid-row:'+(rc[0]+1)+';background:'+COLORS[col]+'55';
+          board.appendChild(c);
+        });
+        const centre=h('div','lcell');
+        centre.style.cssText='grid-column:8 / span 1;grid-row:8 / span 1;background:#0f172a;border:2px solid #64748b';
+        board.appendChild(centre);
+        for(let col=0;col<n;col++){
+          for(let ti=0;ti<4;ti++){
+            const prog=st.tokens[col*4+ti];
+            let rc=cellOf(col,prog);
+            if(!rc){
+              const yx=[[1.2,1.2],[1.2,10.2],[10.2,1.2],[10.2,10.2]][col];
+              rc=[yx[0]+(ti%2)*1.6,yx[1]+Math.floor(ti/2)*1.6];
+            }
+            const t=h('div','ltok');
+            t.style.cssText='left:'+((rc[1]+0.5)/15*100)+'%;top:'+((rc[0]+0.5)/15*100)+'%;background:'+COLORS[col];
+            board.appendChild(t);
+          }
+        }
+        wrap.appendChild(board);
+
+        if(st.winner){
+          ludoSounds('win');
+          wrap.appendChild(stage('ok',[h('div','who',names[st.winner-1]+' كسب!'),h('div','hint','كل القطع وصلت البيت')]));
+          const row=h('div','kwtools');
+          const b1=h('button',null,'مباراة جديدة');
+          b1.onclick=function(){st=LU.fresh();render()};
+          const b2=h('button',null,'رجوع');
+          b2.onclick=function(){goHome()};
+          row.appendChild(b1);row.appendChild(b2);
+          wrap.appendChild(row);
+          show(wrap);return;
+        }
+
+        const cur=players[st.turn];
+        wrap.appendChild(h('div','who','دور '+cur.name));
+        if(cur.bot)wrap.appendChild(h('div','dm2bot','الروبوت بيلعب…'));
+        if(st.dice)wrap.appendChild(h('div','mini','النرد: '+ad(st.dice)+(st.dice===6?' — دور تاني بعد الحركة':'')));
+
+        if(!cur.bot){
+          if(!st.rolled){
+            const db=btn(rolling?'…':'ارمي النرد','primary wide big',function(){
+              if(rolling)return;
+              rolling=true;render();
+              setTimeout(function(){
+                const d=1+Math.floor(Math.random()*6);
+                rolling=false;
+                ludoSounds('dice');
+                st.dice=d;st.rolled=true;
+                const cands=LU.candidates(st,st.turn,n);
+                if(!cands.length){
+                  setTimeout(function(){
+                    st.dice=0;st.rolled=false;st.turn=(st.turn+1)%n;st.turnAt=Date.now();
+                    afterTurn();
+                  },650);
+                  render();
+                  return;
+                }
+                render();
+              },420);
+            });
+            wrap.appendChild(db);
+          }else{
+            const cands=LU.candidates(st,st.turn,n);
+            const row=h('div','kwtools');
+            cands.forEach(function(c){
+              const b=h('button',null,'قطعة '+(c.ti+1));
+              b.onclick=function(){doMove(c.ti)};
+              row.appendChild(b);
+            });
+            if(!cands.length)row.appendChild(h('div','mini','مفيش حركة'));
+            wrap.appendChild(row);
+          }
+        }
+        const ctl=h('div','kwtools');
+        const p1=h('button',null,'إيقاف مؤقت');
+        p1.onclick=function(){paused=true;render()};
+        const p2=h('button',null,'مباراة جديدة');
+        p2.onclick=function(){st=LU.fresh();render()};
+        ctl.appendChild(p1);ctl.appendChild(p2);
+        wrap.appendChild(ctl);
+        wrap.appendChild(btn('رجوع','wide',function(){goHome()}));
+        show(wrap);
+      }
+      function doMove(ti){
+        const res=LU.apply(st,st.turn,ti,n);
+        st=res.state;
+        ludoSounds(res.captured?'capture':res.home?'home':'move');
+        if(res.captured)try{vib&&vib([15,40,15])}catch(e){}
+        if(st.winner){render();return}
+        afterTurn();
+      }
+      function afterTurn(){
+        render();
+        const cur=players[st.turn];
+        if(cur.bot)scheduleBot();
+        else if(players.filter(function(p){return !p.bot}).length>1)handoff=st.turn,render();
+      }
+      function scheduleBot(){
+        if(busy)return;
+        busy=true;
+        setTimeout(function(){
+          busy=false;
+          if(st.winner||!players[st.turn]||!players[st.turn].bot)return;
+          const col=st.turn;
+          const d=1+Math.floor(Math.random()*6);
+          ludoSounds('dice');
+          const probe=Object.assign({},st,{dice:d,rolled:true});
+          const pick=LU.botPick(probe,col,n,settings.lvl);
+          if(!pick){
+            st=Object.assign({},st,{dice:0,rolled:false,turn:(col+1)%n,turnAt:Date.now()});
+            afterTurn();return;
+          }
+          const res=LU.apply(probe,col,pick.ti,n);
+          st=res.state;
+          ludoSounds(res.captured?'capture':res.home?'home':'move');
+          if(st.winner){render();return}
+          afterTurn();
+        },820);
+      }
+      render();
+      if(players[st.turn].bot)scheduleBot();
     }
-    render();
+
+    if(cfg0&&cfg0.mode==='cpu'){
+      const nb=Math.max(1,Math.min(3,parseInt(cfg0.bots||'1',10)||1));
+      settings.bots=nb;settings.players=nb+1;
+      if(cfg0.lvl)settings.lvl=cfg0.lvl;
+      const players=[{name:(names0&&names0[0])||'انت',bot:false}];
+      for(let i=0;i<nb;i++)players.push({name:'روبوت '+(i+1),bot:true});
+      game(players);
+      return;
+    }
+    startScreen();
   };
 })();
 
