@@ -354,6 +354,50 @@ window.__COVERS=(window.__COVERS||{});
       '<text x="52" y="150" font-size="12" font-weight="800" fill="#e2e8f0" opacity=".35">٣ · ٥ · ٧</text>'
   });
   /* /BATCH1-MOTIF */
+  /* BATCH2-MOTIF */
+  MOTIF.slide='slide';MOTIF.maze='maze';MOTIF.hanoi='hanoi';MOTIF.codebreak='codebreak';
+  MOTIF.darts='darts';MOTIF.bowling='bowling';MOTIF.bingo='bingo';MOTIF.sevenhalf='sevenhalf';
+  Object.assign(M,{
+    slide:p=>'<g>'+[0,1,2].map(function(r){return [0,1,2].map(function(c2){
+        var i=r*3+c2;var empty=(i===8);
+        return empty?'':'<rect x="'+(74+c2*58)+'" y="'+(30+r*42)+'" width="52" height="36" rx="8" fill="'+p.a+'" opacity="'+(0.35+0.2*((i+1)%3))+'"/>'+
+          '<text x="'+(74+c2*58+26)+'" y="'+(30+r*42+25)+'" text-anchor="middle" font-size="17" font-weight="900" fill="#0b1220">'+(i+1)+'</text>'
+      }).join('')}).join('')+'</g>',
+    maze:p=>'<rect x="46" y="26" width="228" height="128" rx="10" fill="#0b1220" opacity=".55"/>'+
+      '<g stroke="'+p.a+'" stroke-width="4" stroke-linecap="round" fill="none">'+
+      '<path d="M60 44h60v26h44v-26h52v44h-40v30h44v24"/><path d="M60 96h26v32h50v-32h34"/>'+
+      '</g><circle cx="66" cy="140" r="7" fill="#22d3a6"/><text x="250" y="140" font-size="16" text-anchor="middle">🚩</text>',
+    hanoi:p=>'<rect x="46" y="26" width="228" height="128" rx="10" fill="#0b1220" opacity=".5"/>'+
+      '<g>'+[[86,0],[156,1],[226,2]].map(function(t){
+        var x=t[0];return '<rect x="'+(x-3)+'" y="40" width="6" height="92" rx="3" fill="'+p.ink+'" opacity=".35"/>'+
+          (t[1]===0?[44,58,72].map(function(w,i){return '<rect x="'+(x-w/2)+'" y="'+(120-i*15)+'" width="'+w+'" height="12" rx="5" fill="'+p.a+'" opacity="'+(0.95-i*0.2)+'"/>'}).join(''):'')+
+          (t[1]===2?'<rect x="'+(x-16)+'" y="108" width="32" height="12" rx="5" fill="'+p.a+'" opacity=".7"/>':'')
+      }).join('')+'</g>',
+    codebreak:p=>'<rect x="120" y="70" width="80" height="66" rx="12" fill="'+p.a+'" opacity=".9"/>'+
+      '<path d="M134 70V56a26 26 0 0 1 52 0v14" stroke="'+p.ink+'" stroke-width="7" fill="none" opacity=".8"/>'+
+      '<g>'+[0,1,2,3].map(function(i){return '<circle cx="'+(136+i*18)+'" cy="103" r="6" fill="#0b1220"/>'}).join('')+'</g>'+
+      '<g opacity=".7">'+[0,1,2].map(function(i){return '<circle cx="'+(60+i*22)+'" cy="46" r="5" fill="'+p.ink+'"/>'}).join('')+'</g>',
+    darts:p=>'<circle cx="160" cy="90" r="62" fill="#0b1220" stroke="'+p.a+'" stroke-width="2"/>'+
+      '<circle cx="160" cy="90" r="44" fill="none" stroke="'+p.a+'" stroke-width="6" opacity=".55"/>'+
+      '<circle cx="160" cy="90" r="24" fill="none" stroke="'+p.ink+'" stroke-width="5" opacity=".5"/>'+
+      '<circle cx="160" cy="90" r="9" fill="#f43f5e"/><circle cx="160" cy="90" r="4" fill="#fff"/>'+
+      '<g stroke="#e2e8f0" stroke-width="3" stroke-linecap="round" opacity=".8"><line x1="196" y1="54" x2="238" y2="26"/><line x1="196" y1="54" x2="214" y2="70"/><line x1="196" y1="54" x2="180" y2="36"/></g>',
+    bowling:p=>'<g>'+[[120,40],[100,66],[140,66],[80,92],[120,92],[160,92]].map(function(t){
+        return '<g transform="translate('+t[0]+','+t[1]+')"><circle cx="0" cy="0" r="9" fill="#f8fafc"/><circle cx="0" cy="-12" r="6" fill="#f8fafc"/><circle cx="-2" cy="-14" r="1.6" fill="#334155"/><circle cx="2" cy="-14" r="1.6" fill="#334155"/></g>'}).join('')+'</g>'+
+      '<circle cx="226" cy="104" r="18" fill="'+p.a+'"/><circle cx="220" cy="98" r="2.4" fill="#0b1220"/><circle cx="232" cy="98" r="2.4" fill="#0b1220"/><circle cx="226" cy="108" r="2.4" fill="#0b1220"/>',
+    bingo:p=>'<rect x="70" y="24" width="180" height="132" rx="12" fill="#0b1220" opacity=".55"/>'+
+      '<g>'+[0,1,2,3,4].map(function(r){return [0,1,2,3,4].map(function(c2){
+        var on=(r===2);
+        return '<rect x="'+(80+c2*33)+'" y="'+(32+r*24)+'" width="29" height="20" rx="4" fill="'+(on?p.a:'#1e293b')+'" opacity="'+(on?0.95:0.7)+'"/>'}).join('')}).join('')+'</g>'+
+      '<circle cx="262" cy="40" r="17" fill="'+p.a+'" opacity=".9"/><text x="262" y="46" text-anchor="middle" font-size="14" font-weight="900" fill="#0b1220">B</text>',
+    sevenhalf:p=>'<rect x="86" y="36" width="70" height="98" rx="9" fill="#f8fafc" stroke="#cbd5e1" transform="rotate(-8 121 85)"/>'+
+      '<rect x="160" y="36" width="70" height="98" rx="9" fill="#f8fafc" stroke="#cbd5e1" transform="rotate(7 195 85)"/>'+
+      '<text x="121" y="82" text-anchor="middle" font-size="20" font-weight="900" fill="#be123c" transform="rotate(-8 121 85)">♠</text>'+
+      '<text x="121" y="112" text-anchor="middle" font-size="14" font-weight="900" fill="#0f172a" transform="rotate(-8 121 85)">K</text>'+
+      '<text x="195" y="86" text-anchor="middle" font-size="20" font-weight="900" fill="#0f172a" transform="rotate(7 195 85)">7</text>'+
+      '<text x="160" y="164" text-anchor="middle" font-size="15" font-weight="900" fill="'+p.ink+'">٧.٥</text>'
+  });
+  /* /BATCH2-MOTIF */
   Object.assign(M,M2);Object.assign(M,M3);Object.assign(M,M4);
   window.__coverFor=function(id,name){
     const motif=MOTIF[id]||'quiz';
