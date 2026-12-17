@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<meta name="build" content="v42">
+<meta name="build" content="v43">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Play Games — ألعاب</title>
@@ -9208,8 +9208,9 @@ window.__KW_THEMES=[{"id": "school", "name": "مدرسة", "scene": "<svg viewBo
         const st=document.createElement('style');st.id='howtoCss';
         st.textContent='.howto{margin:10px 0 4px;padding:10px 12px;border:1px solid var(--line,#243140);border-radius:14px;background:#0f1720}'
           +'.howtitle{font-weight:900;font-size:13.5px;margin:0 0 6px;color:#e6eef7}'
-          +'.howsteps{margin:0;padding-inline-start:20px;color:#a9bccf;font-size:12.5px;line-height:1.85}'
-          +'.howsteps li{margin:0 0 3px}'
+          +'.howsteps{margin:0;padding:0;list-style:none;counter-reset:hstep;color:#a9bccf;font-size:12.5px;line-height:1.85}'
+          +'.howsteps li{position:relative;counter-increment:hstep;padding-inline-start:24px;margin:0 0 4px}'
+          +'.howsteps li::before{content:counter(hstep);position:absolute;inset-inline-start:0;top:3px;width:17px;height:17px;border-radius:6px;background:#1b2b3a;color:#7ee0c0;font-size:10.5px;font-weight:900;display:grid;place-items:center;line-height:1}'
           +'.railhead{font-weight:900;font-size:13px;margin:14px 0 6px;color:#e6eef7}'
           +'.rail{display:flex;gap:8px;overflow-x:auto;overflow-y:hidden;padding:0 0 8px;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}'
           +'.railcard{flex:0 0 92px;border:1px solid var(--line,#243140);border-radius:13px;background:#111a25;padding:0;overflow:hidden;font-family:inherit;color:inherit;text-align:center;scroll-snap-align:start}'
@@ -10828,7 +10829,7 @@ window.__COVERS=(window.__COVERS||{});
 
 <script>
 (function(){
-  window.__BUILD='v42';
+  window.__BUILD='v43';
 (function(){try{
   if(!navigator.onLine)return;
   var last=0;try{last=parseInt(localStorage.getItem('gameya.warm')||'0',10)||0}catch(e){}
