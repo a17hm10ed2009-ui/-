@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<meta name="build" content="v29">
+<meta name="build" content="v34">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Play Games — ألعاب</title>
@@ -6737,38 +6737,99 @@ function renderOnboard(){
         btn('أنا '+names[hiders[k]]+' — جاهز','primary wide big',function(){pick(k)}),
         btn('اخرج','wide',function(){goHome()}));
     }
+    const HIDEPAL=['#ef4444','#22c55e','#eab308','#3b82f6','#a855f7','#06b6d4','#f97316','#ec4899'];
+    function field(){
+      const sc=scene(null);
+      Array.prototype.forEach.call(sc.querySelectorAll('[data-spot]'),function(g){g.remove()});
+      sc.style.touchAction='none';
+      return sc;
+    }
+    function ptOf(sc,ev){
+      const r=sc.getBoundingClientRect();
+      return {x:Math.max(10,Math.min(350,(ev.clientX-r.left)/r.width*360)),
+              y:Math.max(10,Math.min(250,(ev.clientY-r.top)/r.height*260))};
+    }
     function pick(k){
       const who=hiders[k];
-      const sc=scene(function(g,s){g.onclick=function(){spots[who]=s.id;handoff(k+1)}});
-      show(stage('',[h('div','who',names[who]+' — اختار مخباك'),h('div','hint','دوس على مكان في الصورة، والباقي ميشوفوش.')]),sc);
+      let pt=null;
+      const sc=field();
+      const ns='http://www.w3.org/2000/svg';
+      const layer=document.createElementNS(ns,'g');
+      sc.appendChild(layer);
+      function place(ev){
+        pt=ptOf(sc,ev);
+        layer.innerHTML='<circle cx="'+pt.x+'" cy="'+pt.y+'" r="10" fill="'+HIDEPAL[k%8]+'" stroke="#fff" stroke-width="3"/>'+
+          '<circle cx="'+pt.x+'" cy="'+pt.y+'" r="18" fill="none" stroke="'+HIDEPAL[k%8]+'" stroke-width="2" opacity=".45"/>';
+      }
+      sc.addEventListener('pointerdown',function(e){place(e)});
+      sc.addEventListener('pointermove',function(e){if(e.buttons)place(e)});
+      const ok=btn('خلصت — خبّي الموبايل','primary wide big',function(){
+        if(!pt){toast('دوس في مكان في الصورة تختبئ فيه');return}
+        spots[who]=pt;handoff(k+1);
+      });
+      show(stage('',[h('div','who',names[who]+' — اختار مخباك'),
+        h('div','hint','دوس في أي مكان في الصورة، أو اسحب صباعك عشان تتحرك. مفيش دواير — اللي تختاره هو مخباك.')]),sc,ok);
     }
     function copTurn(){
-      show(stage('',[h('div','who','مرر الموبايل لـ '+names[cop]),h('div','hint','انت الشرطي. اقفل عينيك لحد دلوقتي.')]),
+      show(stage('',[h('div','who','مرر الموبايل لـ '+names[cop]),h('div','hint','انت الضابط. اقفل عينيك لحد دلوقتي.')]),
         btn('أنا '+names[cop]+' — يلا نفتّش','primary wide big',function(){searchView()}),
         btn('اخرج','wide',function(){goHome()}));
     }
     function searchView(){
-      const f=found();const used=searched.length;
-      const allFound=hiders.length>0&&f.length===hiders.length;
-      const over=used>=budget;
-      const sc=scene(function(g,s){
-        if(searched.indexOf(s.id)>-1){
-          const c=g.querySelector('circle');
-          if(c){c.setAttribute('fill','rgba(239,68,68,.45)');c.setAttribute('stroke','#ef4444');c.setAttribute('stroke-dasharray','0')}
-          return;
-        }
-        if(!over&&!allFound)g.onclick=function(){searched.push(s.id);searchView()};
-      });
-      const parts=[stage('',[h('div','who','دور الشرطي'),h('div','hint','بحث '+ad(used)+' من '+ad(budget)+' · لقى '+ad(f.length)+' من '+ad(hiders.length))]),sc];
-      if(allFound||over)parts.push(btn('شوف النتيجة','primary wide big',function(){result(allFound)}));
-      else parts.push(h('div','mini','دوس على مكان في الصورة تفتّشه.'));
-      show.apply(null,parts);
-    }
-    function result(copWon){
-      const lines=hiders.map(function(k){return names[k]+' في '+spotName(spots[k])}).join(' · ');
-      show(stage(copWon?'bad':'ok',[h('div','who',copWon?'الشرطي كسب':'اللاجئين كسبوا'),h('div','mini','الأماكن: '+lines)]),
-        btn('العب تاني','primary wide big',function(){cop=Math.floor(Math.random()*n);spots={};searched=[];wheel()}),
-        btn('اخرج','wide',function(){goHome()}));
+      const SECS=30;
+      const sc=field();
+      const ns='http://www.w3.org/2000/svg';
+      const defs=document.createElementNS(ns,'defs');
+      defs.innerHTML='<radialGradient id="flg"><stop offset="0" stop-color="#000"/><stop offset=".6" stop-color="#000" stop-opacity=".95"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>'+
+        '<mask id="flm"><rect width="360" height="260" fill="#fff"/><circle id="flc" cx="180" cy="130" r="62" fill="url(#flg)"/></mask>';
+      sc.appendChild(defs);
+      const dark=document.createElementNS(ns,'rect');
+      dark.setAttribute('width','360');dark.setAttribute('height','260');
+      dark.setAttribute('fill','#05080f');dark.setAttribute('opacity','.96');dark.setAttribute('mask','url(#flm)');
+      sc.appendChild(dark);
+      const marks=document.createElementNS(ns,'g');sc.appendChild(marks);
+      const off=document.createElementNS(ns,'g');
+      off.innerHTML='<circle cx="180" cy="250" r="9" fill="#0b1220" stroke="#e2e8f0" stroke-width="2.5"/>'+
+        '<path d="M171 244h18" stroke="#e2e8f0" stroke-width="2" opacity=".7"/>';
+      sc.appendChild(off);
+      const flc=defs.querySelector('#flc');
+      let foundN=0,left=SECS,done=false;
+      const hud=h('div','hint','');
+      function paintHud(){
+        hud.textContent='فاضل '+ad(Math.max(0,left))+' ثانية · لقى '+ad(foundN)+' من '+ad(hiders.length);
+      }
+      paintHud();
+      function move(cx,cy){
+        if(done)return;
+        flc.setAttribute('cx',cx);flc.setAttribute('cy',cy);
+        hiders.forEach(function(who){
+          const p=spots[who];if(!p||p.found)return;
+          if(Math.hypot(p.x-cx,p.y-cy)<56){
+            p.found=true;foundN++;
+            marks.innerHTML+='<circle cx="'+p.x+'" cy="'+p.y+'" r="13" fill="none" stroke="#ef4444" stroke-width="4"/>'+
+              '<circle cx="'+p.x+'" cy="'+p.y+'" r="5" fill="#ef4444"/>';
+            paintHud();
+            try{G.sfx&&G.sfx.tap()}catch(e){}
+            if(foundN>=hiders.length)finish(true);
+          }
+        });
+      }
+      function finish(copWon){
+        if(done)return;done=true;
+        show(stage(copWon?'bad':'ok',[h('div','who',copWon?'الضابط كسب':'اللاجئين كسبوا'),
+          h('div','mini',copWon?('لقى '+ad(foundN)+' من '+ad(hiders.length)):('فضل '+ad(hiders.length-foundN)+' مستخبي لحد آخر الوقت'))]),
+          btn('العب تاني','primary wide big',function(){cop=Math.floor(Math.random()*n);spots={};wheel()}),
+          btn('اخرج','wide',function(){goHome()}));
+      }
+      sc.addEventListener('pointerdown',function(e){const p=ptOf(sc,e);move(p.x,p.y)});
+      sc.addEventListener('pointermove',function(e){if(e.buttons){const p=ptOf(sc,e);move(p.x,p.y)}});
+      const t=setInterval(function(){
+        if(done){clearInterval(t);return}
+        left--;paintHud();
+        if(left<=0){clearInterval(t);finish(false)}
+      },1000);
+      show(stage('',[h('div','who','دور الضابط — حرّك الكشاف'),hud]),sc,
+        h('div','mini','حرّك صباعك على الصورة والنور يمشي معاه. أي حد يقع في النور يبان.'));
     }
     wheel();
   };
@@ -10563,7 +10624,7 @@ window.__COVERS=(window.__COVERS||{});
 
 <script>
 (function(){
-  window.__BUILD='v29';
+  window.__BUILD='v34';
   function bind(){
     if(!window.__coverFor)return false;
     var cards=document.querySelectorAll('[data-gid]');
