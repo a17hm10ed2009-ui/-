@@ -8355,18 +8355,33 @@ window.__KW_THEMES=[{"id": "school", "name": "مدرسة", "scene": "<svg viewBo
     }
   };
 
+  const COVERS={
+    kwords:'<svg viewBox="0 0 200 100" xmlns="http://www.w3.org/2000/svg"><rect width="200" height="100" fill="#0b1220"/>'+
+      '<g transform="translate(14,26)"><rect width="34" height="40" rx="6" fill="#1e293b" stroke="#334155" stroke-width="2"/>'+
+      '<text x="17" y="28" font-size="20" font-weight="700" fill="#f8fafc" text-anchor="middle" font-family="serif">ك</text></g>'+
+      '<g transform="translate(54,22)"><rect width="34" height="40" rx="6" fill="#1e293b" stroke="#334155" stroke-width="2"/>'+
+      '<text x="17" y="28" font-size="20" font-weight="700" fill="#f8fafc" text-anchor="middle" font-family="serif">ل</text></g>'+
+      '<g transform="translate(94,26)"><rect width="34" height="40" rx="6" fill="#1e293b" stroke="#334155" stroke-width="2"/>'+
+      '<text x="17" y="28" font-size="20" font-weight="700" fill="#f8fafc" text-anchor="middle" font-family="serif">م</text></g>'+
+      '<rect x="140" y="30" width="46" height="8" rx="4" fill="#22d3a6" opacity=".85"/>'+
+      '<rect x="140" y="44" width="34" height="8" rx="4" fill="#38bdf8" opacity=".7"/>'+
+      '<rect x="140" y="58" width="40" height="8" rx="4" fill="#fbbf24" opacity=".6"/></svg>'
+  };
   function cover(def){
     const box=h('div');
     box.style.cssText='border-radius:18px;overflow:hidden;line-height:0;box-shadow:var(--ds-shadow-2);background:'+
       (def.c?('linear-gradient(160deg,'+def.c[0]+','+def.c[1]+')'):'#1e293b');
-    const art=(window.__ART&&window.__ART[def.id])||null;
-    if(art&&art.svg)box.innerHTML=art.svg;
+    const src=document.querySelector('[data-gid="'+def.id+'"] .art');
+    if(COVERS[def.id]){box.innerHTML=COVERS[def.id];}
+    else if(src&&src.innerHTML.trim()){box.innerHTML=src.innerHTML;}
     else{
       const d=h('div');
       d.style.cssText='padding:26px 0;display:grid;place-items:center';
       try{d.innerHTML=gameIcon(def,64,'#fff')}catch(e){}
       box.appendChild(d);
     }
+    const svg=box.querySelector('svg');
+    if(svg){svg.setAttribute('width','100%');svg.setAttribute('height','auto');svg.style.display='block';svg.style.width='100%'}
     return box;
   }
   function playsOf(id){
@@ -8380,6 +8395,7 @@ window.__KW_THEMES=[{"id": "school", "name": "مدرسة", "scene": "<svg viewBo
   }
 
   G.gameScreen=function(def){
+    try{var t=document.getElementById('partyTitle');if(t)t.textContent=def.title;}catch(e){}
     const wrap=h('div');
     wrap.appendChild(cover(def));
     wrap.appendChild(h('div','who',def.title));
