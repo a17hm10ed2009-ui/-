@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<meta name="build" content="v43">
+<meta name="build" content="v44">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Play Games — ألعاب</title>
@@ -682,6 +682,11 @@ function scEl(){try{var b=document.body;if(b&&b.scrollHeight>b.clientHeight+2)re
 function scY(){try{return scEl().scrollTop||0}catch(e){return 0}}
 function scTo(y){try{scEl().scrollTop=y||0}catch(e){}try{window.scrollTo(0,y||0)}catch(e){}}
 window.__scY=scY;window.__scTo=scTo;window.__scEl=scEl;
+/* the games module calls toast() from its catch blocks; without a global it threw a
+   ReferenceError and hid the real error. One shared, harmless toast for everyone. */
+window.toast=function(m){try{var t=document.getElementById('toast');if(!t)return;
+  t.textContent=String(m||'');t.classList.add('show');
+  clearTimeout(window.__toastT);window.__toastT=setTimeout(function(){t.classList.remove('show')},1700)}catch(e){}};
 </script>
 
 <script>
@@ -10829,7 +10834,7 @@ window.__COVERS=(window.__COVERS||{});
 
 <script>
 (function(){
-  window.__BUILD='v43';
+  window.__BUILD='v44';
 (function(){try{
   if(!navigator.onLine)return;
   var last=0;try{last=parseInt(localStorage.getItem('gameya.warm')||'0',10)||0}catch(e){}
