@@ -1,7 +1,7 @@
 /* Play Games — shell cache so the app opens instantly and the single-player
    games work offline. Online rooms always go to the network. */
-const CACHE='playgames-v29';
-const SHELL=['./','./index.html','./icon-192.png','./icon-512.png','./apple-touch-icon.png','./manifest.webmanifest'];
+const CACHE='playgames-v34';
+const SHELL=['./','./index.html','../','../index.html','./icon-192.png','./icon-512.png','./apple-touch-icon.png','./manifest.webmanifest'];
 
 self.addEventListener('install',function(e){
   e.waitUntil(caches.open(CACHE).then(function(c){return c.addAll(SHELL)}).then(function(){return self.skipWaiting()}));
