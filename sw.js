@@ -1,6 +1,6 @@
 /* جمعيتنا + ألعاب — offline shell for both apps under this origin.
    One visit online caches both pages, so either entry point works offline. */
-const CACHE = 'gameya-v35';
+const CACHE = 'gameya-v36';
 const SHELL = [
   './', './index.html',
   './games/', './games/index.html',
