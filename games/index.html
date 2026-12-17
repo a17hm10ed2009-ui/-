@@ -5012,7 +5012,8 @@ const Rooms={
     const d=snap.data();
     const players=d.players||[];
     if(players.indexOf(uid)<0)throw new Error('NOTFOUND');
-    if(players.length>2||d.status==='left'||d.status==='done'){
+    const cap=(d.game==='spy'?8:(d.game==='ludo'||d.game==='domino')?4:2);
+    if(players.length>cap||d.status==='left'||d.status==='done'){
       try{await F.updateDoc(ref,{players:F.arrayRemove(uid)})}catch(e){}
       throw new Error(players.length>2?'FULL':'ENDED');
     }
@@ -5036,7 +5037,7 @@ const Rooms={
   async leave(code){
     if(!Net.fb||!Net.user)return;
     const {db,F}=Net.fb;
-    try{await F.updateDoc(F.doc(db,'rooms',code),{status:'left',updatedAt:F.serverTimestamp()})}catch(e){}
+    try{const s2=await F.getDoc(F.doc(db,'rooms',code));const d2=s2.exists()?s2.data():{};const host=Array.isArray(d2.players)&&d2.players[0]===Net.user.uid;await F.updateDoc(F.doc(db,'rooms',code),{status:(host&&(d2.players||[]).length>2)?'hostleft':'left',updatedAt:F.serverTimestamp()})}catch(e){}
   }
 };
 
@@ -5189,6 +5190,10 @@ function watch(code,def){
     if(room.error){st.textContent=room.error;return}
     On.last=room;
     if(room.players.length<2){st.textContent='مستنيين الخصم ينضم…';return}
+    if(room.status==='hostleft'){
+      show(stage('bad',[h('div','em','🚪'),h('div','who','صاحب الغرفة خرج'),h('div','hint','الغرفة اتقفلت. اعمل غرفة جديدة عشان تبدأوا من الأول.')]),btn('رجوع','primary wide big',function(){onCleanup();goHome()}));
+      return;
+    }
     if(room.status==='left'){
       show(stage('bad',[h('div','em','🚪'),h('div','who','الخصم خرج من الغرفة'),h('div','hint','تقدر تعمل غرفة جديدة أو ترجع للعبة.')]),btn('رجوع','primary wide big',function(){onCleanup();goHome()}));
       return;
@@ -5202,26 +5207,44 @@ function watch(code,def){
   if(Net.user)Rooms.move(code,{['presence.'+Net.user.uid]:Date.now()}).catch(function(){});
 }
 let boardBound=false;
+const SpySec={};
+const arNum=ad;
 function startBoard(room,def){
   const ad=OG[def.online];const uid=Net.user.uid;
-  const idx=room.players.indexOf(uid);
+  const players=room.players||[];const n=players.length;
+  const idx=players.indexOf(uid);
   if(idx<0){show(stage('bad',[h('div','em','🚫'),h('div','who','انت مش في الغرفة دي')]),btn('رجوع','wide big',goHome));return}
-  const other=room.players[1-idx];
+  const other=players[idx===0?1:0];
   const st=room.state||{};
   const myTurn=(st.turn===idx)&&!st.winner&&!(ad===OG.hang&&!st.word);
   const pres=room.presence||{};const lastSeen=pres[other]||0;
   const onlineNow=(Date.now()-lastSeen)<70000;
+  const names=players.map(function(u,i){return (room.names||{})[u]||('لاعب '+arNum(i+1))});
   const head=h('div','hud');
-  const nm1=h('div','pill'+(idx===0?' turn':''));
-  const nm2=h('div','pill'+(idx===1?' turn':''));
-  try{
-    nm1.appendChild(avatarNode((room.avs||{})[uid]||myAv(),22));nm1.appendChild(h('span',null,' '+(room.names[uid]||'أنا')));
-    nm2.appendChild(avatarNode((room.avs||{})[other]||'e:🙂',22));nm2.appendChild(h('span',null,' '+(room.names[other]||'الخصم')+(onlineNow?' 🟢':' ⚪')));
-  }catch(e){nm1.textContent='انت: '+(room.names[uid]||'أنا');nm2.textContent=(room.names[other]||'الخصم')+(onlineNow?' 🟢':' ⚪')}
-  kids(head,[nm1,nm2,h('div','pill',ad===OG.hang?(st.phase==='set'?'كتابة الكلمة':'تخمين'):(myTurn?'دورك':'دور الخصم'))]);
+  if(!ad.ownHeader){
+    const nm1=h('div','pill'+(idx===0?' turn':''));
+    const nm2=h('div','pill'+(idx===1?' turn':''));
+    try{
+      nm1.appendChild(avatarNode((room.avs||{})[uid]||myAv(),22));nm1.appendChild(h('span',null,' '+(room.names[uid]||'أنا')));
+      nm2.appendChild(avatarNode((room.avs||{})[other]||'e:🙂',22));nm2.appendChild(h('span',null,' '+(room.names[other]||'الخصم')+(onlineNow?' 🟢':' ⚪')));
+    }catch(e){nm1.textContent='انت: '+(room.names[uid]||'أنا');nm2.textContent=(room.names[other]||'الخصم')+(onlineNow?' 🟢':' ⚪')}
+    kids(head,[nm1,nm2,h('div','pill',ad===OG.hang?(st.phase==='set'?'كتابة الكلمة':'تخمين'):(myTurn?'دورك':'دور الخصم'))]);
+  }
   const bodyBox=h('div');
-  const ctx={idx:idx,myTurn:myTurn,move:function(patch){Rooms.move(On.code,{state:Object.assign({},st,patch)}).catch(function(e){toastN(netErrMsg(e))})}};
-  const names=[(room.names||{})[room.players[0]]||'لاعب ١',(room.names||{})[room.players[1]]||'لاعب ٢'];
+  const ctx={idx:idx,uid:uid,players:players,myTurn:myTurn,
+    publishWord:function(w){Rooms.move(On.code,{['state.word']:w}).catch(function(){})},
+    move:function(patch){Rooms.move(On.code,{state:Object.assign({},st,patch)}).catch(function(e){toastN(netErrMsg(e))})}};
+  if(ad.needsSecret){
+    const k=On.code+':'+uid+':'+(st.round||0);
+    if(SpySec[k])st.mine=SpySec[k];
+    else if(st.enc&&st.enc[uid]){
+      G.spyDecrypt(st,uid).then(function(m){if(m){SpySec[k]=m;startBoard(room,def)}});
+    }
+    if(st.phase==='lobby'&&!(st.keys||{})[uid]&&!SpySec['pub:'+uid]){
+      SpySec['pub:'+uid]=1;
+      G.spyEnsureKeys().then(function(pub){Rooms.move(On.code,{['state.keys.'+uid]:pub}).catch(function(){})});
+    }
+  }
   bodyBox.appendChild(ad.view(st,ctx,names));
   let banner=null;
   let winIdx=null;
@@ -5899,6 +5922,136 @@ function renderOnboard(){
   body.bright .rink{background:linear-gradient(#e0f2fe,#bae6fd)}
   `;
   document.head.appendChild(css);
+})();
+
+
+/* ================= الجاسوس أونلاين (٣-٨ لاعبين) ================= */
+(function spyOnline(){
+  const KW='spykeys.v1';
+  function loadKeys(){try{const j=JSON.parse(localStorage.getItem(KW)||'null');return j}catch(e){return null}}
+  async function makeKeys(){
+    const kp=await crypto.subtle.generateKey({name:'RSA-OAEP',modulusLength:2048,publicExponent:new Uint8Array([1,0,1]),hash:'SHA-256'},true,['encrypt','decrypt']);
+    const pub=await crypto.subtle.exportKey('jwk',kp.publicKey);
+    const priv=await crypto.subtle.exportKey('jwk',kp.privateKey);
+    const rec={pub:pub,priv:priv};try{localStorage.setItem(KW,JSON.stringify(rec))}catch(e){}
+    return rec;
+  }
+  function importPriv(jwk){return crypto.subtle.importKey('jwk',jwk,{name:'RSA-OAEP',hash:'SHA-256'},false,['decrypt'])}
+  async function encFor(pubJwk,obj){
+    const k=await crypto.subtle.importKey('jwk',pubJwk,{name:'RSA-OAEP',hash:'SHA-256'},false,['encrypt']);
+    const buf=await crypto.subtle.encrypt({name:'RSA-OAEP'},k,new TextEncoder().encode(JSON.stringify(obj)));
+    let s='';const b=new Uint8Array(buf);for(let i=0;i<b.length;i++)s+=String.fromCharCode(b[i]);
+    return btoa(s);
+  }
+  async function decWith(privJwk,b64){
+    const k=await importPriv(privJwk);
+    const raw=atob(b64);const b=new Uint8Array(raw.length);
+    for(let i=0;i<raw.length;i++)b[i]=raw.charCodeAt(i);
+    const out=await crypto.subtle.decrypt({name:'RSA-OAEP'},k,b);
+    return JSON.parse(new TextDecoder().decode(out));
+  }
+  const WORDS=['الهرم','القاهرة','المترو','الشاي','كورة القدم','البحر','المدرسة','العملة','المطار','القهوة','الشتا','الفيلم','المطبخ','السوق','الموبايل'];
+  let myKeys=loadKeys();
+
+  OG.spy={
+    em:'mask',title:'الجاسوس أونلاين',maxPlayers:8,ownHeader:true,needsSecret:true,
+    init:function(){return {phase:'lobby',keys:{},enc:{},round:0,revealIdx:0,votes:{},started:false,word:null,winner:0}},
+    reset:function(st){return {phase:'lobby',keys:st.keys||{},enc:{},round:(st.round||0)+1,revealIdx:0,votes:{},started:false,word:null,winner:0}},
+    view:function(st,ctx,names){
+      const wrap=h('div');
+      const n=(ctx.players||[]).length;
+      const me=ctx.idx;
+      const box=h('div','hud');
+      for(let i=0;i<n;i++)box.appendChild(h('div','pill'+(i===me?' turn':''),(names[i]||('لاعب '+(i+1)))));
+      wrap.appendChild(box);
+      const st2=st||{};
+      if(st2.phase==='lobby'||!st2.started){
+        wrap.appendChild(h('div','mini','لازم ٣ لاعبين على الأقل. الكوتشينة بتتوزع مشفّرة لكل لاعب على حدة.'));
+        const keys=st2.keys||{};
+        const missing=(ctx.players||[]).filter(function(u){return !keys[u]}).length;
+        wrap.appendChild(h('div','hint',missing?('مستنيين '+ad(missing)+' لاعب يجهّز…'):'كله جاهز.'));
+        if(me===0){
+          const b=btn('ابدأ الجولة','primary wide big',function(){startRound(st2,ctx)});
+          b.disabled=(n<3||missing>0);
+          wrap.appendChild(b);
+        }else{
+          wrap.appendChild(h('div','hint','مستنيين صاحب الغرفة يبدأ.'));
+        }
+        return wrap;
+      }
+      if(st2.phase==='reveal'){
+        const mine=st2.mine;
+        if(!mine)wrap.appendChild(h('div','hint','بنجهّز دورك…'));
+        else if(mine.role==='spy')wrap.appendChild(stage('bad',[h('div','who','انت الجاسوس 🕵️'),h('div','hint','متكشّفش نفسك. اسمع الكلام واعرف الكلمة من غير ما تقولها.')]));
+        else wrap.appendChild(stage('ok',[h('div','who','الكلمة السرية'),h('div','word',mine.word),h('div','hint','الجاسوس مش عارف الكلمة.')]));
+        wrap.appendChild(h('div','mini','كل واحد يشوف شاشته لوحده. لما الكل يشوف، اضغط «كلنا شفنا».'));
+        wrap.appendChild(btn('كلنا شفنا — ابدأوا الكلام','primary wide big',function(){ctx.move({phase:'talk',talkAt:Date.now()})}));
+        return wrap;
+      }
+      if(st2.phase==='talk'){
+        const left=Math.max(0,60-Math.floor((Date.now()-(st2.talkAt||Date.now()))/1000));
+        wrap.appendChild(stage('',[h('div','who','اتكلموا '+ad(left)+' ثانية'),h('div','hint','اسألوا بعض أسئلة عن الكلمة. الجاسوس هيحاول يندس.')]));
+        wrap.appendChild(btn('خلصنا — تصويت','primary wide big',function(){ctx.move({phase:'vote',votes:{}})}));
+        return wrap;
+      }
+      if(st2.phase==='vote'){
+        const votes=st2.votes||{};
+        const voted=Object.keys(votes).length;
+        wrap.appendChild(stage('',[h('div','who','صوّتوا على الجاسوس'),h('div','hint','صوّت '+ad(voted)+' من '+ad(n))]));
+        const row=h('div','two');
+        (ctx.players||[]).forEach(function(u,i){
+          if(i===me)return;
+          const b=btn(names[i]||('لاعب '+(i+1)),votes[ctx.uid]?'ghost':'primary',function(){
+            const v=Object.assign({},votes);v[ctx.uid]=i;
+            const tally={};Object.keys(v).forEach(function(k){tally[v[k]]=(tally[v[k]]||0)+1});
+            let top=-1,topN=0;Object.keys(tally).forEach(function(k){if(tally[k]>topN){topN=tally[k];top=+k}});
+            const done=(Object.keys(v).length>=n);
+            ctx.move({votes:v,phase:done?'result':'vote',accused:done?top:null});
+          });
+          row.appendChild(b);
+        });
+        wrap.appendChild(row);
+        return wrap;
+      }
+      if(st2.phase==='result'){
+        if(!st2.word&&st2.mine&&st2.mine.role!=='spy'&&ctx.publishWord)ctx.publishWord(st2.mine.word);
+        const spyUid=st2.spyUid;
+        const caught=st2.accused!=null&&(ctx.players[st2.accused]===spyUid);
+        wrap.appendChild(stage(caught?'ok':'bad',[h('div','who',caught?'مسكنا الجاسوس! 🎉':'الجاسوس هرب 🕵️'),h('div','hint','الجاسوس كان: '+(names[(ctx.players||[]).indexOf(spyUid)]||'؟')),h('div','hint','الكلمة كانت: '+(st2.word||''))]));
+        wrap.appendChild(btn('جولة جديدة','primary wide big',function(){ctx.move({phase:'lobby',started:false,enc:{},votes:{},word:null,round:(st2.round||1)+1})}));
+        return wrap;
+      }
+      wrap.appendChild(h('div','hint','…'));
+      return wrap;
+
+      async function startRound(st2,ctx){
+        const keys=st2.keys||{};
+        const word=WORDS[Math.floor(Math.random()*WORDS.length)];
+        const spyIdx=Math.floor(Math.random()*(ctx.players||[]).length);
+        const enc={};
+        for(let i=0;i<ctx.players.length;i++){
+          const u=ctx.players[i];
+          if(!keys[u])continue;
+          enc[u]=await encFor(keys[u],i===spyIdx?{role:'spy'}:{role:'civilian',word:word});
+        }
+        /* the word lives only inside the per-player ciphertext until the reveal */
+        ctx.move({phase:'reveal',enc:enc,spyUid:ctx.players[spyIdx],word:null,round:(st2.round||0)+1,started:true,mine:null});
+      }
+    }
+  };
+  /* decrypt my own role whenever the room state changes */
+  const origStart=window.__spyDecrypt;
+  G.spyDecrypt=async function(st,uid){
+    if(!st||!st.enc||!st.enc[uid])return null;
+    try{myKeys=myKeys||loadKeys()||await makeKeys();return await decWith(myKeys.priv,st.enc[uid])}catch(e){return null}
+  };
+  G.spyEnsureKeys=async function(uid,roomCode){
+    myKeys=myKeys||loadKeys()||await makeKeys();
+    return myKeys.pub;
+  };
+  const g=GAMES.filter(function(x){return x.id==='spy'})[0];
+  if(g&&!g.online)g.online='spy';
+  if((G.onlineKeys||[]).indexOf('p:spy')<0)(G.onlineKeys=G.onlineKeys||[]).push('p:spy');
 })();
 
 })();
