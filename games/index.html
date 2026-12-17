@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<meta name="build" content="v41">
+<meta name="build" content="v42">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Play Games — ألعاب</title>
@@ -302,6 +302,9 @@ div.kc{cursor:default}
 /* ---- home rails ---- */
 #homeRails{margin:2px 0 4px}
 .catsub{font-size:11.5px;color:#8fa3b8;margin:-4px 2px 10px}
+.srec{margin:-6px 0 10px}
+.srec .rt{font-size:11.5px;color:#8fa3b8;margin:0 2px 6px}
+.srec .rrow{display:flex;gap:7px;overflow-x:auto;padding:0 2px 4px}
 .railwrap{margin:10px 0 12px}
 .railhead2{display:flex;align-items:baseline;gap:8px;margin:0 2px 7px}
 .railtitle{font-weight:900;font-size:15px;color:#eaf1f8}
@@ -511,6 +514,7 @@ body.bright .obcard{background:#fff;border-color:#bae6fd}
   <div class="pwbar" id="pwbar" hidden></div>
   <div class="pfcard" id="pfcard"></div>
   <div class="srch"><span class="si"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#8fa3b8" stroke-width="2" stroke-linecap="round"><circle cx="10.6" cy="10.6" r="6.4"/><path d="M15.4 15.4 21 21"/></svg></span><input id="hsearch" type="search" placeholder="دوّر على لعبة…" autocomplete="off" enterkeyhint="search"><button class="sx" id="hclear" aria-label="مسح" hidden>✕</button></div>
+  <div class="srec" id="srec" hidden></div>
   <div id="homeRails"></div>
   <div class="rec" id="recent" hidden><div class="rt">⏱ آخر ما لعبت</div><div class="rrow" id="recentRow"></div></div>
   <div class="cat" id="cats"></div>
@@ -5116,7 +5120,12 @@ G.party={games:GAMES,open:function(id){const d=GAMES.filter(function(x){return x
   function apply(){
     let vis=0;const onl=(G.playWith==='online');
     const c0=catOf(cat);
-    items.forEach(function(i){const ok=catOk(c0,i)&&(!q||i.hay.indexOf(q)>-1)&&(!onl||(G.onlineKeys||[]).indexOf(i.key)>-1)&&(onl||!i.only);i.el.classList.toggle('hide',!ok);if(ok)vis++});
+    /* relevance: a title match wins over a match hidden in the description */
+    const tHit=q?items.filter(function(i){return nz(i.title).indexOf(q)>-1}):[];
+    items.forEach(function(i){
+      const m=q?(tHit.length?nz(i.title).indexOf(q)>-1:i.hay.indexOf(q)>-1):true;
+      const ok=catOk(c0,i)&&m&&(!onl||(G.onlineKeys||[]).indexOf(i.key)>-1)&&(onl||!i.only);
+      i.el.classList.toggle('hide',!ok);if(ok)vis++});
     try{const cs=document.getElementById('catSub');if(cs)cs.textContent=q?('نتايج البحث · '+vis+' لعبة'):(c0.sub+' · '+vis+' لعبة')}catch(e){}
     try{$('.hero p').textContent=onl?'أونلاين بكود · '+vis+' ألعاب تتلعب مع خصم على موبايلين':'ألعاب جماعية وفردية على نفس الموبايل — '+vis+' لعبة'}catch(e){}
     groups.forEach(function(g){g.sec.classList.toggle('hide',!items.some(function(i){return i.g===g.k&&!i.el.classList.contains('hide')}))});
@@ -5125,7 +5134,32 @@ G.party={games:GAMES,open:function(id){const d=GAMES.filter(function(x){return x
     renderRecent();
     if(G.onFilter)G.onFilter({cat:cat,q:q});
   }
-  inp.addEventListener('input',function(){q=nz(inp.value);apply()});
+  /* ---- بحث أخير: بنحفظ آخر ٦ كلمات بحث ---- */
+  const SREC='games.searches';
+  function getSearches(){try{return JSON.parse(localStorage.getItem(SREC)||'[]')}catch(e){return []}}
+  function addSearch(v){v=String(v||'').trim();if(v.length<2)return;
+    const a=getSearches().filter(function(x){return x!==v});a.unshift(v);
+    try{localStorage.setItem(SREC,JSON.stringify(a.slice(0,6)))}catch(e){}}
+  function renderSearches(){
+    const box=$('#srec');if(!box)return;
+    const a=getSearches();box.innerHTML='';
+    if(!a.length||inp.value){box.hidden=true;return}
+    box.hidden=false;
+    box.appendChild(h('div','rt','بحث أخير'));
+    const row=h('div','rrow');
+    a.forEach(function(v){
+      const b=h('button','pill',v);b.style.fontFamily='inherit';
+      b.onclick=function(){inp.value=v;q=nz(v);apply();renderSearches();try{scTo(0)}catch(e){}};
+      row.appendChild(b);
+    });
+    const cb=h('button','pill','مسح');cb.style.fontFamily='inherit';
+    cb.onclick=function(){try{localStorage.removeItem(SREC)}catch(e){};renderSearches()};
+    row.appendChild(cb);box.appendChild(row);
+  }
+  inp.addEventListener('keydown',function(e){if(e.key==='Enter'){addSearch(inp.value);renderSearches()}});
+  inp.addEventListener('blur',function(){if(inp.value.trim().length>=2){addSearch(inp.value);renderSearches()}});
+  renderSearches();
+  inp.addEventListener('input',function(){q=nz(inp.value);apply();renderSearches()});
   /* online-capable list grows after the online modules load: refresh the chip counts once it settles */
   setTimeout(function(){try{chips();apply()}catch(e){}},1500);
   setTimeout(function(){try{chips();apply()}catch(e){}},3200);
@@ -10794,7 +10828,7 @@ window.__COVERS=(window.__COVERS||{});
 
 <script>
 (function(){
-  window.__BUILD='v41';
+  window.__BUILD='v42';
 (function(){try{
   if(!navigator.onLine)return;
   var last=0;try{last=parseInt(localStorage.getItem('gameya.warm')||'0',10)||0}catch(e){}
