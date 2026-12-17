@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<meta name="build" content="v40">
+<meta name="build" content="v41">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Play Games — ألعاب</title>
@@ -301,6 +301,7 @@ div.kc{cursor:default}
 .srch input:focus{border-color:#22d3a6;box-shadow:0 0 0 3px rgba(34,211,166,.15)}
 /* ---- home rails ---- */
 #homeRails{margin:2px 0 4px}
+.catsub{font-size:11.5px;color:#8fa3b8;margin:-4px 2px 10px}
 .railwrap{margin:10px 0 12px}
 .railhead2{display:flex;align-items:baseline;gap:8px;margin:0 2px 7px}
 .railtitle{font-weight:900;font-size:15px;color:#eaf1f8}
@@ -515,6 +516,7 @@ body.bright .obcard{background:#fff;border-color:#bae6fd}
   <div class="cat" id="cats"></div>
   <div class="seg" id="viewSeg"><button data-v="grid" class="on">الشبكة</button><button data-v="map">الخريطة</button></div>
   <div id="mapView"></div>
+  <div class="catsub" id="catSub"></div>
   <div class="sect" id="st-comp" style="--sc:#fb923c">ألعاب تنافسية</div>
   <div class="cards" id="compCards"></div>
   <div class="sect" id="st-party" style="--sc:#f472b6">ألعاب الجماعة</div>
@@ -5068,6 +5070,24 @@ G.party={games:GAMES,open:function(id){const d=GAMES.filter(function(x){return x
 (function homeUI(){
   const nz=function(s){return (s||'').toLowerCase().replace(/[\u064B-\u0652\u0640]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/ؤ/g,'و').replace(/ئ/g,'ي').replace(/\s+/g,' ').trim()};
   const groups=[{k:'comp',t:'ألعاب تنافسية'},{k:'party',t:'ألعاب الجماعة'},{k:'quick',t:'ألعاب سريعة'},{k:'solo',t:'فردي وثنائي'}];
+  /* ---- الأقسام: ثمانية بدل أربعة، كل واحد بوصف سطر واحد ---- */
+  const CATS=[
+    {k:'all',t:'الكل',sub:'كل الألعاب في مكان واحد'},
+    {k:'comp',t:'تنافسية',sub:'واحد ضد واحد على نفس الموبايل',g:'comp'},
+    {k:'party',t:'الجماعة',sub:'قعدة أصحاب على موبايل واحد',g:'party'},
+    {k:'quick',t:'سريعة',sub:'جولة قصيرة تخلص بسرعة',g:'quick'},
+    {k:'solo',t:'فردي وثنائي',sub:'تلعب لوحدك أو مع واحد',g:'solo'},
+    {k:'online',t:'أونلاين',sub:'بكود غرفة على موبايلين',onl:true},
+    {k:'table',t:'ورق وطاولة',sub:'نرد وقطع ولوحات',ids:['ludo','domino','tavla','dama','chess','tarneeb','cards']},
+    {k:'words',t:'كلمات وتخمين',sub:'حروف وكلمات وأسئلة',ids:['code','hang','kwords','wordle','prv','lett','taboo','char','fathl','wasla','unsc','type','typeen','who','riddle','guesspic']}
+  ];
+  function catOf(k){for(let i=0;i<CATS.length;i++)if(CATS[i].k===k)return CATS[i];return CATS[0]}
+  function catOk(c,i){
+    if(!c||c.k==='all')return true;
+    if(c.onl)return (G.onlineKeys||[]).indexOf(i.key)>-1;
+    if(c.ids)return c.ids.indexOf(String(i.key).slice(2))>-1;
+    return c.g===i.g;
+  }
   const items=[];
   groups.forEach(function(g){
     g.cont=$('#'+g.k+'Cards');g.sec=$('#st-'+g.k);
@@ -5084,15 +5104,20 @@ G.party={games:GAMES,open:function(id){const d=GAMES.filter(function(x){return x
   const catBox=$('#cats'),inp=$('#hsearch'),clr=$('#hclear'),empty=$('#hempty');
   function chips(){
     catBox.innerHTML='';
-    [{k:'all',t:'الكل',n:items.length}].concat(groups.map(function(g){return {k:g.k,t:g.t,n:items.filter(function(i){return i.g===g.k}).length}})).forEach(function(c){
-      const b=h('button',c.k===cat?'on':'');b.appendChild(document.createTextNode(c.t));b.appendChild(h('b',null,String(c.n)));
-      b.onclick=function(){cat=c.k;chips();apply()};catBox.appendChild(b);
+    CATS.forEach(function(c){
+      const onl0=(G.playWith==='online');
+      const n=items.filter(function(i){return catOk(c,i)&&(onl0||!i.only)}).length;
+      if(c.k!=='all'&&!n)return;
+      const b=h('button',c.k===cat?'on':'');b.appendChild(document.createTextNode(c.t));b.appendChild(h('b',null,String(n)));
+      b.onclick=function(){cat=c.k;chips();apply();try{scTo(0)}catch(e){}};catBox.appendChild(b);
     });
   }
   G.refilter=function(){};
   function apply(){
     let vis=0;const onl=(G.playWith==='online');
-    items.forEach(function(i){const ok=(cat==='all'||cat===i.g)&&(!q||i.hay.indexOf(q)>-1)&&(!onl||(G.onlineKeys||[]).indexOf(i.key)>-1)&&(onl||!i.only);i.el.classList.toggle('hide',!ok);if(ok)vis++});
+    const c0=catOf(cat);
+    items.forEach(function(i){const ok=catOk(c0,i)&&(!q||i.hay.indexOf(q)>-1)&&(!onl||(G.onlineKeys||[]).indexOf(i.key)>-1)&&(onl||!i.only);i.el.classList.toggle('hide',!ok);if(ok)vis++});
+    try{const cs=document.getElementById('catSub');if(cs)cs.textContent=q?('نتايج البحث · '+vis+' لعبة'):(c0.sub+' · '+vis+' لعبة')}catch(e){}
     try{$('.hero p').textContent=onl?'أونلاين بكود · '+vis+' ألعاب تتلعب مع خصم على موبايلين':'ألعاب جماعية وفردية على نفس الموبايل — '+vis+' لعبة'}catch(e){}
     groups.forEach(function(g){g.sec.classList.toggle('hide',!items.some(function(i){return i.g===g.k&&!i.el.classList.contains('hide')}))});
     G.refilter=apply;
@@ -5101,6 +5126,9 @@ G.party={games:GAMES,open:function(id){const d=GAMES.filter(function(x){return x
     if(G.onFilter)G.onFilter({cat:cat,q:q});
   }
   inp.addEventListener('input',function(){q=nz(inp.value);apply()});
+  /* online-capable list grows after the online modules load: refresh the chip counts once it settles */
+  setTimeout(function(){try{chips();apply()}catch(e){}},1500);
+  setTimeout(function(){try{chips();apply()}catch(e){}},3200);
   const HOMEPOS={y:0,cat:'all',q:''};
   let scrollT=0;
   document.addEventListener('scroll',function(ev){
@@ -10766,7 +10794,7 @@ window.__COVERS=(window.__COVERS||{});
 
 <script>
 (function(){
-  window.__BUILD='v40';
+  window.__BUILD='v41';
 (function(){try{
   if(!navigator.onLine)return;
   var last=0;try{last=parseInt(localStorage.getItem('gameya.warm')||'0',10)||0}catch(e){}
