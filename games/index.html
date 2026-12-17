@@ -4576,7 +4576,7 @@ var GICON={xo:'grid9',c4:'disc4',hang:'gallows',hang2:'gallows',bigxo:'grid9',
   sumo:'sumo',tank:'tank',curve:'snake',fish:'fish',
   hockey:'ball',duel:'arrows',rps:'target',tug:'hammer',pong:'ball',breakout:'brick',flappy:'rocket',catch:'target',
   mole:'hammer',reaction:'bolt',snake:'snake',fast:'bolt',lett:'word',g20:'numbers',twist:'bulb',mf:'mask',
-  capital2:'globe',rps2:'target',num2:'numbers',nump:'numbers',draw:'puzzle',ludo:'dice',cards:'cards',tavla:'dice'}
+  capital2:'globe',rps2:'target',num2:'numbers',nump:'numbers',draw:'puzzle',ludo:'dice',cards:'cards',tavla:'dice',dama:'checkers'}
 function icoName(id){return GICON[id]||'star'}
 function icoSvg(name,size,color){
   const p=ICO[name]||ICO.star;
@@ -4594,6 +4594,7 @@ COLORS_EXTRA.ludo=['#eab308','#a16207','#1a1204'];
 COLORS_EXTRA.domino=['#38bdf8','#0369a1','#04222b'];
 COLORS_EXTRA.cards=['#a3e635','#4d7c0f','#102004'];
 COLORS_EXTRA.tavla=['#f5b301','#8a5a00','#1a1204'];
+COLORS_EXTRA.dama=['#f5f0e6','#8a8f98','#101820'];
 GAMES.push({id:'hunt',em:'target',title:'العجلة والاستخباء',desc:'العجلة تختار شرطي والباقي يستخبوا في الصورة',min:3,max:8,run:function(names){try{return G.huntLocal(names)}catch(e){toast('حصلت مشكلة، جرّب تاني')}},sect:'party',badge:'٣-٨ أونلاين',online:'hide'});
 GAMES.push({id:'draw',onlineOnly:true,em:'puzzle',title:'ارسم وخمّن',desc:'واحد يرسم كلمة والباقي يخمّنوا',min:3,max:6,run:function(){try{toast('دي لعبة أونلاين — العب على الشبكة')}catch(e){}},sect:'party',badge:'٣-٦ أونلاين',online:'draw'});
 if((G.onlineKeys||[]).indexOf('p:draw')<0)(G.onlineKeys=G.onlineKeys||[]).push('p:draw');
@@ -4601,6 +4602,8 @@ GAMES.push({id:'ludo',onlineOnly:true,em:'dice',title:'لودو',desc:'ارمي 
 GAMES.push({id:'domino',onlineOnly:true,em:'domino',title:'دومينو',desc:'وصّل الأحجار من الطرفين وخد الجولة',min:2,max:4,run:function(){try{toast('دي لعبة أونلاين — العب على الشبكة')}catch(e){}},sect:'party',badge:'٢-٤ أونلاين',online:'domino'});
 GAMES.push({id:'cards',onlineOnly:true,em:'cards',title:'الكوتشينة',desc:'٥ ورقات لكل لاعب، اجمع أكتر ورق',min:2,max:4,run:function(){try{toast('دي لعبة أونلاين — العب على الشبكة')}catch(e){}},sect:'party',badge:'٢-٤ أونلاين',online:'cards'});
 GAMES.push({id:'tavla',em:'dice',title:'طاولة',desc:'باكجامون: ارموا النرد وطلّعوا قطعكم بره',min:2,max:2,run:function(names){try{return G.tavlaLocal(names)}catch(e){toast('حصلت مشكلة، جرّب تاني')}},sect:'party',badge:'٢ لاعبين',online:'tavla'});
+GAMES.push({id:'dama',em:'checkers',title:'داما',desc:'قطع بتتنقل على المربعات وتاكل قطع الخصم',min:2,max:2,run:function(names){try{return G.damaLocal(names)}catch(e){toast('حصلت مشكلة، جرّب تاني')}},sect:'party',badge:'٢ لاعبين',online:'dama'});
+if((G.onlineKeys||[]).indexOf('p:dama')<0)(G.onlineKeys=G.onlineKeys||[]).push('p:dama');
 if((G.onlineKeys||[]).indexOf('p:tavla')<0)(G.onlineKeys=G.onlineKeys||[]).push('p:tavla');
 if((G.onlineKeys||[]).indexOf('p:cards')<0)(G.onlineKeys=G.onlineKeys||[]).push('p:cards');
 if((G.onlineKeys||[]).indexOf('p:domino')<0)(G.onlineKeys=G.onlineKeys||[]).push('p:domino');
@@ -5083,7 +5086,7 @@ const Rooms={
     const d=snap.data();
     const players=d.players||[];
     if(players.indexOf(uid)<0)throw new Error('NOTFOUND');
-    const CAP={spy:8,hunt:8,draw:6,ludo:4,domino:4,cards:4,tavla:2};
+    const CAP={spy:8,hunt:8,draw:6,ludo:4,domino:4,cards:4,tavla:2,dama:2};
     const cap=CAP[d.game]||2;
     if(players.length>cap||d.status==='left'||d.status==='done'){
       try{await F.updateDoc(ref,{players:F.arrayRemove(uid)})}catch(e){}
@@ -7062,6 +7065,11 @@ function renderOnboard(){
     flag:['علم من غير اسم بلد.',
       'اختار البلد الصح من الأربعة.',
       'النقطة لللي يجيب أكتر.'],
+    dama:['داما: كل واحد عنده ١٢ قطعة، واللي يخلص قطع الخصم أو يقفل عليه الحركة يكسب.',
+      'دوس على القطعة، والمربعات اللي تنفع تنقلها فيها بتنوّر، ودوس عليها.',
+      'لو فيه أكل متاح لازم تاكل، ومش مسموح تعديه.',
+      'لو أكلت وعندك أكل تاني بنفس القطعة، لازم تكمّل بيه.',
+      'أول ما القطعة توصل آخر خط بتبقى ملكة وتتحرك في أي اتجاه.'],
     tavla:['طاولة (باكجامون): كل واحد عنده ١٥ قطعة، والهدف تطلّعهم كلهم بره اللوحة.',
       'ارمي النرد، وبعدين دوس على القطعة ودوس على المكان اللي عايز تنقلها فيه.',
       'لو نزلت على قطعة خصم لوحده، بترجع على البار ولازم ترجع تدخلها الأول.',
@@ -7584,6 +7592,191 @@ function renderOnboard(){
         };
         wrap.appendChild(ob);
       }
+      return wrap;
+    }
+  };
+})();
+
+/* ================= داما (شيكرز) ================= */
+(function damaGame(){
+  const ALL=[[-1,-1],[-1,1],[1,-1],[1,1]];
+  function fresh(){
+    const b=new Array(64).fill(0);
+    for(let r=0;r<3;r++)for(let c=0;c<8;c++){if((r+c)%2===1)b[r*8+c]=1}
+    for(let r=5;r<8;r++)for(let c=0;c<8;c++){if((r+c)%2===1)b[r*8+c]=-1}
+    return {b:b,turn:1,winner:0,turnAt:Date.now()};
+  }
+  function movesFor(b,p){
+    const caps=[],plain=[];
+    const fwd=p===1?1:-1;
+    for(let i=0;i<64;i++){
+      const v=b[i];
+      if(!v||Math.sign(v)!==p)continue;
+      const king=Math.abs(v)===2;
+      const dirs=king?ALL:[[fwd,-1],[fwd,1]];
+      dirs.forEach(function(d){
+        const r=(i/8|0)+d[0],c=i%8+d[1];
+        if(r<0||r>7||c<0||c>7)return;
+        const t=r*8+c;
+        if(!b[t])plain.push({from:i,to:t});
+      });
+      ALL.forEach(function(d){
+        const r1=(i/8|0)+d[0],c1=i%8+d[1],r2=r1+d[0],c2=c1+d[1];
+        if(r2<0||r2>7||c2<0||c2>7)return;
+        const j=r1*8+c1,k=r2*8+c2;
+        if(b[j]&&Math.sign(b[j])!==p&&!b[k])caps.push({from:i,to:k,cap:j});
+      });
+    }
+    return caps.length?caps:plain;
+  }
+  function apply(b,mv,p){
+    const nb=b.slice();
+    nb[mv.to]=nb[mv.from];nb[mv.from]=0;
+    if(mv.cap)nb[mv.cap]=0;
+    const r=mv.to/8|0;
+    if(p===1&&nb[mv.to]===1&&r===7)nb[mv.to]=2;
+    if(p===-1&&nb[mv.to]===-1&&r===0)nb[mv.to]=-2;
+    return nb;
+  }
+  function afterMove(st,mv,p){
+    const nb=apply(st.b,mv,p);
+    let same=false;
+    if(mv.cap){
+      const more=movesFor(nb,p).filter(function(m){return m.from===mv.to&&m.cap});
+      same=more.length>0;
+    }
+    const nt=same?p:-p;
+    const opp=movesFor(nb,nt);
+    const winner=(!opp.length)?(p===1?1:2):0;
+    return {b:nb,turn:nt,winner:winner,turnAt:Date.now()};
+  }
+  function countPieces(b,p){let n=0;for(let i=0;i<64;i++)if(Math.sign(b[i])===p)n++;return n}
+  function boardNode(st,sel,onCell){
+    const g=h('div','dmb');
+    for(let i=0;i<64;i++){
+      const r=i/8|0,c=i%8;
+      const dark=(r+c)%2===1;
+      const cell=h('button','dmc'+(dark?' dark':' lite'));cell.setAttribute('data-i',String(i));
+      if(sel&&sel.from===i)cell.classList.add('sel');
+      if(sel&&sel.dests.indexOf(i)>-1)cell.classList.add('dest');
+      const v=st.b[i];
+      if(v){
+        const pc=h('span','dmp'+(Math.abs(v)===2?' king':'')+(v>0?' a':' b'));
+        cell.appendChild(pc);
+      }
+      if(dark&&onCell)cell.onclick=function(){onCell(i)};
+      g.appendChild(cell);
+    }
+    return g;
+  }
+  const CSS=`
+  .dmb{display:grid;grid-template-columns:repeat(8,1fr);width:100%;max-width:380px;margin:6px auto;
+    border-radius:12px;overflow:hidden;background:#0b1220;padding:4px;gap:2px}
+  .dmc{position:relative;aspect-ratio:1/1;border:none;border-radius:5px;padding:0;background:transparent}
+  .dmc.dark{background:#1e3a2e;cursor:pointer}
+  .dmc.lite{background:#2b3a34}
+  .dmc.sel{outline:3px solid #facc15}
+  .dmc.dest{outline:3px solid #22d3a6}
+  .dmp{position:absolute;inset:16%;border-radius:50%;border:2px solid #0006;box-shadow:0 2px 4px #0008}
+  .dmp.a{background:#f5f0e6}
+  .dmp.b{background:#3b4657}
+  .dmp.king::after{content:'';position:absolute;inset:32%;border-radius:50%;background:#f5b301}
+  `;
+  const st=document.createElement('style');st.textContent=CSS;document.head.appendChild(st);
+
+  G.damaLocal=function(names){
+    const nm=names||['لاعب ١','لاعب ٢'];
+    let S=fresh();let sel=null;
+    function paint(){
+      const wrap=h('div');
+      const box=h('div','hud');
+      box.appendChild(h('div','pill'+(S.turn===1?' turn':''),nm[0]+' · '+ad(countPieces(S.b,1))));
+      box.appendChild(h('div','pill'+(S.turn===-1?' turn':''),nm[1]+' · '+ad(countPieces(S.b,-1))));
+      wrap.appendChild(box);
+      if(S.winner){
+        wrap.appendChild(stage('ok',[h('div','who',nm[S.winner-1]+' كسب!'),h('div','hint','الخصم مبقى معاه قطع أو حركات')]));
+        wrap.appendChild(btn('العب تاني','primary wide big',function(){S=fresh();sel=null;paint()}));
+        wrap.appendChild(btn('اخرج','wide',function(){goHome()}));
+        show(wrap);return;
+      }
+      const mv=movesFor(S.b,S.turn);
+      wrap.appendChild(h('div','who','دور '+nm[S.turn===1?0:1]));
+      const g=boardNode(S,sel,function(i){
+        if(sel&&sel.dests.indexOf(i)>-1){
+          const m=sel.mvs.filter(function(x){return x.to===i})[0];
+          if(m){S=afterMove(S,m,S.turn);sel=null;paint()}
+          return;
+        }
+        const ms=mv.filter(function(x){return x.from===i});
+        sel=ms.length?{from:i,dests:ms.map(function(x){return x.to}),mvs:ms}:null;
+        paint();
+      });
+      wrap.appendChild(g);
+      if(mv.length&&mv[0].cap)wrap.appendChild(h('div','mini','فيه أكل متاح — لازم تاكل.'));
+      if(!mv.length)wrap.appendChild(btn('مفيش حركة — الجولة خلصت','wide',function(){goHome()}));
+      wrap.appendChild(btn('اخرج','wide',function(){goHome()}));
+      show(wrap);
+    }
+    paint();
+  };
+
+  const Tick={i:null};
+  OG.dama={
+    em:'checkers',title:'داما أونلاين',maxPlayers:2,ownHeader:true,
+    winIndex:function(){return null},
+    init:function(){return fresh()},
+    reset:function(){return fresh()},
+    view:function(st,ctx,names){
+      const wrap=h('div');
+      const me=ctx.idx;
+      const myP=me===0?1:-1;
+      const box=h('div','hud');
+      box.appendChild(h('div','pill'+(st.turn===1?' turn':''),(names[0]||'لاعب ١')+' · '+ad(countPieces(st.b,1))));
+      box.appendChild(h('div','pill'+(st.turn===-1?' turn':''),(names[1]||'لاعب ٢')+' · '+ad(countPieces(st.b,-1))));
+      wrap.appendChild(box);
+      if(st.winner){
+        wrap.appendChild(stage('ok',[h('div','who',st.winner-1===me?'كسبت!':'كسب '+(names[st.winner-1]||'الخصم')),h('div','hint','الخصم مبقى معاه قطع أو حركات')]));
+        wrap.appendChild(btn('العب تاني','primary wide big',function(){ctx.reset()}));
+        return wrap;
+      }
+      const my=st.turn===myP;
+      wrap.appendChild(h('div','who',my?'دورك':'دور '+(names[st.turn===1?0:1]||'الخصم')+'…'));
+      const lbl=h('div','mini','');
+      const left=Math.max(0,45-Math.floor((Date.now()-(st.turnAt||Date.now()))/1000));
+      lbl.textContent='الوقت: '+ad(left)+' ث';
+      wrap.appendChild(lbl);
+      if(Tick.i)clearInterval(Tick.i);
+      Tick.i=setInterval(function(){
+        const l=Math.max(0,45-Math.floor((Date.now()-(st.turnAt||Date.now()))/1000));
+        if(lbl.isConnected)lbl.textContent='الوقت: '+ad(l)+' ث';
+        if(l<=0){
+          clearInterval(Tick.i);Tick.i=null;
+          const k=ctx.roomKey+':'+st.turnAt;
+          if(my&&!st.winner&&!Tick['p'+k]){Tick['p'+k]=1;ctx.move({turn:-st.turn,turnAt:Date.now()})}
+        }
+      },1000);
+      let sel=null;
+      const host=h('div');
+      const mv=movesFor(st.b,st.turn);
+      function draw(){
+        host.innerHTML='';
+        host.appendChild(boardNode(st,sel,function(i){
+          if(!my)return;
+          if(sel&&sel.dests.indexOf(i)>-1){
+            const m=sel.mvs.filter(function(x){return x.to===i})[0];
+            sel=null;
+            if(m)ctx.move(afterMove(st,m,st.turn));
+            return;
+          }
+          const ms=mv.filter(function(x){return x.from===i});
+          sel=ms.length?{from:i,dests:ms.map(function(x){return x.to}),mvs:ms}:null;
+          draw();
+        }));
+      }
+      draw();
+      wrap.appendChild(host);
+      if(my&&mv.length&&mv[0].cap)wrap.appendChild(h('div','mini','فيه أكل متاح — لازم تاكل.'));
+      if(my&&!mv.length)wrap.appendChild(h('div','hint','مفيش حركة ليك'));
       return wrap;
     }
   };
