@@ -7114,7 +7114,7 @@ function renderOnboard(){
   const fab=document.createElement('button');
   fab.className='hfab';fab.setAttribute('aria-label','كتالوج اللعبة');
   fab.innerHTML='<span class="hfabi">i</span><span class="hfabl">كتالوج اللعبة</span>';
-  document.body.appendChild(fab);
+  /* the floating entry was removed: the labelled home button and the in-game header button replace it */
   const ov=document.createElement('div');ov.className='hov';ov.hidden=true;
   const card=document.createElement('div');card.className='hcard';
   ov.appendChild(card);document.body.appendChild(ov);
@@ -7138,7 +7138,19 @@ function renderOnboard(){
       };
       list.appendChild(row);
     });
-    card.appendChild(list);
+     /* the four solo classics are plain tiles with their own screens, not GAMES entries:
+        give them a catalogue row too so every playable tile is explained here */
+     [{go:'memory',t:'لعبة الذاكرة',d:'اقلّب الكروت ولاقي الأزواج المتشابهة'},
+      {go:'reaction',t:'لعبة ردة الفعل',d:'دوس أول ما الشاشة تبقى خضراء'},
+      {go:'word',t:'كلمة اليوم',d:'خمّن الكلمة المخفية في ٦ محاولات'},
+      {go:'snake',t:'الأفعى',d:'اجمع الأكل واكبر من غير ما تخبط'}].forEach(function(d){
+      const row=h('button','hrow');
+      row.appendChild(h('span','hrt',d.t));
+      row.appendChild(h('span','hrd',d.d));
+      row.onclick=function(){close();try{window.__games.go(d.go)}catch(e){}};
+      list.appendChild(row);
+    });
+     card.appendChild(list);
     ov.hidden=false;
   }
   function openGameSheet(){
@@ -7190,7 +7202,6 @@ function renderOnboard(){
   function sync(){
     const a=document.querySelector('.screen.active');
     const hide=!!a&&(a.id==='screen-signin'||a.id==='screen-onboard');
-    fab.style.display=hide?'none':'grid';
     if(hide&&!ov.hidden)close();
   }
   try{new MutationObserver(sync).observe(document.body,{subtree:true,attributes:true,attributeFilter:['class']})}catch(e){}
@@ -7198,9 +7209,7 @@ function renderOnboard(){
   setInterval(sync,1500);
   const css=document.createElement('style');
   css.textContent=`
-  .hfab{position:fixed;left:10px;top:calc(8px + env(safe-area-inset-top,0px));z-index:60;width:46px;height:46px;border-radius:50%;
-    background:#141d28;border:1px solid var(--line);color:#cbd5e1;display:grid;place-items:center;
-    cursor:pointer;font-family:inherit;padding:0;box-shadow:0 4px 14px #0008}
+  .hfab{display:none !important}
   .hfab .hfabi{font-size:19px;font-weight:900;line-height:1;font-style:normal;font-family:Georgia,serif}
   .hfab .hfabl{position:absolute;top:47px;left:50%;transform:translateX(-50%);white-space:nowrap;
     font-size:11px;font-weight:800;line-height:1.4;color:#eaf2f8;background:#0d1620;border:1px solid var(--line);
