@@ -34,6 +34,8 @@ FILES=[
  ('games/kw/school.webp','/workspace/g/kw/school.webp'),
  ('games/kw/sea.webp','/workspace/g/kw/sea.webp'),
  ('games/kw/work.webp','/workspace/g/kw/work.webp'),
+ ('games/kw/museum.webp','/workspace/g/kw/museum.webp'),
+ ('games/kw/transport.webp','/workspace/g/kw/transport.webp'),
  ('src/covers4.js','/workspace/g/covers4.js'),
  ('src/push2.py','/workspace/g/push2.py'),
 ]
