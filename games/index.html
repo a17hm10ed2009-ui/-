@@ -3,19 +3,24 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0b0f14">
+<meta name="theme-color" content="#14122a">
 <title>ألعاب — أحمد</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path fill='%2322d3a6' d='M12 2.6l2.7 5.9 6.4.7-4.8 4.4 1.3 6.3L12 16.8 6.4 19.9l1.3-6.3-4.8-4.4 6.4-.7z'/></svg>">
 <style>
 :root{
-  --bg:#0b0f14; --bg2:#121821; --card:#161e29; --line:#243140;
-  --text:#eaf1f8; --muted:#8fa3b8; --accent:#22d3a6; --accent2:#f59e0b;
-  --pink:#f472b6; --blue:#60a5fa; --violet:#a78bfa; --lime:#a3e635;
+  --bg:#14122a; --bg2:#1c1938; --card:#201c3a; --line:#382f5c;
+  --text:#f4f0ff; --muted:#b3a8d4; --accent:#34e0b0; --accent2:#ffb648;
+  --pink:#ff7ab8; --blue:#6fb2ff; --violet:#b49bff; --lime:#b6f26a;
+  --r-lg:22px; --r-md:18px; --r-sm:14px;
+  --sh:0 12px 28px -20px #000;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
 body{
-  margin:0;background:radial-gradient(1200px 600px at 50% -10%,#16232f 0%,#0b0f14 55%) fixed;
+  margin:0;background:
+    radial-gradient(900px 520px at 80% -8%,rgba(255,182,72,.16),transparent 60%),
+    radial-gradient(1100px 700px at 12% -12%,rgba(52,224,176,.14),transparent 62%),
+    radial-gradient(1200px 800px at 50% 0%,#2a2450 0%,#171534 45%,#0f0d1e 100%) fixed;
   color:var(--text);font-family:"Segoe UI",Tahoma,"Noto Naskh Arabic",system-ui,-apple-system,sans-serif;
   overscroll-behavior-y:contain;
 }
@@ -41,11 +46,11 @@ body{
 
 .cards{display:grid;gap:12px}
 .card{display:flex;align-items:center;gap:13px;text-align:right;width:100%;min-height:86px;padding:14px;
-  background:linear-gradient(160deg,#1a2331,#131a24);border:1px solid var(--line);border-radius:20px;color:var(--text);
-  font:inherit;cursor:pointer;transition:transform .14s,border-color .2s}
-.card:active{transform:scale(.98)}
+  background:linear-gradient(158deg,#262148,#1b1735);border:1px solid var(--line);border-radius:var(--r-lg);color:var(--text);
+  font:inherit;cursor:pointer;box-shadow:var(--sh);transition:transform .14s,border-color .2s,box-shadow .2s}
+.card:active{transform:scale(.975);border-color:var(--accent);box-shadow:0 0 0 2px rgba(52,224,176,.25)}
 .card .ico{width:54px;height:54px;flex:0 0 auto;border-radius:17px;display:grid;place-items:center;
-  background:#0f1720;border:1px solid var(--line)}
+  background:linear-gradient(150deg,var(--c,#34e0b0),var(--c2,#0f766e));border:0;box-shadow:0 8px 16px -12px var(--c,#34e0b0)}
 .card .ico svg{display:block}
 .mcard .face{display:grid;place-items:center}
 .ovpanel .badge{width:66px;height:66px;border-radius:21px;display:grid;place-items:center;margin:0 auto 2px;
@@ -170,7 +175,8 @@ canvas#snake{width:100%;height:auto;display:block;border-radius:18px;background:
 }
 
 /* ===== party games ===== */
-.sect{margin:20px 2px 10px;font-size:15px;font-weight:900;color:var(--accent2);display:flex;align-items:center;gap:8px}
+.sect{margin:22px 2px 12px;font-size:15px;font-weight:900;color:var(--accent2);display:flex;align-items:center;gap:8px;letter-spacing:.2px}
+.sect::before{content:'';width:4px;height:16px;border-radius:2px;background:linear-gradient(var(--accent2),var(--accent));display:inline-block}
 .sect::after{content:"";flex:1;height:1px;background:var(--line)}
 .sect:first-of-type{margin-top:4px}
 .card .em{font-size:28px;line-height:1}
@@ -422,6 +428,24 @@ body.bright .pwpill{background:#fff;color:#0f172a;border-color:#bae6fd}
 .obuser{display:flex;align-items:center;gap:2px;background:#0f1720;border:1px solid var(--line);border-radius:16px;padding:0 10px}
 .obat{font-weight:900;color:var(--accent);font-size:18px}
 body.bright .obcard{background:#fff;border-color:#bae6fd}
+
+/* ===== design pass: shell polish ===== */
+.hdr h2{font-size:20px;letter-spacing:-.2px}
+.hero h1{font-size:31px;background:linear-gradient(92deg,#fff 10%,var(--accent) 55%,var(--accent2) 95%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.hero p{color:#c9bfe8}
+.btn{border-radius:var(--r-md);box-shadow:var(--sh)}
+.btn.primary{background:linear-gradient(150deg,var(--accent),#12a37c);border-color:transparent;color:#062018;box-shadow:0 12px 24px -16px var(--accent)}
+.btn.primary:active{transform:scale(.98)}
+.chips button,.cat button{border-radius:999px}
+.pfcard{background:linear-gradient(140deg,#2a2454,#3a2550);border-color:#443a70;border-radius:var(--r-lg)}
+.panelbox,.stage{background:linear-gradient(160deg,#241f45,#1a1633);border-color:var(--line);border-radius:var(--r-lg)}
+.startacct{background:linear-gradient(140deg,#2a2454,#3a2550);border-color:#443a70;border-radius:var(--r-lg)}
+.pwcard{border-radius:var(--r-lg);background:linear-gradient(158deg,#262148,#1b1735);box-shadow:var(--sh)}
+.signcard{background:linear-gradient(160deg,#2a2454,#171430);border-color:#443a70}
+.iconbtn{border-radius:var(--r-sm);background:linear-gradient(150deg,#2a2450,#1c1836);border-color:var(--line)}
+@keyframes scorePop{0%{transform:scale(1)}45%{transform:scale(1.12)}100%{transform:scale(1)}}
+.pill.turn{animation:scorePop .32s ease}
+@media (max-width:380px){.hero h1{font-size:27px}.card{min-height:80px}}
 </style>
 </head>
 <body>
