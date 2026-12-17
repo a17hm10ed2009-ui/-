@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<meta name="build" content="v52">
+<meta name="build" content="v53">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Play Games — ألعاب عربية مجانية على موبايل واحد</title>
@@ -5504,11 +5504,17 @@ const ProfileStore=(function(){
 const FB_CFG={apiKey:"AIzaSyDn7C402lYFbx3VnoSGgnIk01F3riNB9Cw",authDomain:"instinct-games-app.firebaseapp.com",projectId:"instinct-games-app",storageBucket:"instinct-games-app.firebasestorage.app",messagingSenderId:"700671571971",appId:"1:700671571971:web:4ab0abd873cc7b1151b636"};
 const FB_VER='11.6.0';
 const Net={fb:null,user:null,p:null,cbs:[],err:null};
+function withTimeout(p,ms,label){
+  return new Promise(function(res,rej){
+    const t=setTimeout(function(){rej(new Error((label||'timeout')+' timeout'))},ms);
+    p.then(function(v){clearTimeout(t);res(v)},function(e){clearTimeout(t);rej(e)});
+  });
+}
 function netLoad(){
   if(Net.p)return Net.p;
   Net.p=(async function(){
     const b='https://www.gstatic.com/firebasejs/'+FB_VER+'/';
-    const mods=await Promise.all([import(b+'firebase-app.js'),import(b+'firebase-auth.js'),import(b+'firebase-firestore.js')]);
+    const mods=await withTimeout(Promise.all([import(b+'firebase-app.js'),import(b+'firebase-auth.js'),import(b+'firebase-firestore.js')]),12000,'fb');
     const app=mods[0].initializeApp(FB_CFG);
     const auth=mods[1].getAuth(app),db=mods[2].getFirestore(app);
     Net.fb={app:app,auth:auth,db:db,A:mods[1],F:mods[2]};
@@ -5530,7 +5536,7 @@ function netErrMsg(e){
 async function netEnsureUser(){
   const fb=await netLoad();
   if(fb.auth.currentUser)return fb.auth.currentUser;
-  const cred=await fb.A.signInAnonymously(fb.auth);
+  const cred=await withTimeout(fb.A.signInAnonymously(fb.auth),12000,'anon');
   return cred.user;
 }
 function myAv(){try{return avCode(ProfileStore.load().avatar)}catch(e){return 'e:😎'}}
@@ -5968,10 +5974,17 @@ GameModes.online.open=function(def){
     card.appendChild(g);
     const skip=h('button','btn wide big','كمّل من غير حساب');
     skip.style.marginTop='10px';
-    skip.onclick=async function(){
-      skip.disabled=true;skip.textContent='بنجهز…';
-      try{await netEnsureUser()}catch(e){/* offline: still let them play */}
+    skip.onclick=function(){
+      /* go in immediately: guest play must never wait on the network */
+      try{G.sfx.tap&&G.sfx.tap()}catch(e){}
       enter();
+      /* account work happens in the background and can fail silently */
+      netEnsureUser().then(function(){
+        return ProfileSync.pullMerge();
+      }).then(function(){
+        try{G.profile.reload()}catch(e){}
+        try{paintBar()}catch(e){}
+      }).catch(function(){});
     };
     card.appendChild(skip);
     card.appendChild(h('div','mini signfoot','من غير حساب، كل حاجة بتتسجل على الموبايل ده بس.'));
@@ -10866,7 +10879,7 @@ window.__COVERS=(window.__COVERS||{});
 
 <script>
 (function(){
-  window.__BUILD='v52';
+  window.__BUILD='v53';
 (function(){try{
   if(!navigator.onLine)return;
   var last=0;try{last=parseInt(localStorage.getItem('gameya.warm')||'0',10)||0}catch(e){}
