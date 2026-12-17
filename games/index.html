@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<meta name="build" content="v38">
+<meta name="build" content="v39">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Play Games — ألعاب</title>
@@ -7807,7 +7807,7 @@ function renderOnboard(){
 
 /* ================= كتالوج اللعبة: شرح كل لعبة ================= */
 (function helpSheet(){
-  const HELP={
+  const HELP=window.__HELP={
     spy:['الجاسوس: كلكم عارفين كلمة سرية إلا واحد فيكم.',
       'كل واحد يقول كلمة واحدة توصف الكلمة من غير ما يقولها.',
       'بعد اللفة، الكل بيصوّت مين الجاسوس.',
@@ -9070,6 +9070,34 @@ window.__KW_THEMES=[{"id": "school", "name": "مدرسة", "scene": "<svg viewBo
     wrap.appendChild(info);
     if(def.rules)wrap.appendChild(h('div','mini',def.rules));
 
+    /* ---- إزاي تلعب: خطوات مرقّمة (من كتالوج الشرح) ---- */
+    (function(){
+      if(!document.getElementById('howtoCss')){
+        const st=document.createElement('style');st.id='howtoCss';
+        st.textContent='.howto{margin:10px 0 4px;padding:10px 12px;border:1px solid var(--line,#243140);border-radius:14px;background:#0f1720}'
+          +'.howtitle{font-weight:900;font-size:13.5px;margin:0 0 6px;color:#e6eef7}'
+          +'.howsteps{margin:0;padding-inline-start:20px;color:#a9bccf;font-size:12.5px;line-height:1.85}'
+          +'.howsteps li{margin:0 0 3px}'
+          +'.railhead{font-weight:900;font-size:13px;margin:14px 0 6px;color:#e6eef7}'
+          +'.rail{display:flex;gap:8px;overflow-x:auto;overflow-y:hidden;padding:0 0 8px;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}'
+          +'.railcard{flex:0 0 92px;border:1px solid var(--line,#243140);border-radius:13px;background:#111a25;padding:0;overflow:hidden;font-family:inherit;color:inherit;text-align:center;scroll-snap-align:start}'
+          +'.railcard .art{height:64px;display:block;overflow:hidden}'
+          +'.railcard .art svg{width:100%;height:100%;display:block}'
+          +'.railname{font-size:11px;font-weight:800;padding:4px 4px 6px;line-height:1.3;color:#dbe7f3}';
+        document.head.appendChild(st);
+      }
+      let steps=(window.__HELP||{})[def.id];
+      if(!steps&&def.rules)steps=String(def.rules).split('،').map(function(x){return x.trim()}).filter(Boolean);
+      if(!steps&&def.desc)steps=[String(def.desc)];
+      if(!steps||!steps.length)return;
+      const box=h('div','howto');
+      box.appendChild(h('div','howtitle','إزاي تلعب'));
+      const ol=document.createElement('ol');ol.className='howsteps';
+      steps.slice(0,5).forEach(function(t){const li=document.createElement('li');li.textContent=t;ol.appendChild(li)});
+      box.appendChild(ol);
+      wrap.appendChild(box);
+    })();
+
     const drow=h('div','hud');
     drow.appendChild(h('div','pill','الصعوبة'));
     [['easy','سهل'],['med','متوسط'],['hard','صعب']].forEach(function(d){
@@ -9170,6 +9198,24 @@ window.__KW_THEMES=[{"id": "school", "name": "مدرسة", "scene": "<svg viewBo
       wrap.appendChild(onb);
     }
     wrap.appendChild(btn('رجوع','wide',function(){goHome()}));
+
+    /* ---- ألعاب شبهها: من نفس القسم ---- */
+    (function(){
+      const same=GAMES.filter(function(g){return g.sect===def.sect&&g.id!==def.id}).slice(0,8);
+      if(!same.length)return;
+      wrap.appendChild(h('div','railhead','ألعاب شبهها'));
+      const rail=h('div','rail');
+      same.forEach(function(g){
+        const c=h('button','railcard');
+        const art=h('div','art');
+        try{art.appendChild(cover(g))}catch(e){}
+        c.appendChild(art);
+        c.appendChild(h('div','railname',g.title));
+        c.onclick=function(){try{G.sfx.tap()}catch(e){};G.gameScreen(g)};
+        rail.appendChild(c);
+      });
+      wrap.appendChild(rail);
+    })();
     show(wrap);
   };
 })();
@@ -10650,7 +10696,7 @@ window.__COVERS=(window.__COVERS||{});
 
 <script>
 (function(){
-  window.__BUILD='v38';
+  window.__BUILD='v39';
 (function(){try{
   if(!navigator.onLine)return;
   var last=0;try{last=parseInt(localStorage.getItem('gameya.warm')||'0',10)||0}catch(e){}
