@@ -7893,12 +7893,20 @@ function renderOnboard(){
     if(ms.length)return {over:false,check:inCheck(b,s)};
     return {over:true,check:inCheck(b,s)};
   }
-  const NAME={P:'♙',N:'♘',B:'♗',R:'♖',Q:'♕',K:'♔'};
-  const LET={P:'P',N:'N',B:'B',R:'R',Q:'Q',K:'K'};
+  const SHAPES={
+    P:'<circle cx="12" cy="6.6" r="3"/><path d="M9.3 10.2h5.4l1.5 6.3H7.8z"/><rect x="6" y="17.6" width="12" height="3" rx="1.5"/>',
+    R:'<path d="M6.5 4.5h2.6v2.1h1.9V4.5h2v2.1h1.9V4.5h2.6v5l-1.8 1v5.8l1.8 1.6v1.6H6.5v-1.6l1.8-1.6V10.5l-1.8-1z"/>',
+    N:'<path d="M7.6 20.2h9.6v-2.6c0-2.3-1.2-4.3-3.2-5.3l1-3.2-3 1-1.6-2.2-3.4 3.2c-1.1 1-1.1 2.4 0 3.2l1.8 1.2-1.2 5.7z"/>',
+    B:'<circle cx="12" cy="4.4" r="1.4"/><path d="M12 6.6c2.9 2.4 4.1 4.8 4.1 6.8 0 1.7-1.8 2.8-4.1 2.8s-4.1-1.1-4.1-2.8c0-2 1.2-4.4 4.1-6.8z"/><rect x="6.4" y="17.6" width="11.2" height="3" rx="1.5"/>',
+    Q:'<circle cx="5.2" cy="7" r="1.3"/><circle cx="12" cy="4.6" r="1.3"/><circle cx="18.8" cy="7" r="1.3"/><path d="M5.4 8.4 7.2 16h9.6l1.8-7.6-3.6 3.1L12 6.4l-3 5.1z"/><rect x="6.4" y="17.6" width="11.2" height="3" rx="1.5"/>',
+    K:'<path d="M11 3h2v2.1h2v2h-2V9h-2V7.1H9v-2h2z"/><path d="M6.4 11.4c1.8-1.4 3.6-2.1 5.6-2.1s3.8.7 5.6 2.1L16.2 17H7.8z"/><rect x="6.4" y="17.6" width="11.2" height="3" rx="1.5"/>'
+  };
   function pieceNode(p){
-    const e=h('span','chp'+(isW(p)?' w':' b'));
-    e.textContent=LET[p.toUpperCase()];
-    return e;
+    const w=isW(p);
+    const d=h('span','chp'+(w?' w':' b'));
+    d.innerHTML='<svg viewBox="0 0 24 24" width="100%" height="100%" fill="'+(w?'#f8fafc':'#0b1220')+
+      '" stroke="'+(w?'#0b1220':'#f8fafc')+'" stroke-width="1" stroke-linejoin="round">'+SHAPES[p.toUpperCase()]+'</svg>';
+    return d;
   }
   function boardNode(st,sel,onCell){
     const g=h('div','chb');
@@ -7922,9 +7930,8 @@ function renderOnboard(){
   .chc.sel{outline:3px solid #facc15;box-shadow:inset 0 0 0 3px #facc1599}
   .chc.dest{outline:3px solid #22d3a6}
   .chc.dest::after{content:'';position:absolute;inset:33%;border-radius:50%;background:#22d3a6;opacity:.9;box-shadow:0 0 8px #22d3a6}
-  .chp{font-size:min(6vw,26px);font-weight:900;font-family:Georgia,serif;line-height:1}
-  .chp.w{color:#f8fafc}
-  .chp.b{color:#0b1220;text-shadow:0 0 2px #f8fafc,0 0 5px #f8fafc}
+  .chp{width:80%;height:80%;display:grid;place-items:center}
+  .chp svg{display:block}
   `;
   const styleEl=document.createElement('style');styleEl.textContent=CSS;document.head.appendChild(styleEl);
   G.chessCore={fresh:fresh,legal:legal,apply:apply,inCheck:inCheck,status:status};
