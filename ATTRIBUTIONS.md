@@ -88,10 +88,11 @@
 - المصدر: https://commons.wikimedia.org/wiki/File:Santiagobernabeupanoramav45.JPG
 
 ## restaurant.webp
-- الصورة: —
-- المصور/الرافع: —
-- الترخيص: —
-- المصدر: —
+- الصورة: Alex Jones 2014-11-23 (Unsplash)
+- المصور/الرافع: Alex Jones
+- الترخيص: cc0
+- نص الترخيص: http://creativecommons.org/publicdomain/zero/1.0/deed.en
+- المصدر: https://commons.wikimedia.org/wiki/File:Alex_Jones_2014-11-23_(Unsplash).jpg
 
 ## school.webp
 - الصورة: Negroes, school & classrooms Bernard
