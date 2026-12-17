@@ -402,6 +402,10 @@ window.__COVERS=(window.__COVERS||{});
   MOTIF.morris='gridxo';MOTIF.shutbox='tiles';MOTIF.farkle='domino';MOTIF.basra='cards';
   MOTIF.solitaire='cards2';MOTIF.go9='gomoku';MOTIF.snake='snake';MOTIF.uno='qcard';
   /* /BATCH3-MOTIF */
+  /* BATCH4-MOTIF */
+  MOTIF.hex='gridxo';MOTIF.twentyfour='quiz';MOTIF.magicsquare='tiles';MOTIF.concan='cards';
+  MOTIF.wordsearch='keyboard';MOTIF.dicepoker='domino';
+  /* /BATCH4-MOTIF */
   Object.assign(M,M2);Object.assign(M,M3);Object.assign(M,M4);
   window.__coverFor=function(id,name){
     const motif=MOTIF[id]||'quiz';
