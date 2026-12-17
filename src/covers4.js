@@ -307,6 +307,53 @@ window.__COVERS=(window.__COVERS||{});
       '<circle cx="166" cy="80" r="7" fill="'+p.ink+'" opacity=".85"/>'
   };
 
+  /* BATCH1-MOTIF */
+  MOTIF.ships='ships';MOTIF.othello='othello';MOTIF.gomoku='gomoku';MOTIF.mancala='mancala';
+  MOTIF.dots='dots';MOTIF.yatzy='yatzy';MOTIF.warcards='warcards';MOTIF.nim='nim';
+  Object.assign(M,{
+    ships:p=>'<g>'+[0,1,2,3,4,5,6,7].map(function(r){return [0,1,2,3,4,5,6,7].map(function(c2){
+        return '<rect x="'+(46+c2*28)+'" y="'+(30+r*14)+'" width="26" height="12" rx="2" fill="'+p.ink+'" opacity=".08"/>'}).join('')}).join('')+
+      '<rect x="102" y="44" width="82" height="12" rx="6" fill="'+p.a+'"/>'+
+      '<rect x="46" y="100" width="54" height="12" rx="6" fill="'+p.a+'" opacity=".85"/>'+
+      '<circle cx="146" cy="66" r="5" fill="#f43f5e"/>'+
+      '<circle cx="172" cy="66" r="4" fill="#f43f5e" opacity=".75"/>'+
+      '<circle cx="230" cy="86" r="4" fill="#e2e8f0" opacity=".45"/>'+
+      '<circle cx="258" cy="114" r="4" fill="#e2e8f0" opacity=".35"/></g>',
+    othello:p=>'<rect x="46" y="26" width="228" height="128" rx="12" fill="#0b1220" opacity=".5"/>'+
+      '<g>'+[[62,44],[100,44],[138,44],[176,44],[214,44],[62,80],[100,80],[138,80],[176,80],[214,80],[62,116],[100,116],[138,116],[176,116],[214,116]].map(function(t,i){
+        var dark=(i%3!==1);return '<circle cx="'+(t[0]+8)+'" cy="'+(t[1]+6)+'" r="11" fill="'+(dark?'#0b1220':'#f8fafc')+'" stroke="'+(dark?'#64748b':'#cbd5e1')+'" stroke-width="1.4"/>'}).join('')+'</g>',
+    gomoku:p=>'<rect x="40" y="24" width="240" height="132" rx="10" fill="#0b1220" opacity=".5"/>'+
+      '<g>'+[0,1,2,3,4,5,6,7,8].map(function(i){return '<line x1="'+(52+i*27)+'" y1="32" x2="'+(52+i*27)+'" y2="148" stroke="'+p.ink+'" stroke-width="1" opacity=".18"/><line x1="52" y1="'+(32+i*14.5)+'" x2="268" y2="'+(32+i*14.5)+'" stroke="'+p.ink+'" stroke-width="1" opacity=".18"/>'}).join('')+'</g>'+
+      '<g>'+[[1,4],[2,4],[3,4],[4,4],[5,4]].map(function(t){return '<circle cx="'+(52+t[0]*27)+'" cy="'+(32+t[1]*14.5)+'" r="7" fill="'+p.a+'"/>'}).join('')+
+      '<circle cx="'+(52+2*27)+'" cy="'+(32+2*14.5)+'" r="7" fill="#e2e8f0" opacity=".85"/><circle cx="'+(52+3*27)+'" cy="'+(32+6*14.5)+'" r="7" fill="#e2e8f0" opacity=".6"/></g>',
+    mancala:p=>'<rect x="34" y="46" width="252" height="88" rx="26" fill="'+p.a+'" opacity=".22"/>'+
+      '<g>'+[0,1,2,3,4,5].map(function(i){return '<circle cx="'+(66+i*33)+'" cy="72" r="11" fill="'+p.a+'" opacity="'+(0.55+0.07*(i%3))+'"/><circle cx="'+(66+i*33)+'" cy="108" r="11" fill="#e2e8f0" opacity=".28"/>'}).join('')+'</g>'+
+      '<rect x="40" y="58" width="18" height="64" rx="9" fill="#e2e8f0" opacity=".35"/><rect x="262" y="58" width="18" height="64" rx="9" fill="'+p.a+'"/>',
+    dots:p=>'<g>'+[0,1,2,3,4].map(function(r){return [0,1,2,3,4].map(function(c2){return '<circle cx="'+(66+c2*47)+'" cy="'+(32+r*29)+'" r="4" fill="#e2e8f0" opacity=".7"/>'}).join('')}).join('')+'</g>'+
+      '<g stroke="'+p.a+'" stroke-width="4" stroke-linecap="round">'+
+      '<line x1="66" y1="32" x2="113" y2="32"/><line x1="113" y1="32" x2="113" y2="61"/><line x1="113" y1="61" x2="66" y2="61"/>'+
+      '<line x1="160" y1="61" x2="207" y2="61"/><line x1="207" y1="61" x2="207" y2="90"/>'+
+      '</g><rect x="70" y="35" width="40" height="23" rx="4" fill="'+p.a+'" opacity=".55"/>'+
+      '<g stroke="#e2e8f0" stroke-width="3" stroke-linecap="round" opacity=".55"><line x1="160" y1="90" x2="207" y2="90"/><line x1="66" y1="90" x2="113" y2="90"/><line x1="207" y1="90" x2="207" y2="119"/></g>',
+    yatzy:p=>'<g>'+[0,1,2,3,4].map(function(i){
+        var x=52+i*44,y=(i%2?36:44);
+        var pips=[[3],[1,3,5],[1,3,4,5],[1,2,3,4,5],[1,2,3,4,5,6]][i%5];
+        return '<rect x="'+x+'" y="'+y+'" width="38" height="38" rx="8" fill="#f8fafc" stroke="#cbd5e1"/>'+
+          pips.map(function(k){var cx=x+9+((k-1)%3)*10,cy=y+9+(Math.floor((k-1)/3))*10;return '<circle cx="'+cx+'" cy="'+cy+'" r="3" fill="'+(i===4?'#be123c':'#0f172a')+'"/>'}).join('')}).join('')+'</g>'+
+      '<rect x="46" y="92" width="228" height="42" rx="10" fill="'+p.a+'" opacity=".18"/>'+
+      '<g>'+[0,1,2,3,4,5].map(function(i){return '<rect x="'+(56+i*36)+'" y="104" width="24" height="18" rx="4" fill="'+p.a+'" opacity="'+(i<4?0.85:0.25)+'"/>'}).join('')+'</g>',
+    warcards:p=>'<g><rect x="74" y="40" width="76" height="104" rx="10" fill="#f8fafc" stroke="#cbd5e1" transform="rotate(-9 112 92)"/>'+
+      '<text x="88" y="76" font-size="22" font-weight="900" fill="#be123c" transform="rotate(-9 112 92)">♥</text>'+
+      '<text x="88" y="118" font-size="17" font-weight="900" fill="#0f172a" transform="rotate(-9 112 92)">A</text>'+
+      '<rect x="168" y="40" width="76" height="104" rx="10" fill="#f8fafc" stroke="#cbd5e1" transform="rotate(8 206 92)"/>'+
+      '<text x="182" y="76" font-size="22" font-weight="900" fill="#0f172a" transform="rotate(8 206 92)">♠</text>'+
+      '<text x="182" y="118" font-size="17" font-weight="900" fill="#0f172a" transform="rotate(8 206 92)">K</text></g>',
+    nim:p=>'<g>'+[[3,52],[5,76],[7,100]].map(function(row){
+        var out='';for(var i=0;i<row[0];i++)out+='<circle cx="'+(96+i*20)+'" cy="'+row[1]+'" r="7" fill="'+p.a+'" opacity="'+(0.95-i*0.06)+'"/>';
+        return out}).join('')+'</g>'+
+      '<text x="52" y="150" font-size="12" font-weight="800" fill="#e2e8f0" opacity=".35">٣ · ٥ · ٧</text>'
+  });
+  /* /BATCH1-MOTIF */
   Object.assign(M,M2);Object.assign(M,M3);Object.assign(M,M4);
   window.__coverFor=function(id,name){
     const motif=MOTIF[id]||'quiz';
