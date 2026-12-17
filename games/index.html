@@ -9138,6 +9138,90 @@ window.__KW_THEMES=[{"id": "school", "name": "مدرسة", "scene": "<svg viewBo
   G.rewards={paint:paint,claim:claim,state:load};
 })();
 
+window.__COVERS=(window.__COVERS||{});
+(function(){
+  /* one cover per game id, generated from that game's own id and genre:
+     a scene, its own palette, its own frame. No shared art, no icon fallback. */
+  const GENRE={
+    domino:'board',ludo:'board',chess:'board',dama:'board',tavla:'board',cards:'cards',tarneeb:'cards',
+    xo:'board',c4:'board',bigxo:'board',sdk:'grid',g2048:'grid',tetris:'blocks',breakout:'blocks',
+    snl:'arcade',curve:'arcade',flappy:'arcade',catch:'arcade',mole:'arcade',pong:'arcade',tug:'arcade',
+    hockey:'sport',duel:'sport',fish:'sport',tank:'sport',sumo:'sport',rps:'symbol',flag:'symbol',
+    capital:'symbol',kwords:'letters',unsc:'letters',wordle:'letters',word:'letters',lett:'letters',
+    type:'letters',typeen:'letters',hang:'letters',hang2:'letters',guesspic:'scene',draw:'scene',
+    spy:'scene',who:'scene',taboo:'scene',char:'scene',story:'scene',prv:'scene',det:'scene',lie:'scene',
+    mafia:'scene',code:'scene',wyr:'scene',three:'speed',tf:'quiz',td:'quiz',num:'quiz',math:'quiz',
+    riddle:'quiz',nummem:'quiz',simon:'quiz',timeline:'quiz',odd:'quiz',mines:'grid',rope:'arcade',
+    fast:'speed',mf:'scene',bomb:'speed',twist:'quiz',g20:'quiz',wasla:'quiz',fathl:'quiz'
+  };
+  function hue(id){let h=0;for(let i=0;i<id.length;i++)h=(h*31+id.charCodeAt(i))%360;return h}
+  function pal(id){
+    const h=hue(id), h2=(h+38)%360;
+    return {a:'hsl('+h+' 70% 46%)',b:'hsl('+h2+' 65% 26%)',ink:'hsl('+h+' 90% 78%)'};
+  }
+  const W=320,H=180;
+  function frame(p,kind){
+    const r=(kind==='board')?'<rect x="6" y="6" width="308" height="168" rx="18" fill="none" stroke="'+p.ink+'" stroke-width="3" opacity=".45"/>':'';
+    return '<rect width="320" height="180" fill="'+p.b+'"/><rect width="320" height="180" fill="url(#g)"/>'+r;
+  }
+  function scene(kind,p){
+    if(kind==='board')return '<g transform="translate(40,30)">'+
+      '<rect width="120" height="120" rx="10" fill="#0b1220" opacity=".55"/>'+
+      '<g fill="'+p.a+'"><rect x="8" y="8" width="34" height="34" rx="6"/><rect x="46" y="46" width="34" height="34" rx="6"/><rect x="84" y="8" width="28" height="28" rx="6" opacity=".7"/></g>'+
+      '<circle cx="96" cy="96" r="13" fill="'+p.ink+'" opacity=".9"/></g>'+
+      '<g transform="translate(190,60)"><rect width="52" height="52" rx="10" fill="#f8fafc" opacity=".92"/><g fill="'+p.b+'"><circle cx="14" cy="14" r="5"/><circle cx="38" cy="14" r="5"/><circle cx="14" cy="38" r="5"/><circle cx="38" cy="38" r="5"/><circle cx="26" cy="26" r="5"/></g></g>'+
+      '<g transform="translate(256,110)"><rect width="44" height="44" rx="10" fill="'+p.a+'" opacity=".85"/><circle cx="22" cy="22" r="8" fill="#0b1220" opacity=".55"/></g>';
+    if(kind==='cards')return '<g transform="translate(70,26)">'+
+      '<rect x="0" y="10" width="66" height="94" rx="8" fill="#f8fafc" transform="rotate(-12 33 57)"/>'+
+      '<rect x="30" y="4" width="66" height="94" rx="8" fill="#f1f5f9" transform="rotate(4 63 51)"/>'+
+      '<rect x="60" y="10" width="66" height="94" rx="8" fill="#fff" transform="rotate(16 93 57)"/>'+
+      '<g fill="'+p.a+'"><path d="M93 44l10 16H83z"/><circle cx="93" cy="38" r="6"/></g></g>'+
+      '<g fill="'+p.a+'" opacity=".85"><circle cx="240" cy="46" r="10"/><circle cx="272" cy="80" r="10"/></g>';
+    if(kind==='grid')return '<g transform="translate(96,26)" fill="#0b1220" opacity=".6">'+
+      '<rect width="128" height="128" rx="12"/></g>'+
+      '<g transform="translate(104,34)">'+[0,1,2,3].map(function(r){return [0,1,2,3].map(function(c){
+        return '<rect x="'+(c*30)+'" y="'+(r*30)+'" width="26" height="26" rx="5" fill="'+(Math.random()>.5?p.a:'#1e293b')+'" opacity=".9"/>'}).join('')}).join('')+'</g>';
+    if(kind==='blocks')return '<g transform="translate(60,24)">'+[[0,0],[30,0],[60,0],[30,-30],[90,0],[90,30],[60,30]].map(function(b){
+      return '<rect x="'+b[0]+'" y="'+(60+b[1])+'" width="26" height="26" rx="5" fill="'+p.a+'" opacity=".9"/>'}).join('')+
+      '<path d="M0 150h140" stroke="'+p.ink+'" stroke-width="3" stroke-dasharray="8 8"/></g>'+
+      '<g transform="translate(226,40)"><rect width="54" height="54" rx="8" fill="#0b1220" opacity=".5"/><rect x="8" y="8" width="38" height="10" rx="4" fill="'+p.ink+'" opacity=".9"/></g>';
+    if(kind==='arcade')return '<path d="M20 130q40-40 70-10t70-30 60 20 70-40" stroke="'+p.a+'" stroke-width="10" fill="none" stroke-linecap="round"/>'+
+      '<circle cx="250" cy="60" r="14" fill="'+p.ink+'"/><rect x="26" y="30" width="30" height="18" rx="6" fill="'+p.a+'" opacity=".8"/>';
+    if(kind==='sport')return '<circle cx="160" cy="90" r="46" fill="none" stroke="'+p.ink+'" stroke-width="6"/>'+
+      '<path d="M160 44v92M114 90h92" stroke="'+p.ink+'" stroke-width="4" opacity=".6"/>'+
+      '<circle cx="160" cy="90" r="14" fill="'+p.a+'"/><rect x="30" y="120" width="60" height="10" rx="5" fill="'+p.ink+'" opacity=".7"/>';
+    if(kind==='letters')return '<g transform="translate(48,52)">'+
+      [['ك',0],['ل',40],['م',80],['ة',120]].map(function(t){
+        return '<g transform="translate('+t[1]+',0)"><rect width="34" height="46" rx="8" fill="#f8fafc" opacity=".95"/>'+
+        '<text x="17" y="32" font-size="22" font-weight="700" fill="'+p.b+'" text-anchor="middle" font-family="serif">'+t[0]+'</text></g>'}).join('')+
+      '<rect x="170" y="6" width="60" height="10" rx="5" fill="'+p.a+'" opacity=".9"/><rect x="170" y="26" width="40" height="10" rx="5" fill="'+p.ink+'" opacity=".6"/></g>';
+    if(kind==='quiz')return '<rect x="46" y="34" width="228" height="70" rx="14" fill="#0b1220" opacity=".55"/>'+
+      '<text x="70" y="80" font-size="34" font-weight="700" fill="'+p.ink+'" font-family="serif">؟</text>'+
+      '<g fill="'+p.a+'"><rect x="110" y="48" width="140" height="12" rx="6" opacity=".9"/><rect x="110" y="72" width="96" height="12" rx="6" opacity=".6"/></g>'+
+      '<g transform="translate(96,124)">'+[0,1,2].map(function(i){return '<rect x="'+(i*60)+'" width="48" height="26" rx="8" fill="'+p.ink+'" opacity="'+(0.9-i*0.25)+'"/>'}).join('')+'</g>';
+    if(kind==='speed')return '<g>'+[0,1,2].map(function(i){return '<rect x="'+(40+i*30)+'" y="'+(70+i*6)+'" width="16" height="46" rx="6" fill="'+p.a+'" opacity="'+(0.9-i*0.22)+'"/>'}).join('')+'</g>'+
+      '<circle cx="240" cy="90" r="34" fill="none" stroke="'+p.ink+'" stroke-width="6" opacity=".8"/><path d="M240 56v34l24 14" stroke="'+p.ink+'" stroke-width="5" fill="none"/>';
+    if(kind==='symbol')return '<circle cx="120" cy="90" r="40" fill="'+p.a+'" opacity=".9"/><rect x="170" y="50" width="80" height="80" rx="16" fill="'+p.ink+'" opacity=".85"/>';
+    /* scene (default): a landscape with a focal object */
+    return '<path d="M0 140q60-30 120 0t100-20 100 20v40H0z" fill="'+p.b+'" opacity=".9"/>'+
+      '<circle cx="248" cy="52" r="20" fill="'+p.ink+'" opacity=".9"/>'+
+      '<rect x="60" y="70" width="90" height="60" rx="10" fill="'+p.a+'" opacity=".9"/>'+
+      '<path d="M60 70l45-30 45 30z" fill="'+p.ink+'" opacity=".8"/>';
+  }
+  window.__coverFor=function(id,name){
+    const kind=GENRE[id]||'scene';
+    const p=pal(id||'x');
+    const initials=(name||'?').trim().split(/\s+/).map(function(w){return w[0]}).slice(0,2).join('');
+    return '<svg viewBox="0 0 320 180" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="'+(name||id)+'">'+
+      '<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">'+
+      '<stop offset="0" stop-color="'+p.a+'" stop-opacity=".55"/><stop offset="1" stop-color="'+p.b+'" stop-opacity=".9"/>'+
+      '</linearGradient></defs>'+
+      frame(p,kind)+scene(kind,p)+
+      '<text x="16" y="170" font-size="13" font-weight="700" fill="#e8eef7" opacity=".55" font-family="system-ui">'+initials+'</text>'+
+      '</svg>';
+  };
+})();
+
 /* ================= طاولة (باكجامون) ================= */
 (function tavlaGame(){
   const N=24;
@@ -10150,5 +10234,28 @@ window.__KW_THEMES=[{"id": "school", "name": "مدرسة", "scene": "<svg viewBo
 })();
 </script>
 <script>if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("./sw.js").catch(function(){})})}</script>
+
+<script>
+(function(){
+  function bind(){
+    if(!window.__coverFor)return false;
+    var cards=document.querySelectorAll('[data-gid]');
+    if(!cards.length)return false;
+    Array.prototype.forEach.call(cards,function(c){
+      var id=c.getAttribute('data-gid');
+      var t=c.querySelector('.t');var name=t?t.textContent:id;
+      var art=c.querySelector('.art');
+      if(!art){art=document.createElement('div');art.className='art';c.insertBefore(art,c.firstChild);}
+      art.innerHTML=window.__coverFor(id,name);
+      var ico=c.querySelector('.ico');if(ico)ico.style.display='none';
+      var sv=art.querySelector('svg');
+      if(sv){sv.setAttribute('width','100%');sv.setAttribute('height','auto');sv.style.display='block'}
+    });
+    return true;
+  }
+  var n=0;
+  var iv=setInterval(function(){n++;if(bind()||n>60)clearInterval(iv);},200);
+})();
+</script>
 </body>
 </html>
