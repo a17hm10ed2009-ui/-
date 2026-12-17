@@ -4,7 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#14122a">
-<title>كتالوج اللعبة</title>
+<title>Play Games — ألعاب</title>
+<meta name="description" content="Play Games — ألعاب: كتالوج ألعاب عربي فيه أكتر من ٦٠ لعبة مجانية للعب على الموبايل، وألعاب أونلاين بكود مع أصحابك. العاب جماعية وفردية وثنائية.">
+<meta name="keywords" content="Play Games, play games, العاب, ألعاب, العاب اونلاين, العاب بكود">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path fill='%2322d3a6' d='M12 2.6l2.7 5.9 6.4.7-4.8 4.4 1.3 6.3L12 16.8 6.4 19.9l1.3-6.3-4.8-4.4 6.4-.7z'/></svg>">
 <style>
 :root{
@@ -463,7 +465,7 @@ body.bright .obcard{background:#fff;border-color:#bae6fd}
 
 <section class="screen" id="screen-start">
   <div class="hdr"><div class="sp"></div><button class="iconbtn" id="startSkip" aria-label="تخطي">›</button></div>
-  <div class="hero"><h1>كتالوج <span>اللعبة</span></h1><p>ابدأ من هنا</p></div>
+  <div class="hero"><h1>Play Games</h1><div class="hsub">ألعاب</div><p>ابدأ من هنا</p></div>
   <div id="startBody"></div>
 </section>
 
@@ -474,7 +476,7 @@ body.bright .obcard{background:#fff;border-color:#bae6fd}
     <button class="iconbtn" id="soundBtn" title="الصوت" aria-label="الصوت"></button>
   </div>
   <div class="hero">
-    <h1>كتالوج <span>اللعبة</span></h1>
+    <h1>Play Games</h1><div class="hsub">ألعاب</div>
     <p>ألعاب جماعية وفردية، على نفس الموبايل مع أصحابك</p>
   </div>
   <div class="pwbar" id="pwbar" hidden></div>
@@ -4626,7 +4628,7 @@ G.party={games:GAMES,open:function(id){const d=GAMES.filter(function(x){return x
     g.cont=$('#'+g.k+'Cards');g.sec=$('#st-'+g.k);
     $$('.card',g.cont).forEach(function(c){
       const gid=c.getAttribute('data-gid'),go=c.getAttribute('data-go');
-      const it={g:g.k,el:c,key:(gid?'p:'+gid:'o:'+go),title:$('.t',c).textContent,hay:nz($('.t',c).textContent+' '+$('.d',c).textContent)};
+      const it={g:g.k,el:c,key:(gid?'p:'+gid:'o:'+go),title:$('.t',c).textContent,hay:nz($('.t',c).textContent+' '+$('.d',c).textContent+' العاب العاب play games كتالوج اللعبه العاب اونلاين')};
       it.open=function(){if(gid)G.party.open(gid);else G.go(go)};
       items.push(it);
       c.addEventListener('click',function(){rec(it.key)});
@@ -5419,7 +5421,7 @@ GameModes.online.open=function(def){
     sbody.innerHTML='';
     const card=h('div','signcard');
     card.appendChild(h('div','sigem','🎮'));
-    card.appendChild(h('h1','signame','كتالوج اللعبة'));
+    card.appendChild(h('h1','signame','Play Games'));
     card.appendChild(h('div','mini','سجّل دخولك عشان نقاطك وأرقامك القياسية تتحفظ في حسابك وتتفتح على أي جهاز.'));
     const g=h('button','btn primary wide big','تسجيل الدخول بجوجل');
     g.style.marginTop='18px';
@@ -6936,6 +6938,128 @@ function renderOnboard(){
   `;
   document.head.appendChild(css);
 })();
+
+
+/* ================= كتالوج اللعبة: شرح كل لعبة ================= */
+(function helpSheet(){
+  const HELP={
+    spy:['الجاسوس: كلكم عارفين كلمة سرية إلا واحد فيكم.',
+      'كل واحد يقول كلمة واحدة توصف الكلمة من غير ما يقولها.',
+      'بعد اللفة، الكل بيصوّت مين الجاسوس.',
+      'الجاسوس بيكسب لو محدش كشفه، والباقي بيكسبوا لو كشفوه.',
+      'لو انت الجاسوس: اسمع كلام الناس وحاول تفهم الكلمة من غير ما تتكلم كتير.'],
+    hide:['العجلة بتختار واحد يبقى الشرطي، والباقي يستخبوا في الصورة.',
+      'كل واحد بيختار مخباه، ومكانه بيتشفر بمفتاحه انت بس، فالشرطي مش شايفه.',
+      'الشرطي عنده عدد بحث = عدد المستخبيين + ٢.',
+      'لو الشرطي لقى الكل، هو اللي يكسب. لو البحث خلص، المستخبيين يكسبوا.',
+      'الشرطي بيدوس على الأماكن في الصورة، والمكان اللي فيه حد بيتكشف.'],
+    draw:['واحد بيرسم كلمة سرية، والباقي بيخمّنوا.',
+      'الرسام بيسحب بإصبعه، وكل خطوة بتوصل لباقي الموبايلات.',
+      'أول واحد يكتب الكلمة صح بياخد النقطة.',
+      'ممنوع حروف أو أرقام في الرسم.',
+      'الرسام يقدر يكشف الكلمة لو حس إن محدش هيعرفها.'],
+    ludo:['كل واحد عنده ٤ قطع، والهدف يوصّلهم البيت.',
+      'ارمي النرد، وبعدين دوس على القطعة اللي عايز تحرّكها.',
+      '٦ بتطلّع قطعة من البيت، وبعدها ترمي تاني.',
+      'لو وقفت على قطعة خصم في خانة مش آمنة، بترجع بيته.',
+      'لازم رقم مظبوط عشان تدخل البيت.',
+      'أول واحد يوصّل ٤ قطع يكسب.'],
+    domino:['٧ أحجار لكل لاعب، وكل حجر فيه رقمين.',
+      'اللي يبدأ يحط أي حجر، وبعدها كل واحد يوصّل على طرف من الطرفين.',
+      'لو الحجر ينفع على الطرفين، التطبيق بيسألك تحطه فين.',
+      'مفيش حجر ينفع؟ دوس عدّي.',
+      'أول واحد يخلص أحجاره يكسب، ولو الجولة اتقفلت اللي أحجاره أقل هو اللي يكسب.'],
+    hockey:['مضربك بيتحرك مع إصبعك على طول الشاشة.',
+      'اضرب الكورة في مرمى الخصم.',
+      'الكورة بترتد من الحيطة، استغل الزوايا.',
+      'اللي يجيب أكتر يكسب.'],
+    rps:['حجر يكسر مقص، مقص يقص ورق، ورق يغطي حجر.',
+      'اختار في السر، والاتنين بيتكشفوا مع بعض.',
+      'أول واحد يجمع ٣ جولات يكسب.',
+      'لو خصمك بيكرر نفس الاختيار، غيّر عليك.'],
+    xo:['٣ في صف واحد أفقي أو رأسي أو مايل = فوز.',
+      'انت إما إكس أو أو، والدور بيتبادل.',
+      'دوس على المربع اللي عايزه.',
+      'خد الوسط الأول، وبعدين راقب الطرفين.'],
+    bigxo:['شبكة ٥×٥، والهدف ٤ في صف.',
+      'دورك بيبان في الشريط اللي فوق.',
+      'مش كل صف بيكسب: العد ٤ بالظبط أو أكتر.'],
+    c4:['دوس على العمود، والقرص بينزل لآخر فاضي فيه.',
+      '٤ في صف أفقي أو رأسي أو مايل = فوز.',
+      'راقب عمود الخصم قبل ما تسد.'],
+    hang:['واحد بيكتب كلمة سرية للخصم.',
+      'التاني بيخمّن حرف حرف.',
+      '٦ غلطات والكلمة بتتكشف واللي كتبها يكسب.'],
+    num:['واحد بيخبّي رقم من ١ لـ ٥٠.',
+      'التاني بيخمّن، وكل تخمين بيقولك الرقم أكبر ولا أصغر.',
+      'قلّل المدى كل مرة ومتفوتش فرصة.'],
+    capital:['سؤال عاصمة، ودور واحد في كل سؤال.',
+      'الإجابة الصح بنقطة، واللي عنده أكتر في الآخر يكسب.'],
+    flag:['علم من غير اسم بلد.',
+      'اختار البلد الصح من الأربعة.',
+      'النقطة لللي يجيب أكتر.'],
+    snl:['ارمي النرد وامشي على البورد.',
+      'السلالم تطلعك فوق والثعابين تنزّلك تحت.',
+      'أول واحد يوصل ٣٠ يكسب.']
+  };
+  function lines(def){
+    const l=HELP[def.online||def.id];
+    if(l)return l;
+    const out=[];
+    if(def.desc)out.push(def.title+': '+def.desc);
+    out.push('بتتلعب على نفس الموبايل مع أصحابك'+(def.online?'، أو أونلاين بكود.':'.'));
+    out.push('النقاط بتتحسب في بروفايلك بعد كل جولة.');
+    return out;
+  }
+  const fab=document.createElement('button');
+  fab.className='hfab';fab.setAttribute('aria-label','كتالوج اللعبة');
+  fab.innerHTML='<span class="hfabi">i</span><span class="hfabl">كتالوج اللعبة</span>';
+  document.body.appendChild(fab);
+  const ov=document.createElement('div');ov.className='hov';ov.hidden=true;
+  const card=document.createElement('div');card.className='hcard';
+  ov.appendChild(card);document.body.appendChild(ov);
+  function close(){ov.hidden=true}
+  ov.addEventListener('click',function(e){if(e.target===ov)close()});
+  fab.onclick=function(){
+    let def=null;try{def=S.def}catch(e){}
+    if(!def)return;
+    card.innerHTML='';
+    const x=document.createElement('button');x.className='hx';x.textContent='✕';x.setAttribute('aria-label','قفل');
+    x.onclick=close;card.appendChild(x);
+    card.appendChild(h('div','hname',def.title));
+    lines(def).forEach(function(t){card.appendChild(h('div','hline',t))});
+    ov.hidden=false;
+  };
+  function sync(){
+    const a=document.querySelector('.screen.active');
+    const on=!!a&&a.id==='screen-party';
+    fab.style.display=on?'grid':'none';
+    if(!on&&!ov.hidden)close();
+  }
+  new MutationObserver(sync).observe(document.body,{subtree:true,attributes:true,attributeFilter:['class']});
+  sync();
+  const css=document.createElement('style');
+  css.textContent=`
+  .hfab{position:fixed;left:10px;top:10px;z-index:60;width:46px;height:46px;border-radius:50%;
+    background:#141d28;border:1px solid var(--line);color:#cbd5e1;display:none;place-items:center;
+    cursor:pointer;font-family:inherit;padding:0;box-shadow:0 4px 14px #0008}
+  .hfab .hfabi{font-size:19px;font-weight:900;line-height:1;font-style:normal;font-family:Georgia,serif}
+  .hfab .hfabl{position:absolute;top:47px;left:50%;transform:translateX(-50%);white-space:nowrap;
+    font-size:8px;line-height:1.3;color:#b6c6d6;background:rgba(8,14,22,.92);border:1px solid var(--line);
+    border-radius:8px;padding:1px 5px}
+  .hov{position:fixed;inset:0;background:rgba(4,8,16,.66);z-index:80;display:grid;place-items:center;padding:14px}
+  .hov[hidden]{display:none}
+  .hcard{position:relative;width:min(340px,92vw);max-height:74vh;overflow:auto;background:#0f1720;
+    border:1px solid var(--line);border-radius:18px;padding:16px 14px 14px;text-align:right;direction:rtl}
+  .hx{position:absolute;left:8px;top:8px;width:34px;height:34px;border-radius:50%;border:1px solid var(--line);
+    background:#1b2733;color:#cbd5e1;font-size:15px;font-family:inherit;cursor:pointer;padding:0}
+  .hname{font-weight:900;font-size:17px;margin:0 0 10px;padding-left:34px;color:var(--text)}
+  .hline{font-size:13.5px;line-height:1.7;color:#c7d3de;margin-bottom:7px}
+  .hero .hsub{font-size:14px;font-weight:800;color:var(--accent);letter-spacing:2px;margin-top:2px}
+  `;
+  document.head.appendChild(css);
+})();
+
 
 })();
 </script>
