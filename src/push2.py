@@ -1,0 +1,65 @@
+import json,glob,base64,urllib.request,os,sys
+tp=glob.glob('/home/sandbox/.vault/instinct-github-push-token-*/password')[0]
+tok=open(tp).read().strip()
+REPO='a17hm10ed2009-ui/-'
+FILES=[
+ ('index.html','/workspace/g/root_index.html'),
+ ('sw.js','/workspace/g/root_sw.js'),
+ ('games/index.html','/workspace/g/out89.html'),
+ ('games/manifest.webmanifest','/workspace/g/manifest.webmanifest'),
+ ('games/sw.js','/workspace/g/sw.js'),
+ ('games/icon-192.png','/workspace/g/icon-192.png'),
+ ('games/icon-512.png','/workspace/g/icon-512.png'),
+ ('games/icon-maskable-512.png','/workspace/g/icon-maskable-512.png'),
+ ('games/apple-touch-icon.png','/workspace/g/apple-touch-icon.png'),
+ ('games/og-cover.png','/workspace/g/og-games.png'),
+ ('og-cover.png','/workspace/g/og-root.png'),
+ ('robots.txt','/workspace/g/robots.txt'),
+ ('sitemap.xml','/workspace/g/sitemap.xml'),
+ ('google1843f3c5dd5ff641.html','/workspace/g/google1843f3c5dd5ff641.html'),
+ ('ATTRIBUTIONS.md','/workspace/g/ATTRIBUTIONS.md'),
+ ('games/kw/animals.webp','/workspace/g/kw/animals.webp'),
+ ('games/kw/cafe.webp','/workspace/g/kw/cafe.webp'),
+ ('games/kw/desert.webp','/workspace/g/kw/desert.webp'),
+ ('games/kw/fruit.webp','/workspace/g/kw/fruit.webp'),
+ ('games/kw/hospital.webp','/workspace/g/kw/hospital.webp'),
+ ('games/kw/house.webp','/workspace/g/kw/house.webp'),
+ ('games/kw/kitchen.webp','/workspace/g/kw/kitchen.webp'),
+ ('games/kw/lab.webp','/workspace/g/kw/lab.webp'),
+ ('games/kw/library.webp','/workspace/g/kw/library.webp'),
+ ('games/kw/market.webp','/workspace/g/kw/market.webp'),
+ ('games/kw/party.webp','/workspace/g/kw/party.webp'),
+ ('games/kw/pitch.webp','/workspace/g/kw/pitch.webp'),
+ ('games/kw/restaurant.webp','/workspace/g/kw/restaurant.webp'),
+ ('games/kw/school.webp','/workspace/g/kw/school.webp'),
+ ('games/kw/sea.webp','/workspace/g/kw/sea.webp'),
+ ('games/kw/work.webp','/workspace/g/kw/work.webp'),
+]
+
+# --- guard: refuse to push a build that lost a module ---
+MARKERS=['G.gameScreen=function','G.kwordsStart=function','window.__KW_THEMES=','window.__KW_LEVELS=',
+         'G.dominoLocal=function','G.ludoLocal=function','G.guessPicRun=function','G.waslaRun=function',
+         'G.fathlRun=function','rwStrip','games.kw.progress','window.__coverFor']
+_build=open('/workspace/g/out89.html',encoding='utf-8').read()
+_missing=[m for m in MARKERS if m not in _build]
+if _missing:
+    raise SystemExit('PUSH BLOCKED: build is missing '+', '.join(_missing))
+print('guard ok: all', len(MARKERS), 'module markers present')
+
+MSG=sys.argv[1] if len(sys.argv)>1 else 'update'
+def req(u,m='GET',data=None):
+    r=urllib.request.Request(u,method=m,data=json.dumps(data).encode() if data else None,
+        headers={'Authorization':'Bearer '+tok,'Accept':'application/vnd.github+json','User-Agent':'games-bot','Content-Type':'application/json'})
+    try:
+        return json.load(urllib.request.urlopen(r))
+    except urllib.error.HTTPError as e:
+        if e.code==404: return None
+        raise
+for path,local in FILES:
+    url='https://api.github.com/repos/%s/contents/%s'%(REPO,path)
+    cur=req(url)
+    body=open(local,'rb').read()
+    data={'message':MSG,'content':base64.b64encode(body).decode(),'branch':'main'}
+    if cur: data['sha']=cur['sha']
+    res=req(url,'PUT',data)
+    print(path,'->',res['commit']['sha'][:10],res['content']['size'])
