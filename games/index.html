@@ -7254,6 +7254,8 @@ function renderOnboard(){
   .ludoboard{direction:ltr}
   .ludoboard .lcell{background:#334155;border:1px solid #0b1220}
   .ludoboard .lcell.safe{background:#64748b;border-color:#94a3b8}
+  .ludoboard .luhome{grid-column:7 / span 3;grid-row:7 / span 3;border-radius:8px;overflow:hidden;line-height:0;z-index:1;box-shadow:inset 0 0 0 2px #0b1220}
+  .ludoboard .luhome svg{display:block;width:100%;height:100%}
   .lu-name{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:4px 0;max-width:100%}
   .lu-name span{font-size:13px;color:#94a3b8;font-weight:800;min-width:52px}
   .lu-name input{flex:1 1 140px;min-width:0;width:100%;max-width:100%;box-sizing:border-box;height:44px;
@@ -7381,8 +7383,15 @@ function renderOnboard(){
           c.style.cssText='grid-column:'+(rc[1]+1)+';grid-row:'+(rc[0]+1)+';background:'+COLORS[col]+'55';
           board.appendChild(c);
         });
-        const centre=h('div','lcell');
-        centre.style.cssText='grid-column:8 / span 1;grid-row:8 / span 1;background:#0f172a;border:2px solid #64748b';
+        const centre=h('div','luhome');
+        centre.innerHTML='<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">'+
+          '<rect width="100" height="100" fill="#0f172a"/>'+
+          '<path d="M0 0L50 50L0 100Z" fill="'+COLORS[0]+'" opacity=".9"/>'+
+          '<path d="M0 0L100 0L50 50Z" fill="'+COLORS[1]+'" opacity=".9"/>'+
+          '<path d="M100 0L100 100L50 50Z" fill="'+COLORS[2]+'" opacity=".9"/>'+
+          '<path d="M0 100L100 100L50 50Z" fill="'+COLORS[3]+'" opacity=".9"/>'+
+          '<circle cx="50" cy="50" r="8" fill="#0f172a" stroke="#e2e8f0" stroke-width="3"/>'+
+          '</svg>';
         board.appendChild(centre);
         for(let col=0;col<n;col++){
           for(let ti=0;ti<4;ti++){
