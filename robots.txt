@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://a17hm10ed2009-ui.github.io/-/sitemap.xml
