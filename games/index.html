@@ -1591,7 +1591,10 @@ function modePicker(def,modes){
   });
   show(wrap);
 }
-function launch(def){try{if(G.sessionStart)G.sessionStart('p:'+def.id)}catch(e){}if(def.onlineOnly&&def.online&&G.playWith!=='online')return GameModes.online.open(def);if(G.playWith==='online'&&def.online)return GameModes.online.open(def);if(def.direct&&!def.online){S.def=def;S.phase='game';theme(def);ttl.textContent=def.title;S.scores=[];def.run([],{})}else{const m=GameModes.available(def);if(m.length>=2)modePicker(def,m);else openSetup(def)}}
+function launch(def){try{if(G.sessionStart)G.sessionStart('p:'+def.id)}catch(e){}/* online-only cards (لودو، الكوتشينة، ارسم وخمّن…) still go straight to the room screen;
+   a game that also has a one-phone mode always shows the mode sheet so nobody is stuck
+   in the network screen just because the app remembered «أونلاين بكود» */
+if(def.onlineOnly&&def.online)return GameModes.online.open(def);if(def.direct&&!def.online){S.def=def;S.phase='game';theme(def);ttl.textContent=def.title;S.scores=[];def.run([],{})}else{const m=GameModes.available(def);if(m.length>=2)modePicker(def,m);else openSetup(def)}}
 function openSetup(def,pre){
   if(pre){def=Object.assign({},def,{min:pre.min,max:pre.max,opts:(def.opts||[]).filter(function(o){return !(pre.cfg&&(o.k in pre.cfg))})})}
   S.def=def;S.phase='setup';theme(def);ttl.textContent=def.title;
@@ -4056,7 +4059,7 @@ GAMES.push(
 {id:'story',em:'📖',title:'حكاية بالتتابع',desc:'كمّلوا الحكاية جملة جملة بكلمات عشوائية',min:3,max:8,run:storyRun,rules:'بداية حكاية بتظهر، وكل لاعب يكمّلها بجملة لازم يدخل فيها كلمة عشوائية. الجماعة تدي نقطة للجملة الحلوة.',opts:[{k:'sec',label:'وقت الجملة',def:20,ch:[[15,'١٥ ث'],[20,'٢٠ ث'],[30,'٣٠ ث']]},{k:'rounds',label:'أدوار كل لاعب',def:2,ch:[[1,'١'],[2,'٢'],[3,'٣']]}]},
 {id:'timeline',em:'⏳',title:'ترتيب الأحداث',desc:'رتّب ٤ أحداث من الأقدم للأحدث',min:1,max:4,run:timelineRun,sect:'quick',badge:'١-٤ لاعبين',rules:'٤ أحداث تاريخية وتكنولوجية. رتبهم من الأقدم للأحدث. نقطة لكل مكان صح.',opts:[{k:'rounds',label:'أدوار كل لاعب',def:3,ch:[[2,'٢'],[3,'٣'],[5,'٥']]}]},
 {id:'typeen',em:'⌨️',title:'English Typing',desc:'اكتب جمل إنجليزي بأسرع ما تقدر',min:1,max:6,run:typeEnRun,sect:'quick',badge:'١-٦ لاعبين',rules:'اكتب كل جملة إنجليزي بالظبط. النتيجة = كلمة في الدقيقة × الدقة.',opts:[{k:'rounds',label:'أدوار كل لاعب',def:2,ch:[[1,'١'],[2,'٢'],[3,'٣']]}]},
-{id:'domino',em:'🁣',title:'دومينو',desc:'ضد الكمبيوتر أو صاحبك: خلّص قطعك الأول',min:1,max:2,run:dominoRun,sect:'quick',badge:'١-٢ لاعبين',rules:'٢٨ قطعة، ٧ لكل لاعب. العب قطعة تطابق طرف السلسلة، ولو معكش اسحب من الكوم. الأول يخلص قطعه يكسب. في نمط لاعبين على موبايل واحد، القطع سرية بين الأدوار.',opts:[MODE,LVL,{k:'rounds',label:'عدد الجولات',def:3,ch:[[1,'١'],[3,'٣'],[5,'٥']]}]},
+
 {id:'breakout',em:'🧱',title:'حجر طوب',desc:'فرقع الطوب بالكرة والمضرب',min:1,max:1,run:breakoutRun,direct:1,sect:'quick',badge:'فردي'},
 {id:'odd',em:'🎨',title:'اللون المختلف',desc:'دوس على المربع اللي لونه مختلف',min:1,max:1,run:oddRun,direct:1,sect:'quick',badge:'فردي'},
 {id:'rope',em:'🪢',title:'نط الحبل',desc:'انط في الوقت الصح فوق الحبل',min:1,max:1,run:ropeRun,direct:1,sect:'quick',badge:'فردي'}
@@ -4608,7 +4611,7 @@ GAMES.push({id:'hunt',em:'target',title:'العجلة والاستخباء',desc
 GAMES.push({id:'draw',onlineOnly:true,em:'puzzle',title:'ارسم وخمّن',desc:'واحد يرسم كلمة والباقي يخمّنوا',min:3,max:6,run:function(){try{toast('دي لعبة أونلاين — العب على الشبكة')}catch(e){}},sect:'party',badge:'٣-٦ أونلاين',online:'draw'});
 if((G.onlineKeys||[]).indexOf('p:draw')<0)(G.onlineKeys=G.onlineKeys||[]).push('p:draw');
 GAMES.push({id:'ludo',onlineOnly:true,em:'dice',title:'لودو',desc:'ارمي النرد ولفّ القطع حوالين اللوحة',min:2,max:4,run:function(){try{toast('دي لعبة أونلاين — العب على الشبكة')}catch(e){}},sect:'party',badge:'٢-٤ أونلاين',online:'ludo'});
-GAMES.push({id:'domino',onlineOnly:true,em:'domino',title:'دومينو',desc:'وصّل الأحجار من الطرفين وخد الجولة',min:2,max:4,run:function(){try{toast('دي لعبة أونلاين — العب على الشبكة')}catch(e){}},sect:'party',badge:'٢-٤ أونلاين',online:'domino'});
+GAMES.push({id:'domino',em:'domino',title:'دومينو',desc:'وصّل الأحجار من الطرفين، اللي يخلّص أحجاره يكسب الجولة',min:2,max:4,run:function(names,cfg){try{return G.dominoLocal(names,cfg)}catch(e){toast('حصلت مشكلة، جرّب تاني')}},sect:'quick',badge:'٢-٤ لاعبين',online:'domino',opts:[{k:'mode',label:'طريقة اللعب',def:'two',ch:[['two','على نفس الموبايل'],['cpu','قصاد الروبوت']]},{k:'lvl',label:'مستوى الروبوت',def:'med',ch:[['easy','سهل'],['med','متوسط'],['hard','صعب']]},{k:'bots',label:'عدد الروبوتات',def:'1',ch:[['1','روبوت واحد'],['2','روبوتين'],['3','تلات روبوتات']]}],rules:'٢٨ حجر (دبل ٦). كل لاعب ٧ أحجار. اللي عنده أعلى دبل يبدأ. حط حجر يطابق طرف من الطرفين. لو مفيش حركة اسحب من الكوم لحد ما تلاقي حجر ينفع، ولو الكوم خلص عدّي دورك. أول واحد يخلص أحجاره يكسب الجولة وياخد مجموع نقاط الباقي. اللعب لحد ١٠٠ نقطة.'});
 GAMES.push({id:'cards',onlineOnly:true,em:'cards',title:'الكوتشينة',desc:'٥ ورقات لكل لاعب، اجمع أكتر ورق',min:2,max:4,run:function(){try{toast('دي لعبة أونلاين — العب على الشبكة')}catch(e){}},sect:'party',badge:'٢-٤ أونلاين',online:'cards'});
 GAMES.push({id:'tavla',em:'dice',title:'طاولة',desc:'باكجامون: ارموا النرد وطلّعوا قطعكم بره',min:2,max:2,run:function(names){try{return G.tavlaLocal(names)}catch(e){toast('حصلت مشكلة، جرّب تاني')}},sect:'party',badge:'٢ لاعبين',online:'tavla'});
 GAMES.push({id:'dama',em:'checkers',title:'داما',desc:'قطع بتتنقل على المربعات وتاكل قطع الخصم',min:2,max:2,run:function(names){try{return G.damaLocal(names)}catch(e){toast('حصلت مشكلة، جرّب تاني')}},sect:'party',badge:'٢ لاعبين',online:'dama'});
@@ -7422,6 +7425,358 @@ function renderOnboard(){
   .pcard .ps{font-size:22px;line-height:1.1}
   `;
   document.head.appendChild(css);
+})();
+
+/* ================= دومينو — موبايل واحد (٢-٤ لاعبين) + روبوت ================= */
+(function dominoGame(){
+  const TARGET=100;
+  function fullSet(){
+    const t=[];
+    for(let i=0;i<=6;i++)for(let j=i;j<=6;j++)t.push([i,j]);
+    return t;
+  }
+  function pips(t){return t[0]+t[1]}
+  function sum(h){return h.reduce(function(a,t){return a+pips(t)},0)}
+  function fresh(players){
+    const tiles=G.shuffle(fullSet());
+    const n=players.length;
+    const hands=[];
+    for(let i=0;i<n;i++)hands.push(tiles.splice(0,7).sort(function(a,b){return pips(b)-pips(a)}));
+    return {players:players,hands:hands,yard:tiles,chain:[],turn:0,passes:0,roundOver:0,log:'',
+            scores:players.map(function(){return 0}),round:1};
+  }
+  function ends(st){
+    if(!st.chain.length)return null;
+    return [st.chain[0][0],st.chain[st.chain.length-1][1]];
+  }
+  function fitsEnds(st,t){
+    const e=ends(st);
+    if(!e)return {L:true,R:true};
+    return {L:(t[0]===e[0]||t[1]===e[0]),R:(t[0]===e[1]||t[1]===e[1])};
+  }
+  function legal(st,p){
+    const out=[];
+    st.hands[p].forEach(function(t,i){
+      const f=fitsEnds(st,t);
+      if(f.L)out.push({i:i,side:'L'});
+      if(f.R)out.push({i:i,side:'R'});
+    });
+    return out;
+  }
+  function place(st,p,mv){
+    const t=st.hands[p].splice(mv.i,1)[0];
+    if(!st.chain.length){st.chain.push([t[0],t[1]]);return t}
+    const e=ends(st);
+    if(mv.side==='L'){
+      st.chain.unshift(t[1]===e[0]?[t[0],t[1]]:[t[1],t[0]]);
+    }else{
+      st.chain.push(t[0]===e[1]?[t[0],t[1]]:[t[1],t[0]]);
+    }
+    st.passes=0;
+    return t;
+  }
+  function opener(st){
+    let best=-1,who=0,ix=0;
+    st.hands.forEach(function(h,p){
+      h.forEach(function(t,i){
+        const v=t[0]===t[1]?100+t[0]:pips(t);
+        if(v>best){best=v;who=p;ix=i}
+      });
+    });
+    return {p:who,i:ix};
+  }
+  /* ---- bot ---- */
+  function botMove(st,p,lvl){
+    const moves=legal(st,p);
+    if(!moves.length)return null;
+    if(lvl==='easy')return moves[Math.floor(Math.random()*moves.length)];
+    function weight(mv){
+      const t=st.hands[p][mv.i];
+      const dbl=(t[0]===t[1]);
+      const e=ends(st)||[null,null];
+      const mine=function(v){return st.hands[p].filter(function(x){return x[0]===v||x[1]===v}).length};
+      let w=0;
+      if(lvl==='med'){ w+=dbl?60:0; w+=pips(t); return w; }
+      /* hard: keep flexibility, dump awkward suits, doubles first */
+      w+=dbl?40:0;
+      w+=pips(t)*0.6;
+      const outer=(mv.side==='L')?e[0]:e[1];
+      const keep=(mv.side==='L')?e[1]:e[0];
+      w+=mine(outer)*6;
+      if(keep!==null)w-=mine(keep)*4;
+      if(st.yard.length===0)w-=pips(t)*0.4;
+      return w;
+    }
+    moves.sort(function(a,b){return weight(b)-weight(a)});
+    return moves[0];
+  }
+  function roundWinner(st){
+    if(!st.roundOver)return -1;
+    return st.roundOver-1;
+  }
+  /* ---- styles ---- */
+  const CSS=`
+  .dm2wrap{display:flex;flex-direction:column;gap:10px}
+  .dm2hud{display:flex;gap:6px;flex-wrap:wrap}
+  .dm2hud .pill.turn{outline:2px solid #22d3a6}
+  .dm2boardwrap{display:flex;align-items:center;gap:6px;direction:ltr;padding:0 2px}
+  .dm2board{flex:1;min-width:0;display:flex;direction:ltr;gap:6px;overflow-x:auto;overflow-y:hidden;padding:10px 6px;
+    background:#0b1220;border:1px solid #24344a;border-radius:14px;min-height:74px;align-items:center;
+    -webkit-overflow-scrolling:touch;scrollbar-width:thin}
+  .dm2board::-webkit-scrollbar{height:6px}
+  .dm2board::-webkit-scrollbar-thumb{background:#334155;border-radius:6px}
+  .dm2tile{display:inline-flex;align-items:center;direction:ltr;flex:0 0 auto;border-radius:8px;
+    background:#f1f5f9;color:#0f172a;font-weight:900;overflow:hidden;box-shadow:0 2px 0 #94a3b8}
+  .dm2tile span{width:26px;text-align:center;font-size:17px;line-height:34px}
+  .dm2tile span+span{border-left:2px solid #64748b}
+  .dm2tile.dbl{background:#fde68a}
+  .dm2board.zoomsm .dm2tile span{width:20px;font-size:14px;line-height:28px}
+  .dm2board.zoomlg .dm2tile span{width:34px;font-size:22px;line-height:44px}
+  .dm2endwrap{display:flex;flex-direction:column;align-items:center;gap:2px}
+  .dm2endlbl{font-size:10px;color:#7f93ab;white-space:nowrap}
+  .dm2end{width:32px;height:32px;border-radius:9px;border:2px dashed #475569;background:#111c2b;
+    color:#94a3b8;font-weight:900;display:grid;place-items:center;font-size:13px;font-family:inherit}
+  .dm2end.on{border-color:#22d3a6;color:#22d3a6;box-shadow:0 0 0 3px #22d3a633}
+  .dm2rack{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;padding:6px 0}
+  .dm2rack .dm2tile{cursor:pointer}
+  .dm2rack .dm2tile.sel{outline:3px solid #facc15;transform:translateY(-3px)}
+  .dm2rack .dm2tile.off{opacity:.35}
+  .dm2zoom{display:flex;gap:6px;justify-content:flex-end}
+  .dm2zoom button{width:40px;height:40px;border-radius:10px;background:#16202e;color:#cbd5e1;
+    border:1px solid #2a3a4d;font-size:18px;font-weight:900;font-family:inherit}
+  .dm2hand{text-align:center;padding:14px 6px}
+  .dm2hand .who{font-size:19px;font-weight:900;margin-bottom:6px}
+  .dm2hand .hint{color:#94a3b8;font-size:13px;margin-bottom:14px}
+  .dm2bot{color:#fbbf24;font-size:13px;font-weight:800;text-align:center}
+  `;
+  const st=document.createElement('style');st.textContent=CSS;document.head.appendChild(st);
+
+  function tileNode(t,cls){
+    const n=h('div','dm2tile'+(t[0]===t[1]?' dbl':'')+(cls?' '+cls:''));
+    n.appendChild(h('span',null,ad(t[0])));
+    n.appendChild(h('span',null,ad(t[1])));
+    return n;
+  }
+
+  G.dominoLocal=function(names0,cfg0){
+    cfg0=cfg0||{};
+    const lvl=cfg0.lvl||'med';
+    const isBot=cfg0.mode==='cpu';
+    const players=[];
+    if(isBot){
+      const nb=Math.max(1,Math.min(3,parseInt(cfg0.bots||'1',10)||1));
+      players.push({name:(names0&&names0[0])||'انت',bot:false});
+      for(let i=0;i<nb;i++)players.push({name:'روبوت '+(i+1),bot:true});
+    }else{
+      const nm=(names0||[]).filter(function(x){return x&&x.trim()});
+      while(nm.length<2)nm.push('لاعب '+(nm.length+1));
+      nm.slice(0,4).forEach(function(n){players.push({name:n,bot:false})});
+    }
+    let state=fresh(players);
+    let sel=null, handoff=null, botBusy=false, zoom='md';
+
+    function nextTurn(){
+      const n=state.players.length;
+      state.turn=(state.turn+1)%n;
+      sel=null;
+      if(state.players[state.turn].bot)scheduleBot();
+      else if(state.players.filter(function(p){return !p.bot}).length>1)handoff=state.turn;
+    }
+    function scheduleBot(){
+      if(botBusy)return;
+      botBusy=true;
+      setTimeout(function(){
+        botBusy=false;
+        const p=state.turn;
+        if(!state.players[p].bot||state.roundOver)return;
+        const mv=botMove(state,p,lvl);
+        if(mv){place(state,p,mv);}
+        else if(state.yard.length){
+          while(state.yard.length&&!legal(state,p).length){
+            state.hands[p].push(state.yard.splice(0,1)[0]);
+          }
+          const mv2=legal(state,p)[0];
+          if(mv2)place(state,p,mv2);else state.passes++;
+        }else state.passes++;
+        finishCheck();
+        if(!state.roundOver)nextTurn();else paint();
+        paint();
+      },850);
+    }
+    function finishCheck(){
+      const p=state.turn;
+      if(state.hands[p].length===0){endRound(p,'خلّص كل أحجاره');return}
+      if(state.passes>=state.players.length){
+        let best=0;
+        state.hands.forEach(function(h,i){if(sum(h)<sum(state.hands[best]))best=i});
+        endRound(best,'اللعب قفل — أقل مجموع نقاط');
+      }
+    }
+    function endRound(p,why){
+      const gained=state.hands.reduce(function(a,h,i){return i===p?a:a+sum(h)},0);
+      state.scores[p]+=gained;
+      state.roundOver=p+1;
+      state.log=why+' · +'+gained;
+    }
+    function newRound(){
+      const keepScores=state.scores.slice(),keepRound=state.round+1;
+      state=fresh(players);
+      state.scores=keepScores;state.round=keepRound;
+      const o=opener(state);
+      const t=place(state,o.p,{i:o.i,side:'R'});
+      state.turn=o.p;
+      nextTurn();
+      handoff=null;sel=null;
+      paint();
+    }
+    function start(){
+      const o=opener(state);
+      place(state,o.p,{i:o.i,side:'R'});
+      state.log=state.players[o.p].name+' بدأ بـ '+ad(o.i>=0?0:0);
+      state.turn=o.p;
+      nextTurn();
+      paint();
+    }
+
+    function paint(){
+      const wrap=h('div','dm2wrap');
+      /* scores */
+      const hud=h('div','dm2hud');
+      state.players.forEach(function(pl,i){
+        const b=h('div','pill'+(i===state.turn&&!state.roundOver?' turn':''),pl.name+' · '+ad(state.scores[i]));
+        hud.appendChild(b);
+      });
+      wrap.appendChild(hud);
+      wrap.appendChild(h('div','mini','الجولة '+ad(state.round)+' · لحد '+ad(TARGET)+' نقطة'));
+
+      if(state.roundOver){
+        const w=state.roundOver-1;
+        wrap.appendChild(stage('ok',[h('div','who',state.players[w].name+' خد الجولة'),
+          h('div','hint',state.log)]));
+        const sb=h('div','hud');
+        state.players.forEach(function(pl,i){sb.appendChild(h('div','pill',pl.name+' · '+ad(state.scores[i])))});
+        wrap.appendChild(sb);
+        const matchOver=state.scores[w]>=TARGET;
+        if(matchOver)wrap.appendChild(h('div','who','كسب الماتش! '+state.players[w].name));
+        wrap.appendChild(btn(matchOver?'ماتش جديد':'الجولة اللي بعدها','primary wide big',function(){
+          if(matchOver){state=fresh(players);start()}else newRound();
+        }));
+        wrap.appendChild(btn('الرئيسية','wide',function(){goHome()}));
+        show(wrap);return;
+      }
+
+      /* handoff screen */
+      if(handoff!==null&&handoff!==undefined){
+        const p=handoff;
+        const hd=h('div','dm2hand');
+        hd.appendChild(h('div','who','دور '+state.players[p].name));
+        hd.appendChild(h('div','hint','سلّم الموبايل، وبعدين دوس تحت عشان تشوف أحجارك.'));
+        wrap.appendChild(hd);
+        wrap.appendChild(btn('أنا '+state.players[p].name+' — ورّيني أحجاري','primary wide big',function(){
+          handoff=null;paint();
+        }));
+        show(wrap);return;
+      }
+
+      const cur=state.players[state.turn];
+      wrap.appendChild(h('div','who','دور '+cur.name));
+      if(cur.bot)wrap.appendChild(h('div','dm2bot','الروبوت بيلعب…'));
+
+      /* board */
+      const bwrap=h('div','dm2boardwrap');
+      const bd=h('div','dm2board'+(zoom==='sm'?' zoomsm':zoom==='lg'?' zoomlg':''));
+      const e=ends(state);
+      const lm=legal(state,state.turn);
+      const canL=!!sel&&lm.some(function(m){return m.i===sel.i&&m.side==='L'});
+      const canR=!!sel&&lm.some(function(m){return m.i===sel.i&&m.side==='R'});
+      const lw=h('div','dm2endwrap');
+      const lb=h('button','dm2end'+(canL?' on':''),e?ad(e[0]):'');
+      lb.onclick=function(){if(canL)doPlace('L')};
+      lw.appendChild(lb);lw.appendChild(h('div','dm2endlbl','شمال'));
+      if(!state.chain.length)bd.appendChild(h('div','mini','لسه مفيش أحجار على الطاولة'));
+      state.chain.forEach(function(t){bd.appendChild(tileNode(t))});
+      const rw=h('div','dm2endwrap');
+      const rb=h('button','dm2end'+(canR?' on':''),e?ad(e[1]):'');
+      rb.onclick=function(){if(canR)doPlace('R')};
+      rw.appendChild(rb);rw.appendChild(h('div','dm2endlbl','يمين'));
+      bwrap.appendChild(lw);bwrap.appendChild(bd);bwrap.appendChild(rw);
+      wrap.appendChild(bwrap);
+
+      const zr=h('div','dm2zoom');
+      [['sm','−'],['lg','+']].forEach(function(z){
+        const b=h('button',null,z[1]);
+        b.setAttribute('aria-label','تكبير');
+        b.onclick=function(){zoom=z[0];paint()};
+        zr.appendChild(b);
+      });
+      wrap.appendChild(zr);
+
+      /* rack */
+      if(!cur.bot){
+        const mine=state.hands[state.turn];
+        const rack=h('div','dm2rack');
+        const myMoves=lm;
+        mine.forEach(function(t,i){
+          const fits=myMoves.some(function(m){return m.i===i});
+          const n=tileNode(t,(sel&&sel.i===i?'sel ':'')+(fits?'':'off'));
+          n.onclick=function(){
+            if(!fits)return;
+            const ms=myMoves.filter(function(m){return m.i===i});
+            if(ms.length===1){doPlace(ms[0].side,i);return}
+            sel=(sel&&sel.i===i)?null:{i:i};
+            if(G.sfx&&G.sfx.tap)G.sfx.tap();
+            paint();
+          };
+          rack.appendChild(n);
+        });
+        wrap.appendChild(rack);
+        if(sel){
+          wrap.appendChild(h('div','mini','دوس على الطرف اللي عايز تحط فيه (شمال أو يمين).'));
+        }else if(!myMoves.length){
+          if(state.yard.length){
+            wrap.appendChild(btn('مفيش حركة — اسحب من الكوم','primary wide big',function(){
+              let drawn=0;
+              while(state.yard.length&&!legal(state,state.turn).length){
+                state.hands[state.turn].push(state.yard.splice(0,1)[0]);drawn++;
+              }
+              if(!legal(state,state.turn).length){
+                state.passes++;
+                finishCheck();
+                if(!state.roundOver)nextTurn();
+              }
+              if(drawn&&G.sfx&&G.sfx.tap)G.sfx.tap();
+              paint();
+            }));
+          }else{
+            wrap.appendChild(btn('مفيش حركة — عدّي الدور','primary wide big',function(){
+              state.passes++;
+              finishCheck();
+              if(!state.roundOver)nextTurn();
+              paint();
+            }));
+          }
+        }else{
+          wrap.appendChild(h('div','mini','دوس على حجر من أحجارك، وبعدين على الطرف.'));
+        }
+      }
+      wrap.appendChild(h('div','mini','الكوم: '+ad(state.yard.length)+' حجر · أحجار الخصوم: '+
+        state.players.map(function(p,i){return i===state.turn?'':ad(state.hands[i].length)}).filter(Boolean).join(' / ')));
+      wrap.appendChild(btn('اخرج','wide',function(){goHome()}));
+      show(wrap);
+    }
+
+    function doPlace(side,ix){
+      const i=(typeof ix==='number')?ix:sel.i;
+      place(state,state.turn,{i:i,side:side});
+      sel=null;
+      if(G.sfx&&G.sfx.tap)G.sfx.tap();
+      finishCheck();
+      if(!state.roundOver)nextTurn();
+      paint();
+    }
+
+    start();
+  };
 })();
 
 /* ================= طاولة (باكجامون) ================= */
