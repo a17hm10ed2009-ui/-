@@ -4831,6 +4831,120 @@ const COLORS={det:['#818cf8','#3730a3','#fff'],rps:['#f59e0b','#b45309','#1a1204
   }catch(e){}
 })();
 
+/* ================= فطحل العرب ================= */
+(function fathl(){
+  const Q=[
+    ['عاصمة مصر؟',['القاهرة','الإسكندرية','أسوان','طنطا'],0],
+    ['أطول نهر في العالم؟',['النيل','الفرات','الدانوب','دجلة'],0],
+    ['عدد أيام السنة الميلادية؟',['٣٦٥','٣٥٥','٣٧٠','٣٦٠'],0],
+    ['أكبر كوكب في المجموعة الشمسية؟',['المشتري','زحل','الأرض','عطارد'],0],
+    ['الكوكب الأحمر؟',['المريخ','الزهرة','نبتون','أورانوس'],0],
+    ['عدد قارات العالم؟',['٧','٥','٦','٨'],0],
+    ['أكبر محيط في العالم؟',['الهادي','الأطلسي','الهندي','المتجمد'],0],
+    ['أعلى جبل في العالم؟',['إيفرست','كلمنجارو','الألب','الأنديز'],0],
+    ['عدد أضلاع المثلث؟',['٣','٤','٥','٢'],0],
+    ['ناتج ٧ × ٨؟',['٥٦','٤٨','٦٤','٤٢'],0],
+    ['اللغة الرسمية في البرازيل؟',['البرتغالية','الإسبانية','الإنجليزية','الفرنسية'],0],
+    ['عاصمة السعودية؟',['الرياض','جدة','مكة','الدمام'],0],
+    ['عملة مصر؟',['الجنيه','الريال','الدينار','الدرهم'],0],
+    ['عدد لاعبي فريق كرة القدم؟',['١١','١٠','١٢','٩'],0],
+    ['أكبر صحراء حارة في العالم؟',['الصحراء الكبرى','الربع الخالي','جوبي','كالاهاري'],0],
+    ['الغاز الذي تحتاجه النباتات؟',['ثاني أكسيد الكربون','الأكسجين','النيتروجين','الهيدروجين'],0],
+    ['كم قلب للإخطبوط؟',['٣','١','٢','٤'],0],
+    ['أسرع حيوان بري؟',['الفهد','الأسد','الحصان','الغزال'],0],
+    ['عاصمة اليابان؟',['طوكيو','أوساكا','كيوتو','سيول'],0],
+    ['عدد حروف الأبجدية العربية؟',['٢٨','٢٦','٢٩','٣٠'],0],
+    ['أطول عظمة في جسم الإنسان؟',['عظمة الفخذ','عظمة الساق','عظمة العضد','الترقوة'],0],
+    ['عدد أيام فبراير في السنة الكبيسة؟',['٢٩','٢٨','٣٠','٣١'],0],
+    ['أكبر دولة عربية مساحة؟',['الجزائر','السعودية','السودان','ليبيا'],0],
+    ['عاصمة المغرب؟',['الرباط','الدار البيضاء','فاس','مراكش'],0],
+    ['العنصر الأكثر وفرة في الهواء؟',['النيتروجين','الأكسجين','الأرجون','ثاني أكسيد الكربون'],0],
+    ['عدد ألوان قوس قزح؟',['٧','٥','٦','٨'],0],
+    ['أطول سورة في القرآن؟',['البقرة','آل عمران','النساء','الكهف'],0],
+    ['عدد الصلوات المفروضة في اليوم؟',['٥','٣','٤','٦'],0],
+    ['عاصمة فرنسا؟',['باريس','ليون','مارسيليا','نيس'],0],
+    ['أسرع شيء في الكون؟',['الضوء','الصوت','الصاروخ','البرق'],0],
+    ['عدد أضلاع المكعب؟',['١٢','٨','٦','١٠'],0],
+    ['الحيوان الملقب بسفينة الصحراء؟',['الجمل','الحصان','الفيل','الحمار'],0],
+    ['أكبر عضو في جسم الإنسان؟',['الجلد','الكبد','الرئة','القلب'],0],
+    ['عدد ثواني الدقيقة؟',['٦٠','٥٠','٩٠','١٠٠'],0],
+    ['عاصمة إيطاليا؟',['روما','ميلانو','نابولي','تورينو'],0],
+    ['عدد أسنان الإنسان البالغ؟',['٣٢','٢٨','٣٦','٣٠'],0],
+    ['أبرد قارة في العالم؟',['أنتاركتيكا','أوروبا','آسيا','أمريكا الشمالية'],0],
+    ['عاصمة تركيا؟',['أنقرة','إسطنبول','إزمير','بورصة'],0],
+    ['كم شهر في السنة الهجرية؟',['١٢','١١','١٣','١٠'],0],
+    ['من أول من طاف حول الأرض بحرًا؟',['ماجلان','كولومبوس','ماركو بولو','فاسكو دا جاما'],0],
+    ['عاصمة الإمارات؟',['أبو ظبي','دبي','الشارقة','عجمان'],0]
+  ];
+  const CSS=`
+  .fh{display:flex;flex-direction:column;gap:10px}
+  .fhq{background:#101a27;border:1px solid #1e2b3c;border-radius:14px;padding:18px 14px;text-align:center;
+    font-weight:900;font-size:18px;color:#e8eef7;line-height:1.5}
+  .fhopts{display:flex;flex-direction:column;gap:8px}
+  .fhopts button{height:50px;border-radius:12px;background:#16202e;border:1px solid #2a3a4d;color:#e2e8f0;
+    font-family:inherit;font-weight:800;font-size:16px}
+  .fhopts button.ok{background:#14532d;border-color:#22c55e;color:#dcfce7}
+  .fhopts button.no{background:#4c1d1d;border-color:#ef4444;color:#fecaca}
+  `;
+  const st=document.createElement('style');st.textContent=CSS;document.head.appendChild(st);
+
+  G.fathlRun=function(){
+    let order=Q.map(function(_,i){return i});
+    G.shuffle(order);
+    let i=0,score=0,answered=false;
+    const ROUND=10;
+    function paint(){
+      const rec=Q[order[i%order.length]];
+      const wrap=h('div','fh');
+      const hud=h('div','hud');
+      hud.appendChild(h('div','pill','سؤال '+ad((i%ROUND)+1)+' من '+ad(ROUND)));
+      hud.appendChild(h('div','pill','نقطتك: '+ad(score)));
+      wrap.appendChild(hud);
+      wrap.appendChild(h('div','fhq',rec[0]));
+      const opts=h('div','fhopts');
+      const correct=rec[1][rec[2]];
+      const list=rec[1].slice();
+      G.shuffle(list);
+      list.forEach(function(o){
+        const b=h('button',null,o);
+        b.onclick=function(){
+          if(answered)return;
+          answered=true;
+          if(o===correct){b.classList.add('ok');score+=10;try{G.audio&&G.audio.ok&&G.audio.ok('fathl')}catch(e){}}
+          else{
+            b.classList.add('no');
+            Array.prototype.forEach.call(opts.children,function(x){if(x.textContent===correct)x.classList.add('ok')});
+            try{G.audio&&G.audio.bad&&G.audio.bad('fathl')}catch(e){}
+          }
+          setTimeout(function(){
+            answered=false;i++;
+            if(i%ROUND===0)roundEnd(score);else paint();
+          },900);
+        };
+        opts.appendChild(b);
+      });
+      wrap.appendChild(opts);
+      wrap.appendChild(btn('رجوع','wide',function(){goHome()}));
+      show(wrap);
+    }
+    function roundEnd(sc){
+      const wrap=h('div','fh');
+      wrap.appendChild(stage('ok',[h('div','who','خلصت الجولة'),h('div','hint','نقطتك: '+ad(sc))]));
+      wrap.appendChild(btn('جولة تانية','primary wide big',function(){score=0;G.shuffle(order);paint()}));
+      wrap.appendChild(btn('الرئيسية','wide',function(){goHome()}));
+      show(wrap);
+    }
+    paint();
+  };
+
+  try{
+    GAMES.push({id:'fathl',em:'quiz',title:'فطحل العرب',desc:'أسئلة معلومات عامة وثقافة، اختار الصح',
+      min:1,max:1,run:function(){return G.fathlRun()},direct:1,sect:'quick',badge:'فردي',
+      rules:'أسئلة في الجغرافيا والعلوم والتاريخ والرياضة. أربع اختيارات وواحد صح. ١٠ أسئلة في الجولة وكل إجابة بـ١٠ نقط.'});
+    COLORS_EXTRA.fathl=['#fbbf24','#b45309','#241a05'];
+  }catch(e){}
+})();
+
 const CONT={party:$('#partyCards'),quick:$('#quickCards'),comp:$('#compCards')};
 GAMES.forEach(function(def){
   def.c=COLORS[def.id]||COLORS_EXTRA[def.id];
