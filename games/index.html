@@ -7254,10 +7254,12 @@ function renderOnboard(){
   .ludoboard{direction:ltr}
   .ludoboard .lcell{background:#334155;border:1px solid #0b1220}
   .ludoboard .lcell.safe{background:#64748b;border-color:#94a3b8}
-  .lu-name{display:flex;gap:8px;align-items:center;margin:4px 0}
+  .lu-name{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:4px 0;max-width:100%}
   .lu-name span{font-size:13px;color:#94a3b8;font-weight:800;min-width:52px}
-  .lu-name input{flex:1;height:44px;border-radius:10px;background:#101a27;border:1px solid #2a3a4d;color:#e8eef7;
-    font-family:inherit;font-size:15px;padding:0 10px}
+  .lu-name input{flex:1 1 140px;min-width:0;width:100%;max-width:100%;box-sizing:border-box;height:44px;
+    border-radius:10px;background:#101a27;border:1px solid #2a3a4d;color:#e8eef7;font-family:inherit;font-size:15px;padding:0 10px}
+  .hud{max-width:100%;overflow:hidden}
+  html,body{overflow-x:hidden;max-width:100%}
   `;
   (function(){const st=document.createElement('style');st.textContent=LU_CSS;document.head.appendChild(st)})();
 
