@@ -7904,8 +7904,8 @@ function renderOnboard(){
   function pieceNode(p){
     const w=isW(p);
     const d=h('span','chp'+(w?' w':' b'));
-    d.innerHTML='<svg viewBox="0 0 24 24" width="100%" height="100%" fill="'+(w?'#f8fafc':'#0b1220')+
-      '" stroke="'+(w?'#0b1220':'#f8fafc')+'" stroke-width="1" stroke-linejoin="round">'+SHAPES[p.toUpperCase()]+'</svg>';
+    d.innerHTML='<svg viewBox="0 0 24 24" width="100%" height="100%" fill="'+(w?'#ffffff':'#0b1220')+
+      '" stroke="'+(w?'#0b1220':'#e2e8f0')+'" stroke-width="'+(w?'1.1':'1.5')+'" stroke-linejoin="round">'+SHAPES[p.toUpperCase()]+'</svg>';
     return d;
   }
   function boardNode(st,sel,onCell){
@@ -7930,8 +7930,9 @@ function renderOnboard(){
   .chc.sel{outline:3px solid #facc15;box-shadow:inset 0 0 0 3px #facc1599}
   .chc.dest{outline:3px solid #22d3a6}
   .chc.dest::after{content:'';position:absolute;inset:33%;border-radius:50%;background:#22d3a6;opacity:.9;box-shadow:0 0 8px #22d3a6}
-  .chp{width:80%;height:80%;display:grid;place-items:center}
+  .chp{width:82%;height:82%;display:grid;place-items:center}
   .chp svg{display:block}
+  .chp.b svg{filter:drop-shadow(0 0 2px rgba(248,250,252,.95))}
   `;
   const styleEl=document.createElement('style');styleEl.textContent=CSS;document.head.appendChild(styleEl);
   G.chessCore={fresh:fresh,legal:legal,apply:apply,inCheck:inCheck,status:status};
