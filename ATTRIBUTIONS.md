@@ -1,6 +1,6 @@
 # مصادر الصور — كلمات كراش
 
-الصور في `games/kw/` من ويكيميديا كومنز (Wikimedia Commons) بترخيص حر، ومقصومة ومصغّرة لـ 900×450 WebP. كل صورة تحت اسم ملفها.
+الصور في `games/kw/` من ويكيميديا كومنز (Wikimedia Commons) بترخيص حر، مقصوصة ومصغّرة لـ 900×450 WebP.
 
 ## animals.webp
 - الصورة: Counting Sheep ..... Two
@@ -20,6 +20,18 @@
 - المصور/الرافع: —
 - الترخيص: cc0
 - المصدر: https://www.rawpixel.com/image/3296231/free-photo-image-desert-dune-cc0
+
+## fruit.webp
+- الصورة: Fruits and Vegetables Market of Kazerun Municipality 1
+- المصور/الرافع: Behnam9395
+- الترخيص: cc0
+- المصدر: https://commons.wikimedia.org/w/index.php?curid=162870420
+
+## hospital.webp
+- الصورة: Interior view of Oldway War Hospital, Paignton, Devon, England
+- المصور/الرافع: Aussie~mobs
+- الترخيص: pdm
+- المصدر: https://www.flickr.com/photos/70994841@N07/17181380553
 
 ## house.webp
 - الصورة: Modern living room with stylish furniture and a view of the outdoors i
@@ -54,12 +66,30 @@
 - الترخيص: cc0
 - المصدر: https://www.rawpixel.com/image/3284018/free-photo-image-farmers-market-vegetables-store-fruit-shop
 
+## party.webp
+- الصورة: We Stand With Ukraine balloons
+- المصور/الرافع: Johnson524
+- الترخيص: cc0
+- نص الترخيص: http://creativecommons.org/publicdomain/zero/1.0/deed.en
+- المصدر: https://commons.wikimedia.org/wiki/File:We_Stand_With_Ukraine_balloons.jpg
+
 ## pitch.webp
 - الصورة: Santiagobernabeupanoramav45
 - المصور/الرافع: <a href="//commons.wikimedia.org/w/index.php?title=User:%D9%84%D8%A7_%
 - الترخيص: cc by-sa 3.0
 - نص الترخيص: https://creativecommons.org/licenses/by-sa/3.0
 - المصدر: https://commons.wikimedia.org/wiki/File:Santiagobernabeupanoramav45.JPG
+
+## restaurant.webp
+- الصورة: —
+- المصور/الرافع: —
+- الترخيص: —
+
+## school.webp
+- الصورة: Negroes, school & classrooms Bernard
+- المصور/الرافع: libraryofcongress
+- الترخيص: cc0
+- المصدر: https://www.rawpixel.com/image/6307840/negroes-school-classrooms
 
 ## sea.webp
 - الصورة: Beach Buddies
@@ -74,4 +104,4 @@
 - نص الترخيص: http://creativecommons.org/publicdomain/zero/1.0/deed.en
 - المصدر: https://commons.wikimedia.org/wiki/File:Hands-desk-office-working_(24326654535).jpg
 
-الصور المتبقية (مفيش صورة مناسبة ليها لحد الآن) لسه مرسومة بالكود زي الأول: fruit, hospital, school, transport, party, restaurant, museum.
+لسه مرسومة بالكود (مفيش صورة مناسبة): transport, museum.
