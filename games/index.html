@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<meta name="build" content="v39">
+<meta name="build" content="v40">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Play Games — ألعاب</title>
@@ -299,6 +299,26 @@ div.kc{cursor:default}
 .srch{position:relative;margin:2px 0 12px}
 .srch input{width:100%;min-height:50px;border-radius:16px;border:1px solid var(--line);background:#111a25;color:var(--text);font:inherit;font-size:15px;padding:0 44px 0 40px;outline:none;transition:border-color .2s,box-shadow .2s}
 .srch input:focus{border-color:#22d3a6;box-shadow:0 0 0 3px rgba(34,211,166,.15)}
+/* ---- home rails ---- */
+#homeRails{margin:2px 0 4px}
+.railwrap{margin:10px 0 12px}
+.railhead2{display:flex;align-items:baseline;gap:8px;margin:0 2px 7px}
+.railtitle{font-weight:900;font-size:15px;color:#eaf1f8}
+.railsub{font-size:11.5px;color:#8fa3b8}
+.rail{display:flex;gap:9px;overflow-x:auto;overflow-y:hidden;padding:0 2px 6px;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}
+.railcard{flex:0 0 132px;border:1px solid #243140;border-radius:14px;background:#111a25;padding:0 0 6px;overflow:hidden;font-family:inherit;color:inherit;text-align:right;scroll-snap-align:start;position:relative;cursor:pointer}
+.railcard .art{aspect-ratio:16/9;display:block;overflow:hidden;border-radius:13px 13px 0 0;background:linear-gradient(145deg,var(--c,#22d3a6),#0b1220)}
+.railcard .art svg{width:100%;height:100%;display:block}
+.railname{font-size:12px;font-weight:900;padding:6px 8px 2px;line-height:1.25;color:#e6eef7}
+.railbadge{font-size:10px;color:var(--c,#22d3a6);padding:0 8px;font-weight:800}
+/* ---- denser cards: cover + title + one badge ---- */
+.card{min-height:0!important;padding:8px!important;gap:5px!important;border-radius:15px!important}
+.card .art{aspect-ratio:16/9;max-height:88px;border-radius:11px;overflow:hidden}
+.card .art svg{width:100%!important;height:100%!important;display:block}
+.card .t{font-size:13.5px!important;line-height:1.28!important}
+.card .d{display:none!important}
+.card .minp{margin-top:1px!important;font-size:10px!important;padding:1px 6px!important}
+.card .cprog,.card .cnote{display:none!important}
 .srch .si{position:absolute;right:15px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:17px;pointer-events:none}
 .srch .sx{position:absolute;left:6px;top:50%;transform:translateY(-50%);width:38px;height:38px;border:0;border-radius:12px;background:transparent;color:var(--muted);font-size:16px;cursor:pointer}
 .cat{display:flex;gap:7px;overflow-x:auto;padding:2px 14px 10px;margin:0 -14px;scrollbar-width:none;scroll-padding:0 14px;scroll-snap-type:x proximity}
@@ -490,6 +510,7 @@ body.bright .obcard{background:#fff;border-color:#bae6fd}
   <div class="pwbar" id="pwbar" hidden></div>
   <div class="pfcard" id="pfcard"></div>
   <div class="srch"><span class="si"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#8fa3b8" stroke-width="2" stroke-linecap="round"><circle cx="10.6" cy="10.6" r="6.4"/><path d="M15.4 15.4 21 21"/></svg></span><input id="hsearch" type="search" placeholder="دوّر على لعبة…" autocomplete="off" enterkeyhint="search"><button class="sx" id="hclear" aria-label="مسح" hidden>✕</button></div>
+  <div id="homeRails"></div>
   <div class="rec" id="recent" hidden><div class="rt">⏱ آخر ما لعبت</div><div class="rrow" id="recentRow"></div></div>
   <div class="cat" id="cats"></div>
   <div class="seg" id="viewSeg"><button data-v="grid" class="on">الشبكة</button><button data-v="map">الخريطة</button></div>
@@ -4981,7 +5002,8 @@ GAMES.forEach(function(def){
       }else{
         var recent=[];try{recent=JSON.parse(localStorage.getItem('games.recent')||'[]')}catch(e){recent=[]}
         var plays=recent.filter(function(x){return x==='p:'+def.id}).length;
-        if(plays>0){pct=Math.min(100,plays*25);note='لعبتها '+plays+' مرة'}
+        if(plays>0){pct=Math.min(100,plays*25);note='لعبتها '+plays+' مرة';
+          var mp=t.querySelector('.minp');if(mp)mp.textContent='لعبتها '+plays}
       }
     }catch(e){}
     var pr=h('div','cprog');var bar=h('i');bar.style.width=pct+'%';pr.appendChild(bar);
@@ -4989,6 +5011,54 @@ GAMES.forEach(function(def){
   })();;
   CONT[def.sect||'party'].appendChild(c);
 });
+/* ================= home rails ================= */
+(function homeRails(){
+  const host=document.getElementById('homeRails');
+  if(!host)return;
+  const byId={};GAMES.forEach(function(g){byId[g.id]=g});
+  function playsMap(){
+    const o={};try{JSON.parse(localStorage.getItem('games.recent')||'[]').forEach(function(k){if(k.indexOf('p:')===0){const id=k.slice(2);o[id]=(o[id]||0)+1}})}catch(e){}
+    return o;
+  }
+  function artFor(id){
+    const card=document.querySelector('.card[data-gid="'+id+'"] .art');
+    if(card&&card.firstChild)return card.cloneNode(true);
+    const src=(window.__COVERS||{})[id];
+    if(src){const d=document.createElement('div');d.className='art';d.innerHTML=src;return d}
+    return null;
+  }
+  function tile(g,extra){
+    const b=document.createElement('button');b.className='railcard';
+    b.style.setProperty('--c',(g.c&&g.c[0])||'#22d3a6');
+    const a=artFor(g.id);
+    if(a){a.className='art';b.appendChild(a)}else{const ph=document.createElement('div');ph.className='art';b.appendChild(ph)}
+    const t=document.createElement('div');t.className='railname';t.textContent=g.title;b.appendChild(t);
+    const bd=document.createElement('div');bd.className='railbadge';bd.textContent=extra||g.badge||(g.min+'+ لاعبين');b.appendChild(bd);
+    b.onclick=function(){try{G.sfx.tap()}catch(e){};try{G.go('party')}catch(e){};(G.gameScreen||launch)(g)};
+    return b;
+  }
+  function build(){
+    const plays=playsMap();
+    const rails=[];
+    const most=Object.keys(plays).sort(function(a,b){return plays[b]-plays[a]}).map(function(id){return byId[id]}).filter(Boolean).slice(0,12);
+    if(most.length>=3)rails.push({t:'الأكثر لعباً',s:'اللي رجعت له أكتر من مرة',list:most,badge:function(g){return 'لعبتها '+plays[g.id]}});
+    rails.push({t:'جديدة',s:'أحدث الألعاب اللي ضفناها',list:GAMES.slice(-12).reverse()});
+    rails.push({t:'ألعاب الجماعة',s:'موبايل واحد وكل أصحابك',list:GAMES.filter(function(g){return g.sect==='party'}).slice(0,12)});
+    host.innerHTML='';
+    rails.forEach(function(r){
+      const wrap=document.createElement('div');wrap.className='railwrap';
+      const hd=document.createElement('div');hd.className='railhead2';
+      const h1=document.createElement('div');h1.className='railtitle';h1.textContent=r.t;
+      const h2=document.createElement('div');h2.className='railsub';h2.textContent=r.s;
+      hd.appendChild(h1);hd.appendChild(h2);wrap.appendChild(hd);
+      const row=document.createElement('div');row.className='rail';
+      r.list.forEach(function(g){row.appendChild(tile(g,r.badge?r.badge(g):null))});
+      wrap.appendChild(row);host.appendChild(wrap);
+    });
+  }
+  build();setTimeout(build,1200);setTimeout(build,2600);
+  window.__buildRails=build;
+})();
 const OLDC={memory:['#60a5fa','#1d4ed8'],reaction:['#fbbf24','#d97706'],word:['#a78bfa','#6d28d9'],snake:['#22d3a6','#0f766e']};
 $$('.card[data-go]').forEach(function(c){const o=OLDC[c.getAttribute('data-go')];if(o){c.style.setProperty('--c',o[0]);c.style.setProperty('--c2',o[1])}});
 $('#partyBack').onclick=function(){G.sfx.tap();try{onCleanup()}catch(e){};if(S.phase==='game'&&S.def&&!S.def.direct){openSetup(S.def)}else goHome()};
@@ -10696,7 +10766,7 @@ window.__COVERS=(window.__COVERS||{});
 
 <script>
 (function(){
-  window.__BUILD='v39';
+  window.__BUILD='v40';
 (function(){try{
   if(!navigator.onLine)return;
   var last=0;try{last=parseInt(localStorage.getItem('gameya.warm')||'0',10)||0}catch(e){}
