@@ -4637,7 +4637,7 @@ GAMES.forEach(function(def){
   const t=h('div','txt');
   kids(t,[h('div','t',def.title),h('div','d',def.desc),h('span','minp',def.badge||(def.min+'+ لاعبين'))]);
   kids(c,[ico,t,h('div','arrow','‹')]);
-  c.onclick=function(){G.sfx.tap();G.go('party');launch(def)}
+  c.onclick=function(){try{G.audio&&G.audio.tap(def.id)}catch(e){}G.sfx.tap();G.go('party');(G.gameScreen||launch)(def)}
   ;(function(){
     var pct=0,note='لسه ما لعبتش';
     try{
@@ -8309,6 +8309,133 @@ window.__KW_THEMES=[{"id": "school", "name": "مدرسة", "scene": "<svg viewBo
   G.kwordsStart=function(){
     st={sel:null,typed:'',dead:[]};
     home();
+  };
+})();
+
+/* ================= شاشة اللعبة + محرك الصوت ================= */
+(function gameScreenModule(){
+  const AKEY='games.audio';
+  function aload(){try{return JSON.parse(localStorage.getItem(AKEY)||'null')||{vol:70,music:1,fx:1}}catch(e){return {vol:70,music:1,fx:1}}}
+  let AS=aload();
+  function asave(){try{localStorage.setItem(AKEY,JSON.stringify(AS))}catch(e){}}
+  let ctx=null;
+  function ac(){
+    if(ctx)return ctx;
+    try{ctx=new (window.AudioContext||window.webkitAudioContext)()}catch(e){ctx=null}
+    return ctx;
+  }
+  function tone(freq,dur,type,gain,when){
+    const c=ac();if(!c||!AS.fx)return;
+    const t0=c.currentTime+(when||0);
+    const o=c.createOscillator(),g=c.createGain();
+    o.type=type||'sine';o.frequency.value=freq;
+    const peak=(gain==null?0.18:gain)*(AS.vol/100);
+    g.gain.setValueAtTime(0.0001,t0);
+    g.gain.exponentialRampToValueAtTime(Math.max(0.0002,peak),t0+0.012);
+    g.gain.exponentialRampToValueAtTime(0.0001,t0+dur);
+    o.connect(g);g.connect(c.destination);
+    o.start(t0);o.stop(t0+dur+0.02);
+  }
+  function hash(s){let n=0;for(let i=0;i<s.length;i++)n=(n*31+s.charCodeAt(i))%997;return n}
+  const SCALES=[[0,2,4,7,9],[0,2,3,7,8],[0,3,5,7,10],[0,1,5,7,8],[0,4,7,11,12]];
+  function voiceFor(id){
+    const h=hash(id||'x');
+    return {scale:SCALES[h%SCALES.length],root:196*Math.pow(2,((h%7)-3)/12),type:['sine','triangle','square'][h%3]};
+  }
+  G.audio={
+    state:function(){return AS},
+    set:function(k,v){AS[k]=v;asave()},
+    tap:function(id){const v=voiceFor(id);tone(v.root*2,0.06,v.type,0.10)},
+    ok:function(id){const v=voiceFor(id);tone(v.root*2,0.10,v.type,0.14);tone(v.root*3,0.14,v.type,0.10,0.06)},
+    bad:function(id){const v=voiceFor(id);tone(v.root*0.75,0.18,'sawtooth',0.12)},
+    win:function(id){const v=voiceFor(id);[0,2,4,7].forEach(function(n,i){tone(v.root*Math.pow(2,v.scale[n%v.scale.length]/12)*2,0.18,v.type,0.14,i*0.09)})},
+    motif:function(id){
+      const v=voiceFor(id);
+      [0,2,4].forEach(function(n,i){tone(v.root*Math.pow(2,v.scale[n]/12)*2,0.22,v.type,0.10*AS.music,i*0.13)});
+    }
+  };
+
+  function cover(def){
+    const box=h('div');
+    box.style.cssText='border-radius:18px;overflow:hidden;line-height:0;box-shadow:var(--ds-shadow-2);background:'+
+      (def.c?('linear-gradient(160deg,'+def.c[0]+','+def.c[1]+')'):'#1e293b');
+    const art=(window.__ART&&window.__ART[def.id])||null;
+    if(art&&art.svg)box.innerHTML=art.svg;
+    else{
+      const d=h('div');
+      d.style.cssText='padding:26px 0;display:grid;place-items:center';
+      try{d.innerHTML=gameIcon(def,64,'#fff')}catch(e){}
+      box.appendChild(d);
+    }
+    return box;
+  }
+  function playsOf(id){
+    try{const r=JSON.parse(localStorage.getItem('games.recent')||'[]');return r.filter(function(x){return x==='p:'+id}).length}catch(e){return 0}
+  }
+  function diffOf(id){
+    try{const d=JSON.parse(localStorage.getItem('games.diff')||'{}');return d[id]||'med'}catch(e){return 'med'}
+  }
+  function setDiff(id,v){
+    try{const d=JSON.parse(localStorage.getItem('games.diff')||'{}');d[id]=v;localStorage.setItem('games.diff',JSON.stringify(d))}catch(e){}
+  }
+
+  G.gameScreen=function(def){
+    const wrap=h('div');
+    wrap.appendChild(cover(def));
+    wrap.appendChild(h('div','who',def.title));
+    wrap.appendChild(h('div','hint',def.desc||''));
+    const info=h('div','hud');
+    info.appendChild(h('div','pill',(def.badge||(def.min+'+ لاعبين'))));
+    info.appendChild(h('div','pill','لعبتها '+ad(playsOf(def.id))+' مرة'));
+    if(def.id==='kwords'){
+      let lv=1;try{const p=JSON.parse(localStorage.getItem('games.kw.tprog')||'{}');lv=(p.max||0)+1}catch(e){}
+      info.appendChild(h('div','pill','مستوى '+ad(lv)));
+    }
+    wrap.appendChild(info);
+    if(def.rules)wrap.appendChild(h('div','mini',def.rules));
+
+    const drow=h('div','hud');
+    drow.appendChild(h('div','pill','الصعوبة'));
+    [['easy','سهل'],['med','متوسط'],['hard','صعب']].forEach(function(d){
+      const b=h('button','pill'+(diffOf(def.id)===d[0]?' turn':''),d[1]);
+      b.style.fontFamily='inherit';
+      b.onclick=function(){setDiff(def.id,d[0]);G.audio.tap(def.id);G.gameScreen(def)};
+      drow.appendChild(b);
+    });
+    wrap.appendChild(drow);
+
+    const arow=h('div','hud');
+    const mBtn=h('button','pill'+(AS.music?' turn':''),AS.music?'موسيقى: شغالة':'موسيقى: مقفولة');
+    mBtn.style.fontFamily='inherit';
+    mBtn.onclick=function(){G.audio.set('music',AS.music?0:1);G.gameScreen(def)};
+    const fBtn=h('button','pill'+(AS.fx?' turn':''),AS.fx?'مؤثرات: شغالة':'مؤثرات: مقفولة');
+    fBtn.style.fontFamily='inherit';
+    fBtn.onclick=function(){G.audio.set('fx',AS.fx?0:1);G.gameScreen(def)};
+    arow.appendChild(mBtn);arow.appendChild(fBtn);
+    wrap.appendChild(arow);
+
+    const vol=h('div');
+    vol.style.cssText='display:flex;align-items:center;gap:10px;padding:4px 2px';
+    const lab=h('span','mini','الصوت');
+    const rng=document.createElement('input');
+    rng.type='range';rng.min='0';rng.max='100';rng.value=String(AS.vol);
+    rng.style.cssText='flex:1;accent-color:#22d3a6';
+    rng.oninput=function(){AS.vol=parseInt(rng.value,10)||0;asave()};
+    rng.onchange=function(){G.audio.tap(def.id)};
+    vol.appendChild(lab);vol.appendChild(rng);
+    wrap.appendChild(vol);
+
+    const start=btn('ابدأ اللعب','primary wide big',function(){
+      G.audio.motif(def.id);
+      try{
+        var S=window.__games&&window.__games.party&&window.__games.party.S;
+        if(S){S.phase='';S.def=null;}
+        G.sfx.tap();G.go('party');launch(def);
+      }catch(e){toast('حصلت مشكلة، جرّب تاني')}
+    });
+    wrap.appendChild(start);
+    wrap.appendChild(btn('رجوع','wide',function(){goHome()}));
+    show(wrap);
   };
 })();
 
