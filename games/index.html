@@ -4058,7 +4058,7 @@ GAMES.push(
 {id:'twist',em:'👅',title:'اتحداك تقول',desc:'قول الجملة اللي بتلف اللسان ٣ مرات من غير غلطة',min:2,max:8,run:twistRun,badge:'٢+ لاعبين',rules:'كل لاعب بالدور يقول جملة صعبة ٣ مرات ورا بعض بسرعة. الجماعة تحكم لو غلط.',opts:[{k:'sec',label:'وقت الدور',def:20,ch:[[15,'١٥ ث'],[20,'٢٠ ث'],[30,'٣٠ ث']]},{k:'rounds',label:'أدوار كل لاعب',def:2,ch:[[1,'١'],[2,'٢'],[3,'٣']]}]},
 {id:'story',em:'📖',title:'حكاية بالتتابع',desc:'كمّلوا الحكاية جملة جملة بكلمات عشوائية',min:3,max:8,run:storyRun,rules:'بداية حكاية بتظهر، وكل لاعب يكمّلها بجملة لازم يدخل فيها كلمة عشوائية. الجماعة تدي نقطة للجملة الحلوة.',opts:[{k:'sec',label:'وقت الجملة',def:20,ch:[[15,'١٥ ث'],[20,'٢٠ ث'],[30,'٣٠ ث']]},{k:'rounds',label:'أدوار كل لاعب',def:2,ch:[[1,'١'],[2,'٢'],[3,'٣']]}]},
 {id:'timeline',em:'⏳',title:'ترتيب الأحداث',desc:'رتّب ٤ أحداث من الأقدم للأحدث',min:1,max:4,run:timelineRun,sect:'quick',badge:'١-٤ لاعبين',rules:'٤ أحداث تاريخية وتكنولوجية. رتبهم من الأقدم للأحدث. نقطة لكل مكان صح.',opts:[{k:'rounds',label:'أدوار كل لاعب',def:3,ch:[[2,'٢'],[3,'٣'],[5,'٥']]}]},
-{id:'typeen',em:'⌨️',title:'English Typing',desc:'اكتب جمل إنجليزي بأسرع ما تقدر',min:1,max:6,run:typeEnRun,sect:'quick',badge:'١-٦ لاعبين',rules:'اكتب كل جملة إنجليزي بالظبط. النتيجة = كلمة في الدقيقة × الدقة.',opts:[{k:'rounds',label:'أدوار كل لاعب',def:2,ch:[[1,'١'],[2,'٢'],[3,'٣']]}]},
+{id:'typeen',em:'⌨️',title:'سرعة الكتابة',desc:'اكتب جمل إنجليزي بأسرع ما تقدر · English Typing',min:1,max:6,run:typeEnRun,sect:'quick',badge:'١-٦ لاعبين',rules:'اكتب كل جملة إنجليزي بالظبط. النتيجة = كلمة في الدقيقة × الدقة.',opts:[{k:'rounds',label:'أدوار كل لاعب',def:2,ch:[[1,'١'],[2,'٢'],[3,'٣']]}]},
 
 {id:'breakout',em:'🧱',title:'حجر طوب',desc:'فرقع الطوب بالكرة والمضرب',min:1,max:1,run:breakoutRun,direct:1,sect:'quick',badge:'فردي'},
 {id:'odd',em:'🎨',title:'اللون المختلف',desc:'دوس على المربع اللي لونه مختلف',min:1,max:1,run:oddRun,direct:1,sect:'quick',badge:'فردي'},
@@ -4290,7 +4290,7 @@ GAMES.push(
 {id:'unsc',em:'🔀',title:'فك الحروف',desc:'رتّب الحروف المتلخبطة وكوّن الكلمة',min:1,max:4,run:unscRun,sect:'quick',badge:'١-٤ لاعبين',rules:'حروف كلمة عربية متلخبطة. دوس عليها بالترتيب الصح لتكوين الكلمة. أكبر عدد كلمات في الوقت يكسب.',opts:[{k:'sec',label:'وقت الدور',def:60,ch:[[45,'٤٥ ث'],[60,'٦٠ ث'],[90,'٩٠ ث']]},{k:'rounds',label:'أدوار كل لاعب',def:1,ch:[[1,'١'],[2,'٢']]}]},
 {id:'hang2',em:'🪢',title:'مشنقة لاعبين',desc:'واحد يكتب كلمة سرية والتاني يخمّنها',min:2,max:2,online:'hang',run:hang2Run,sect:'quick',badge:'لاعبين',rules:'لاعب بيكتب كلمة سرية (بتظهر نقط) والتاني يخمّنها حرف حرف قبل ما يتعلق. بالتناوب.',opts:[{k:'rounds',label:'عدد الجولات',def:4,ch:[[2,'٢'],[4,'٤'],[6,'٦']]}]},
 {id:'bigxo',em:'⭕',title:'إكس أو الكبير',desc:'شبكة ٥×٥ ولازم ٤ في صف',min:1,max:2,run:bigxoRun,sect:'quick',badge:'١-٢ لاعبين',rules:'اكتب اسمك، ولو هتلعب ضد صاحبك اكتب اسمه كمان. أول واحد يعمل ٤ في صف على شبكة ٥×٥ يكسب. أصعب من إكس أو العادية.',opts:[MODE,LVL,{k:'rounds',label:'عدد الجولات',def:3,ch:[[1,'١'],[3,'٣'],[5,'٥']]}]},
-{id:'wordle',em:'🔤',title:'Word Guess',desc:'خمّن كلمة إنجليزي من ٥ حروف في ٦ محاولات',min:1,max:1,run:wordleRun,direct:1,sect:'quick',badge:'فردي'},
+{id:'wordle',em:'🔤',title:'خمّن الكلمة',desc:'خمّن كلمة إنجليزي من ٥ حروف في ٦ محاولات · Word Guess',min:1,max:1,run:wordleRun,direct:1,sect:'quick',badge:'فردي'},
 {id:'mole',em:'🔨',title:'اضرب الخلد',desc:'اضرب الخلد وابعد عن القنابل في ٣٠ ثانية',min:1,max:1,run:moleRun,direct:1,sect:'quick',badge:'فردي'}
 );
 
@@ -9152,7 +9152,7 @@ window.__COVERS=(window.__COVERS||{});
     guesspic:'guesspic',wasla:'wasla',fathl:'fathl',hunt:'wheel',draw:'brush',g2048:'tiles2048',sdk:'sudoku',simon:'pads',mines:'mines',
     tetris:'tetris',pong:'pong',flappy:'bird',catch:'target',breakout:'bricks',mole:'mole',rope:'rope',
     sumo:'sumo',tank:'tanks',curve:'snake',fish:'fish',
-    chess:'chess',dama:'draughts',domino:'domino',ludo:'ludo',tavla:'backgammon',cards:'cards',tarneeb:'cards2',memory:'memory'
+    chess:'chess',dama:'draughts',domino:'domino',ludo:'ludo',tavla:'backgammon',cards:'cards',tarneeb:'cards2',memory:'memory',reaction:'reaction',word:'wordtoday',snake:'snake'
   };
   function hue(id){let h=0;for(let i=0;i<id.length;i++)h=(h*31+id.charCodeAt(i))%360;return h}
   function pal(id){const h=hue(id);return {a:'hsl('+h+' 72% 52%)',b:'hsl('+((h+26)%360)+' 62% 18%)',ink:'hsl('+h+' 92% 80%)'}}
@@ -9418,7 +9418,36 @@ window.__COVERS=(window.__COVERS||{});
       [0,1,2].map(function(i){return '<rect x="'+(116+i*32)+'" y="140" width="26" height="26" rx="5" fill="#f8fafc" opacity="'+(0.9-i*0.22)+'"/>'}).join('')
   };
 
-  Object.assign(M,M2);Object.assign(M,M3);
+  const M4={
+    reaction:p=>'<rect x="58" y="38" width="204" height="104" rx="16" fill="'+p.a+'" opacity=".2" stroke="'+p.a+'" stroke-width="3"/>'+
+      '<circle cx="150" cy="90" r="34" fill="#22c55e"/><path d="M134 90l12 13 22-26" stroke="#0b1220" stroke-width="8" fill="none" stroke-linecap="round"/>'+
+      '<path d="M266 30l-24 32h17l-11 28 28-36h-17z" fill="#fbbf24"/>',
+    wordtoday:p=>'<rect x="88" y="34" width="144" height="118" rx="12" fill="#f8fafc"/>'+
+      '<path d="M88 46a12 12 0 0 1 12-12h120a12 12 0 0 1 12 12v18H88z" fill="'+p.a+'"/>'+
+      '<g fill="'+p.b+'" opacity=".45"><rect x="110" y="74" width="16" height="7" rx="3"/><rect x="136" y="74" width="16" height="7" rx="3"/><rect x="162" y="74" width="16" height="7" rx="3"/></g>'+
+      '<text x="160" y="134" font-size="56" font-weight="800" fill="'+p.b+'" text-anchor="middle" font-family="serif">؟</text>',
+    gallows2:p=>'<path d="M30 152h92" stroke="#64748b" stroke-width="8"/><path d="M74 152V44h52" stroke="#64748b" stroke-width="8" fill="none"/><path d="M120 44v12" stroke="#94a3b8" stroke-width="5"/>'+
+      '<circle cx="120" cy="70" r="12" stroke="#e2e8f0" stroke-width="4" fill="none"/><path d="M120 82v22M120 90l-12 12M120 90l12 12M120 104l-10 18M120 104l10 18" stroke="#e2e8f0" stroke-width="4"/>'+
+      '<path d="M196 152h92" stroke="#64748b" stroke-width="8"/><path d="M240 152V44h52" stroke="#64748b" stroke-width="8" fill="none"/><path d="M286 44v12" stroke="#94a3b8" stroke-width="5"/>'+
+      '<circle cx="286" cy="70" r="12" stroke="'+p.a+'" stroke-width="4" fill="none"/><path d="M286 82v22M286 90l-12 12M286 90l12 12" stroke="'+p.a+'" stroke-width="4"/>',
+    canvas:p=>'<rect x="42" y="40" width="72" height="98" rx="8" fill="#f8fafc" opacity=".95"/>'+
+      '<rect x="124" y="40" width="72" height="98" rx="8" fill="#f8fafc" opacity=".8"/>'+
+      '<rect x="206" y="40" width="72" height="98" rx="8" fill="#f8fafc" opacity=".62"/>'+
+      '<path d="M56 66q14-14 28 0-14 14-28 0z" fill="'+p.a+'"/><rect x="58" y="96" width="44" height="8" rx="4" fill="'+p.a+'" opacity=".8"/><rect x="58" y="112" width="30" height="8" rx="4" fill="'+p.a+'" opacity=".55"/>'+
+      '<circle cx="160" cy="66" r="11" fill="'+p.b+'" opacity=".8"/><rect x="136" y="86" width="48" height="8" rx="4" fill="'+p.b+'" opacity=".55"/><rect x="136" y="102" width="32" height="8" rx="4" fill="'+p.b+'" opacity=".4"/>'+
+      '<path d="M222 58h36v24h-12l-9 9v-9h-15z" fill="'+p.a+'"/><rect x="226" y="96" width="32" height="8" rx="4" fill="'+p.b+'" opacity=".5"/>'+
+      '<path d="M118 88h6M200 88h6" stroke="'+p.ink+'" stroke-width="4" opacity=".5"/>',
+    numbers:p=>'<circle cx="148" cy="110" r="46" fill="#111827" stroke="'+p.ink+'" stroke-width="5"/>'+
+      '<rect x="110" y="96" width="76" height="28" rx="6" fill="#0b1220" stroke="'+p.a+'" stroke-width="2"/>'+
+      '<text x="148" y="117" font-size="19" font-weight="800" fill="#ef4444" text-anchor="middle" font-family="monospace">3:21</text>'+
+      '<path d="M180 72q20-18 32-40" stroke="'+p.a+'" stroke-width="6" fill="none" stroke-linecap="round"/>'+
+      '<circle cx="216" cy="28" r="9" fill="#f97316"/>',
+    pads:p=>[['#22c55e',108,58],['#ef4444',168,58],['#eab308',108,106],['#3b82f6',168,106]].map(function(t,i){
+        return '<rect x="'+t[1]+'" y="'+t[2]+'" width="56" height="44" rx="10" fill="'+t[0]+'" opacity="'+(i===0?1:.38)+'"/>'}).join('')+
+      '<circle cx="166" cy="80" r="7" fill="'+p.ink+'" opacity=".85"/>'
+  };
+
+  Object.assign(M,M2);Object.assign(M,M3);Object.assign(M,M4);
   window.__coverFor=function(id,name){
     const motif=MOTIF[id]||'quiz';
     const p=pal(id||'x');
@@ -10438,6 +10467,16 @@ window.__COVERS=(window.__COVERS||{});
       const art=h('div','art'+(A[def.id]?'':' ph'));
       if(A[def.id])art.innerHTML=A[def.id];
       else art.innerHTML=gameIcon(def,46,'#fff');
+      card.insertBefore(art,card.firstChild);
+    });
+    var OLDCOVER={memory:'memory',reaction:'reaction',word:'wordtoday',snake:'snake'};
+    $$('.card[data-go]').forEach(function(card){
+      var k=OLDCOVER[card.getAttribute('data-go')];if(!k)return;
+      if(card.querySelector('.art'))return;
+      card.classList.add('hasart');
+      var tEl=card.querySelector('.t');
+      var art=h('div','art');
+      if(window.__coverFor)art.innerHTML=window.__coverFor(k,tEl?tEl.textContent:k);
       card.insertBefore(art,card.firstChild);
     });
   }catch(e){}
