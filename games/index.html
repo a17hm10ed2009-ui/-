@@ -7031,7 +7031,7 @@ function renderOnboard(){
       }
       wrap.appendChild(box);
       const board=h('div','ludoboard');
-      [[0,0],[0,9],[9,0],[9,9]].forEach(function(p,i){
+      [[0,0],[0,9],[9,9],[9,0]].forEach(function(p,i){
         const y=h('div','yard');
         y.style.cssText='grid-column:'+(p[1]+1)+' / span 6;grid-row:'+(p[0]+1)+' / span 6;background:'+COLORS[i]+'22;border-color:'+COLORS[i];
         board.appendChild(y);
@@ -7055,7 +7055,7 @@ function renderOnboard(){
           const prog=toks[col*4+ti];
           let rc=cellOf(col,prog);
           if(!rc){
-            const yx=[[1.2,1.2],[1.2,10.2],[10.2,1.2],[10.2,10.2]][col];
+            const yx=[[1.2,1.2],[1.2,10.2],[10.2,10.2],[10.2,1.2]][col];
             rc=[yx[0]+(ti%2)*1.6,yx[1]+Math.floor(ti/2)*1.6];
           }
           const t=h('div','ltok');
@@ -7367,7 +7367,7 @@ function renderOnboard(){
         });
         wrap.appendChild(hud);
         const board=h('div','ludoboard');
-        [[0,0],[0,9],[9,0],[9,9]].forEach(function(p,i){
+        [[0,0],[0,9],[9,9],[9,0]].forEach(function(p,i){
           const y=h('div','yard');
           y.style.cssText='grid-column:'+(p[1]+1)+' / span 6;grid-row:'+(p[0]+1)+' / span 6;background:'+COLORS[i]+'22;border-color:'+COLORS[i];
           board.appendChild(y);
@@ -7398,7 +7398,7 @@ function renderOnboard(){
             const prog=st.tokens[col*4+ti];
             let rc=cellOf(col,prog);
             if(!rc){
-              const yx=[[1.2,1.2],[1.2,10.2],[10.2,1.2],[10.2,10.2]][col];
+              const yx=[[1.2,1.2],[1.2,10.2],[10.2,10.2],[10.2,1.2]][col];
               rc=[yx[0]+(ti%2)*1.6,yx[1]+Math.floor(ti/2)*1.6];
             }
             const t=h('div','ltok');
