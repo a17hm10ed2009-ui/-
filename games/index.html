@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<meta name="build" content="v35">
+<meta name="build" content="v36">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Play Games — ألعاب</title>
@@ -9680,7 +9680,7 @@ window.__COVERS=(window.__COVERS||{});
     if(i>=12){const k=23-i;return {row:0,col:k}}
     const k=i;return {row:1,col:k};
   }
-  function boardNode(st,sel,onPoint){
+  function boardNode(st,sel,onPoint,onBar){
     const b=h('div','bgboard');
     for(let i=0;i<N;i++){
       const p=pos(i);
@@ -9710,6 +9710,7 @@ window.__COVERS=(window.__COVERS||{});
     const bar=h('div','bgbar');
     if(st.bar[0])bar.appendChild(h('span','bgbar1','●'+ad(st.bar[0])));
     if(st.bar[1])bar.appendChild(h('span','bgbar2','●'+ad(st.bar[1])));
+    if(onBar&&st.bar[st.turn]>0&&st.dice&&st.dice.length){bar.classList.add('barpick');bar.onclick=function(){onBar()}}
     mid.appendChild(bar);
     const offA=h('div','bgoff','خرج: '+ad(st.off[0]));
     const offB=h('div','bgoff','خرج: '+ad(st.off[1]));
@@ -9730,6 +9731,7 @@ window.__COVERS=(window.__COVERS||{});
   .bgmid{position:absolute;inset:0;pointer-events:none;display:flex;align-items:center;justify-content:center;gap:10px}
   .bgbar{display:flex;flex-direction:column;gap:4px;align-items:center}
   .bgbar1,.bgbar2{font-size:11px;color:#f5f0e6;background:#0006;border-radius:6px;padding:1px 4px}
+  .bgbar.barpick{pointer-events:auto;cursor:pointer;outline:3px solid #facc15;border-radius:9px;padding:2px 3px;background:#0003}
   .bgoff{font-size:10px;color:#9fb3c8;background:#0006;border-radius:6px;padding:1px 4px}
   .bgdice{display:flex;gap:8px;justify-content:center;margin:8px 0}
   .bgdie{width:38px;height:38px;border-radius:9px;background:#f8fafc;color:#0f172a;display:grid;place-items:center;font-weight:900;font-size:18px}
@@ -9770,13 +9772,16 @@ window.__COVERS=(window.__COVERS||{});
         const ms2=moves(st,st.turn).filter(function(m){return m.from===i});
         if(ms2.length){sel={from:i,dests:ms2.map(function(m){return m.to}).filter(function(t){return t>=0}),mvs:ms2};paint()}
         else sel=null;
+      },function(){
+        const bm=moves(st,st.turn).filter(function(m){return m.from==='bar'});
+        if(bm.length){sel={from:'bar',dests:bm.map(function(m){return m.to}),mvs:bm};paint()}
       });
       wrap.appendChild(bd);
       if(!st.dice.length){
         wrap.appendChild(btn('ارمي النرد','primary wide big',function(){st.dice=roll(st.turn);st.turnAt=Date.now();sel=null;paint()}));
       }else{
         if(!ms.length)wrap.appendChild(btn('مفيش حركة — عدّي','primary wide big',function(){st.dice=[];st.turn=1-st.turn;st.turnAt=Date.now();sel=null;paint()}));
-        else wrap.appendChild(h('div','mini','دوس على القطعة اللي عايز تحرّكها، وبعدين على المكان.'));
+        else wrap.appendChild(h('div','mini',st.bar[st.turn]>0?'عندك قطعة على البار — دوس عليها فوق وطلّعها الأول، وبعدين على المكان.':'دوس على القطعة اللي عايز تحرّكها، وبعدين على المكان.'));
         if(sel&&sel.mvs.some(function(m){return m.to===-1})){
           wrap.appendChild(btn('اطلع القطعة بره','wide',function(){
             const mv=sel.mvs.filter(function(m){return m.to===-1})[0];
@@ -9837,11 +9842,16 @@ window.__COVERS=(window.__COVERS||{});
       let sel=null;
       const host=h('div');
       function draw(){
-        const nb=boardNode(st,sel,onPt);
+        const nb=boardNode(st,sel,onPt,onBar);
         host.innerHTML='';
         host.appendChild(nb);
         const ob=document.getElementById('bgoffbtn');
         if(ob)ob.hidden=!(sel&&sel.mvs.some(function(m){return m.to===-1}));
+      }
+      function onBar(){
+        if(!my||!st.dice.length)return;
+        const bm=moves(st,st.turn).filter(function(m){return m.from==='bar'});
+        if(bm.length){sel={from:'bar',dests:bm.map(function(m){return m.to}),mvs:bm};draw()}
       }
       function onPt(i){
         if(!my||!st.dice.length)return;
@@ -9862,7 +9872,7 @@ window.__COVERS=(window.__COVERS||{});
         wrap.appendChild(btn('ارمي النرد','primary wide big',function(){ctx.move({dice:roll(st.turn),turnAt:Date.now()})}));
       }else if(my){
         if(!ms.length)wrap.appendChild(btn('مفيش حركة — عدّي','primary wide big',function(){ctx.move({dice:[],turn:1-st.turn,turnAt:Date.now()})}));
-        else wrap.appendChild(h('div','mini','دوس على القطعة اللي عايز تحرّكها، وبعدين على المكان.'));
+        else wrap.appendChild(h('div','mini',st.bar[st.turn]>0?'عندك قطعة على البار — دوس عليها فوق وطلّعها الأول، وبعدين على المكان.':'دوس على القطعة اللي عايز تحرّكها، وبعدين على المكان.'));
         const ob=btn('اطلع القطعة بره','wide',function(){});
         ob.id='bgoffbtn';ob.hidden=true;
         ob.onclick=function(){
@@ -10624,7 +10634,7 @@ window.__COVERS=(window.__COVERS||{});
 
 <script>
 (function(){
-  window.__BUILD='v35';
+  window.__BUILD='v36';
 (function(){try{
   if(!navigator.onLine)return;
   var last=0;try{last=parseInt(localStorage.getItem('gameya.warm')||'0',10)||0}catch(e){}
