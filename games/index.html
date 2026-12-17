@@ -4721,6 +4721,116 @@ const COLORS={det:['#818cf8','#3730a3','#fff'],rps:['#f59e0b','#b45309','#1a1204
   }catch(e){}
 })();
 
+/* ================= وصلة ================= */
+(function wasla(){
+  const P=[
+    {a:'مدرسة',w:['طالب','معلم','قلم','كتاب']},
+    {a:'مطبخ',w:['طبق','ملعقة','حلة','ثلاجة']},
+    {a:'بحر',w:['موج','سمك','قارب','شبكة']},
+    {a:'سوق',w:['بائع','سعر','ميزان','كيس']},
+    {a:'مستشفى',w:['دكتور','مريض','حقنة','سرير']},
+    {a:'حيوانات',w:['كلب','قط','جمل','حصان']},
+    {a:'فواكه',w:['تفاح','موز','عنب','برتقان']},
+    {a:'خضار',w:['طماطم','خيار','جزر','بطاطس']},
+    {a:'مواصلات',w:['اتوبيس','قطر','طيارة','تاكسي']},
+    {a:'بيت',w:['باب','شباك','سرير','سجادة']},
+    {a:'شغل',w:['مدير','زميل','اجتماع','راتب']},
+    {a:'صحراء',w:['رمل','جمل','نخل','خيمة']},
+    {a:'عيد',w:['بالون','شمعة','هدية','حلاوة']},
+    {a:'مقهى',w:['قهوة','شاي','كرسي','سكر']},
+    {a:'مكتبة',w:['كتاب','رف','صفحة','قصة']},
+    {a:'مطعم',w:['طبق','شوكة','عيش','سكين']},
+    {a:'مزرعة',w:['بقرة','دجاجة','حصان','خروف']},
+    {a:'ملابس',w:['قميص','بنطلون','جزمة','جاكيت']},
+    {a:'كرة قدم',w:['كورة','مرمى','حكم','ملعب']},
+    {a:'شتا',w:['مطر','برد','شمسية','معطف']},
+    {a:'صيف',w:['شمس','بحر','حر','مصيف']},
+    {a:'مذاكرة',w:['واجب','امتحان','درس','كشكول']},
+    {a:'سفر',w:['شنطة','تذكرة','مطار','جواز']},
+    {a:'موبايل',w:['شاشة','شاحن','كارت','واتساب']},
+    {a:'رياضة',w:['تمرين','عرق','جيم','عضلات']},
+    {a:'أدوات',w:['شاكوش','مفتاح','مسامير','منشار']},
+    {a:'نور',w:['لمبة','شمس','قمر','شعلة']},
+    {a:'ميه',w:['نهر','بحر','مطر','كوب']}
+  ];
+  const CSS=`
+  .ws{display:flex;flex-direction:column;gap:10px}
+  .wsgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .wscard{background:#101a27;border:1px solid #1e2b3c;border-radius:14px;padding:14px 8px;text-align:center;
+    font-weight:900;font-size:17px;color:#e2e8f0}
+  .wsopts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .wsopts button{height:52px;border-radius:12px;background:#16202e;border:1px solid #2a3a4d;color:#e2e8f0;
+    font-family:inherit;font-weight:900;font-size:16px}
+  .wsopts button.ok{background:#14532d;border-color:#22c55e;color:#dcfce7}
+  .wsopts button.no{background:#4c1d1d;border-color:#ef4444;color:#fecaca}
+  `;
+  const st=document.createElement('style');st.textContent=CSS;document.head.appendChild(st);
+
+  G.waslaRun=function(){
+    let i=0,score=0,answered=false;
+    const ROUND=10;
+    G.shuffle(P);
+    function paint(){
+      const p=P[i%P.length];
+      const wrap=h('div','ws');
+      const hud=h('div','hud');
+      hud.appendChild(h('div','pill','سؤال '+ad((i%ROUND)+1)+' من '+ad(ROUND)));
+      hud.appendChild(h('div','pill','نقطتك: '+ad(score)));
+      wrap.appendChild(hud);
+      const g=h('div','wsgrid');
+      p.w.forEach(function(w){g.appendChild(h('div','wscard',w))});
+      wrap.appendChild(g);
+      wrap.appendChild(h('div','who','إيه اللي يجمع الأربعة دول؟'));
+      const opts=h('div','wsopts');
+      const others=P.filter(function(x){return x.a!==p.a}).map(function(x){return x.a});
+      const set=[p.a];
+      let guard=0;
+      while(set.length<4&&guard<300){
+        guard++;
+        const c=others[Math.floor(Math.random()*others.length)];
+        if(set.indexOf(c)<0)set.push(c);
+      }
+      G.shuffle(set);
+      set.forEach(function(o){
+        const b=h('button',null,o);
+        b.onclick=function(){
+          if(answered)return;
+          answered=true;
+          if(o===p.a){b.classList.add('ok');score+=10;try{G.audio&&G.audio.ok&&G.audio.ok('wasla')}catch(e){}}
+          else{
+            b.classList.add('no');
+            Array.prototype.forEach.call(opts.children,function(x){if(x.textContent===p.a)x.classList.add('ok')});
+            try{G.audio&&G.audio.bad&&G.audio.bad('wasla')}catch(e){}
+          }
+          setTimeout(function(){
+            answered=false;i++;
+            if(i%ROUND===0)roundEnd(score);else paint();
+          },900);
+        };
+        opts.appendChild(b);
+      });
+      wrap.appendChild(opts);
+      wrap.appendChild(btn('اخرج','wide',function(){goHome()}));
+      show(wrap);
+    }
+    function roundEnd(sc){
+      const wrap=h('div','ws');
+      wrap.appendChild(stage('ok',[h('div','who','خلصت الجولة'),h('div','hint','نقطتك: '+ad(sc))]));
+      wrap.appendChild(btn('جولة تانية','primary wide big',function(){score=0;G.shuffle(P);paint()}));
+      wrap.appendChild(btn('الرئيسية','wide',function(){goHome()}));
+      show(wrap);
+    }
+    paint();
+  };
+
+  try{
+    GAMES.push({id:'wasla',em:'bulb',title:'وصلة',desc:'أربع كلمات بينهم حاجة واحدة، لاقيها',
+      min:1,max:1,run:function(){return G.waslaRun()},direct:1,sect:'quick',badge:'فردي',
+      rules:'أربع كلمات بينهم رابط واحد. اختار الكلمة اللي تجمعهم من الاختيارات. ١٠ أسئلة في الجولة، وكل إجابة صح بـ١٠ نقط.'});
+    COLORS_EXTRA.wasla=['#f472b6','#9d174d','#2a0f1c'];
+  }catch(e){}
+})();
+
 const CONT={party:$('#partyCards'),quick:$('#quickCards'),comp:$('#compCards')};
 GAMES.forEach(function(def){
   def.c=COLORS[def.id]||COLORS_EXTRA[def.id];
