@@ -398,6 +398,10 @@ window.__COVERS=(window.__COVERS||{});
       '<text x="160" y="164" text-anchor="middle" font-size="15" font-weight="900" fill="'+p.ink+'">٧.٥</text>'
   });
   /* /BATCH2-MOTIF */
+  /* BATCH3-MOTIF */
+  MOTIF.morris='gridxo';MOTIF.shutbox='tiles';MOTIF.farkle='domino';MOTIF.basra='cards';
+  MOTIF.solitaire='cards2';MOTIF.go9='gomoku';MOTIF.snake='snake';MOTIF.uno='qcard';
+  /* /BATCH3-MOTIF */
   Object.assign(M,M2);Object.assign(M,M3);Object.assign(M,M4);
   window.__coverFor=function(id,name){
     const motif=MOTIF[id]||'quiz';
