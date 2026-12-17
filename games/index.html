@@ -4631,28 +4631,23 @@ const COLORS={det:['#818cf8','#3730a3','#fff'],rps:['#f59e0b','#b45309','#1a1204
 /* ================= خمن الصورة ================= */
 (function guessPic(){
   function buildQuestions(){
-    const themes=(window.__KW_THEMES||[]);
+    const themes=(window.__KW_THEMES||[]).filter(function(t){return t.scene&&t.name});
+    const names=themes.map(function(t){return t.name});
     const qs=[];
-    themes.forEach(function(th,ti){
-      const words=(th.words||[]).filter(function(w){return w.length>=3});
-      if(!words.length)return;
-      const correct=words[0];
-      const others=[];
-      themes.forEach(function(o,oi){
-        if(oi===ti)return;
-        (o.words||[]).forEach(function(w){if(w!==correct)others.push(w)});
-      });
+    themes.forEach(function(th){
+      /* the answer is what the picture shows: the place or thing itself, never an item from it */
+      const others=names.filter(function(n){return n!==th.name});
       if(others.length<3)return;
-      const opts=[correct];
+      const opts=[th.name];
       let guard=0;
       while(opts.length<4&&guard<200){
         guard++;
-        const cand=others[Math.floor(Math.random()*others.length)];
-        if(opts.indexOf(cand)<0)opts.push(cand);
+        const c=others[Math.floor(Math.random()*others.length)];
+        if(opts.indexOf(c)<0)opts.push(c);
       }
       if(opts.length<4)return;
       G.shuffle(opts);
-      qs.push({scene:th.scene,theme:th.name,answer:correct,opts:opts});
+      qs.push({scene:th.scene,answer:th.name,opts:opts});
     });
     return qs;
   }
@@ -4705,7 +4700,7 @@ const COLORS={det:['#818cf8','#3730a3','#fff'],rps:['#f59e0b','#b45309','#1a1204
         opts.appendChild(b);
       });
       wrap.appendChild(opts);
-      wrap.appendChild(btn('اخرج','wide',function(){goHome()}));
+      wrap.appendChild(btn('رجوع','wide',function(){goHome()}));
       show(wrap);
     }
     function roundEnd(sc){
