@@ -7250,6 +7250,17 @@ function renderOnboard(){
     }catch(e){}
   }
 
+  const LU_CSS=`
+  .ludoboard{direction:ltr}
+  .ludoboard .lcell{background:#334155;border:1px solid #0b1220}
+  .ludoboard .lcell.safe{background:#64748b;border-color:#94a3b8}
+  .lu-name{display:flex;gap:8px;align-items:center;margin:4px 0}
+  .lu-name span{font-size:13px;color:#94a3b8;font-weight:800;min-width:52px}
+  .lu-name input{flex:1;height:44px;border-radius:10px;background:#101a27;border:1px solid #2a3a4d;color:#e8eef7;
+    font-family:inherit;font-size:15px;padding:0 10px}
+  `;
+  (function(){const st=document.createElement('style');st.textContent=LU_CSS;document.head.appendChild(st)})();
+
   G.ludoLocal=function(names0,cfg0){
     cfg0=cfg0||{};
     let settings={players:2,bots:1,lvl:'med'};
@@ -7288,11 +7299,27 @@ function renderOnboard(){
         lrow.appendChild(b);
       });
       wrap.appendChild(lrow);
+      const humans=Math.max(1,settings.players-settings.bots);
+      const nameVals=[];
+      for(let i=0;i<humans;i++){
+        const rowN=h('div','lu-name');
+        rowN.appendChild(h('span',null,'لاعب '+ad(i+1)));
+        const inp=document.createElement('input');
+        inp.type='text';
+        inp.value=(i===0?((names0&&names0[0])||'أحمد'):('لاعب '+ad(i+1)));
+        inp.setAttribute('placeholder','اسم اللاعب');
+        nameVals.push(inp);
+        rowN.appendChild(inp);
+        wrap.appendChild(rowN);
+      }
       wrap.appendChild(btn('ابدأ اللعب','primary wide big',function(){
         const players=[];
-        players.push({name:(names0&&names0[0])||'انت',bot:false});
-        for(let i=0;i<settings.bots;i++)players.push({name:'روبوت '+(i+1),bot:true});
-        while(players.length<settings.players)players.push({name:'لاعب '+(players.length+1),bot:false});
+        nameVals.forEach(function(inp,i){
+          const v=(inp.value||'').trim();
+          players.push({name:v||('لاعب '+ad(i+1)),bot:false});
+        });
+        for(let i=0;i<settings.bots;i++)players.push({name:'روبوت '+ad(i+1),bot:true});
+        while(players.length<settings.players)players.push({name:'لاعب '+ad(players.length+1),bot:false});
         game(players);
       }));
       wrap.appendChild(btn('رجوع','wide',function(){goHome()}));
