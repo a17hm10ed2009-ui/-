@@ -34,7 +34,7 @@
 - المصدر: https://www.flickr.com/photos/70994841@N07/17181380553
 
 ## house.webp
-- الصورة: Modern living room with stylish furniture and a view of the outdoors i
+- الصورة: Modern living room with stylish furniture and a view of the outdoors in a cozy apartment setting
 - المصور/الرافع: Shixart1985
 - الترخيص: cc by 2.0
 - نص الترخيص: https://creativecommons.org/licenses/by/2.0
@@ -48,7 +48,7 @@
 
 ## lab.webp
 - الصورة: Laboratory equipment of modern chemistry classroom
-- المصور/الرافع: —
+- المصور/الرافع: BelikovMaxim
 - الترخيص: cc by 4.0
 - نص الترخيص: https://creativecommons.org/licenses/by/4.0
 - المصدر: https://commons.wikimedia.org/wiki/File:Laboratory_equipment_of_modern_chemistry_classroom.jpg
@@ -66,6 +66,13 @@
 - الترخيص: cc0
 - المصدر: https://www.rawpixel.com/image/3284018/free-photo-image-farmers-market-vegetables-store-fruit-shop
 
+## museum.webp
+- الصورة: By ovedc - Egyptian Museum (Cairo) - 003
+- المصور/الرافع: Ovedc
+- الترخيص: cc by-sa 4.0
+- نص الترخيص: https://creativecommons.org/licenses/by-sa/4.0
+- المصدر: https://commons.wikimedia.org/wiki/File:By_ovedc_-_Egyptian_Museum_(Cairo)_-_003.jpg
+
 ## party.webp
 - الصورة: We Stand With Ukraine balloons
 - المصور/الرافع: Johnson524
@@ -75,7 +82,7 @@
 
 ## pitch.webp
 - الصورة: Santiagobernabeupanoramav45
-- المصور/الرافع: <a href="//commons.wikimedia.org/w/index.php?title=User:%D9%84%D8%A7_%
+- المصور/الرافع: لا روسا
 - الترخيص: cc by-sa 3.0
 - نص الترخيص: https://creativecommons.org/licenses/by-sa/3.0
 - المصدر: https://commons.wikimedia.org/wiki/File:Santiagobernabeupanoramav45.JPG
@@ -84,6 +91,7 @@
 - الصورة: —
 - المصور/الرافع: —
 - الترخيص: —
+- المصدر: —
 
 ## school.webp
 - الصورة: Negroes, school & classrooms Bernard
@@ -97,6 +105,13 @@
 - الترخيص: pdm
 - المصدر: https://www.flickr.com/photos/130478877@N02/24290821100
 
+## transport.webp
+- الصورة: Blue Tram-Alexandria
+- المصور/الرافع: Faris El-Gwely
+- الترخيص: cc by-sa 3.0
+- نص الترخيص: https://creativecommons.org/licenses/by-sa/3.0
+- المصدر: https://commons.wikimedia.org/wiki/File:Blue_Tram-Alexandria.jpg
+
 ## work.webp
 - الصورة: Hands-desk-office-working (24326654535)
 - المصور/الرافع: www.Pixel.la Free Stock Photos
@@ -104,4 +119,3 @@
 - نص الترخيص: http://creativecommons.org/publicdomain/zero/1.0/deed.en
 - المصدر: https://commons.wikimedia.org/wiki/File:Hands-desk-office-working_(24326654535).jpg
 
-لسه مرسومة بالكود (مفيش صورة مناسبة): transport, museum.
