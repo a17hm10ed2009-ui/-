@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<meta name="build" content="v53">
+<meta name="build" content="v54">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Play Games — ألعاب عربية مجانية على موبايل واحد</title>
@@ -526,6 +526,7 @@ body.bright .obcard{background:#fff;border-color:#bae6fd}
     <h1>Play Games</h1><div class="hsub">ألعاب</div>
     <p>ألعاب جماعية وفردية، على نفس الموبايل مع أصحابك</p>
   </div>
+  <div id="homeHero" class="herofeat" hidden></div>
   <div class="pwbar" id="pwbar" hidden></div>
   <div class="pfcard" id="pfcard"></div>
   <div class="srch"><span class="si"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#8fa3b8" stroke-width="2" stroke-linecap="round"><circle cx="10.6" cy="10.6" r="6.4"/><path d="M15.4 15.4 21 21"/></svg></span><input id="hsearch" type="search" placeholder="دوّر على لعبة…" autocomplete="off" enterkeyhint="search"><button class="sx" id="hclear" aria-label="مسح" hidden>✕</button></div>
@@ -5057,7 +5058,7 @@ GAMES.forEach(function(def){
     const b=document.createElement('button');b.className='railcard';
     b.style.setProperty('--c',(g.c&&g.c[0])||'#22d3a6');
     const a=artFor(g.id);
-    if(a){a.className='art';b.appendChild(a)}else{const ph=document.createElement('div');ph.className='art';b.appendChild(ph)}
+    if(a){a.className='art';b.appendChild(a)}else{const ph=document.createElement('div');ph.className='art skel';b.appendChild(ph)}
     const t=document.createElement('div');t.className='railname';t.textContent=g.title;b.appendChild(t);
     const bd=document.createElement('div');bd.className='railbadge';bd.textContent=extra||g.badge||(g.min+'+ لاعبين');b.appendChild(bd);
     b.onclick=function(){try{G.sfx.tap()}catch(e){};try{G.go('party')}catch(e){};(G.gameScreen||launch)(g)};
@@ -5084,6 +5085,103 @@ GAMES.forEach(function(def){
   }
   build();setTimeout(build,1200);setTimeout(build,2600);
   window.__buildRails=build;
+})();
+
+/* ---------- featured hero: auto-advances through a few games ---------- */
+(function heroFeat(){
+  const host=document.getElementById('homeHero');
+  if(!host)return;
+  const css=document.createElement('style');
+  css.textContent=`
+  .herofeat{margin:6px 0 10px}
+  .herofeat[hidden]{display:none}
+  .hfslide{position:relative;border-radius:18px;overflow:hidden;border:1px solid var(--line);
+    background:linear-gradient(160deg,#12202e,#0d1725);box-shadow:0 10px 26px -18px #000;cursor:pointer}
+  .hfslide .hfart{height:132px;overflow:hidden;position:relative}
+  .hfslide .hfart svg{width:100%;height:100%;display:block}
+  .hfslide .hfart .ico{font-size:44px;display:grid;place-items:center;height:100%}
+  .hfslide .hfbody{position:absolute;inset:auto 0 0 0;padding:10px 12px;
+    background:linear-gradient(0deg,#060b12f2,#060b1200);display:flex;flex-direction:column;gap:2px}
+  .hfslide .hfname{font-weight:900;font-size:17px;color:#fff}
+  .hfslide .hfdesc{font-size:11.5px;color:#b9c7d4;line-height:1.35;
+    display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+  .hfslide .hfplay{position:absolute;top:10px;left:10px;border:0;border-radius:999px;
+    padding:6px 12px;font:inherit;font-weight:900;font-size:12px;color:#052e22;
+    background:linear-gradient(180deg,#22d3a6,#0f9e7a)}
+  .hfdots{display:flex;gap:5px;justify-content:center;margin-top:7px}
+  .hfdots i{width:6px;height:6px;border-radius:99px;background:#2b3a4a;transition:all .25s}
+  .hfdots i.on{width:18px;background:linear-gradient(90deg,#22d3a6,#38bdf8)}
+  .skel{background:linear-gradient(100deg,#131f2c 30%,#1d2c3c 50%,#131f2c 70%);
+    background-size:220% 100%;animation:skel 1.1s linear infinite}
+  @keyframes skel{from{background-position:120% 0}to{background-position:-20% 0}}
+  `;
+  document.head.appendChild(css);
+
+  const games=((typeof GAMES!=='undefined'?GAMES:window.GAMES)||[]).filter(function(g){return !g.onlineOnly&&!g.direct});
+  if(!games.length)return;
+  /* newest first, a stable pick of six */
+  const list=games.slice(-6).reverse();
+  let i=0, paused=false, timer=null;
+
+  function artFor(g){
+    const live=document.querySelector('.card[data-gid="'+g.id+'"] .art');
+    if(live&&live.firstChild)return live.cloneNode(true);
+    const src=(window.__COVERS||{})[g.id];
+    if(src){const d=document.createElement('div');d.innerHTML=src;return d}
+    if(window.__coverFor){const d=document.createElement('div');d.innerHTML=window.__coverFor(g.id,g.title);return d}
+    return null;
+  }
+  function paint(){
+    const g=list[i];
+    if(!g)return;
+    host.innerHTML='';
+    const card=document.createElement('div');
+    card.className='hfslide';
+    card.setAttribute('role','button');
+    card.setAttribute('tabindex','0');
+    card.setAttribute('aria-label',g.title);
+    const art=document.createElement('div');art.className='hfart skel';
+    const a=artFor(g);
+    if(a){a.className='';art.classList.remove('skel');art.appendChild(a)}
+    card.appendChild(art);
+    const body=document.createElement('div');body.className='hfbody';
+    const n=document.createElement('div');n.className='hfname';n.textContent=g.title;
+    const d=document.createElement('div');d.className='hfdesc';d.textContent=g.desc||'';
+    body.appendChild(n);body.appendChild(d);card.appendChild(body);
+    const play=document.createElement('button');play.className='hfplay';play.textContent='العب';
+    card.appendChild(play);
+    function open(){
+      paused=true;
+      try{G.sfx.tap&&G.sfx.tap()}catch(e){}
+      try{G.go('party')}catch(e){}
+      try{(G.gameScreen||launch)(g)}catch(e){}
+    }
+    card.onclick=open;
+    card.onkeydown=function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();open()}};
+    play.onclick=function(e){e.stopPropagation();open()};
+    host.appendChild(card);
+    const dots=document.createElement('div');dots.className='hfdots';
+    list.forEach(function(_,k){const b=document.createElement('i');if(k===i)b.className='on';dots.appendChild(b)});
+    host.appendChild(dots);
+    host.hidden=false;
+  }
+  function tick(){
+    if(paused||document.hidden)return;
+    i=(i+1)%list.length;
+    paint();
+  }
+  function start(){
+    if(timer)clearInterval(timer);
+    timer=setInterval(tick,4500);
+  }
+  try{
+    paint();start();
+    host.addEventListener('touchstart',function(){paused=true;setTimeout(function(){paused=false},9000)},{passive:true});
+    host.addEventListener('mouseenter',function(){paused=true});
+    host.addEventListener('mouseleave',function(){paused=false});
+    document.addEventListener('visibilitychange',function(){if(!document.hidden)start()});
+  }catch(e){}
+  window.__heroFeat={next:function(){i=(i+1)%list.length;paint()},paint:paint};
 })();
 const OLDC={memory:['#60a5fa','#1d4ed8'],reaction:['#fbbf24','#d97706'],word:['#a78bfa','#6d28d9'],snake:['#22d3a6','#0f766e']};
 $$('.card[data-go]').forEach(function(c){const o=OLDC[c.getAttribute('data-go')];if(o){c.style.setProperty('--c',o[0]);c.style.setProperty('--c2',o[1])}});
@@ -8989,10 +9087,12 @@ window.__KW_THEMES=[{"id": "school", "name": "مدرسة", "scene": "<svg viewBo
       const sc=h('div','kwscene');
       const ph=(window.__KW_PHOTOS||{})[L.tid];
       if(ph){
+        sc.classList.add('skel');
         const im=document.createElement('img');
         im.src='./'+ph;im.alt='';im.loading='lazy';im.decoding='async';
         im.style.cssText='width:100%;height:auto;display:block';
-        im.onerror=function(){try{sc.innerHTML=L.scene}catch(e){}};
+        im.onload=function(){try{sc.classList.remove('skel')}catch(e){}};
+        im.onerror=function(){try{sc.classList.remove('skel');sc.innerHTML=L.scene}catch(e){}};
         sc.appendChild(im);
       }else{
         sc.innerHTML=L.scene;
@@ -10879,7 +10979,7 @@ window.__COVERS=(window.__COVERS||{});
 
 <script>
 (function(){
-  window.__BUILD='v53';
+  window.__BUILD='v54';
 (function(){try{
   if(!navigator.onLine)return;
   var last=0;try{last=parseInt(localStorage.getItem('gameya.warm')||'0',10)||0}catch(e){}
