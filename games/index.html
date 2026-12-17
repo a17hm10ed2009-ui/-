@@ -7929,32 +7929,32 @@ window.__KW_THEMES=[{"id": "school", "name": "مدرسة", "scene": "<svg viewBo
 (function kwords(){
   const LEVELS=window.__KW_LEVELS||[];
   const THEMES=window.__KW_THEMES||[];
-  const KEY='games.kw.progress';
-  const TKEY='games.kw.tprog';
-  function loadProg(k){try{return JSON.parse(localStorage.getItem(k||KEY)||'{}')}catch(e){return {}}}
-  function saveProg(p,k){try{localStorage.setItem(k||KEY,JSON.stringify(p))}catch(e){}}
+  const KEY='games.kw.progress', TKEY='games.kw.tprog', CKEY='games.kw.coins', SKEY='games.kw.stats';
+  function load(k,d){try{const v=JSON.parse(localStorage.getItem(k)||'null');return v===null?d:v}catch(e){return d}}
+  function save(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
   function kwToast(m){try{if(typeof toastS==='function')return toastS(m);var t=document.getElementById('toast');if(t){t.textContent=m;t.classList.add('show');setTimeout(function(){t.classList.remove('show')},2200)}}catch(e){}}
+  function ad2(n){return ad(n)}
+  function pill(label,value){
+    const d=h('div','kwpill');
+    d.appendChild(document.createTextNode(label+' '));
+    d.appendChild(h('b',null,ad2(value)));
+    return d;
+  }
 
-  /* ---- build themed levels: group each theme's words into racks of at most 7 letters ---- */
   function buildThemed(){
     const out=[];
     THEMES.forEach(function(th){
       const ws=(th.words||[]).slice().sort(function(a,b){return a.length-b.length});
       let group=[],pool={};
       function flush(){
-        if(group.length>=2){
-          const letters=Object.keys(pool).sort().join('');
-          out.push({p:letters,w:group.slice(),k:group.slice(),scene:th.scene,theme:th.name});
-        }
+        if(group.length>=2)out.push({p:Object.keys(pool).sort().join(''),w:group.slice(),k:group.slice(),scene:th.scene,theme:th.name});
         group=[];pool={};
       }
       ws.forEach(function(w){
-        const add={};
-        for(const ch of w)add[ch]=1;
+        const add={};for(const ch of w)add[ch]=1;
         const merged=Object.keys(Object.assign({},pool,add));
         if(merged.length>8||group.length>=4)flush();
-        group.push(w);
-        for(const ch of w)pool[ch]=1;
+        group.push(w);for(const ch of w)pool[ch]=1;
       });
       flush();
     });
@@ -7964,19 +7964,29 @@ window.__KW_THEMES=[{"id": "school", "name": "مدرسة", "scene": "<svg viewBo
 
   const CSS=`
   .kw{display:flex;flex-direction:column;gap:10px}
+  .kwhero{display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 8px 6px}
+  .kwhero h2{margin:0;font-size:26px;font-weight:900;background:linear-gradient(90deg,#22d3a6,#38bdf8);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .kwhero p{margin:0;color:#94a3b8;font-size:13px;text-align:center}
+  .kwpills{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:4px 0 2px}
+  .kwpill{background:#16202e;border:1px solid #2a3a4d;border-radius:999px;padding:7px 12px;font-size:13px;font-weight:800;color:#e2e8f0;display:flex;gap:6px;align-items:center}
+  .kwpill b{color:#fbbf24}
+  .kwbig{height:56px;border-radius:16px;background:linear-gradient(180deg,#22d3a6,#0f9e7a);color:#052e22;border:0;
+    font-family:inherit;font-weight:900;font-size:19px;box-shadow:0 4px 0 #0b6b52}
+  .kwbig:active{transform:translateY(2px);box-shadow:0 2px 0 #0b6b52}
   .kwhead{display:flex;align-items:center;justify-content:space-between;gap:8px}
-  .kwhead .lv{font-weight:900;font-size:15px;color:#e2e8f0}
-  .kwhint{display:flex;align-items:center;gap:6px;font-size:13px;color:#fbbf24;font-weight:800}
+  .kwhead .lv{font-weight:900;font-size:14px;color:#e2e8f0}
   .kwmode{display:flex;gap:6px;margin:2px 0 4px}
-  .kwmode button{flex:1;height:38px;border-radius:10px;background:#16202e;color:#9fb3c8;border:1px solid #2a3a4d;font-family:inherit;font-weight:800;font-size:13px}
+  .kwmode button{flex:1;height:40px;border-radius:10px;background:#16202e;color:#9fb3c8;border:1px solid #2a3a4d;font-family:inherit;font-weight:800;font-size:13px}
   .kwmode button.on{background:#0f3d31;border-color:#22d3a6;color:#d1fae5}
   .kwscene{background:#0b1220;border:1px solid #1e2b3c;border-radius:14px;overflow:hidden;line-height:0}
   .kwscene svg{width:100%;height:auto;display:block}
-  .kwtheme{font-size:13px;color:#7f93ab;font-weight:800;text-align:center;margin-top:-4px}
+  .kwtheme{font-size:12px;color:#7f93ab;font-weight:800;text-align:center;margin-top:-4px}
   .kwslots{display:flex;flex-direction:column;gap:7px;margin:4px 0}
   .kwslot{display:flex;align-items:center;justify-content:center;gap:4px;direction:rtl;padding:6px 8px;border-radius:12px;background:#101a27;border:1px solid #1e2b3c}
   .kwslot.on{border-color:#22d3a6;box-shadow:0 0 0 2px #22d3a633}
   .kwslot.done{background:#12291f;border-color:#1f6f4f}
+  .kwslot.bad{animation:kwshake .3s}
+  @keyframes kwshake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
   .kwcell{width:30px;height:36px;border-radius:7px;background:#0b1220;border:1px solid #2a3a4d;display:grid;place-items:center;font-weight:900;font-size:18px;color:#e2e8f0}
   .kwslot.on .kwcell{border-color:#31536b}
   .kwslot.done .kwcell{background:#1b3a2b;border-color:#2f7a58;color:#d1fae5}
@@ -7985,9 +7995,10 @@ window.__KW_THEMES=[{"id": "school", "name": "مدرسة", "scene": "<svg viewBo
   .kwrack button{width:52px;height:52px;border-radius:12px;background:#1e293b;color:#f8fafc;border:1px solid #334155;
     font-size:22px;font-weight:900;font-family:inherit;box-shadow:0 3px 0 #0b1220}
   .kwrack button:active{transform:translateY(2px);box-shadow:none}
+  .kwrack button.dead{opacity:.25}
   .kwtools{display:flex;gap:8px}
   .kwtools button{flex:1;height:46px;border-radius:12px;background:#16202e;color:#cbd5e1;border:1px solid #2a3a4d;
-    font-family:inherit;font-size:14px;font-weight:800}
+    font-family:inherit;font-size:13px;font-weight:800}
   .kwtools button:disabled{opacity:.4}
   .kwmap{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;max-height:52vh;overflow:auto;padding:4px}
   .kwmap button{aspect-ratio:1/1;border-radius:12px;background:#16202e;color:#cbd5e1;border:1px solid #2a3a4d;
@@ -7995,14 +8006,16 @@ window.__KW_THEMES=[{"id": "school", "name": "مدرسة", "scene": "<svg viewBo
   .kwmap button.done{background:#14532d;border-color:#22c55e;color:#dcfce7}
   .kwmap button.cur{outline:2px solid #22d3a6}
   .kwmap button.lock{opacity:.35}
-  .kwsec{font-size:12px;color:#7f93ab;font-weight:800;margin:8px 0 2px}
+  .kwstat{display:flex;justify-content:space-between;padding:10px 12px;background:#101a27;border:1px solid #1e2b3c;border-radius:12px;font-size:14px;color:#cbd5e1}
+  .kwstat b{color:#22d3a6}
   `;
   const el=document.createElement('style');el.textContent=CSS;document.head.appendChild(el);
 
-  let MODE=(THEMED.length?'theme':'general');
-  let ti=0, gi=0;
-  let st={sel:null,typed:''};
-  let prog=loadProg(KEY), tprog=loadProg(TKEY);
+  let MODE='theme';
+  let ti=0,gi=0;
+  let st={sel:null,typed:'',dead:[]};
+  let prog=load(KEY,{}), tprog=load(TKEY,{});
+  let coins=load(CKEY,50), stats=load(SKEY,{solved:0,words:0,coins:0,best:0,levels:0});
 
   function levels(){return MODE==='theme'?THEMED:LEVELS}
   function store(){return MODE==='theme'?tprog:prog}
@@ -8010,48 +8023,139 @@ window.__KW_THEMES=[{"id": "school", "name": "مدرسة", "scene": "<svg viewBo
   function idx(){return MODE==='theme'?ti:gi}
   function setIdx(v){if(MODE==='theme')ti=v;else gi=v}
   function found(){const L=levels()[idx()];return (store()['L'+idx()]||[]).slice()}
-  function setFound(a){const p=store();p['L'+idx()]=a;p.max=Math.max(p.max||0,idx());saveProg(p,storeKey())}
+  function setFound(a){const p=store();p['L'+idx()]=a;p.max=Math.max(p.max||0,idx());save(storeKey(),p)}
   function hintsGet(){return store().hints||0}
-  function hintsSet(v){const p=store();p.hints=v;saveProg(p,storeKey())}
+  function hintsSet(v){const p=store();p.hints=v;save(storeKey(),p)}
+  function addCoins(n){coins=Math.max(0,coins+n);save(CKEY,coins);stats.coins=(stats.coins||0)+Math.max(0,n);save(SKEY,stats)}
+
+  function home(){
+    const wrap=h('div','kw');
+    const hero=h('div','kwhero');
+    hero.appendChild(h('h2',null,'كلمات كراش'));
+    hero.appendChild(h('p',null,'كوّن الكلمات من الصورة والحروف'));
+    wrap.appendChild(hero);
+    const pills=h('div','kwpills');
+    pills.appendChild(pill('عملات:',coins));
+    pills.appendChild(pill('نقاط:',stats.score||0));
+    const lvIdx=Math.min(levels().length-1,(MODE==='theme'?tprog.max:prog.max)||0);
+    pills.appendChild(pill('مستوى:',lvIdx+1));
+    wrap.appendChild(pills);
+    const modes=h('div','kwmode');
+    const bT=h('button',MODE==='theme'?'on':'','مواضيع');
+    bT.onclick=function(){MODE='theme';home()};
+    const bG=h('button',MODE==='general'?'on':'','مستويات عامة');
+    bG.onclick=function(){MODE='general';home()};
+    modes.appendChild(bT);modes.appendChild(bG);
+    wrap.appendChild(modes);
+    const b=h('button','kwbig','ابدأ اللعب');
+    b.onclick=function(){setIdx(Math.min(levels().length-1,(MODE==='theme'?tprog.max:prog.max)||0));st={sel:null,typed:'',dead:[]};paint()};
+    wrap.appendChild(b);
+    const row=h('div','kwtools');
+    const s1=h('button',null,'الإحصائيات');
+    s1.onclick=function(){statsScreen()};
+    const s2=h('button',null,'الخريطة');
+    s2.onclick=function(){mapScreen()};
+    const s3=h('button',null,'+ عملات');
+    s3.onclick=function(){bonus()};
+    row.appendChild(s1);row.appendChild(s2);row.appendChild(s3);
+    wrap.appendChild(row);
+    wrap.appendChild(h('div','mini','كل كلمة بتلاقيها بتديك عملة وتلميح.'));
+    wrap.appendChild(btn('رجوع','wide',function(){goHome()}));
+    show(wrap);
+  }
+  function bonus(){
+    const p=store();
+    const last=p.bonusDay||'';
+    const today=new Date().toISOString().slice(0,10);
+    if(last===today){kwToast('خدت مكافأة النهاردة، ارجع بكرة');return}
+    p.bonusDay=today;save(storeKey(),p);
+    addCoins(25);
+    kwToast('+٢٥ عملة مكافأة يومية');
+    home();
+  }
+  function statsScreen(){
+    const wrap=h('div','kw');
+    wrap.appendChild(h('div','who','إحصائياتك'));
+    const rows=[['مراحل خلصتها',stats.levels||0],['كلمات لقيتها',stats.words||0],['عملات معاك',coins],['نقاطك',stats.score||0],['أحسن نتيجة',stats.best||0]];
+    rows.forEach(function(r){
+      const d=h('div','kwstat');
+      d.appendChild(h('span',null,r[0]));
+      d.appendChild(h('b',null,ad2(r[1])));
+      wrap.appendChild(d);
+    });
+    wrap.appendChild(btn('رجوع','wide',function(){home()}));
+    show(wrap);
+  }
+  function mapScreen(){
+    const wrap=h('div','kw');
+    wrap.appendChild(h('div','who',MODE==='theme'?'المواضيع':'المستويات'));
+    const box=h('div','kwmap');
+    const p=store();
+    levels().forEach(function(L,i){
+      const b=h('button',null,ad2(i+1));
+      const got=(p['L'+i]||[]);
+      if(got.length===L.w.length)b.classList.add('done');
+      if(i===idx())b.classList.add('cur');
+      if(i>(p.max||0))b.classList.add('lock');
+      b.onclick=function(){
+        if(i>(p.max||0)){kwToast('كمّل اللي قبله الأول');return}
+        setIdx(i);st={sel:null,typed:'',dead:[]};paint();
+      };
+      box.appendChild(b);
+    });
+    wrap.appendChild(box);
+    wrap.appendChild(btn('رجوع','wide',function(){home()}));
+    show(wrap);
+  }
+  function successScreen(L,gained){
+    const wrap=h('div','kw');
+    wrap.appendChild(stage('ok',[h('div','who','تمام!'),h('div','hint','+'+ad2(gained)+' نقطة · +'+ad2(gained)+' عملة')]));
+    const p=store();
+    const sb=h('div','kwpills');
+    sb.appendChild(pill('عملات:',coins));
+    sb.appendChild(pill('نقاط:',stats.score||0));
+    wrap.appendChild(sb);
+    const row=h('div','kwtools');
+    const n=h('button',null,'اللي بعده');
+    n.onclick=function(){setIdx(Math.min(levels().length-1,idx()+1));st={sel:null,typed:'',dead:[]};paint()};
+    const m=h('button',null,'الخريطة');
+    m.onclick=function(){mapScreen()};
+    row.appendChild(n);row.appendChild(m);
+    wrap.appendChild(row);
+    wrap.appendChild(btn('الرئيسية','wide',function(){home()}));
+    show(wrap);
+  }
 
   function paint(){
     const L=levels()[idx()];
     if(!L)return;
-    const words=L.w, keys=L.k||L.w, done=found();
+    const words=L.w,keys=L.k||L.w,done=found();
     const wrap=h('div','kw');
     const head=h('div','kwhead');
-    head.appendChild(h('div','lv',MODE==='theme'?('موضوع '+ad(idx()+1)+' من '+ad(levels().length)):('المستوى '+ad(idx()+1)+' من '+ad(levels().length))));
-    head.appendChild(h('div','kwhint','تلميحات: '+ad(hintsGet())));
+    head.appendChild(h('div','lv',(L.theme?L.theme+' · ':'')+'مستوى '+ad2(idx()+1)+' من '+ad2(levels().length)));
+    const pills=h('div','kwpills');
+    pills.appendChild(pill('عملات:',coins));
+    pills.appendChild(pill('نقاط:',stats.score||0));
+    head.appendChild(pills);
     wrap.appendChild(head);
-
-    const modes=h('div','kwmode');
-    const bT=h('button',MODE==='theme'?'on':'','مواضيع');
-    bT.onclick=function(){if(MODE==='theme')return;MODE='theme';st={sel:null,typed:''};paint()};
-    const bG=h('button',MODE==='general'?'on':'','مستويات عامة');
-    bG.onclick=function(){if(MODE==='general')return;MODE='general';st={sel:null,typed:''};paint()};
-    modes.appendChild(bT);modes.appendChild(bG);
-    wrap.appendChild(modes);
 
     if(L.scene){
       const sc=h('div','kwscene');sc.innerHTML=L.scene;wrap.appendChild(sc);
-      wrap.appendChild(h('div','kwtheme','الصورة دي بتقولك الكلمات — '+L.theme));
-    }else{
-      wrap.appendChild(h('div','mini','كوّن كل الكلمات من الحروف اللي تحت. كل كلمة بتلاقيها بتديك تلميح.'));
+      wrap.appendChild(h('div','kwtheme','الصورة بتقولك الكلمات'));
     }
-
     const list=h('div','kwslots');
     words.forEach(function(w,i){
       const isDone=done.indexOf(w)>-1;
       const row=h('div','kwslot'+(isDone?' done':''));
       for(let k=0;k<w.length;k++)row.appendChild(h('div','kwcell',isDone?w[k]:''));
-      if(!isDone)row.onclick=function(){st.sel=i;st.typed='';paint()};
+      if(!isDone)row.onclick=function(){st.sel=i;st.typed='';st.dead=[];paint()};
       list.appendChild(row);
     });
     wrap.appendChild(list);
 
     if(st.sel===null||st.sel===undefined||done.indexOf(words[st.sel])>-1){
-      const nextIdx=words.findIndex(function(w){return done.indexOf(w)<0});
-      st.sel=nextIdx<0?null:nextIdx;
+      const nx=words.findIndex(function(w){return done.indexOf(w)<0});
+      st.sel=nx<0?null:nx;
     }
     const cur=(st.sel!==null&&words[st.sel]&&done.indexOf(words[st.sel])<0)?words[st.sel]:null;
     if(cur){
@@ -8067,7 +8171,7 @@ window.__KW_THEMES=[{"id": "school", "name": "مدرسة", "scene": "<svg viewBo
 
     const rack=h('div','kwrack');
     L.p.split('').forEach(function(ch){
-      const b=h('button',null,ch);
+      const b=h('button',(st.dead||[]).indexOf(ch)>-1?'dead':'',ch);
       b.onclick=function(){typeLetter(ch)};
       rack.appendChild(b);
     });
@@ -8076,26 +8180,40 @@ window.__KW_THEMES=[{"id": "school", "name": "مدرسة", "scene": "<svg viewBo
     const tools=h('div','kwtools');
     const bDel=h('button',null,'مسح');
     bDel.onclick=function(){st.typed=(st.typed||'').slice(0,-1);paint()};
-    const bHint=h('button',null,'تلميح');
+    const bSh=h('button',null,'خلط');
+    bSh.onclick=function(){const a=L.p.split('');G.shuffle(a);L.p=a.join('');st.typed='';paint()};
+    const bHint=h('button',null,'كشف حرف');
     bHint.disabled=hintsGet()<1||!cur;
     bHint.onclick=function(){useHint()};
+    const bSolve=h('button',null,'حل · ٢٠');
+    bSolve.disabled=!cur||coins<20;
+    bSolve.onclick=function(){solveWord()};
+    tools.appendChild(bDel);tools.appendChild(bSh);tools.appendChild(bHint);tools.appendChild(bSolve);
+    wrap.appendChild(tools);
+    const t2=h('div','kwtools');
+    const bExtra=h('button',null,'حذف الحروف الزايدة');
+    bExtra.disabled=!cur;
+    bExtra.onclick=function(){extra()};
     const bMap=h('button',null,'الخريطة');
     bMap.onclick=function(){mapScreen()};
-    tools.appendChild(bDel);tools.appendChild(bHint);tools.appendChild(bMap);
-    wrap.appendChild(tools);
+    t2.appendChild(bExtra);t2.appendChild(bMap);
+    wrap.appendChild(t2);
 
-    if(done.length===words.length){
-      wrap.appendChild(stage('ok',[h('div','who','خلصت!'),h('div','hint','كل الكلمات اتلاقت')]));
-      const nx=h('div','kwtools');
-      const b1=h('button',null,'اللي بعده');
-      b1.onclick=function(){const i=Math.min(levels().length-1,idx()+1);setIdx(i);st={sel:null,typed:''};paint()};
-      nx.appendChild(b1);
-      wrap.appendChild(nx);
-    }
-    wrap.appendChild(btn('رجوع','wide',function(){goHome()}));
+    wrap.appendChild(h('div','mini','تلميحات: '+ad2(hintsGet())));
+    wrap.appendChild(btn('رجوع','wide',function(){home()}));
     show(wrap);
   }
 
+  function finishLevel(){
+    const L=levels()[idx()];
+    const gained=L.w.length*5;
+    stats.levels=(stats.levels||0)+1;
+    stats.score=(stats.score||0)+gained;
+    stats.best=Math.max(stats.best||0,gained);
+    save(SKEY,stats);
+    addCoins(gained);
+    successScreen(L,gained);
+  }
   function typeLetter(ch){
     const L=levels()[idx()];const words=L.w;const keys=L.k||L.w;const done=found();
     const sel=st.sel;
@@ -8106,9 +8224,13 @@ window.__KW_THEMES=[{"id": "school", "name": "مدرسة", "scene": "<svg viewBo
       if(st.typed===key){
         const d=found();d.push(target);setFound(d);
         hintsSet(hintsGet()+1);
-        st.typed='';st.sel=null;
+        stats.words=(stats.words||0)+1;stats.score=(stats.score||0)+target.length;save(SKEY,stats);
+        addCoins(1);
+        st.typed='';st.sel=null;st.dead=[];
         if(G.sfx&&G.sfx.win)G.sfx.win();else if(G.sfx&&G.sfx.tap)G.sfx.tap();
         try{vib&&vib(30)}catch(e){}
+        const dd=found();
+        if(dd.length===words.length){paint();setTimeout(finishLevel,450);return}
       }else{
         st.typed='';
         try{vib&&vib([20,60,20])}catch(e){}
@@ -8129,32 +8251,29 @@ window.__KW_THEMES=[{"id": "school", "name": "مدرسة", "scene": "<svg viewBo
     }
     paint();
   }
-  function mapScreen(){
-    const wrap=h('div','kw');
-    wrap.appendChild(h('div','who',MODE==='theme'?'المواضيع':'المستويات'));
-    const p=store();
-    levels().forEach(function(L,i){
-      const b=h('button',null,ad(i+1));
-      const got=(p['L'+i]||[]);
-      if(got.length===L.w.length)b.classList.add('done');
-      if(i===idx())b.classList.add('cur');
-      if(i>(p.max||0))b.classList.add('lock');
-      b.onclick=function(){
-        if(i>(p.max||0)){kwToast('كمّل اللي قبله الأول');return}
-        setIdx(i);st={sel:null,typed:''};paint();
-      };
-      wrap.appendChild(b);
-    });
-    wrap.appendChild(btn('رجوع','wide',function(){paint()}));
-    show(wrap);
+  function extra(){
+    const L=levels()[idx()];const keys=L.k||L.w;const sel=st.sel;
+    if(sel===null)return;
+    const key=keys[sel];
+    st.dead=L.p.split('').filter(function(ch){return key.indexOf(ch)<0});
+    kwToast('شيلت الحروف اللي مش في الكلمة');
+    paint();
+  }
+  function solveWord(){
+    const L=levels()[idx()];const words=L.w;const done=found();
+    const sel=st.sel;
+    if(sel===null||coins<20)return;
+    addCoins(-20);
+    const d=found();d.push(words[sel]);setFound(d);
+    st.typed='';st.sel=null;st.dead=[];
+    const dd=found();
+    if(dd.length===words.length){paint();setTimeout(finishLevel,400);return}
+    paint();
   }
 
   G.kwordsStart=function(){
-    const p=store();
-    if(MODE==='theme')ti=Math.min(levels().length-1,p.max||0);
-    else gi=Math.min(levels().length-1,p.max||0);
-    st={sel:null,typed:''};
-    paint();
+    st={sel:null,typed:'',dead:[]};
+    home();
   };
 })();
 
