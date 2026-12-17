@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<meta name="build" content="v61">
+<meta name="build" content="v62">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Play Games — ألعاب عربية مجانية على موبايل واحد</title>
@@ -12676,6 +12676,86 @@ window.__COVERS=(window.__COVERS||{});
   MOTIF.hex='gridxo';MOTIF.twentyfour='quiz';MOTIF.magicsquare='tiles';MOTIF.concan='cards';
   MOTIF.wordsearch='keyboard';MOTIF.dicepoker='domino';
   /* /BATCH4-MOTIF */
+  /* BATCH5-MOTIF: every new game gets its own scene, no borrowed art */
+  const M5={
+    morris5:p=>'<g fill="none" stroke="'+p.a+'" stroke-width="2.5" opacity=".9">'+
+      '<rect x="94" y="18" width="132" height="132" rx="6"/><rect x="118" y="42" width="84" height="84" rx="5"/><rect x="142" y="66" width="36" height="36" rx="4"/></g>'+
+      '<g stroke="'+p.a+'" stroke-width="2.5" opacity=".55"><path d="M160 18v24M160 126v24M94 84h24M202 84h24M118 42l24 24M178 42l24 24M118 126l24-24M178 126l24-24"/></g>'+
+      '<g fill="'+p.ink+'"><circle cx="94" cy="18" r="7"/><circle cx="202" cy="18" r="7"/><circle cx="94" cy="126" r="7"/><circle cx="160" cy="84" r="7"/><circle cx="226" cy="84" r="7"/></g>'+
+      '<g fill="'+p.a+'"><circle cx="202" cy="126" r="7"/><circle cx="118" cy="84" r="7"/></g>',
+    shutbox5:p=>'<rect x="34" y="52" width="252" height="58" rx="10" fill="#0b1220" opacity=".5"/>'+
+      [0,1,2,3,4,5,6,7,8].map(function(i){var down=(i===3||i===7);var x=42+i*27;
+        return down
+          ? '<rect x="'+x+'" y="96" width="22" height="7" rx="3" fill="#334155"/><rect x="'+x+'" y="92" width="22" height="5" rx="2" fill="'+p.a+'" opacity=".5"/>'
+          : '<rect x="'+x+'" y="60" width="22" height="44" rx="5" fill="#f8fafc"/><text x="'+(x+11)+'" y="88" text-anchor="middle" font-size="15" font-weight="900" fill="#0f172a">'+['١','٢','٣','٤','٥','٦','٧','٨','٩'][i]+'</text>'}).join('')+
+      '<rect x="30" y="34" width="260" height="12" rx="6" fill="'+p.ink+'" opacity=".35"/>',
+    farkle5:p=>[[52,52,-12],[104,44,7],[152,56,-5],[204,46,14],[246,64,-9]].map(function(d,i){
+        var pips=[[-8,-8],[8,-8],[0,0],[-8,8],[8,8]];
+        return '<g transform="translate('+d[0]+','+d[1]+') rotate('+d[2]+')"><rect width="42" height="42" rx="8" fill="#f8fafc" stroke="#cbd5e1"/>'+
+          pips.map(function(q,k){return k<=(i%5)?'<circle cx="'+(21+q[0])+'" cy="'+(21+q[1])+'" r="3.4" fill="'+(k===2?'#be123c':'#0f172a')+'"/>':''}).join('')+'</g>'}).join('')+
+      '<rect x="40" y="118" width="120" height="9" rx="4" fill="'+p.a+'" opacity=".7"/><rect x="40" y="134" width="76" height="9" rx="4" fill="'+p.ink+'" opacity=".45"/>',
+    basra5:p=>'<g transform="translate(44,34)"><rect width="66" height="94" rx="8" fill="#f8fafc" transform="rotate(-10 33 47)"/><text x="24" y="46" font-size="20" font-weight="900" fill="#be123c" transform="rotate(-10 33 47)">♥</text><text x="20" y="76" font-size="15" font-weight="900" fill="#0f172a" transform="rotate(-10 33 47)">10</text></g>'+
+      '<g transform="translate(96,40)"><rect width="66" height="94" rx="8" fill="#f8fafc" transform="rotate(8 33 47)"/><text x="24" y="46" font-size="20" font-weight="900" fill="#0f172a" transform="rotate(8 33 47)">♠</text><text x="20" y="76" font-size="15" font-weight="900" fill="#0f172a" transform="rotate(8 33 47)">7</text></g>'+
+      '<g transform="translate(196,86)"><path d="M0 22c22-26 60-26 78 0-18 26-56 26-78 0z" fill="'+p.a+'" opacity=".9"/><path d="M0 22l-20-14v28z" fill="'+p.a+'" opacity=".7"/><circle cx="16" cy="16" r="3" fill="#0b1220"/></g>'+
+      '<g stroke="'+p.ink+'" stroke-width="1.6" opacity=".35" fill="none"><path d="M176 34q40 26 0 52M188 26q52 34 0 68M200 20q64 40 0 80"/></g>',
+    solitaire5:p=>[0,1,2,3,4,5,6].map(function(c){var x=42+c*34;return [0,1,2].map(function(r){
+        return '<rect x="'+x+'" y="'+(28+r*20)+'" width="30" height="44" rx="5" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>'}).join('')}).join('')+
+      '<rect x="42" y="104" width="30" height="44" rx="5" fill="#0b1220" stroke="'+p.a+'" stroke-width="2" stroke-dasharray="4 3"/>'+
+      '<rect x="76" y="104" width="30" height="44" rx="5" fill="#f8fafc"/><text x="91" y="132" text-anchor="middle" font-size="16" font-weight="900" fill="#be123c">A</text>'+
+      '<rect x="110" y="104" width="30" height="44" rx="5" fill="#f8fafc"/><text x="125" y="132" text-anchor="middle" font-size="16" font-weight="900" fill="#0f172a">K</text>',
+    go95:p=>'<rect x="46" y="18" width="228" height="144" rx="6" fill="#c89b5e" opacity=".22"/>'+
+      [0,1,2,3,4,5,6,7,8].map(function(i){return '<path d="M'+(52+i*27)+' 24V156M52 '+(24+i*16.5)+'H268" stroke="'+p.ink+'" stroke-width="1" opacity=".35"/>'}).join('')+
+      [[1,2,0],[3,3,1],[5,1,0],[2,6,1],[6,5,0],[4,4,1],[7,2,1],[0,7,0],[8,6,1],[3,7,0]].map(function(s){
+        var cx=52+s[0]*27, cy=24+s[1]*16.5;
+        return '<circle cx="'+cx+'" cy="'+cy+'" r="9" fill="'+(s[2]?'#f8fafc':'#111827')+'" stroke="#00000055"/>'}).join(''),
+    snake5:p=>'<g fill="'+p.a+'">'+[[70,118],[88,118],[106,118],[124,118],[142,112],[158,102],[172,90],[182,74],[186,56]].map(function(c,i){
+        return '<rect x="'+c[0]+'" y="'+c[1]+'" width="17" height="17" rx="4" opacity="'+(0.45+i*0.06)+'"/>'}).join('')+'</g>'+
+      '<circle cx="196" cy="48" r="12" fill="'+p.ink+'"/><circle cx="200" cy="44" r="2.6" fill="#0b1220"/>'+
+      '<circle cx="74" cy="60" r="10" fill="#ef4444"/><path d="M74 50c3-6 8-6 9-4-3 1-5 3-5 6z" fill="#22c55e"/>'+
+      '<rect x="212" y="120" width="60" height="8" rx="4" fill="'+p.ink+'" opacity=".35"/>',
+    uno5:p=>[[64,-12,'#ef4444','7'],[104,0,'#22c55e','3'],[144,10,'#38bdf8','1']].map(function(c){
+        return '<g transform="translate('+c[0]+',52) rotate('+c[1]+' 30 44)"><rect width="60" height="88" rx="9" fill="'+c[2]+'"/>'+
+          '<rect x="8" y="10" width="44" height="68" rx="6" fill="#f8fafc" opacity=".92"/><text x="30" y="60" text-anchor="middle" font-size="30" font-weight="900" fill="'+c[2]+'">'+c[3]+'</text></g>'}).join('')+
+      '<g transform="translate(212,44) rotate(-8 30 44)"><rect width="60" height="88" rx="9" fill="#111827"/><path d="M30 14l26 34H4z" fill="#ef4444"/><path d="M30 74l-26-34h52z" fill="#22c55e" opacity=".85"/><path d="M30 14l26 34H30z" fill="#38bdf8" opacity=".85"/></g>',
+    hex5:p=>[0,1,2,3].map(function(r){return [0,1,2,3].map(function(c){
+        var cx=72+c*52+(r%2?26:0), cy=34+r*30;
+        var pts=[[0,-16],[14,-8],[14,8],[0,16],[-14,8],[-14,-8]].map(function(q){return (cx+q[0])+','+(cy+q[1])}).join(' ');
+        var on=(r===1&&c===2)||(r===2&&c===1);
+        return '<polygon points="'+pts+'" fill="'+(on?p.a:'none')+'" stroke="'+p.a+'" stroke-width="2" opacity="'+(on?0.95:0.55)+'"/>'}).join('')}).join('')+
+      '<polygon points="196,64 210,72 210,88 196,96 182,88 182,72" fill="'+p.ink+'" opacity=".9"/>',
+    twentyfour5:p=>['٦','٤','٢','١'].map(function(n,i){
+        return '<rect x="'+(56+i*46)+'" y="46" width="38" height="46" rx="7" fill="#f8fafc"/><text x="'+(75+i*46)+'" y="78" text-anchor="middle" font-size="22" font-weight="900" fill="#0f172a">'+n+'</text>'}).join('')+
+      '<g fill="'+p.ink+'" font-size="20" font-weight="900" opacity=".8"><text x="196" y="60">+</text><text x="222" y="60">×</text><text x="248" y="60">−</text></g>'+
+      '<text x="160" y="136" text-anchor="middle" font-size="34" font-weight="900" fill="'+p.a+'">= ٢٤</text>',
+    magicsquare5:p=>'<rect x="96" y="20" width="128" height="128" rx="10" fill="#0b1220" opacity=".5"/>'+
+      [[8,1,6],[3,5,7],[4,9,2]].map(function(row,r){return row.map(function(n,c){
+        var hot=(n===5);
+        return '<rect x="'+(102+c*40)+'" y="'+(26+r*40)+'" width="36" height="36" rx="6" fill="'+(hot?p.a:'#1e293b')+'" opacity="'+(hot?0.95:0.8)+'"/>'+
+          '<text x="'+(120+c*40)+'" y="'+(52+r*40)+'" text-anchor="middle" font-size="17" font-weight="900" fill="'+(hot?'#0b1220':'#e8eef7')+'">'+n+'</text>'}).join('')}).join('')+
+      '<text x="252" y="94" text-anchor="middle" font-size="15" font-weight="900" fill="'+p.ink+'" opacity=".8">١٥</text>',
+    concan5:p=>'<g transform="translate(46,44)">'+[0,1,2].map(function(i){
+        return '<g transform="translate('+(i*40)+',0) rotate('+((i-1)*4)+' 22 32)"><rect width="44" height="64" rx="6" fill="#f8fafc" stroke="#cbd5e1"/>'+
+          '<text x="10" y="26" font-size="15" font-weight="900" fill="#0f172a">'+['5','6','7'][i]+'</text><text x="10" y="48" font-size="15" font-weight="900" fill="#be123c">♦</text></g>'}).join('')+'</g>'+
+      '<g transform="translate(196,58) rotate(6 30 40)"><rect width="60" height="80" rx="8" fill="#f8fafc" stroke="#cbd5e1"/><text x="12" y="30" font-size="17" font-weight="900" fill="#0f172a">9</text><text x="12" y="54" font-size="17" font-weight="900" fill="#0f172a">♠</text></g>'+
+      '<g transform="translate(184,44) rotate(-14 30 40)"><rect width="60" height="80" rx="8" fill="'+p.a+'" opacity=".25"/></g>'+
+      '<path d="M150 76q22-22 40 0" stroke="'+p.ink+'" stroke-width="2.5" fill="none" opacity=".6"/><path d="M186 68l6 10-12 2z" fill="'+p.ink+'" opacity=".7"/>',
+    wordsearch5:p=>[0,1,2,3,4,5].map(function(r){return [0,1,2,3,4,5].map(function(c){
+        var on=(r===c&&r>0&&r<5);
+        return '<rect x="'+(60+c*34)+'" y="'+(24+r*22)+'" width="28" height="18" rx="4" fill="'+(on?p.a:'#1e293b')+'" opacity="'+(on?0.95:0.75)+'"/>'+
+          '<circle cx="'+(74+c*34)+'" cy="'+(33+r*22)+'" r="2.4" fill="'+(on?'#0b1220':'#8fa3b8')+'"/>'}).join('')}).join('')+
+      '<circle cx="272" cy="120" r="22" fill="none" stroke="'+p.ink+'" stroke-width="3" opacity=".55"/><path d="M286 136l16 14" stroke="'+p.ink+'" stroke-width="4" stroke-linecap="round" opacity=".55"/>',
+    dicepoker5:p=>[[46,54,-10,'4'],[98,48,6,'4'],[150,56,-4,'4'],[202,50,10,'4'],[252,60,-12,'9']].map(function(d){
+        var pips={'4':[[-8,-8],[8,-8],[-8,8],[8,8]],'9':[[-8,-8],[8,-8],[0,0],[-8,8],[8,8],[8,0],[-8,0],[0,-8],[0,8]]}[d[3]];
+        return '<g transform="translate('+d[0]+','+d[1]+') rotate('+d[2]+')"><rect width="44" height="44" rx="8" fill="'+(d[3]==='9'?p.a:'#f8fafc')+'" stroke="'+(d[3]==='9'?'none':'#cbd5e1')+'"/>'+
+          pips.map(function(q){return '<circle cx="'+(22+q[0])+'" cy="'+(22+q[1])+'" r="3.4" fill="'+(d[3]==='9'?'#0b1220':'#0f172a')+'"/>'}).join('')+'</g>'}).join('')+
+      '<g transform="translate(140,120)"><ellipse cx="0" cy="0" rx="26" ry="12" fill="'+p.ink+'" opacity=".8"/><ellipse cx="0" cy="-9" rx="26" ry="12" fill="'+p.ink+'" opacity=".6"/></g>'
+  };
+  Object.assign(M,M5);
+  MOTIF.morris='morris5';MOTIF.shutbox='shutbox5';MOTIF.farkle='farkle5';MOTIF.basra='basra5';
+  MOTIF.solitaire='solitaire5';MOTIF.go9='go95';MOTIF.snake='snake5';MOTIF.uno='uno5';
+  MOTIF.hex='hex5';MOTIF.twentyfour='twentyfour5';MOTIF.magicsquare='magicsquare5';MOTIF.concan='concan5';
+  MOTIF.wordsearch='wordsearch5';MOTIF.dicepoker='dicepoker5';
+  /* /BATCH5-MOTIF */
   Object.assign(M,M2);Object.assign(M,M3);Object.assign(M,M4);
   window.__coverFor=function(id,name){
     const motif=MOTIF[id]||'quiz';
@@ -13727,7 +13807,7 @@ window.__COVERS=(window.__COVERS||{});
 
 <script>
 (function(){
-  window.__BUILD='v61';
+  window.__BUILD='v62';
 (function(){try{
   if(!navigator.onLine)return;
   var last=0;try{last=parseInt(localStorage.getItem('gameya.warm')||'0',10)||0}catch(e){}
