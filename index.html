@@ -183,5 +183,6 @@ function exportICS(){
  dl("gameya-calendar.ics",L2.join("\r\n")+"\r\n","text/calendar;charset=utf-8");msg("نزل ملف التقويم ✓")}
 render();
 </script>
+<script>if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("./sw.js").catch(function(){})})}</script>
 </body>
 </html>
