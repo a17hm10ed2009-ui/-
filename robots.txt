@@ -1,4 +1,7 @@
 User-agent: *
 Allow: /
+# Root app جمعيتنا is intentionally not indexed: it carries <meta name="robots" content="noindex">
+# and is deliberately absent from sitemap.xml. It is not blocked here, so crawlers can still read
+# that noindex tag and drop it from results. The games app under /games/ stays fully crawlable.
 
 Sitemap: https://a17hm10ed2009-ui.github.io/-/sitemap.xml
