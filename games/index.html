@@ -769,11 +769,12 @@ function toast(msg){
 /* ================= router ================= */
 const screens=$$('.screen');
 function go(name){
+  try{if(name!=='home'&&document.querySelector('.screen.active')&&document.querySelector('.screen.active').id==='screen-home'&&window.__games&&window.__games.onLeaveHome)window.__games.onLeaveHome()}catch(e){}
   if(name!=='snake') snakeStop();
   if(name!=='reaction') reactLeave();
   screens.forEach(s=>s.classList.toggle('active', s.id==='screen-'+name));
   try{window.scrollTo(0,0)}catch(e){}
-  if(name==='home') renderHome();
+  if(name==='home'){renderHome();try{if(window.__games&&window.__games.homeRestore)window.__games.homeRestore()}catch(e){}}
   else if(name==='memory') memEnter();
   else if(name==='reaction') reactEnter();
   else if(name==='word') wordEnter();
@@ -4650,6 +4651,32 @@ G.party={games:GAMES,open:function(id){const d=GAMES.filter(function(x){return x
     if(G.onFilter)G.onFilter({cat:cat,q:q});
   }
   inp.addEventListener('input',function(){q=nz(inp.value);apply()});
+  const HOMEPOS={y:0,cat:'all',q:''};
+  let scrollT=0;
+  window.addEventListener('scroll',function(){
+    const a=document.querySelector('.screen.active');
+    if(!a||a.id!=='screen-home')return;
+    clearTimeout(scrollT);
+    scrollT=setTimeout(function(){HOMEPOS.y=window.scrollY||window.pageYOffset||0;},90);
+  },{passive:true});
+  G.homeState=function(){return HOMEPOS};
+  G.onLeaveHome=function(){
+    HOMEPOS.y=window.scrollY||window.pageYOffset||0;
+    HOMEPOS.cat=cat;
+    HOMEPOS.q=inp.value||'';
+  };
+  G.homeRestore=function(){
+    const s2=HOMEPOS;
+    if(s2.q&&inp.value!==s2.q){inp.value=s2.q;q=nz(s2.q)}
+    else if(!s2.q&&inp.value){inp.value='';q=''}
+    if(s2.cat&&s2.cat!==cat){cat=s2.cat;chips()}
+    apply();
+    const y=s2.y||0;
+    requestAnimationFrame(function(){requestAnimationFrame(function(){
+      try{window.scrollTo(0,y)}catch(e){}
+      setTimeout(function(){try{window.scrollTo(0,y)}catch(e){}},60);
+    })});
+  };
   function clearS(){inp.value='';q='';apply();inp.focus()}
   clr.onclick=clearS;$('#hempty-clear').onclick=clearS;
   const RK='games.recent';
