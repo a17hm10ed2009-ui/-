@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<meta name="build" content="v68">
+<meta name="build" content="v69">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Play Games — ألعاب عربية مجانية على موبايل واحد</title>
@@ -5301,7 +5301,7 @@ G.party={games:GAMES,open:function(id){const d=GAMES.filter(function(x){return x
       c.addEventListener('click',function(){rec(it.key)});
     });
   });
-  $('.hero p').textContent=items.filter(function(i){return !i.only}).length+' لعبة · جماعية وفردية وثنائية على نفس الموبايل';
+  $('.hero p').textContent=ad(items.filter(function(i){return !i.only}).length)+' لعبة · جماعية وفردية وثنائية على نفس الموبايل';
   let cat='all',q='';
   const catBox=$('#cats'),inp=$('#hsearch'),clr=$('#hclear'),empty=$('#hempty');
   function chips(){
@@ -5326,7 +5326,7 @@ G.party={games:GAMES,open:function(id){const d=GAMES.filter(function(x){return x
       i.el.classList.toggle('hide',!ok)});
     vis=items.filter(function(i){return !i.go&&!i.el.classList.contains('hide')&&(onl||!i.only)}).length;
     try{const cs=document.getElementById('catSub');if(cs)cs.textContent=q?('نتايج البحث · '+vis+' لعبة'):(c0.sub+' · '+vis+' لعبة')}catch(e){}
-    try{$('.hero p').textContent=onl?'أونلاين بكود · '+vis+' ألعاب تتلعب مع خصم على موبايلين':'ألعاب جماعية وفردية على نفس الموبايل — '+vis+' لعبة'}catch(e){}
+    try{$('.hero p').textContent=onl?'أونلاين بكود · '+ad(vis)+' ألعاب تتلعب مع خصم على موبايلين':'ألعاب جماعية وفردية على نفس الموبايل — '+ad(vis)+' لعبة'}catch(e){}
     groups.forEach(function(g){g.sec.classList.toggle('hide',!items.some(function(i){return i.g===g.k&&!i.el.classList.contains('hide')}))});
     G.refilter=apply;
     empty.hidden=vis>0;clr.hidden=!inp.value;
@@ -13975,8 +13975,21 @@ window.__COVERS=(window.__COVERS||{});
 <script>if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("./sw.js").catch(function(){})})}</script>
 
 <script>
+/* single source of truth: every count on the page and in the head comes from the catalogue */
+window.addEventListener('load',function(){try{
+  if(typeof GAMES==='undefined'||!GAMES.length)return;
+  var all=GAMES.length, loc=GAMES.filter(function(g){return !g.onlineOnly}).length;
+  var A=ad(all), L=ad(loc);
+  function set(sel,val){var e=document.querySelector(sel);if(e)e.setAttribute('content',val);}
+  set('meta[name="description"]','Play Games — ألعاب: كتالوج ألعاب عربي فيه '+A+' لعبة مجانية، '+L+' منها تتلعب على موبايل واحد وأونلاين بكود مع أصحابك. العاب جماعية وفردية وثنائية.');
+  set('meta[property="og:description"]',A+' لعبة عربية: '+L+' تتلعب على موبايل واحد — جماعية وفردية وسريعة — وألعاب أونلاين بكود غرفة. تشتغل من غير نت بعد أول فتحة.');
+  set('meta[name="twitter:description"]',A+' لعبة عربية: '+L+' على موبايل واحد وأونلاين بكود غرفة.');
+}catch(e){}});
+</script>
+
+<script>
 (function(){
-  window.__BUILD='v68';
+  window.__BUILD='v69';
 (function(){try{
   if(!navigator.onLine)return;
   var last=0;try{last=parseInt(localStorage.getItem('gameya.warm')||'0',10)||0}catch(e){}
