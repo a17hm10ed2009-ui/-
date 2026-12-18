@@ -2,6 +2,19 @@
 
 الصور في `games/kw/` من ويكيميديا كومنز (Wikimedia Commons) بترخيص حر، مقصوصة ومصغّرة لـ 900×450 WebP.
 
+
+
+## كلمات كراش — صور «كلمات من الصور» (٩ مواضيع)
+- **مزرعة** (`kw/farm.webp`) — Toad40 — cc by-sa 4.0 — https://creativecommons.org/licenses/by-sa/4.0 — https://commons.wikimedia.org/wiki/File:A_herd_of_cows_on_land.jpg
+- **قطر وسكة** (`kw/train.webp`) — Capp — cc by 4.0 — https://creativecommons.org/licenses/by/4.0 — https://commons.wikimedia.org/wiki/File:Metlink_train_going_southbound_in_Wellington,_New_Zealand_-_2026-12-09.jpg
+- **شاطئ** (`kw/beach.webp`) — Aris riyanto — cc by-sa 4.0 — https://creativecommons.org/licenses/by-sa/4.0 — https://commons.wikimedia.org/wiki/File:%22%2Barya%2B%22_pantai_Kejawanan_Cirebon_-_%EA%A6%8F%EA%A6%97%EA%A6%AE%EA%A6%A4%EA%A7%80%EA%A6%A4%EA%A6%A4%EA%A7%80_-_2014_02.jpg
+- **صيدلية** (`kw/pharmacy.webp`) — Piotr Strębski — cc by-sa 4.0 — https://creativecommons.org/licenses/by-sa/4.0 — https://commons.wikimedia.org/wiki/File:Budynek_handlowo-us%C5%82ugowy,_ul._Dominika%C5%84ska_2-4,_G%C3%B3ra_Kalwaria.jpg
+- **مطار** (`kw/airport.webp`) — ru:User:Zserghei — public domain — - — https://commons.wikimedia.org/wiki/File:Airport_Chisinau.jpg
+- **حلاق** (`kw/barber.webp`) — U.S. Air Force AFCENT by Staff Sgt. Sean Martin — public domain — - — https://commons.wikimedia.org/wiki/File:Barber_shop_grand_opening_(8489379).jpg
+- **مخبز** (`kw/bakery.webp`) — Geektaker — cc0 — http://creativecommons.org/publicdomain/zero/1.0/deed.en — https://commons.wikimedia.org/wiki/File:Bakarkhanis_on_sale_near_Chatta_Masjid_in_Gaya,_Bihar,_India.jpg
+- **ميناء** (`kw/port.webp`) — Wi — cc by-sa 4.0 — https://creativecommons.org/licenses/by-sa/4.0 — https://commons.wikimedia.org/wiki/File:Abbot_Point_Terminal.jpg
+- **ملعب أطفال** (`kw/playground.webp`) — Jusotil_1943 — public domain — - — https://commons.wikimedia.org/wiki/File:C150317_(33456177375).jpg
+
 ## animals.webp
 - الصورة: Counting Sheep ..... Two
 - المصور/الرافع: Terry Kearney
