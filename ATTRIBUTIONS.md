@@ -233,3 +233,12 @@
 - **أنف** (`kw/w_nose.webp`) — <a href="//commons.wikimedia.org/w/index.php?title=User:Faceofwiki&amp;action=edit&amp;redlink=1" class="new" title="Use — public domain — https://commons.wikimedia.org/wiki/File:Human_Nose.JPG
 - **وشاح** (`kw/w_scarf.webp`) — <a href="//commons.wikimedia.org/w/index.php?title=User:Deepakkr18&amp;action=edit&amp;redlink=1" class="new" title="Use — cc by-sa 4.0 — https://commons.wikimedia.org/wiki/File:100%25_Kaschmir_Wolle_vonk_kaschmirprodukte.de.jpg
 - **جورب** (`kw/w_sock.webp`) — <a href="//commons.wikimedia.org/w/index.php?title=User:Rusportma&amp;action=edit&amp;redlink=1" class="new" title="User — cc0 — https://commons.wikimedia.org/wiki/File:Face_socks.png
+
+<!-- words-perword-3 -->
+## كلمات كراش — صور الكلمات (الدفعة الثالثة)
+- **كتكوت** (`kw/w_chick.webp`) — Giles Laurent — cc by-sa 4.0 — https://commons.wikimedia.org/wiki/File:049_Jabiru_chick_in_its_nest_in_Encontro_das_%C3%81guas_State_Park_Photo_by_Giles_Laurent.jpg
+- **حلزون** (`kw/w_snail.webp`) — macrophile on <a rel="nofollow" — cc by 2.0 — https://commons.wikimedia.org/wiki/File:Common_snail.jpg
+- **عصفور** (`kw/w_sparrow.webp`) — Andreas Eichler — cc by-sa 4.0 — https://commons.wikimedia.org/wiki/File:2016.10.04.-04-Mannheim_Vogelstang--Haussperling-Maennchen.jpg
+- **لقلق** (`kw/w_stork.webp`) — Jakub Hałun — cc by 4.0 — https://commons.wikimedia.org/wiki/File:Bocian_bia%C5%82y_w_trakcie_zbierania_materia%C5%82u_na_gniazdo,_Grocholice_w_wojew%C3%B3dztwie_%C5%9Bwi%C4%99tokrzyskim,_20250419_1013_3875.jpg
+- **بجعة** (`kw/w_swan.webp`) — Gzen92 — cc by-sa 4.0 — https://commons.wikimedia.org/wiki/File:Cygne_tubercul%C3%A9_juv%C3%A9nile_(Cygnus_olor)_-_t%C3%AAte_(1).jpg
+- **دودة** (`kw/w_worm.webp`) — Anne Krediet — cc by 4.0 — https://commons.wikimedia.org/wiki/File:Aporrectodea_longa_(Zuid-Holland,_Netherlands).jpg
