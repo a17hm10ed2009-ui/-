@@ -139,6 +139,11 @@ if _missing:
     raise SystemExit('PUSH BLOCKED: build is missing '+', '.join(_missing))
 print('guard ok: all', len(MARKERS), 'module markers present')
 
+_known=set(p for p,_ in FILES)
+for _f in sorted(glob.glob('/workspace/g/kw/*.webp')):
+    _n='games/kw/'+os.path.basename(_f)
+    if _n not in _known:
+        FILES.append((_n,_f))
 MSG=sys.argv[1] if len(sys.argv)>1 else 'update'
 def req(u,m='GET',data=None):
     r=urllib.request.Request(u,method=m,data=json.dumps(data).encode() if data else None,
