@@ -167,3 +167,9 @@
 ## كلمات كراش — صور شخصيات (تحقّقت بالعين)
 - **أحمد شوقي** (`kw/shawqi.webp`) — Al-Maktabat al-Arabiyah — public domain — - — https://commons.wikimedia.org/wiki/File:Ahmed_Shawqi,_1921.jpg
 - **محمد عبد الوهاب** (`kw/wahab.webp`) — Riad — cc by-sa 4.0 — https://creativecommons.org/licenses/by-sa/4.0 — https://commons.wikimedia.org/wiki/File:Mohamed-abdel-wahab-201782.jpg
+
+<!-- batch6-photos -->
+## كلمات كراش — صور الدفعة السادسة
+- **أدوات مكتبية** (`kw/stationery.webp`) — Photo: Andreas Praefcke — public domain — - — https://commons.wikimedia.org/wiki/File:Briefpapier_Prinzessin_Max_von_Baden.jpg
+- **أغنام** (`kw/sheep.webp`) — gailhampshire from Cradley, Malvern, U.K — cc by 2.0 — https://creativecommons.org/licenses/by/2.0 — https://commons.wikimedia.org/wiki/File:Boxing_Day_afternoon_sunshine_-_Flickr_-_gailhampshire.jpg
+- **قلعة** (`kw/castle.webp`) — Secondo Pia</s — cc0 — http://creativecommons.org/publicdomain/zero/1.0/deed.en — https://commons.wikimedia.org/wiki/File:Secondo_Pia_-_Veduta_del_castello_di_Faule_-_F32680_-_Fondo_Pia_-_autocromo.jpg
