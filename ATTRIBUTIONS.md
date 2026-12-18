@@ -133,3 +133,13 @@
 - نص الترخيص: http://creativecommons.org/publicdomain/zero/1.0/deed.en
 - المصدر: https://commons.wikimedia.org/wiki/File:Hands-desk-office-working_(24326654535).jpg
 
+<!-- batch2-photos -->
+## كلمات كراش — صور الدفعة التانية (٨ مواضيع)
+- **جبل** (`kw/mountain.webp`) — <a href="//commons.wikimedia.org/w/index.php?title=User:Flores_Milagros&amp;action=edit&amp;redlink=1" class="new" title="User:Flores Milagros (page does not ex — cc by-sa 4.0 — https://creativecommons.org/licenses/by-sa/4.0 — https://commons.wikimedia.org/wiki/File:Acceso_al_paisaje_de_Ci%C3%A9nega_de_paicone.jpg
+- **نهر** (`kw/river.webp`) — Ta — cc by-sa 4.0 — https://creativecommons.org/licenses/by-sa/4.0 — https://commons.wikimedia.org/wiki/File:An_old_boat_for_crossing_the_Vistula_River.jpg
+- **غابة** (`kw/forest.webp`) — عمر الحافظ — cc by-sa 3.0 — https://creativecommons.org/licenses/by-sa/3.0 — https://commons.wikimedia.org/wiki/File:1-2015-04-18_%D8%AC%D8%A8%D9%84_%D8%A7%D9%84%D9%86%D8%A8%D9%8A_%D9%85%D8%AA%D9%89.jpg
+- **شلال** (`kw/waterfall.webp`) — Internet Archive Book Images — no restrictions — https://www.flickr.com/commons/usage/ — https://commons.wikimedia.org/wiki/File:1978_Research_accomplishments_learning_about_forests_(1979)_(20579800341).jpg
+- **جزيرة** (`kw/island.webp`) — lumoplank — cc0 — http://creativecommons.org/publicdomain/zero/1.0/deed.en — https://commons.wikimedia.org/wiki/File:Matsushima_Bay_-_Matsushima6233.jpg
+- **كهف** (`kw/cave.webp`) — Acta — cc by-sa 4.0 — https://creativecommons.org/licenses/by-sa/4.0 — https://commons.wikimedia.org/wiki/File:Perles_de_caverne_en_formation.jpg
+- **مسبح** (`kw/pool.webp`) — LUCPOPOV — cc by-sa 4.0 — https://creativecommons.org/licenses/by-sa/4.0 — https://commons.wikimedia.org/wiki/File:5e_nage.jpg
+- **مصنع** (`kw/factory.webp`) — Rnt.sepv — cc by-sa 3.0 — https://creativecommons.org/licenses/by-sa/3.0 — https://commons.wikimedia.org/wiki/File:F%C3%A1brica_Bellavista,_Tom%C3%A9.jpg
