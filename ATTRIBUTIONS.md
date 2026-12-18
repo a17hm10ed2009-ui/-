@@ -153,3 +153,12 @@
 - **ورشة سيارات** (`kw/garage.webp`) — Nyttend — public domain — - — https://commons.wikimedia.org/wiki/File:Chicken_coop_in_Coldwater.jpg
 - **صوبة زراعية** (`kw/greenhouse.webp`) — Shirley Hibberd — public domain — - — https://commons.wikimedia.org/wiki/File:Amateurs_Greenhouse_Conservatory-0058.jpg
 - **محطة بنزين** (`kw/gas.webp`) — Tura — cc by-sa 4.0 — https://creativecommons.org/licenses/by-sa/4.0 — https://commons.wikimedia.org/wiki/File:Dj_Tural.jpg
+
+<!-- batch4-photos -->
+## كلمات كراش — صور الدفعة الرابعة
+- **مسجد** (`kw/mosque.webp`) — Iaktas90 — cc by-sa 4.0 — https://creativecommons.org/licenses/by-sa/4.0 — https://commons.wikimedia.org/wiki/File:Mosqu%C3%A9e_Kouba_Int%C3%A9rieur.jpg
+- **مكتب بريد** (`kw/post.webp`) — Alacoolwiki — cc by-sa 4.0 — https://creativecommons.org/licenses/by-sa/4.0 — https://commons.wikimedia.org/wiki/File:Poste_Brazzaville.jpg
+- **ملعب تنس** (`kw/tennis.webp`) — KeepActive Australia from Melbourne, VIC, Australia — cc by-sa 4.0 — https://creativecommons.org/licenses/by-sa/4.0 — https://commons.wikimedia.org/wiki/File:Empty_clay_tennis_court_in_Melbourne_Australia_looking_down_the_middle.jpg
+- **مطبعة** (`kw/press.webp`) — Helge Klaus Rieder — cc0 — http://creativecommons.org/publicdomain/zero/1.0/deed.en — https://commons.wikimedia.org/wiki/File:BecksIsleMuseumPressH1c.jpg
+- **برج** (`kw/tower.webp`) — Kikku33 — cc by-sa 4.0 — https://creativecommons.org/licenses/by-sa/4.0 — https://commons.wikimedia.org/wiki/File:Comino_at_sunset.jpg
+- **ملاهي** (`kw/funfair.webp`) — <a href="//commons.wikimedia.org/w/index.php?title=User:PoichaNilkanthdham&amp;action=edit&amp;redlink=1" class="new" title="User:PoichaNilkanthdham (page does — cc by-sa 4.0 — https://creativecommons.org/licenses/by-sa/4.0 — https://commons.wikimedia.org/wiki/File:En-1-scaled.jpg
