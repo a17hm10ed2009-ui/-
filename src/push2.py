@@ -34,6 +34,16 @@ FILES=[
  ('games/kw/school.webp','/workspace/g/kw/school.webp'),
  ('games/kw/sea.webp','/workspace/g/kw/sea.webp'),
  ('games/kw/work.webp','/workspace/g/kw/work.webp'),
+ ('games/kw/an_duck.webp','/workspace/g/kw/an_duck.webp'),
+ ('games/kw/an_eagle.webp','/workspace/g/kw/an_eagle.webp'),
+ ('games/kw/an_parrot.webp','/workspace/g/kw/an_parrot.webp'),
+ ('games/kw/an_bee.webp','/workspace/g/kw/an_bee.webp'),
+ ('games/kw/an_butterfly.webp','/workspace/g/kw/an_butterfly.webp'),
+ ('games/kw/an_kangaroo.webp','/workspace/g/kw/an_kangaroo.webp'),
+ ('games/kw/an_rabbit.webp','/workspace/g/kw/an_rabbit.webp'),
+ ('games/kw/an_fox.webp','/workspace/g/kw/an_fox.webp'),
+ ('games/kw/an_wolf.webp','/workspace/g/kw/an_wolf.webp'),
+ ('games/kw/an_giraffe.webp','/workspace/g/kw/an_giraffe.webp'),
  ('games/kw/an_hedgehog.webp','/workspace/g/kw/an_hedgehog.webp'),
  ('games/kw/an_squirrel.webp','/workspace/g/kw/an_squirrel.webp'),
  ('games/kw/an_penguin.webp','/workspace/g/kw/an_penguin.webp'),
@@ -103,10 +113,15 @@ def req(u,m='GET',data=None):
     except urllib.error.HTTPError as e:
         if e.code==404: return None
         raise
+import hashlib
+def blobsha(b):
+    return hashlib.sha1(b'blob %d\x00'%len(b)+b).hexdigest()
 for path,local in FILES:
     url='https://api.github.com/repos/%s/contents/%s'%(REPO,path)
     cur=req(url)
     body=open(local,'rb').read()
+    if cur and cur.get('sha')==blobsha(body):
+        print(path,'-> unchanged'); continue
     data={'message':MSG,'content':base64.b64encode(body).decode(),'branch':'main'}
     if cur: data['sha']=cur['sha']
     res=req(url,'PUT',data)
