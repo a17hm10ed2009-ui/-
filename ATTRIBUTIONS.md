@@ -173,3 +173,15 @@
 - **أدوات مكتبية** (`kw/stationery.webp`) — Photo: Andreas Praefcke — public domain — - — https://commons.wikimedia.org/wiki/File:Briefpapier_Prinzessin_Max_von_Baden.jpg
 - **أغنام** (`kw/sheep.webp`) — gailhampshire from Cradley, Malvern, U.K — cc by 2.0 — https://creativecommons.org/licenses/by/2.0 — https://commons.wikimedia.org/wiki/File:Boxing_Day_afternoon_sunshine_-_Flickr_-_gailhampshire.jpg
 - **قلعة** (`kw/castle.webp`) — Secondo Pia</s — cc0 — http://creativecommons.org/publicdomain/zero/1.0/deed.en — https://commons.wikimedia.org/wiki/File:Secondo_Pia_-_Veduta_del_castello_di_Faule_-_F32680_-_Fondo_Pia_-_autocromo.jpg
+
+<!-- animals-perword -->
+## كلمات كراش — صور الحيوانات (صورة لكل كلمة)
+- **أسد** (`kw/an_lion.webp`) — Giles Laurent — cc by-sa 4.0 — https://commons.wikimedia.org/wiki/File:002_The_lion_king_Snyggve_in_the_Serengeti_National_Park_Photo_by_Giles_Laurent.jpg
+- **نمر** (`kw/an_tiger.webp`) — Tuxyso — cc by-sa 4.0 — https://commons.wikimedia.org/wiki/File:Amurtiger-Zoo-Duisburg-Bad-Wasserlinsen-2025-2.jpg
+- **فيل** (`kw/an_elephant.webp`) — Giles Laurent — cc by-sa 4.0 — https://commons.wikimedia.org/wiki/File:016a_Desert-adapted_elephant_dust_bathing_in_Damaraland_Photo_by_Giles_Laurent.jpg
+- **دب** (`kw/an_bear.webp`) — Yathin S Krishnappa — cc by-sa 3.0 — https://commons.wikimedia.org/wiki/File:2010-kodiak-bear-1.jpg
+- **ضفدع** (`kw/an_frog.webp`) — Petar Milošević — cc by-sa 4.0 — https://commons.wikimedia.org/wiki/File:Agile_frog_(Rana_dalmatina).jpg
+- **نعامة** (`kw/an_ostrich.webp`) — <a href="//commons.wikimedia.org/w/index.php?title=User:Oratile_Leipego&amp;action=edit&amp;redlink=1" class="new" title — cc by-sa 4.0 — https://commons.wikimedia.org/wiki/File:An_ostrich_in_Gaborone_game_reserve.jpg
+- **بطريق** (`kw/an_penguin.webp`) — <span t — cc by 2.0 — https://commons.wikimedia.org/wiki/File:A_chinstrap_penguin_(Pygoscelis_antarcticus)_on_Deception_Island_in_Antarctica.jpg
+- **سنجاب** (`kw/an_squirrel.webp`) — Tisha Mukherjee — cc by-sa 4.0 — https://commons.wikimedia.org/wiki/File:Black_giant_squirrel_in_Kaziranga_National_Park_March_2025_by_Tisha_Mukherjee_01.jpg
+- **قنفذ** (`kw/an_hedgehog.webp`) — <a href="//commons.wikimedia.org/w/index.php?title=User:Alifia9&amp;action=edit&amp;redlink=1" class="new" title="User:A — cc0 — https://commons.wikimedia.org/wiki/File:A_mother_hedgehog_nurses_her_tiny_babies.png
