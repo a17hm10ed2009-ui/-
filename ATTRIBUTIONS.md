@@ -185,3 +185,16 @@
 - **بطريق** (`kw/an_penguin.webp`) — <span t — cc by 2.0 — https://commons.wikimedia.org/wiki/File:A_chinstrap_penguin_(Pygoscelis_antarcticus)_on_Deception_Island_in_Antarctica.jpg
 - **سنجاب** (`kw/an_squirrel.webp`) — Tisha Mukherjee — cc by-sa 4.0 — https://commons.wikimedia.org/wiki/File:Black_giant_squirrel_in_Kaziranga_National_Park_March_2025_by_Tisha_Mukherjee_01.jpg
 - **قنفذ** (`kw/an_hedgehog.webp`) — <a href="//commons.wikimedia.org/w/index.php?title=User:Alifia9&amp;action=edit&amp;redlink=1" class="new" title="User:A — cc0 — https://commons.wikimedia.org/wiki/File:A_mother_hedgehog_nurses_her_tiny_babies.png
+
+<!-- animals-perword-2 -->
+## كلمات كراش — صور الحيوانات (الدفعة الثانية، صورة لكل كلمة)
+- **زرافة** (`kw/an_giraffe.webp`) — <span title="Scottish wildlife — cc by-sa 4.0 — https://commons.wikimedia.org/wiki/File:Angolan_giraffe_(Giraffa_camelopardalis_angolensis)_female_head.jpg
+- **ذئب** (`kw/an_wolf.webp`) — <a href="//commons.wikimedia.org/w/index.php?title=User:Mariofan13&amp;action=edit&amp;redlink=1" class="new" title="Use — cc by-sa 3.0 — https://commons.wikimedia.org/wiki/File:Canis_lupus_Ernstbrunn.jpg
+- **ثعلب** (`kw/an_fox.webp`) — Gregory "Slobirdr" Smith — cc by-sa 2.0 — https://commons.wikimedia.org/wiki/File:Alaska_Red_Fox_(Vulpes_vulpes).jpg
+- **أرنب** (`kw/an_rabbit.webp`) — <span title="Spanish photograph — cc by-sa 3.0 — https://commons.wikimedia.org/wiki/File:Conejo_com%C3%BAn_(Oryctolagus_cuniculus),_Tierpark_Hellabrunn,_M%C3%BAnich,_Alemania,_2012-06-17,_DD_01.JPG
+- **كنغر** (`kw/an_kangaroo.webp`) — <a href="//commons.wikimedia.org/wiki/File:Eastern_Grey_Kangaroo_Feeding.jpg" title="File:Eastern Grey Kangaroo — cc by-sa 3.0 — https://commons.wikimedia.org/wiki/File:Eastern_Grey_Kangaroo_Feeding_edited.jpg
+- **فراشة** (`kw/an_butterfly.webp`) — <span title="Scottish wildlife — cc by-sa 4.0 — https://commons.wikimedia.org/wiki/File:Old_World_swallowtail_(Papilio_machaon_gorganus)_underside_Hungary.jpg
+- **نحلة** (`kw/an_bee.webp`) — Ivar Leidus — cc by-sa 4.0 — https://commons.wikimedia.org/wiki/File:Apis_mellifera_-_Brassica_napus_-_Valingu.jpg
+- **ببغاء** (`kw/an_parrot.webp`) — <a href="//commons.wikimedia.org/w/index.php?title=User:ImagePerson&amp;action=edit&amp;redlink=1" class="new" title="Us — cc by 4.0 — https://commons.wikimedia.org/wiki/File:Grey_parrot_Psittacus_erithacus_Vancouver_Bloedel_Conservatory_1390.jpg
+- **نسر** (`kw/an_eagle.webp`) — Giles Laurent — cc by-sa 4.0 — https://commons.wikimedia.org/wiki/File:001_Wild_Golden_Eagle_and_Majinghorn_Pfyn-Finges_Photo_by_Giles_Laurent.jpg
+- **بطة** (`kw/an_duck.webp`) — Jacek Halicki — cc by-sa 4.0 — https://commons.wikimedia.org/wiki/File:2015_Kaczka_krzy%C5%BCowka_w_wodzie_(samiec).jpg
