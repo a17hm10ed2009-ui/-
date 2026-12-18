@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<meta name="build" content="v83">
+<meta name="build" content="v84">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Play Games — ألعاب عربية مجانية على موبايل واحد</title>
@@ -5081,7 +5081,7 @@ GAMES.push({id:'hex',em:'grid9',title:'هيكس',desc:'وصّل بين الجه�
 GAMES.push({id:'twentyfour',em:'numbers',title:'لعبة ٢٤',desc:'اعمل ٢٤ من أربع أرقام بالجمع والضرب',min:1,max:1,run:function(names){try{return G.twentyfourLocal(names)}catch(e){toast('حصلت مشكلة، جرّب تاني')}},sect:'quick',badge:'فردي',rules:'عندك ٤ أرقام، استعملهم كلهم مرة واحدة بالجمع والطرح والضرب والقسمة عشان توصل لـ٢٤، دوس على الأرقام والعمليات وبعدين احسب، كل ما تحل أسرع كل ما تجمع نقط أكتر.'});
 GAMES.push({id:'magicsquare',em:'grid9',title:'المربع السحري',desc:'حط ١-٩ بحيث كل صف وعمود وقطر = ١٥',min:1,max:1,run:function(names){try{return G.magicsquareLocal(names)}catch(e){toast('حصلت مشكلة، جرّب تاني')}},sect:'quick',badge:'فردي',rules:'مربع ٣×٣ فيه رقمين ثابتين، حط باقي الأرقام من ١ لـ٩ بحيث مجموع كل صف وكل عمود والقطرين يساوي ١٥ بالظبط، دوس على الرقم اللي عايز تحطه بعدين على المربع.'});
 GAMES.push({id:'concan',em:'cards',title:'كونكان',desc:'اجمع مجموعات ونزّل ٥١ نقطة قبل الكمبيوتر',min:1,max:1,run:function(names){try{return G.concanLocal(names)}catch(e){toast('حصلت مشكلة، جرّب تاني')}},sect:'comp',badge:'ضد الكمبيوتر',rules:'١١ ورقة في إيدك، اسحب من الكوتشينة أو خد من المرمي، ونزّل مجموعات: ٣ زي بعض أو ٣ ورا بعض بنفس النوع، أول نزول لازم ٥١ نقطة على الأقل (الآس ١١ والصورة ١٠)، أول واحد يفضّي إيده بعد ما ينزّل يكسب.'});
-GAMES.push({id:'wordsearch',em:'grid9',title:'ابحث عن الكلمات',desc:'لاقي ٦ كلمات مخبّية في شبكة الحروف',min:1,max:1,run:function(names){try{return G.wordsearchLocal(names)}catch(e){toast('حصلت مشكلة، جرّب تاني')}},sect:'quick',badge:'فردي',rules:'شبكة ١٠×١٠ فيها ٦ كلمات مخبّية أفقي أو رأسي، دوس على أول حرف وآخر حرف في الكلمة عشان تلاقيها، الكلمة بتتلوّن أخضر لما تظبط، لاقي الستة كلهم.'});
+GAMES.push({id:'wordsearch',em:'grid9',title:'ابحث عن الكلمات',desc:'لاقي ٦ كلمات مخبّية في شبكة الحروف',min:1,max:1,run:function(names){try{return G.wordsearchLocal(names)}catch(e){toast('حصلت مشكلة، جرّب تاني')}},sect:'quick',badge:'فردي',rules:'شبكة ١٠×١٠ فيها ٦ كلمات مخبّية أفقي أو رأسي، اسحب من أول حرف لآخر حرف عشان تلاقيها، الكلمة بتتلوّن أخضر لما تظبط، لاقي الستة كلهم.'});
 GAMES.push({id:'dicepoker',em:'dice',title:'بوكر الزهر',desc:'٥ زهر و٣ رميات — اعمل أقوى يد',min:1,max:1,run:function(names){try{return G.dicepokerLocal(names)}catch(e){toast('حصلت مشكلة، جرّب تاني')}},sect:'quick',badge:'فردي',rules:'٥ زهر و٣ رميات في كل جولة، سيب الزهر اللي عاجبك وارمي الباقي، اليد بترتب من الزوج لحد البوكر (خمسة زي بعض)، ١٠ جولات ومجموع النقط هو نتيجتك.'});
 /* /BATCH4-PUSH */
 GAMES.forEach(function(def){
@@ -11471,13 +11471,77 @@ G.go9Local=function(names){
     }
     w.appendChild(b1Turn('دور '+nm[turn-1]));
     w.appendChild(b1Bar('الأسود '+ad(captured[0])+' مأسور · الأبيض '+ad(captured[1])+' مأسور'+(msg?' · '+msg:'')));
-    var g=b1Grid(N,'gap:2px;direction:ltr;max-width:330px');
+    var g=b1Grid(N,'gap:3px;direction:ltr;max-width:min(96vw,560px);touch-action:none;user-select:none;-webkit-user-select:none');
+    var cellEls=[];
+    function cellBg(i){
+      var hit=false;found.forEach(function(f){if(f.cells.indexOf(i)>=0)hit=true});
+      return 'font-size:clamp(13px,4.1vw,24px);border-radius:6px;background:'+(hit?'rgba(34,211,166,.32)':(selIdx.indexOf(i)>=0?'rgba(251,191,36,.35)':'rgba(255,255,255,.05)'))+';border-color:'+(first===i?'#fbbf24':'rgba(255,255,255,.10)');
+    }
+    function evalPair(a,b2){
+      moves++;
+      var hitWord=null;
+      placed.forEach(function(p){
+        if(found.indexOf(p)>=0)return;
+        var cells=p.cells;
+        if((cells[0]===a&&cells[cells.length-1]===b2)||(cells[0]===b2&&cells[cells.length-1]===a))hitWord=p;
+      });
+      if(hitWord){found.push(hitWord);msg='لاقيت: '+hitWord.w;if(found.length===placed.length)ph='over'}
+      else msg='مش كلمة';
+      paint();
+    }
     for(var i=0;i<N*N;i++)(function(i){
-      var v=bd[i];
-      var bg=v===1?'#111827':(v===2?'#f8fafc':'rgba(219,168,90,.16)');
-      var bd2=v===1?'rgba(226,232,240,.55)':(v===2?'rgba(0,0,0,.5)':'rgba(0,0,0,.18)');
-      g.appendChild(b1Cell('','background:'+bg+';border:1px solid '+bd2+';border-radius:3px;aspect-ratio:1/1',function(){place(i)}));
+      var c=b1Cell(grid[i],cellBg(i),function(){
+        if(dragged)return;
+        if(first<0){first=i;paint();return}
+        if(first===i){first=-1;paint();return}
+        var a=first;first=-1;evalPair(a,i);
+      });
+      cellEls.push(c);g.appendChild(c);
     })(i);
+    var dragFrom=-1,dragTo=-1,dragged=false;
+    function idxAt(x,y){
+      var el=document.elementFromPoint(x,y);
+      if(!el)return -1;
+      var k=cellEls.indexOf(el);
+      return k;
+    }
+    function paintSel(){
+      for(var k=0;k<cellEls.length;k++){
+        var on=selIdx.indexOf(k)>=0;
+        cellEls[k].style.background=on?'rgba(251,191,36,.35)':(function(){
+          var hit=false;found.forEach(function(f){if(f.cells.indexOf(k)>=0)hit=true});
+          return hit?'rgba(34,211,166,.32)':'rgba(255,255,255,.05)';
+        })();
+      }
+    }
+    function lineIdx(a,b2){
+      if(a<0||b2<0)return [];
+      var r1=Math.floor(a/N),c1=a%N,r2=Math.floor(b2/N),c2=b2%N,out=[];
+      if(r1===r2){var lo=Math.min(c1,c2),hi=Math.max(c1,c2);for(var c=lo;c<=hi;c++)out.push(r1*N+c);return out}
+      if(c1===c2){var lo2=Math.min(r1,r2),hi2=Math.max(r1,r2);for(var r=lo2;r<=hi2;r++)out.push(r*N+c1);return out}
+      return [a,b2];
+    }
+    g.addEventListener('pointerdown',function(e){
+      var k=idxAt(e.clientX,e.clientY);
+      if(k<0)return;
+      dragged=false;dragFrom=k;dragTo=k;selIdx=[k];paintSel();
+      try{e.preventDefault()}catch(err){}
+    });
+    g.addEventListener('pointermove',function(e){
+      if(dragFrom<0)return;
+      var k=idxAt(e.clientX,e.clientY);
+      if(k<0||k===dragTo)return;
+      dragTo=k;if(k!==dragFrom)dragged=true;
+      selIdx=lineIdx(dragFrom,dragTo);paintSel();
+      try{e.preventDefault()}catch(err){}
+    });
+    g.addEventListener('pointerup',function(e){
+      if(dragFrom<0)return;
+      var a=dragFrom,b2=dragTo;dragFrom=-1;selIdx=[];
+      if(a!==b2){first=-1;dragged=true;evalPair(a,b2);setTimeout(function(){dragged=false},60)}
+      else{setTimeout(function(){dragged=false},60)}
+    });
+    g.addEventListener('pointercancel',function(){dragFrom=-1;selIdx=[];paintSel();dragged=false});
     w.appendChild(g);
     w.appendChild(b1Row([
       btn('باص','sm',function(){passes++;msg='باص';if(passes>=2){ph='over';paint();return}turn=3-turn;paint()}),
@@ -12220,6 +12284,7 @@ G.wordsearchLocal=function(names){
       w.appendChild(b1Over('لاقيت كل الكلمات!','في '+ad(moves)+' محاولة',function(){reset();paint()},null,null));
       show(w);return;
     }
+    var selIdx=[];
     w.appendChild(b1Turn('ابحث عن الكلمات'));
     w.appendChild(b1Bar('لاقيت '+ad(found.length)+' من '+ad(placed.length)+(msg?' · '+msg:'')));
     var g=b1Grid(N,'gap:2px;direction:ltr;max-width:330px');
@@ -12252,7 +12317,7 @@ G.wordsearchLocal=function(names){
       wl.appendChild(t);
     });
     w.appendChild(wl);
-    w.appendChild(b1Bar('دوس على أول حرف وآخر حرف في الكلمة.'));
+    w.appendChild(b1Bar('اسحب من أول حرف لآخر حرف في الكلمة — أو دوس عليهم.'));
     w.appendChild(btn('اخرج','wide',goHome));
     show(w);
   }
@@ -14013,7 +14078,7 @@ window.addEventListener('load',function(){try{
 
 <script>
 (function(){
-  window.__BUILD='v83';
+  window.__BUILD='v84';
 (function(){try{
   if(!navigator.onLine)return;
   var last=0;try{last=parseInt(localStorage.getItem('gameya.warm')||'0',10)||0}catch(e){}
