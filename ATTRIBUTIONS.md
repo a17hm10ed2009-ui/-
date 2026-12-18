@@ -162,3 +162,8 @@
 - **مطبعة** (`kw/press.webp`) — Helge Klaus Rieder — cc0 — http://creativecommons.org/publicdomain/zero/1.0/deed.en — https://commons.wikimedia.org/wiki/File:BecksIsleMuseumPressH1c.jpg
 - **برج** (`kw/tower.webp`) — Kikku33 — cc by-sa 4.0 — https://creativecommons.org/licenses/by-sa/4.0 — https://commons.wikimedia.org/wiki/File:Comino_at_sunset.jpg
 - **ملاهي** (`kw/funfair.webp`) — <a href="//commons.wikimedia.org/w/index.php?title=User:PoichaNilkanthdham&amp;action=edit&amp;redlink=1" class="new" title="User:PoichaNilkanthdham (page does — cc by-sa 4.0 — https://creativecommons.org/licenses/by-sa/4.0 — https://commons.wikimedia.org/wiki/File:En-1-scaled.jpg
+
+<!-- portraits-batch -->
+## كلمات كراش — صور شخصيات (تحقّقت بالعين)
+- **أحمد شوقي** (`kw/shawqi.webp`) — Al-Maktabat al-Arabiyah — public domain — - — https://commons.wikimedia.org/wiki/File:Ahmed_Shawqi,_1921.jpg
+- **محمد عبد الوهاب** (`kw/wahab.webp`) — Riad — cc by-sa 4.0 — https://creativecommons.org/licenses/by-sa/4.0 — https://commons.wikimedia.org/wiki/File:Mohamed-abdel-wahab-201782.jpg
