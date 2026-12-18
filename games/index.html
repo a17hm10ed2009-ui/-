@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<meta name="build" content="v67">
+<meta name="build" content="v68">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Play Games — ألعاب عربية مجانية على موبايل واحد</title>
@@ -12442,8 +12442,14 @@ window.__COVERS=(window.__COVERS||{});
     sumo:'sumo',tank:'tanks',curve:'snake',fish:'fish',
     chess:'chess',dama:'draughts',domino:'domino',ludo:'ludo',tavla:'backgammon',cards:'cards',tarneeb:'cards2',memory:'memory',reaction:'reaction',word:'wordtoday',snake:'snake'
   };
+  /* BATCH6-HUE: hue per game, spread by the golden angle so no two neighbours look alike */
+  const HUE={sumo:0.0,tank:137.5,curve:275.0,fish:52.5,codebreak:190.0,darts:327.5,bowling:105.0,morris:242.6,basra:20.1,go9:157.6,hex:295.1,concan:72.6,spy:210.1,who:347.6,taboo:125.1,wyr:262.6,char:40.1,tf:177.6,three:315.1,td:92.7,bomb:230.2,mf:7.7,code:145.2,mafia:282.7,lett:60.2,prv:197.7,det:335.2,rps:112.7,lie:250.2,fast:27.7,num:165.2,g20:302.7,twist:80.3,story:217.8,hunt:355.3,draw:132.8,ludo:270.3,cards:47.8,tavla:185.3,dama:322.8,chess:100.3,tarneeb:237.8,ships:15.3,dots:152.8,yatzy:290.4,sevenhalf:67.9,uno:205.4,g2048:342.9,hang:120.4,xo:257.9,c4:35.4,hockey:172.9,duel:310.4,snl:87.9,sdk:225.4,type:2.9,math:140.4,simon:278.0,mines:55.5,tetris:193.0,pong:330.5,tug:108.0,capital:245.5,flag:23.0,riddle:160.5,nummem:298.0,flappy:75.5,catch:213.0,timeline:350.5,typeen:128.1,breakout:265.6,odd:43.1,rope:180.6,unsc:318.1,hang2:95.6,bigxo:233.1,wordle:10.6,mole:148.1,kwords:285.6,domino:63.1,guesspic:200.6,wasla:338.1,fathl:115.7,othello:253.2,gomoku:30.7,mancala:168.2,warcards:305.7,nim:83.2,slide:220.7,maze:358.2,hanoi:135.7,bingo:273.2,shutbox:50.7,farkle:188.2,solitaire:325.8,snake:103.3,twentyfour:240.8,magicsquare:18.3,wordsearch:155.8,dicepoker:293.3};
   function hue(id){let h=0;for(let i=0;i<id.length;i++)h=(h*31+id.charCodeAt(i))%360;return h}
-  function pal(id){const h=hue(id);return {a:'hsl('+h+' 72% 52%)',b:'hsl('+((h+26)%360)+' 62% 18%)',ink:'hsl('+h+' 92% 80%)'}}
+  function pal(id){let h=(HUE[id]!==undefined?HUE[id]:hue(id));
+    /* keep the muddy brown/olive band out of the covers: those hues read as «كل حاجة بنّي» */
+    if(h>=16&&h<=58)h=196+(h-16);
+    const sat=64+((h*7)%14), lit=46+((h*3)%10);
+    return {a:'hsl('+h+' '+sat+'% '+lit+'%)',b:'hsl('+h+' 46% 15%)',ink:'hsl('+((h+12)%360)+' 92% 79%)'}}
   const M={
     chess:p=>'<rect x="40" y="26" width="240" height="128" rx="10" fill="#0b1220" opacity=".55"/>'+
       '<g>'+[0,1,2,3,4,5,6,7].map(function(r){return [0,1,2,3,4,5,6,7].map(function(c){
@@ -13970,7 +13976,7 @@ window.__COVERS=(window.__COVERS||{});
 
 <script>
 (function(){
-  window.__BUILD='v67';
+  window.__BUILD='v68';
 (function(){try{
   if(!navigator.onLine)return;
   var last=0;try{last=parseInt(localStorage.getItem('gameya.warm')||'0',10)||0}catch(e){}
