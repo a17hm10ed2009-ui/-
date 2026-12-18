@@ -198,3 +198,27 @@
 - **ببغاء** (`kw/an_parrot.webp`) — <a href="//commons.wikimedia.org/w/index.php?title=User:ImagePerson&amp;action=edit&amp;redlink=1" class="new" title="Us — cc by 4.0 — https://commons.wikimedia.org/wiki/File:Grey_parrot_Psittacus_erithacus_Vancouver_Bloedel_Conservatory_1390.jpg
 - **نسر** (`kw/an_eagle.webp`) — Giles Laurent — cc by-sa 4.0 — https://commons.wikimedia.org/wiki/File:001_Wild_Golden_Eagle_and_Majinghorn_Pfyn-Finges_Photo_by_Giles_Laurent.jpg
 - **بطة** (`kw/an_duck.webp`) — Jacek Halicki — cc by-sa 4.0 — https://commons.wikimedia.org/wiki/File:2015_Kaczka_krzy%C5%BCowka_w_wodzie_(samiec).jpg
+
+<!-- words-perword-1 -->
+## كلمات كراش — صور الكلمات (صورة لكل كلمة)
+- **شمندر** (`kw/w_beet.webp`) — <a href="//commons.wikimedia.org/w/index.php?title=User:Kiwima&amp;action=edit&amp;redlink=1" class="new" title="User:Ki — cc by-sa 4.0 — https://commons.wikimedia.org/wiki/File:Beetroot(1).jpg
+- **جبن** (`kw/w_cheese.webp`) — Megalibrarygirl — cc by-sa 4.0 — https://commons.wikimedia.org/wiki/File:Asadero_cheese_from_Licon_Dairy.jpg
+- **معطف** (`kw/w_coat.webp`) — Funknendai — cc0 — https://commons.wikimedia.org/wiki/File:Norma_Kamali_%22Sleeping_Bag%22_coat,_1980-1985.jpg
+- **باذنجان** (`kw/w_eggplant.webp`) — <a href="//commons.wikimedia.org/w/index.php?title=User:Azreey&amp;action=edit&amp;redlink=1" class="new" title="User:Az — cc by-sa 4.0 — https://commons.wikimedia.org/wiki/File:An_aubergine-eggplant-brinjal_plant_with_a_hanging_fruit..jpg
+- **زهرة** (`kw/w_flower.webp`) — Wilfredo Rodríguez (Wilfredor) — cc by-sa 4.0 — https://commons.wikimedia.org/wiki/File:Apis_mellifera_scutellata_on_a_Nymphaea_flower_in_the_Jardim_Bot%C3%A2nico_de_S%C3%A3o_Paulo.jpg
+- **فول** (`kw/w_ful.webp`) — <a href="//commons.wikimedia.org/w/index.php?title=User:H._Hakan_Atik&amp;action=edit&amp;redlink=1" class="new" title=" — cc by-sa 4.0 — https://commons.wikimedia.org/wiki/File:Breakfast_in_Cairo.jpg
+- **عسل** (`kw/w_honey.webp`) — Government of Antigua and Barbuda — public domain — https://commons.wikimedia.org/wiki/File:Antiguan_honey_products_at_an_exhibition_in_Saint_Lucia.jpg
+- **جليد** (`kw/w_ice.webp`) — בר — cc by-sa 3.0 — https://commons.wikimedia.org/wiki/File:Ice-Cubes.jpg
+- **كباب** (`kw/w_kebab.webp`) — <a href="//commons.wikimedia.org/w/index.php?title=User:Cyapoj&amp;action=edit&amp;redlink=1" class="new" title="User:Cy — cc by-sa 4.0 — https://commons.wikimedia.org/wiki/File:Beef_Kebab_and_Pita.jpg
+- **برق** (`kw/w_lightning.webp`) — Friedrich Haag — cc by-sa 4.0 — https://commons.wikimedia.org/wiki/File:004_2018_05_14_Extremes_Wetter.jpg
+- **قمر** (`kw/w_moon.webp`) — NASA — public domain — https://commons.wikimedia.org/wiki/File:A_New_View_of_the_Moon.jpg
+- **برتقال** (`kw/w_orange.webp`) — Wikimedia Commons — public domain — https://commons.wikimedia.org/wiki/File:Ambersweet_oranges.jpg
+- **بقدونس** (`kw/w_parsley.webp`) — Halima Waziri — cc by-sa 4.0 — https://commons.wikimedia.org/wiki/File:A_carton_of_parsley_leaves_1.jpg
+- **أرز** (`kw/w_rice.webp`) — Akum20 — cc0 — https://commons.wikimedia.org/wiki/File:A_cooler_of_cooked_rice_and_meat.jpg
+- **خاتم** (`kw/w_ring.webp`) — AnnikaHendriksen — cc by-sa 4.0 — https://commons.wikimedia.org/wiki/File:Keum-boo_ring_blackened.jpg
+- **جذر** (`kw/w_root.webp`) — Basile Morin — cc by-sa 4.0 — https://commons.wikimedia.org/wiki/File:Albizia_saman_trunk_leaning_over_the_water_on_a_Mekong_bank_in_sunshine_at_golden_hour_(2).jpg
+- **وردة** (`kw/w_rose.webp`) — M0tty — cc by-sa 4.0 — https://commons.wikimedia.org/wiki/File:Comestible_rose_in_the_Laquenexy_orchard_garden,_Moselle,_France_(01).jpg
+- **سلطة** (`kw/w_salad.webp`) — <a href="//commons.wikimedia.org/w/index.php?title=User:Nobody225&amp;action=edit&amp;redlink=1" class="new" title="User — cc0 — https://commons.wikimedia.org/wiki/File:Bob_Stocksdale_Salad_Bowl_with_Servers.jpg
+- **قميص** (`kw/w_shirt.webp`) — <a href="//commons.wikimedia.org/w/index.php?title=User:Ashjini&amp;action=edit&amp;redlink=1" class="new" title="User:A — cc by-sa 3.0 — https://commons.wikimedia.org/wiki/File:Arnaud_Rousseau_Dress_Shirt_with_a_Modern_Spread_Collar.jpg
+- **سبانخ** (`kw/w_spinach.webp`) — Dennis Lamczak — cc by-sa 2.0 — https://commons.wikimedia.org/wiki/File:Not_harvested_Spinach_in_garden.jpg
+- **محفظة** (`kw/w_wallet.webp`) — Nafis Fuad Ayon — cc by-sa 4.0 — https://commons.wikimedia.org/wiki/File:Aarong_leather_wallet.jpg
