@@ -491,7 +491,12 @@ window.__COVERS=(window.__COVERS||{});
     const motif=MOTIF[id]||'quiz';
     const p=pal(id||'x');
     const initials=(name||'?').trim().split(/\s+/).map(function(w){return w[0]}).slice(0,2).join('');
-    const body=(M[motif]||M.quiz)(p);
+    let body=(M[motif]||M.quiz)(p);
+    /* scenes read at card size (143x88) too: the new ones sit small in the frame, so scale them toward the centre */
+    const ZOOM={morris5:1.12,shutbox5:1.16,farkle5:1.10,basra5:1.12,solitaire5:1.06,go95:1.06,snake5:1.10,uno5:1.08,
+      hex5:1.14,twentyfour5:1.12,magicsquare5:1.10,concan5:1.20,wordsearch5:1.10,dicepoker5:1.10};
+    const z=ZOOM[motif]||1;
+    if(z!==1)body='<g transform="translate(160,90) scale('+z+') translate(-160,-90)">'+body+'</g>';
     return '<svg viewBox="0 0 320 180" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="'+(name||id)+'">'+
       '<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">'+
       '<stop offset="0" stop-color="'+p.b+'"/><stop offset="1" stop-color="#0b1220"/></linearGradient></defs>'+
