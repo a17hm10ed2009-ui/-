@@ -222,3 +222,14 @@
 - **قميص** (`kw/w_shirt.webp`) — <a href="//commons.wikimedia.org/w/index.php?title=User:Ashjini&amp;action=edit&amp;redlink=1" class="new" title="User:A — cc by-sa 3.0 — https://commons.wikimedia.org/wiki/File:Arnaud_Rousseau_Dress_Shirt_with_a_Modern_Spread_Collar.jpg
 - **سبانخ** (`kw/w_spinach.webp`) — Dennis Lamczak — cc by-sa 2.0 — https://commons.wikimedia.org/wiki/File:Not_harvested_Spinach_in_garden.jpg
 - **محفظة** (`kw/w_wallet.webp`) — Nafis Fuad Ayon — cc by-sa 4.0 — https://commons.wikimedia.org/wiki/File:Aarong_leather_wallet.jpg
+
+<!-- words-perword-2 -->
+## كلمات كراش — صور الكلمات (الدفعة الثانية)
+- **بطن** (`kw/w_belly.webp`) — <a href="//commons.wikimedia.org/w/index.php?title=User:Courtneymorris95&amp;action=edit&amp;redlink=1" class="new" titl — cc0 — https://commons.wikimedia.org/wiki/File:Closeup_of_a_human_female_navel.jpg
+- **فستان** (`kw/w_dress.webp`) — Wikimedia Commons — cc0 — https://commons.wikimedia.org/wiki/File:Dress_MET_2006.408_F.jpg
+- **أذن** (`kw/w_ear.webp`) — צולם על ידי <a href="https://he.wikipedia.org/wiki/%D7%9E%D7%A9%D7%AA%D7%9E%D7%A9:%D7%90%D7%A0%D7%93%D7%A8-%D7%95%D7%99% — public domain — https://commons.wikimedia.org/wiki/File:Closeup_of_a_human_ear.jpg
+- **قدم** (`kw/w_foot.webp`) — Pure male feet — cc0 — https://commons.wikimedia.org/wiki/File:Foot_Fetish.jpg
+- **ركبة** (`kw/w_knee.webp`) — ArnoldReinhold — cc by-sa 3.0 — https://commons.wikimedia.org/wiki/File:Knee.female.jpg
+- **أنف** (`kw/w_nose.webp`) — <a href="//commons.wikimedia.org/w/index.php?title=User:Faceofwiki&amp;action=edit&amp;redlink=1" class="new" title="Use — public domain — https://commons.wikimedia.org/wiki/File:Human_Nose.JPG
+- **وشاح** (`kw/w_scarf.webp`) — <a href="//commons.wikimedia.org/w/index.php?title=User:Deepakkr18&amp;action=edit&amp;redlink=1" class="new" title="Use — cc by-sa 4.0 — https://commons.wikimedia.org/wiki/File:100%25_Kaschmir_Wolle_vonk_kaschmirprodukte.de.jpg
+- **جورب** (`kw/w_sock.webp`) — <a href="//commons.wikimedia.org/w/index.php?title=User:Rusportma&amp;action=edit&amp;redlink=1" class="new" title="User — cc0 — https://commons.wikimedia.org/wiki/File:Face_socks.png
