@@ -143,3 +143,13 @@
 - **كهف** (`kw/cave.webp`) — Acta — cc by-sa 4.0 — https://creativecommons.org/licenses/by-sa/4.0 — https://commons.wikimedia.org/wiki/File:Perles_de_caverne_en_formation.jpg
 - **مسبح** (`kw/pool.webp`) — LUCPOPOV — cc by-sa 4.0 — https://creativecommons.org/licenses/by-sa/4.0 — https://commons.wikimedia.org/wiki/File:5e_nage.jpg
 - **مصنع** (`kw/factory.webp`) — Rnt.sepv — cc by-sa 3.0 — https://creativecommons.org/licenses/by-sa/3.0 — https://commons.wikimedia.org/wiki/File:F%C3%A1brica_Bellavista,_Tom%C3%A9.jpg
+
+<!-- batch3-photos -->
+## كلمات كراش — صور الدفعة التالتة
+- **دراجة** (`kw/bicycle.webp`) — Blondinrikard Fröberg — cc by 2.0 — https://creativecommons.org/licenses/by/2.0 — https://commons.wikimedia.org/wiki/File:Already_fading_(47675527571).jpg
+- **سينما** (`kw/cinema.webp`) — Wikimedia Commons — cc0 — http://creativecommons.org/publicdomain/zero/1.0/deed.en — https://commons.wikimedia.org/wiki/File:Cinemark_Rockwall_14_and_XD.jpg
+- **خياط** (`kw/tailor.webp`) — T. Eaton Company [photographer unknown] — public domain — - — https://commons.wikimedia.org/wiki/File:(Eaton%27s)_View_of_tailor_shop_(I0012360).jpeg
+- **نجار** (`kw/carpenter.webp`) — <a href="//commons.wikimedia.org/w/index.php?title=User:Twamsen_Danaan&amp;action=edit&amp;redlink=1" class="new" title="User:Twamsen Danaan (page does not exis — cc by-sa 4.0 — https://creativecommons.org/licenses/by-sa/4.0 — https://commons.wikimedia.org/wiki/File:Kogi_the_carpenter.jpg
+- **ورشة سيارات** (`kw/garage.webp`) — Nyttend — public domain — - — https://commons.wikimedia.org/wiki/File:Chicken_coop_in_Coldwater.jpg
+- **صوبة زراعية** (`kw/greenhouse.webp`) — Shirley Hibberd — public domain — - — https://commons.wikimedia.org/wiki/File:Amateurs_Greenhouse_Conservatory-0058.jpg
+- **محطة بنزين** (`kw/gas.webp`) — Tura — cc by-sa 4.0 — https://creativecommons.org/licenses/by-sa/4.0 — https://commons.wikimedia.org/wiki/File:Dj_Tural.jpg
