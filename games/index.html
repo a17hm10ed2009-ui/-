@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<meta name="build" content="v81">
+<meta name="build" content="v82">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Play Games — ألعاب عربية مجانية على موبايل واحد</title>
@@ -8961,7 +8961,7 @@ window.__KW_THEMES=[{"id": "school", "name": "مدرسة", "scene": "<svg viewBo
         const pw=(th.words||[]).slice();
         for(let i=0;i<pw.length;i+=3){
           const g=pw.slice(i,i+3);
-          if(g.length>=2)out.push({p:'',w:g,k:g,scene:'',theme:th.name,tid:th.id,cat:th.cat||'معلومات عامة',imgs:g.map(function(w){return th.pics[w]||''})});
+          if(g.length>=2){var lp=[];g.forEach(function(w){w.split('').forEach(function(c){if(lp.indexOf(c)<0)lp.push(c)})});out.push({p:lp.sort().join(''),w:g,k:g,scene:'',theme:th.name,tid:th.id,cat:th.cat||'معلومات عامة',imgs:g.map(function(w){return th.pics[w]||''})});}
         }
         return;
       }
@@ -14013,7 +14013,7 @@ window.addEventListener('load',function(){try{
 
 <script>
 (function(){
-  window.__BUILD='v81';
+  window.__BUILD='v82';
 (function(){try{
   if(!navigator.onLine)return;
   var last=0;try{last=parseInt(localStorage.getItem('gameya.warm')||'0',10)||0}catch(e){}
