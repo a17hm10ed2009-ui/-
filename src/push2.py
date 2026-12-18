@@ -34,6 +34,8 @@ FILES=[
  ('games/kw/school.webp','/workspace/g/kw/school.webp'),
  ('games/kw/sea.webp','/workspace/g/kw/sea.webp'),
  ('games/kw/work.webp','/workspace/g/kw/work.webp'),
+ ('games/kw/wahab.webp','/workspace/g/kw/wahab.webp'),
+ ('games/kw/shawqi.webp','/workspace/g/kw/shawqi.webp'),
  ('games/kw/funfair.webp','/workspace/g/kw/funfair.webp'),
  ('games/kw/tower.webp','/workspace/g/kw/tower.webp'),
  ('games/kw/press.webp','/workspace/g/kw/press.webp'),
