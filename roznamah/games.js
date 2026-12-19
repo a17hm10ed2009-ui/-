@@ -96,7 +96,11 @@ var CSS=[
 '.fbsh i{width:20px;height:5px;border-radius:3px;background:var(--line);display:block}',
 '.fbsh i.g{background:#2f9e6f}',
 '.fbsh i.s{background:var(--danger)}',
-'.ahrink{display:block;width:100%;max-width:320px;margin:6px auto;border-radius:14px;touch-action:none;cursor:none;border:1px solid var(--line)}'
+'.ahrink{display:block;width:100%;max-width:320px;margin:6px auto;border-radius:14px;touch-action:none;cursor:none;border:1px solid var(--line)}',
+'.hcw{position:relative;margin:8px auto;direction:ltr}',
+'.hc{position:absolute;width:46px;height:52px;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);cursor:pointer;transition:opacity .18s,transform .12s}',
+'.hc.on{transform:scale(1.06);filter:brightness(1.18)}',
+'.hc.gone{opacity:0;pointer-events:none}'
 ].join('\n');
 var st=document.createElement('style');st.textContent=CSS;document.head.appendChild(st);
 
@@ -1601,12 +1605,108 @@ var hockey={
  }
 };
 
+/* ---------- قطع خلية النحل ---------- */
+var honeycomb={
+ id:'honeycomb',name:'قطع خلية النحل',
+ icon:'<path d="M12 3l6 3.5v7L12 17l-6-3.5v-7z"/>',
+ start:function(root){
+  var NC=6,NR=6,W=46,H=52,DX=W*0.98,DY=H*0.75,
+      COL=['#e3bb52','#c8503f','#2f9e6f','#8fb6ff'],score=0,over=false;
+  var cols=[],els=[];
+  root.innerHTML='<div class="gw"><div class="gbar"><span id="hcSc"></span><button class="gbtn" id="hcNew">من الأول</button></div>'+
+    '<div class="hcw" id="hcWrap"></div><div class="gmsg" id="hcMsg"></div></div>';
+  var wrap=root.querySelector('#hcWrap'),msg=root.querySelector('#hcMsg'),sc=root.querySelector('#hcSc');
+  function newBoard(){
+    cols=[];score=0;over=false;
+    for(var c=0;c<NC;c++){
+      var col=[];
+      for(var i=0;i<NR;i++)col.push(Math.floor(Math.random()*COL.length));
+      cols.push(col);
+    }
+    paint();msg.textContent='دوس على خليتين متجاورين بنفس اللون أو أكتر عشان تمسحهم';
+  }
+  function pos(c,i){
+    return {x:c*DX,y:(NR-1-i)*DY+(c%2)*(DY/2)};
+  }
+  function cellAt(c,i){return cols[c]&&cols[c][i]!==undefined?cols[c][i]:-1}
+  function neighbours(c,i){
+    var out=[],p=pos(c,i);
+    for(var cc=Math.max(0,c-1);cc<=Math.min(NC-1,c+1);cc++)
+      for(var ii=Math.max(0,i-1);ii<=Math.min(NR-1,i+1);ii++){
+        if(cc===c&&ii===i)continue;
+        var q=pos(cc,ii),d=Math.sqrt((q.x-p.x)*(q.x-p.x)+(q.y-p.y)*(q.y-p.y));
+        if(d<53)out.push([cc,ii]);
+      }
+    return out;
+  }
+  function group(c,i){
+    var col=cellAt(c,i);
+    if(col<0)return [];
+    var seen={},stack=[[c,i]],out=[];
+    while(stack.length){
+      var cur=stack.pop(),k=cur[0]+','+cur[1];
+      if(seen[k])continue;
+      if(cellAt(cur[0],cur[1])!==col)continue;
+      seen[k]=1;out.push(cur);
+      var nb=neighbours(cur[0],cur[1]);
+      for(var j=0;j<nb.length;j++)if(!seen[nb[j][0]+','+nb[j][1]])stack.push(nb[j]);
+    }
+    return out;
+  }
+  function anyGroup(){
+    for(var c=0;c<NC;c++)for(var i=0;i<cols[c].length;i++){
+      if(cols[c][i]>=0&&group(c,i).length>=2)return true;
+    }
+    return false;
+  }
+  function paint(){
+    wrap.style.width=(NC*DX+W)+'px';
+    wrap.style.height=(NR*DY+DY/2)+'px';
+    wrap.innerHTML='';els=[];
+    for(var c=0;c<NC;c++)for(var i=0;i<cols[c].length;i++){
+      var v=cols[c][i];if(v<0)continue;
+      var d=document.createElement('div');d.className='hc';
+      var p=pos(c,i);
+      d.style.left=Math.round(p.x)+'px';d.style.top=Math.round(p.y)+'px';
+      d.style.background=COL[v];
+      (function(c,i){d.onclick=function(){tap(c,i)}})(c,i);
+      wrap.appendChild(d);
+    }
+    var total=0;for(var c=0;c<NC;c++)total+=cols[c].length;
+    sc.textContent='مسحت '+ad(score)+' · فاضل '+ad(total);
+  }
+  function tap(c,i){
+    if(over)return;
+    var g=group(c,i);
+    if(g.length<2){msg.textContent='محتاج خليتين متجاورين على الأقل بنفس اللون';return}
+    var byCol={};
+    g.forEach(function(x){(byCol[x[0]]=byCol[x[0]]||[]).push(x[1])});
+    for(var cc2 in byCol){
+      var idxs=byCol[cc2].slice().sort(function(a,b){return b-a});
+      for(var j=0;j<idxs.length;j++)cols[+cc2].splice(idxs[j],1);
+    }
+    score+=g.length*g.length;
+    paint();
+    msg.textContent='مسحت '+ad(g.length)+' خلية';
+    if(!anyGroup()){
+      over=true;
+      var left=0;for(var c2=0;c2<NC;c2++)left+=cols[c2].length;
+      msg.textContent=left===0?'مسحت الخلية كلها 🎉':'خلصت — مسحت '+ad(score)+' وفاضل '+ad(left);
+    }
+  }
+  root.querySelector('#hcNew').onclick=newBoard;
+  root.__hc={get cols(){return cols.map(function(c){return c.slice()})},get score(){return score},
+    tap:tap,group:group,anyGroup:anyGroup};
+  newBoard();
+ }
+};
+
 window.ROZ_GAMES=[
  football,
  { id:'zainlien', name:'مغامرات زين و لين', soon:true, icon:'<circle cx="9" cy="9" r="3"/><circle cx="16" cy="14" r="3"/><path d="M4 20c1-3 3-4 5-4M13 6c1-2 3-2 4 0"/>' },
  jokesGame,
  photopuzzle,
- { id:'honeycomb', name:'قطع خلية النحل', soon:true, icon:'<path d="M12 3l6 3.5v7L12 17l-6-3.5v-7z"/>' },
+ honeycomb,
  blocks,
  sudoku,
  secret,
