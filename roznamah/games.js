@@ -100,7 +100,12 @@ var CSS=[
 '.hcw{position:relative;margin:8px auto;direction:ltr}',
 '.hc{position:absolute;width:52px;height:46px;clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%);cursor:pointer;transition:opacity .18s,transform .12s}',
 '.hc.on{transform:scale(1.06);filter:brightness(1.18)}',
-'.hc.gone{opacity:0;pointer-events:none}'
+'.hc.gone{opacity:0;pointer-events:none}',
+'.zl{background:var(--field);border:1px solid var(--line);border-radius:14px;padding:15px 14px;margin-top:6px}',
+'.zlp{font-size:14.5px;font-weight:800;line-height:1.95;color:var(--text);min-height:96px}',
+'.zlc{display:flex;flex-direction:column;gap:8px;margin-top:12px}',
+'.zlc .gbtn{width:100%;padding:11px 10px;font-size:13px;text-align:start}',
+'.zlt{font-size:12px;font-weight:800;color:var(--muted);margin-top:8px;text-align:center}'
 ].join('\n');
 var st=document.createElement('style');st.textContent=CSS;document.head.appendChild(st);
 
@@ -1701,9 +1706,72 @@ var honeycomb={
  }
 };
 
+/* ---------- مغامرات زين و لين ---------- */
+var zainlien={
+ id:'zainlien',name:'مغامرات زين و لين',
+ icon:'<circle cx="9" cy="9" r="3"/><circle cx="16" cy="14" r="3"/><path d="M4 20c1-3 3-4 5-4M13 6c1-2 3-2 4 0"/>',
+ start:function(root){
+  var S={
+   start:{t:'زين ولين لقوا في الدولاب القديم خريطة مرسومة بإيد، وفي آخرها صندوق تحت الشجرة الكبيرة في الجنينة.',
+     c:[['نطلع الجنينة على طول','garden'],['نسأل ستو الأول','setto']]},
+   setto:{t:'ستو قالت: ده صندوق جدكم. خدوا المفتاح الصغير ده، وخدوا بالكم من البير اللي في نص الطريق.',
+     c:[['ناخد المفتاح وننزل','gardenKey'],['نأجل المغامرة ونلعب في البيت','home']]},
+   garden:{t:'الهوا بيلعب في ورق الشجر. الشجرة الكبيرة بعيدة، والطريق ليها فيه بير قديم بيتلّمع في النور.',
+     c:[['نلف حوالين البير','around'],['نبص جوه البير الأول','well']]},
+   gardenKey:{t:'المفتاح في جيب زين بيدق مع كل خطوة. الشجرة الكبيرة قصادهم، والبير في النص بينهم وبينها.',
+     c:[['نروح على طول للشجرة','around'],['نبص جوه البير الأول','well']]},
+   around:{t:'تحت الشجرة فيه صندوق خشب صغير، عليه قفل نحاسي ومكتوب عليه حرف الجد.',
+     c:[['نفتحه','open']]},
+   well:{t:'جوه البير عملة قديمة لامعة، بس السلم خشب قديم ومش مطمن.',
+     c:[['ننزل نجيب العملة','coin'],['نسيبه ونرجع للشجرة','around']]},
+   open:{t:'',c:[]},
+   coin:{t:'زين نزل الأول ولين ماسكة السلم. طلّعوا العملة، ولقوا معاها ورق مطوي فيه رسمة صندوق تاني.',c:[]},
+   home:{t:'قعدوا يلعبوا في البيت، والخريطة رجعت الدولاب تاني. المغامرة استنت لحد بكرة.',c:[]},
+   win:{t:'',c:[]}
+  };
+  var cur='start',steps=0;
+  root.innerHTML='<div class="gw"><div class="gbar"><span id="zlS"></span><button class="gbtn" id="zlNew">من الأول</button></div>'+
+    '<div class="zl"><div class="zlp" id="zlT"></div><div class="zlc" id="zlC"></div></div>'+
+    '<div class="zlt" id="zlHint"></div></div>';
+  var tEl=root.querySelector('#zlT'),cEl=root.querySelector('#zlC'),
+      sEl=root.querySelector('#zlS'),hint=root.querySelector('#zlHint');
+  function go(id){
+    cur=id;steps++;
+    var n=S[id],txt=n.t;
+    var end=false;
+    if(id==='open'){
+      end=true;
+      txt='المفتاح لف مرة واحدة... الصندوق اتفتح! جواه خريطة تانية ورسالة من الجد: «اللي يدوّر يلاقي».';
+    }
+    tEl.textContent=txt;
+    cEl.innerHTML='';
+    var choices=n.c||[];
+    if(choices.length){
+      choices.forEach(function(ch){
+        var b=document.createElement('button');b.className='gbtn';b.textContent=ch[0];
+        b.onclick=function(){go(ch[1])};
+        cEl.appendChild(b);
+      });
+    }else{
+      var done=(id==='open'||id==='win');
+      var b2=document.createElement('button');b2.className='gbtn';
+      b2.textContent=done?'جرّب طريق تاني':'من الأول';
+      b2.onclick=function(){go('start');steps=0;paint()};
+      cEl.appendChild(b2);
+    }
+    sEl.textContent='خطوة '+ad(Math.max(1,steps));
+    hint.textContent=(choices.length?'اختار طريقك':'خلصت الحكاية — جرّب طريق تاني');
+  }
+  function paint(){steps=0;go('start');steps=0;sEl.textContent='خطوة ١'}
+  root.querySelector('#zlNew').onclick=paint;
+  root.__zl={get at(){return cur},get steps(){return steps},get nodes(){return Object.keys(S)},get data(){return S},go:go};
+  paint();
+ }
+};
+
 window.ROZ_GAMES=[
  football,
- { id:'zainlien', name:'مغامرات زين و لين', soon:true, icon:'<circle cx="9" cy="9" r="3"/><circle cx="16" cy="14" r="3"/><path d="M4 20c1-3 3-4 5-4M13 6c1-2 3-2 4 0"/>' },
+ zainlien,
  jokesGame,
  photopuzzle,
  honeycomb,
