@@ -494,10 +494,11 @@ function cardsHTML(){
     '<div class="cfld" style="margin-top:10px"><span>اسم اللي بتهنيه (اختياري — سيبها فاضية لو البطاقة بدون اسم)</span>'+
       '<div style="display:flex;gap:6px"><input id="cName" value="'+esc(S.name)+'" placeholder="مثال: أحمد" style="flex:1"><button class="btn ghost" id="cNoName" style="padding:9px 12px;white-space:nowrap">بدون اسم</button></div></div>'+
     '<div class="cfld"><span>رسالتك</span><textarea id="cMsg" placeholder="'+esc(occ.msg)+'"></textarea></div>'+
-    '<div style="display:flex;gap:8px;margin-top:4px"><button class="btn" id="cDown" style="flex:1">تحميل الصورة</button>'+
+    '<div style="display:flex;gap:8px;margin-top:4px"><button class="btn" id="cDown" style="flex:1">تحميل الصورة (أوضح)</button>'+
     '<button class="btn ghost" id="cShare" style="flex:1" hidden>مشاركة</button></div>'+
-    '<button class="btn ghost" id="cGif" style="width:100%;margin-top:7px">تحميل متحرك (GIF)</button>'+
-    '<div class="muted" id="cNote" style="margin-top:8px">الصورة الثابتة بتنزل ١٠٨٠×١٠٨٠ وهي الأوضح. الـGIF للواتساب وحجمه أصغر وجودته أقل.</div></div>';
+    '<button class="btn ghost" id="cGif" style="width:100%;margin-top:7px">تحميل متحرك GIF</button>'+
+    '<button class="btn ghost" id="cSticker" style="width:100%;margin-top:7px">تحميل ملصق واتساب متحرك WebP</button>'+
+    '<div class="muted" id="cNote" style="margin-top:8px">الصورة الثابتة ١٠٨٠×١٠٨٠ وهي الأوضح · الـGIF ٤٢٠ للواتساب العادي · الملصق المتحرك ٥١٢×٥١٢ شفاف وبيتحفظ في ملصقات واتساب.</div></div>';
 }
 
 function bindCards(root){
@@ -600,6 +601,30 @@ function bindCards(root){
       }
     },60);
   };
+  var sb=root.querySelector('#cSticker');
+  if(sb)sb.onclick=function(){
+    sync();
+    var n=root.querySelector('#cNote');
+    if(n)n.textContent='بنجهّز الملصق المتحرك… ثانية واحدة.';
+    sb.disabled=true;
+    setTimeout(function(){
+      try{
+        var bytes=makeSticker(occ,des,opts());
+        if(bytes.length>500*1024)throw new Error('too-big');
+        var blob=new Blob([bytes],{type:'image/webp'});
+        var url=URL.createObjectURL(blob),a=document.createElement('a');
+        a.href=url;a.download='ملصق-'+occ.name+'.webp';
+        document.body.appendChild(a);a.click();a.remove();
+        setTimeout(function(){URL.revokeObjectURL(url)},5000);
+        if(n)n.textContent='نزل الملصق (WebP ٥١٢×٥١٢، '+Math.round(bytes.length/1024)+' كيلو). في واتساب: الملصقات ← + ← استيراد.';
+        if(window.toast)try{window.toast('نزل الملصق')}catch(e){}
+      }catch(e){
+        if(n)n.textContent='الملصق مش اشتغل على المتصفح ده (بيحتاج كروم أو سفاري حديث). الـGIF والصورة شغالين عادي.';
+        if(window.toast)try{window.toast('الملصق مش مدعوم هنا')}catch(e){}
+      }
+      sb.disabled=false;
+    },80);
+  };
   var sh=root.querySelector('#cShare');
   if(sh&&navigator.canShare&&navigator.share){
     sh.hidden=false;
@@ -637,6 +662,164 @@ function makeGif(occ,des,opts){
   var frames=gifFrames(occ,des,opts,N,GW,GH,step);
   return window.ROZ_GIF.encode(frames,GW,GH,step);
 }
+
+/* ---------- تصدير ملصق واتساب متحرك (WebP) ---------- */
+/* مواصفة واتساب: WebP متحرك، ٥١٢×٥١٢ بالظبط، أقل من ٥٠٠ كيلو، خلفية شفافة،
+   مدة أقل من ١٠ ثواني، حد أبيض حوالي ٨ بكسل وهامش ١٦ بكسل. */
+var STK=512, STK_MARGIN=16, STK_FRAMES=10, STK_DELAY=100;
+
+function drawStickerBase(cv,occ,des,opts){
+  opts=opts||{};
+  des=themed(des,opts.theme);
+  var shape=opts.shape||'square';
+  cv.width=W;cv.height=H;
+  var c=cv.getContext('2d');
+  c.clearRect(0,0,W,H);
+  var pad=shape==='square'?0:26;
+  c.save();
+  if(shape!=='square'){shapePath(c,shape,pad);c.clip()}
+  var g=c.createLinearGradient(0,0,W*0.55,H);
+  g.addColorStop(0,des.bg[0]);g.addColorStop(1,des.bg[1]);
+  c.fillStyle=g;c.fillRect(0,0,W,H);
+  var rg=c.createRadialGradient(W*0.5,H*0.18,20,W*0.5,H*0.18,W*0.95);
+  rg.addColorStop(0,'rgba(255,255,255,'+(des.light?0.5:0.14)+')');
+  rg.addColorStop(1,'rgba(255,255,255,0)');
+  c.fillStyle=rg;c.fillRect(0,0,W,H);
+
+  var artY=300,artR=200;
+  drawArt(c,des,artY,artR);
+
+  c.textAlign='center';c.textBaseline='alphabetic';
+  var cx=W/2;
+  var tw=shape==='circle'?0.66:(shape==='arch'?0.80:0.86);
+  var blocks=[];
+  var gt=String(opts.greeting||occ.greet);
+  c.font='900 132px '+FONT;
+  var gf=c.measureText(gt).width<=880*tw?{size:132,lines:[gt]}:fit(c,gt,880*tw,2,132,84,'900');
+  blocks.push({lines:gf.lines,size:gf.size,weight:'900',color:des.ink,lh:1.1,gap:0});
+  var name=String(opts.name||'').trim();
+  if(name){
+    var nf=fit(c,name,820*tw,1,104,54,'800');
+    blocks.push({lines:nf.lines,size:nf.size,weight:'800',color:des.accent,lh:1.15,gap:26});
+  }
+  var msg=String(opts.message||'').trim();
+  if(msg&&msg===String(opts.greeting||occ.greet).trim())msg='';
+  if(msg&&msg.length<=20){
+    var mf=fit(c,msg,840*tw,1,80,46,'700');
+    blocks.push({lines:mf.lines,size:mf.size,weight:'700',color:des.ink,lh:1.25,gap:26});
+  }
+  var top=artY+artR+70,bottom=1000,total=0;
+  blocks.forEach(function(b,i){total+=(i?b.gap:0)+b.lines.length*b.size*b.lh});
+  var y=top+Math.max(0,(bottom-top-total)/2);
+  blocks.forEach(function(b,i){
+    if(i)y+=b.gap;
+    c.fillStyle=b.color;
+    c.font=b.weight+' '+b.size+'px '+FONT;
+    b.lines.forEach(function(l){c.fillText(l,cx,y+b.size*0.78);y+=b.size*b.lh});
+  });
+  c.restore();
+  if(shape==='ticket'){
+    var notch=(W-pad*2)*0.085;
+    c.save();c.globalCompositeOperation='destination-out';
+    c.beginPath();c.arc(pad,pad+(H-pad*2)/2,notch,0,Math.PI*2);c.fill();
+    c.beginPath();c.arc(W-pad,pad+(H-pad*2)/2,notch,0,Math.PI*2);c.fill();
+    c.restore();
+  }
+  if(shape!=='square'){
+    c.save();shapePath(c,shape,pad);c.strokeStyle=des.accent;c.lineWidth=8;c.globalAlpha=.9;c.stroke();c.restore();
+  }
+}
+
+function stickerFrame(scratch,white,shape){
+  var box=STK-STK_MARGIN*2, s=box/W, pad=shape==='square'?0:26;
+  white.width=STK;white.height=STK;
+  var c=white.getContext('2d');
+  c.clearRect(0,0,STK,STK);
+  c.save();
+  c.translate(STK_MARGIN,STK_MARGIN);
+  c.scale(s,s);
+  c.strokeStyle='#fff';
+  c.lineWidth=16/s;
+  c.lineJoin='round';c.lineCap='round';
+  shapePath(c,shape,pad);
+  c.stroke();
+  c.restore();
+  c.drawImage(scratch,STK_MARGIN,STK_MARGIN,box,box);
+  return white;
+}
+
+/* تجميع WebP متحرك من فريمات ٥١٢×٥١٢ */
+function b64bytes(u){
+  var bin=atob(u),b=new Uint8Array(bin.length);
+  for(var i=0;i<bin.length;i++)b[i]=bin.charCodeAt(i);
+  return b;
+}
+function fourcc(s){return [s.charCodeAt(0),s.charCodeAt(1),s.charCodeAt(2),s.charCodeAt(3)]}
+function le32(n){return [n&255,(n>>8)&255,(n>>16)&255,(n>>24)&255]}
+function le24(n){return [n&255,(n>>8)&255,(n>>16)&255]}
+function chunkBytes(id,data){
+  var out=fourcc(id).concat(le32(data.length));
+  for(var i=0;i<data.length;i++)out.push(data[i]);
+  if(data.length%2)out.push(0);
+  return out;
+}
+function stillChunks(bytes){
+  var p=12,out=[];
+  while(p+8<=bytes.length){
+    var id=String.fromCharCode(bytes[p],bytes[p+1],bytes[p+2],bytes[p+3]);
+    var sz=bytes[p+4]|(bytes[p+5]<<8)|(bytes[p+6]<<16)|(bytes[p+7]<<24);
+    if(sz<0)break;
+    out.push({id:id,data:bytes.subarray(p+8,Math.min(bytes.length,p+8+sz))});
+    p+=8+sz+(sz%2);
+  }
+  return out;
+}
+function animWebP(uris,w,h,delay){
+  var body=fourcc('WEBP');
+  var vp8x=[0x12,0,0,0].concat(le24(w-1)).concat(le24(h-1));
+  body=body.concat(chunkBytes('VP8X',vp8x));
+  body=body.concat(chunkBytes('ANIM',[0,0,0,0,0,0]));
+  for(var i=0;i<uris.length;i++){
+    var chunks=stillChunks(b64bytes(uris[i].split(',')[1]));
+    var payload=le24(0).concat(le24(0)).concat(le24(w-1)).concat(le24(h-1)).concat(le24(delay)).concat([0x02]);
+    var any=false;
+    for(var j=0;j<chunks.length;j++){
+      var id=chunks[j].id;
+      if(id==='ALPH'||id==='VP8 '||id==='VP8L'){
+        payload=payload.concat(chunkBytes(id,chunks[j].data));any=true;
+      }
+    }
+    if(!any)throw new Error('no vp8');
+    body=body.concat(chunkBytes('ANMF',payload));
+  }
+  var head=fourcc('RIFF').concat(le32(body.length)).concat(body);
+  return new Uint8Array(head);
+}
+
+function makeSticker(occ,des,opts){
+  var base=document.createElement('canvas');
+  drawStickerBase(base,occ,des,opts);
+  var scratch=document.createElement('canvas');scratch.width=W;scratch.height=H;
+  var white=document.createElement('canvas');white.width=STK;white.height=STK;
+  var shape=opts.shape||'square';
+  var uris=[];
+  for(var i=0;i<STK_FRAMES;i++){
+    var sc=scratch.getContext('2d');
+    sc.clearRect(0,0,W,H);
+    sc.drawImage(base,0,0);
+    drawMotion(sc,des,i*STK_DELAY/1000);
+    stickerFrame(scratch,white,shape);
+    var u=white.toDataURL('image/webp',0.9);
+    if(u.indexOf('image/webp')<0)throw new Error('webp-encode-unsupported');
+    uris.push(u);
+  }
+  return animWebP(uris,STK,STK,STK_DELAY);
+}
+
+window.ROZ_cardSticker=function(occId,desId,name,msg,theme,shape){
+  var o=findOcc(occId),d=findDes(o,desId);
+  return makeSticker(o,d,{greeting:o.greet,name:name,message:msg,theme:theme||'',shape:shape||'square'});
+};
 
 window.ROZ_cardsHTML=cardsHTML;
 window.ROZ_bindCards=bindCards;
