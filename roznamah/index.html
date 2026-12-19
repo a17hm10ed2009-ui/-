@@ -11,7 +11,7 @@
 <meta property="og:title" content="روزنامة — مواقيت الصلاة والتقويم الهجري">
 <meta property="og:description" content="مواقيت الصلاة في مصر على طريقة الهيئة المصرية العامة للمساحة، التاريخ الهجري والميلادي، القبلة، التسبيح والزكاة.">
 <meta property="og:url" content="https://a17hm10ed2009-ui.github.io/-/roznamah/">
-<meta name="build" content="127">
+<meta name="build" content="128">
 <link rel="manifest" href="./manifest.webmanifest">
 <style>
 :root{
@@ -156,6 +156,24 @@ body{margin:0;background:linear-gradient(180deg,var(--bg) 0%,var(--bg2) 55%,var(
 .colrow2{display:flex;gap:7px;flex-wrap:wrap;margin-top:8px}
 .thsw{width:42px;height:42px;border-radius:12px;border:2px solid var(--line);font-family:inherit;font-size:8px;font-weight:900;color:var(--text);cursor:pointer;display:flex;align-items:center;justify-content:center;line-height:1.15;padding:0;text-align:center}
 .thsw.on{box-shadow:0 0 0 3px var(--gold)}
+
+/* ---- القرآن ---- */
+.qbar{display:flex;gap:7px;margin-top:10px;align-items:center}
+.qbar .btn{width:auto}
+.qrow{display:flex;align-items:center;gap:9px;border:1px solid var(--line);background:var(--field);border-radius:12px;padding:9px 10px;font-family:inherit;color:var(--text);cursor:pointer;text-align:start;width:100%;margin-bottom:6px}
+.qrow .qn{width:28px;height:28px;flex:0 0 28px;border-radius:9px;background:var(--tint);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:11.5px;font-weight:900;color:var(--accent)}
+.qrow .qs{flex:1;font-size:14.5px;font-weight:800}
+.qrow .qm{font-size:11px;color:var(--muted);font-weight:800;white-space:nowrap}
+.qhead{display:flex;align-items:center;gap:6px;margin-bottom:10px}
+.qhead .qtitle{flex:1;text-align:center;font-size:15px;font-weight:900;color:var(--accent)}
+.back2{border:1px solid var(--line);background:var(--field);color:var(--text);border-radius:10px;font-family:inherit;font-size:12px;font-weight:800;padding:6px 9px;cursor:pointer}
+.back2:disabled{opacity:.45}
+.ayahs{font-size:27px;line-height:2.05;text-align:justify;color:var(--text)}
+.ayahs .ay{display:inline}
+.aynum{display:inline-flex;align-items:center;justify-content:center;min-width:25px;height:25px;padding:0 5px;margin:0 4px;border-radius:999px;border:1px solid var(--lineStrong);color:var(--accent);font-size:11px;font-weight:900;vertical-align:middle;line-height:1}
+.basmala{text-align:center;font-size:24px;color:var(--accent);margin:2px 0 12px;font-weight:800}
+.qfoot{margin-top:14px;font-size:11px;color:var(--muted);text-align:center;line-height:1.7}
+.qfoot a{color:var(--accent)}
 </style>
 </head>
 <body>
