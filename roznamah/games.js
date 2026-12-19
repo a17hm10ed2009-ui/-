@@ -98,7 +98,7 @@ var CSS=[
 '.fbsh i.s{background:var(--danger)}',
 '.ahrink{display:block;width:100%;max-width:320px;margin:6px auto;border-radius:14px;touch-action:none;cursor:none;border:1px solid var(--line)}',
 '.hcw{position:relative;margin:8px auto;direction:ltr}',
-'.hc{position:absolute;width:46px;height:52px;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);cursor:pointer;transition:opacity .18s,transform .12s}',
+'.hc{position:absolute;width:52px;height:46px;clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%);cursor:pointer;transition:opacity .18s,transform .12s}',
 '.hc.on{transform:scale(1.06);filter:brightness(1.18)}',
 '.hc.gone{opacity:0;pointer-events:none}'
 ].join('\n');
@@ -1610,7 +1610,7 @@ var honeycomb={
  id:'honeycomb',name:'قطع خلية النحل',
  icon:'<path d="M12 3l6 3.5v7L12 17l-6-3.5v-7z"/>',
  start:function(root){
-  var NC=6,NR=6,W=46,H=52,DX=W*0.98,DY=H*0.75,
+  var NC=6,NR=6,W=52,H=46,DX=W*0.75,DY=H,
       COL=['#e3bb52','#c8503f','#2f9e6f','#8fb6ff'],score=0,over=false;
   var cols=[],els=[];
   root.innerHTML='<div class="gw"><div class="gbar"><span id="hcSc"></span><button class="gbtn" id="hcNew">من الأول</button></div>'+
