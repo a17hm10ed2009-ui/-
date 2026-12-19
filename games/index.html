@@ -1636,7 +1636,7 @@ function board(names,scores,o){
   idx.forEach(function(i){
     const r=h('div','sbrow'+(o.final&&scores[i]===best?' win':''));
     r.appendChild(h('span',null,names[i]));
-    r.appendChild(h('span','sc',scores[i]+(o.unit||'')));
+    r.appendChild(h('span','sc',ad(scores[i])+(o.unit||'')));
     box.appendChild(r);
   });
   return box;
@@ -14602,7 +14602,7 @@ window.addEventListener('load',function(){try{
 
 <script>
 (function(){
-  window.__BUILD='v115';
+  window.__BUILD='v116';
 (function(){try{
   if(!navigator.onLine)return;
   var last=0;try{last=parseInt(localStorage.getItem('gameya.warm')||'0',10)||0}catch(e){}
