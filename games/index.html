@@ -1707,7 +1707,7 @@ function modePicker(def,modes){
 function launch(def){try{if(G.sessionStart)G.sessionStart('p:'+def.id)}catch(e){}/* online-only cards (لودو، الكوتشينة، ارسم وخمّن…) still go straight to the room screen;
    a game that also has a one-phone mode always shows the mode sheet so nobody is stuck
    in the network screen just because the app remembered «أونلاين بكود» */
-if(def.onlineOnly&&def.online)return GameModes.online.open(def);if(def.direct&&!def.online){S.def=def;S.phase='game';theme(def);ttl.textContent=def.title;S.scores=[];def.run([],{})}else{const m=GameModes.available(def);if(m.length>=2)modePicker(def,m);else openSetup(def)}}
+if(def.onlineOnly&&def.online)return GameModes.online.open(def);if(def.direct&&!def.online){try{if(G.closeSheets)G.closeSheets()}catch(e){}try{G.go('party')}catch(e){}S.def=def;S.phase='game';theme(def);ttl.textContent=def.title;S.scores=[];def.run([],{})}else{const m=GameModes.available(def);if(m.length>=2)modePicker(def,m);else openSetup(def)}}
 function openSetup(def,pre){
   if(pre){def=Object.assign({},def,{min:pre.min,max:pre.max,opts:(def.opts||[]).filter(function(o){return !(pre.cfg&&(o.k in pre.cfg))})})}
   S.def=def;S.phase='setup';theme(def);ttl.textContent=def.title;
@@ -3253,8 +3253,11 @@ function fastRun(names,cfg){
   S.scores=names.map(function(){return 0});
   ttl.textContent='🚦 من الأسرع';
   const n=names.length;const COLS=['#f472b6','#60a5fa','#fbbf24','#34d399'];
+  const MSK='games.best.fastms';
+  let bestMs=+(G.store.get(MSK,0)||0);
+  function msLabel(ms){return (ms/1000).toFixed(2).replace('.','٫')+' ث'}
   function round(){
-    let state='wait',lock=names.map(function(){return false});
+    let state='wait',lock=names.map(function(){return false}),t0=0;
     const pads=[];
     const wrap=h('div');wrap.style.cssText='display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px';
     const hd=h('div','stage hot');const msg=h('div','who','استنى…');hd.appendChild(h('div','em','🚦'));hd.appendChild(msg);hd.appendChild(h('div','hint','لما الشاشة تخضر، أول واحد يدوس على مربعه يكسب. لو دست بدري هتتخصم لك نقطة!'));
@@ -3268,10 +3271,15 @@ function fastRun(names,cfg){
     function hit(i){
       if(state==='over')return;
       if(state==='wait'){
-        if(lock[i])return;lock[i]=true;S.scores[i]--;pads[i].style.opacity='.4';pads[i].textContent=names[i]+' · '+S.scores[i]+' ⛔';G.sfx.bad();vib(80);return;
+        if(lock[i])return;lock[i]=true;S.scores[i]--;pads[i].style.opacity='.4';pads[i].textContent=names[i]+' · '+S.scores[i]+' ⛔';msg.textContent=names[i]+' دس بدري! −١';hd.className='stage bad';G.sfx.bad();vib(80);return;
       }
       if(state==='go'){
-        state='over';S.scores[i]++;msg.textContent='🏁 '+names[i]+' الأسرع!';hd.className='stage ok';G.sfx.win();vib(60);
+        state='over';S.scores[i]++;
+        const ms=Math.max(1,Math.round(performance.now()-t0));
+        let rec=false;
+        if(!bestMs||ms<bestMs){bestMs=ms;G.store.set(MSK,ms);rec=true}
+        msg.textContent='🏁 '+names[i]+' الأسرع · '+msLabel(ms)+(rec?' · رقم قياسي جديد!':'');
+        hd.className='stage ok';G.sfx.win();vib(60);
         pads.forEach(function(b,j){b.textContent=names[j]+' · '+S.scores[j];b.disabled=true});
         const mx=Math.max.apply(null,S.scores);
         tOut=setTimeout(function(){
@@ -3281,9 +3289,11 @@ function fastRun(names,cfg){
       }
     }
     show(hd,wrap);
-    tOut=setTimeout(function(){state='go';msg.textContent='دوس دلوقتي!!!';hd.className='stage ok';hd.style.background='linear-gradient(160deg,#15803d,#0f6b32)';vib(40)},1500+Math.random()*3500);
+    tOut=setTimeout(function(){state='go';t0=performance.now();msg.textContent='دوس دلوقتي!!!';hd.className='stage ok';hd.style.background='linear-gradient(160deg,#15803d,#0f6b32)';vib(40)},1500+Math.random()*3500);
   }
-  show(stage('',[h('div','em','🚦'),h('div','who','من الأسرع'),h('div','hint','كل لاعب بيحط صباعه جنب مربعه على الشاشة. استنى لحد ما الشاشة تخضر وبعدين دوس مربعك بأسرع ما تقدر.')]),btn('ابدأ','primary wide big',round));
+  var stI=stage('',[h('div','em','🚦'),h('div','who','من الأسرع'),h('div','hint','كل لاعب بيحط صباعه جنب مربعه على الشاشة. استنى لحد ما الشاشة تخضر وبعدين دوس مربعك بأسرع ما تقدر.')]);
+  if(bestMs)stI.appendChild(h('div','pill','أسرع رد عندك: '+msLabel(bestMs)));
+  show(stI,btn('ابدأ','primary wide big',round));
 }
 
 /* ---- القنبلة الرقمية ---- */
@@ -8313,6 +8323,7 @@ function renderOnboard(){
   const card=document.createElement('div');card.className='hcard';
   ov.appendChild(card);document.body.appendChild(ov);
   function close(){ov.hidden=true}
+  try{G.closeSheets=close}catch(e){}
   ov.addEventListener('click',function(e){if(e.target===ov)close()});
   function openCatalogue(){
     card.innerHTML='';
@@ -14971,7 +14982,7 @@ window.addEventListener('load',function(){try{
 
 <script>
 (function(){
-  window.__BUILD='v105';
+  window.__BUILD='v108';
 (function(){try{
   if(!navigator.onLine)return;
   var last=0;try{last=parseInt(localStorage.getItem('gameya.warm')||'0',10)||0}catch(e){}
