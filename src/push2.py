@@ -13,6 +13,7 @@ FILES=[
  ('roznamah/games.js','/workspace/g/roznamah/games.js'),
  ('roznamah/settings.js','/workspace/g/roznamah/settings.js'),
  ('roznamah/cards.js','/workspace/g/roznamah/cards.js'),
+ ('roznamah/gif.js','/workspace/g/roznamah/gif.js'),
  ('roznamah/manifest.webmanifest','/workspace/g/roznamah/manifest.webmanifest'),
  ('roznamah/sw.js','/workspace/g/roznamah/sw.js'),
  ('games/icon-192.png','/workspace/g/icon-192.png'),
