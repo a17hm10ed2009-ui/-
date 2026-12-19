@@ -301,8 +301,71 @@ var sudoku={
  }
 };
 
+
+/* ---------- ٥) إكس - أو ---------- */
+var xo={
+ id:'xo',name:'إكس - أو',
+ icon:'<path d="M6 6l6 6M12 6l-6 6M15 15h6M18 12v6"/>',
+ start:function(root){
+  var b,wins=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]],score={w:0,l:0,d:0};
+  root.innerHTML='<div class="gw"><div class="gbar"><span id="xoScore"></span><button class="gbtn" id="xoNew">من الأول</button></div>'+
+    '<div id="xoGrid" style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;direction:ltr;max-width:250px;margin:6px auto"></div>'+
+    '<div class="gmsg" id="xoMsg"></div></div>';
+  var grid=root.querySelector('#xoGrid'),msg=root.querySelector('#xoMsg'),sc=root.querySelector('#xoScore');
+  function winner(g){for(var i=0;i<wins.length;i++){var w=wins[i];if(g[w[0]]&&g[w[0]]===g[w[1]]&&g[w[1]]===g[w[2]])return g[w[0]]}return g.indexOf('')<0?'d':null}
+  function best(g,me){
+    var r=winner(g);
+    if(r==='X')return -10;if(r==='O')return 10;if(r==='d')return 0;
+    var bestV=me==='O'?-99:99;
+    for(var i=0;i<9;i++){
+      if(g[i])continue;
+      g[i]=me;var v=best(g,me==='O'?'X':'O');g[i]='';
+      if(me==='O'){if(v>bestV)bestV=v}else{if(v<bestV)bestV=v}
+    }
+    return bestV;
+  }
+  function ai(){
+    var bestV=-99,pick=-1;
+    for(var i=0;i<9;i++){
+      if(b[i])continue;
+      b[i]='O';var v=best(b,'X');b[i]='';
+      if(v>bestV){bestV=v;pick=i}
+    }
+    if(pick>=0)b[pick]='O';
+  }
+  function paint(){
+    var h='';
+    for(var i=0;i<9;i++){
+      var v=b[i];
+      h+='<div class="xoc" data-i="'+i+'" style="aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:900;border-radius:12px;border:1px solid #d3e6df;background:'+(v?'#edf6f1':'#fdfaf0')+';color:'+(v==='X'?'#157f6f':'#8a6516')+';cursor:pointer">'+v+'</div>';
+    }
+    grid.innerHTML=h;
+    sc.innerHTML='كسبت <b>'+ad(score.w)+'</b> · خسرت <b>'+ad(score.l)+'</b> · تعادل <b>'+ad(score.d)+'</b>';
+  }
+  function end(){
+    var r=winner(b);
+    if(!r)return false;
+    if(r==='X'){score.w++;msg.textContent='كسبت! 🎉'}
+    else if(r==='O'){score.l++;msg.textContent='الكمبيوتر كسب. جرّب تاني.'}
+    else{score.d++;msg.textContent='تعادل.'}
+    paint();return true;
+  }
+  grid.onclick=function(ev){
+    var t=ev.target.closest('.xoc');if(!t)return;
+    var i=+t.getAttribute('data-i');
+    if(b[i]||winner(b))return;
+    b[i]='X';paint();
+    if(end())return;
+    ai();paint();end();
+  };
+  root.querySelector('#xoNew').onclick=function(){b=['','','','','','','','',''];msg.textContent='';paint()};
+  b=['','','','','','','','',''];
+  paint();
+ }
+};
+
 window.ROZ_GAMES=[
- flow, wordle, secret, sudoku,
+ flow, wordle, secret, sudoku, xo,
  { id:'cross', name:'كلمات متقاطعة', soon:true, icon:'<path d="M4 6h16M4 12h16M4 18h10"/>' },
  { id:'trobo', name:'تربوغراف', soon:true, icon:'<path d="M4 18l5-9 4 5 3-4 4 8z"/>' },
  { id:'square4', name:'أربعة تربيع', soon:true, icon:'<rect x="4" y="4" width="7" height="7" rx="1"/><rect x="13" y="4" width="7" height="7" rx="1"/><rect x="4" y="13" width="7" height="7" rx="1"/><rect x="13" y="13" width="7" height="7" rx="1"/>' },
