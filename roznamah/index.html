@@ -3,15 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>روزنامة — مواقيت الصلاة والتقويم الهجري</title>
-<meta name="description" content="روزنامة: مواقيت الصلاة اليوم في مصر محسوبة على طريقة الهيئة المصرية العامة للمساحة، التاريخ الهجري والميلادي، التقويم الشهري، اتجاه القبلة، عدّاد التسبيح وحاسبة الزكاة. تعمل بدون إنترنت.">
+<title>روزنمكس — مواقيت الصلاة والتقويم الهجري</title>
+<meta name="description" content="روزنمكس: مواقيت الصلاة اليوم في مصر محسوبة على طريقة الهيئة المصرية العامة للمساحة، التاريخ الهجري والميلادي، التقويم الشهري، اتجاه القبلة، عدّاد التسبيح وحاسبة الزكاة. تعمل بدون إنترنت.">
 <meta name="theme-color" content="#e6f1f6">
 <link rel="canonical" href="https://a17hm10ed2009-ui.github.io/-/roznamah/">
 <meta property="og:type" content="website">
-<meta property="og:title" content="روزنامة — مواقيت الصلاة والتقويم الهجري">
+<meta property="og:title" content="روزنمكس — مواقيت الصلاة والتقويم الهجري">
 <meta property="og:description" content="مواقيت الصلاة في مصر على طريقة الهيئة المصرية العامة للمساحة، التاريخ الهجري والميلادي، القبلة، التسبيح والزكاة.">
 <meta property="og:url" content="https://a17hm10ed2009-ui.github.io/-/roznamah/">
-<meta name="build" content="160">
+<meta name="build" content="161">
+<meta name="apple-mobile-web-app-title" content="روزنمكس">
+<meta name="application-name" content="روزنمكس">
 <link rel="manifest" href="./manifest.webmanifest">
 <style>
 :root{
@@ -207,7 +209,7 @@ body{margin:0;overflow-x:hidden;background:linear-gradient(180deg,var(--bg) 0%,v
         <circle cx="92" cy="56" r="3" fill="#c99a35"/><circle cx="86" cy="64" r="2" fill="#c99a35"/>
       </svg>
     </div>
-    <div class="sp-name">روزنامة</div>
+    <div class="sp-name">روزنمكس</div>
     <div class="sp-sub">مواقيت الصلاة والتقويم الهجري</div>
     <div class="sp-orn">✦ ✦ ✦</div>
   </div>
@@ -226,7 +228,7 @@ body{margin:0;overflow-x:hidden;background:linear-gradient(180deg,var(--bg) 0%,v
 <div class="app">
   <div class="hero" id="hero">
     <div class="hrow">
-      <div class="brand">روزنامة</div>
+      <div class="brand">روزنمكس</div>
       <div class="sp"></div>
       <button class="citychip" id="setBtn" aria-label="الإعدادات"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 3v2.2M12 18.8V21M4.4 7.6l1.9 1.1M17.7 15.3l1.9 1.1M4.4 16.4l1.9-1.1M17.7 8.7l1.9-1.1"/></svg></button>
       <button class="citychip" id="cityBtn"><span id="cityName">بني سويف</span><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M6 9l6 6 6-6"/></svg></button>
@@ -488,7 +490,7 @@ function gridHTML(cat){
 }
 function gamesGridHTML(){
   var list=window.ROZ_GAMES||[];
-  var h='<div class="sec">ألعاب روزنامة</div><div class="grid">';
+  var h='<div class="sec">ألعاب روزنمكس</div><div class="grid">';
   list.forEach(function(g){
     h+='<button class="gi'+(g.soon?' off':'')+'" data-game="'+g.id+'">'+
       '<span class="tile"><svg viewBox="0 0 24 24">'+(g.icon||'')+'</svg></span>'+
