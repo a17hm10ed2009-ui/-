@@ -59,7 +59,13 @@ var CSS=[
 '.ppt{aspect-ratio:1;border-radius:7px;background-size:300% 300%;background-repeat:no-repeat;cursor:pointer;border:0;padding:0}',
 '.ppt.e{background:var(--field);cursor:default}',
 '.ppt.won{outline:2px solid #2f9e6f;outline-offset:-2px}',
-'.ppth{width:30px;height:30px;border-radius:7px;border:1px solid var(--line);background-size:cover;flex:0 0 auto}'
+'.ppth{width:30px;height:30px;border-radius:7px;border:1px solid var(--line);background-size:cover;flex:0 0 auto}',
+'.blb{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;direction:ltr;width:min(100%,300px);margin:8px auto}',
+'.blc{aspect-ratio:1;border-radius:8px;border:1px solid var(--line);background:var(--field);cursor:pointer}',
+'.blp{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:11px;direction:ltr}',
+'.blpc{display:grid;gap:2px;padding:5px;border-radius:9px;border:1px solid var(--line);background:var(--field);cursor:pointer}',
+'.blpc.on{border-color:var(--gold);box-shadow:0 0 0 2px var(--tintGold)}',
+'.blu{width:13px;height:13px;border-radius:3px}'
 ].join('\n');
 var st=document.createElement('style');st.textContent=CSS;document.head.appendChild(st);
 
@@ -1058,13 +1064,123 @@ var photopuzzle={
  }
 };
 
+/* ---------- تركيب المكعبات ---------- */
+var blocks={
+ id:'blocks',name:'تركيب المكعبات',
+ icon:'<rect x="4" y="13" width="7" height="7" rx="1"/><rect x="13" y="13" width="7" height="7" rx="1"/><rect x="8" y="5" width="7" height="7" rx="1"/>',
+ start:function(root){
+  var N=5,COL=['#c8503f','#e3bb52','#2f9e6f','#8fb6ff','#b07cd6','#e08a3c','#4ec3d3','#d16b8f'];
+  var SH=[[[0,0],[0,1],[0,2],[0,3]],[[0,0],[0,1],[1,0],[1,1]],[[0,0],[1,0],[2,0],[2,1]],[[0,0],[0,1],[0,2],[1,1]],[[0,1],[0,2],[1,0],[1,1]],[[0,0],[0,1],[1,0]],[[0,0],[0,1],[1,1]],[[0,0],[0,1],[0,2]],[[0,0],[0,1]]];
+  var board=[],pieces=[],placed=[],sel=-1,sol=[];
+  root.innerHTML='<div class="gw"><div class="gbar"><span id="blMv"></span><button class="gbtn" id="blNew">من الأول</button></div>'+
+    '<div class="blb" id="blGrid"></div><div class="blp" id="blTray"></div><div class="gmsg" id="blMsg"></div></div>';
+  var grid=root.querySelector('#blGrid'),tray=root.querySelector('#blTray'),
+      msg=root.querySelector('#blMsg'),mvEl=root.querySelector('#blMv');
+  function solve(set){
+    var b=[],used=[],out=null;
+    for(var i=0;i<N*N;i++)b.push(-1);
+    function dfs(){
+      var f=b.indexOf(-1);
+      if(f<0){out=used.map(function(x){return x?x.slice():null});return true}
+      var r=Math.floor(f/N),c=f%N;
+      for(var s=0;s<set.length;s++){
+        if(used[s])continue;
+        var cells=[],ok=true;
+        for(var j=0;j<set[s].length;j++){
+          var rr=r+set[s][j][0],cc=c+set[s][j][1];
+          if(rr>=N||cc>=N||b[rr*N+cc]>=0){ok=false;break}
+          cells.push(rr*N+cc);
+        }
+        if(!ok)continue;
+        used[s]=cells.slice();
+        for(var j=0;j<cells.length;j++)b[cells[j]]=s;
+        if(dfs())return true;
+        for(var j=0;j<cells.length;j++)b[cells[j]]=-1;
+        used[s]=null;
+      }
+      return false;
+    }
+    return dfs()?out:null;
+  }
+  function gen(){
+    var combos=[[4,1,3],[3,3,2],[5,1,1]];
+    for(var a=0;a<400;a++){
+      var cb=combos[Math.floor(Math.random()*combos.length)],set=[];
+      for(var i=0;i<cb[0];i++)set.push(SH[Math.floor(Math.random()*5)]);
+      for(var i=0;i<cb[1];i++)set.push(SH[5+Math.floor(Math.random()*3)]);
+      for(var i=0;i<cb[2];i++)set.push(SH[8]);
+      var r=solve(set);
+      if(r)return{set:set,sol:r};
+    }
+    return{set:[SH[1],SH[1],SH[1],SH[1],SH[1],SH[1],[ [0,0],[0,1],[1,0] ],[ [0,0],[0,1],[1,1] ],[ [0,0],[0,1],[0,2] ],SH[8],SH[8],SH[8]].slice(0,8),sol:null};
+  }
+  function empty(){var n=0;for(var i=0;i<N*N;i++)if(board[i]<0)n++;return n}
+  function paint(){
+    grid.innerHTML='';
+    for(var i=0;i<N*N;i++){
+      var d=document.createElement('div');d.className='blc';
+      var p=board[i];
+      if(p>=0){d.style.background=COL[p%COL.length];d.style.borderColor='transparent'}
+      (function(i){d.onclick=function(){tapCell(i)}})(i);
+      grid.appendChild(d);
+    }
+    tray.innerHTML='';
+    for(var s2=0;s2<pieces.length;s2++){
+      if(placed[s2])continue;
+      var sh=pieces[s2],w=0,h=0;
+      for(var j=0;j<sh.length;j++){if(sh[j][1]+1>w)w=sh[j][1]+1;if(sh[j][0]+1>h)h=sh[j][0]+1}
+      var d2=document.createElement('div');d2.className='blpc'+(sel===s2?' on':'');
+      d2.style.gridTemplateColumns='repeat('+w+',13px)';
+      var fill={};for(var j=0;j<sh.length;j++)fill[sh[j][0]*w+sh[j][1]]=1;
+      for(var rr=0;rr<h;rr++)for(var cc=0;cc<w;cc++){
+        var u=document.createElement('div');u.className='blu';
+        if(fill[rr*w+cc])u.style.background=COL[s2%COL.length];
+        d2.appendChild(u);
+      }
+      (function(s3){d2.onclick=function(){sel=(sel===s3?-1:s3);paint()}})(s2);
+      tray.appendChild(d2);
+    }
+    mvEl.textContent='فاضي: '+ad(empty());
+  }
+  function tapCell(i){
+    if(board[i]>=0){
+      var p=board[i];
+      for(var k=0;k<N*N;k++)if(board[k]===p)board[k]=-1;
+      placed[p]=false;sel=p;msg.textContent='';paint();return;
+    }
+    if(sel<0){msg.textContent='اختار قطعة من تحت الأول';return}
+    var r=Math.floor(i/N),c=i%N,sh=pieces[sel],cells=[],ok=true;
+    for(var j=0;j<sh.length;j++){
+      var rr=r+sh[j][0],cc=c+sh[j][1];
+      if(rr>=N||cc>=N||board[rr*N+cc]>=0){ok=false;break}
+      cells.push(rr*N+cc);
+    }
+    if(!ok){msg.textContent='مش فاضية هنا';return}
+    for(var j=0;j<cells.length;j++)board[cells[j]]=sel;
+    placed[sel]=true;sel=-1;msg.textContent='';paint();
+    if(empty()===0)msg.textContent='كملت اللوحة كلها 🎉';
+  }
+  function newGame(){
+    var g=gen();
+    pieces=g.set;sol=g.sol||[];
+    board=[];for(var i=0;i<N*N;i++)board.push(-1);
+    placed=pieces.map(function(){return false});
+    sel=-1;msg.textContent='';paint();
+  }
+  root.querySelector('#blNew').onclick=newGame;
+  root.__bl={get board(){return board.slice()},get placed(){return placed.slice()},get sol(){return sol},get pieces(){return pieces}};
+  newGame();
+  msg.textContent='اختار قطعة من تحت، وبعدين دوس على المربع اللي عايز تبدأ منه';
+ }
+};
+
 window.ROZ_GAMES=[
  { id:'football', name:'كرة قدم', soon:true, icon:'<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M12 4v16M4 12h16"/><circle cx="12" cy="12" r="3"/>' },
  { id:'zainlien', name:'مغامرات زين و لين', soon:true, icon:'<circle cx="9" cy="9" r="3"/><circle cx="16" cy="14" r="3"/><path d="M4 20c1-3 3-4 5-4M13 6c1-2 3-2 4 0"/>' },
  { id:'jokes', name:'طرف مضحكة', soon:true, icon:'<circle cx="12" cy="12" r="8"/><path d="M9 10h.01M15 10h.01M8.5 14.5a4.5 4.5 0 0 0 7 0"/>' },
  photopuzzle,
  { id:'honeycomb', name:'قطع خلية النحل', soon:true, icon:'<path d="M12 3l6 3.5v7L12 17l-6-3.5v-7z"/>' },
- { id:'blocks', name:'تركيب المكعبات', soon:true, icon:'<rect x="4" y="13" width="7" height="7" rx="1"/><rect x="13" y="13" width="7" height="7" rx="1"/><rect x="8" y="5" width="7" height="7" rx="1"/>' },
+ blocks,
  sudoku,
  secret,
  cross,
