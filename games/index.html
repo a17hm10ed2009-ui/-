@@ -3284,7 +3284,7 @@ var NET=(function(){
   return {code:code,id:myId,connect:connect,send:send,sendTo:sendTo,leave:leave,st:st};
 })();
 
-var ON={room:'',host:false,state:null,name:'',def:null,role:null,timer:null};
+var ON={room:'',host:false,state:null,name:'',def:null,role:null,timer:null,hb:null,lastHost:0};
 var ON_WORDS=['قهوة','شاي','مدرسة','مستشفى','مطعم','بحر','مطار','سيارة','موبايل','لابتوب','كورة','شطرنج','فرح','عزومة','معمول','كنافة','فسيخ','بطيخ','صيف','شتا','مطر','شمس','قمر','نجوم','مكتب','بنك','سوق','ميكروباص','أتوبيس','حمام سباحة'];
 
 function onHdr(title,sub){
@@ -3303,7 +3303,7 @@ function onPlayerRows(names,vals){
   for(var i=0;i<names.length;i++){
     var r=h('div');r.style.cssText='display:flex;justify-content:space-between;padding:9px 12px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid #2a3a4d';
     r.appendChild(h('div','',names[i]));
-    r.appendChild(h('div','',vals&&vals[i]!=null?String(vals[i]):''));
+    r.appendChild(h('div','',vals&&vals[i]!=null?String(typeof vals[i]==='number'?ad(vals[i]):vals[i]):''));
     box.appendChild(r);
   }
   return box;
@@ -3338,7 +3338,8 @@ function onAskName(){
   var saved='';try{saved=G.store.get('games.netname','')||''}catch(e){}
   var inp=onInput('اسمك',saved,12);
   var go=btn(ON.host?'ابدأ الغرفة':'ادخل الغرفة','primary wide big',function(){
-    var v=(inp.value||'').trim()||'لاعب';
+    var v=(inp.value||'').trim();
+    if(v.length<2){toast('اكتب اسمك الأول');try{inp.focus()}catch(e){}return}
     ON.name=v;try{G.store.set('games.netname',v)}catch(e){}
     onConnect();
   });
@@ -3350,8 +3351,15 @@ function onConnect(){
     NET.send({t:'join',id:NET.id(),name:ON.name,host:ON.host});
     if(ON.host){
       ON.state={phase:'lobby',players:[{id:NET.id(),name:ON.name}],round:0};
+      if(ON.hb)clearInterval(ON.hb);
+      ON.hb=setInterval(function(){NET.send({t:'hb'})},4000);
       onBroadcast();
     }else{
+      ON.lastHost=Date.now();
+      if(ON.hb)clearInterval(ON.hb);
+      ON.hb=setInterval(function(){
+        if(ON.lastHost&&Date.now()-ON.lastHost>14000)onRoomGone();
+      },3000);
       show(onHdr('الغرفة '+ON.room,'دخلنا، مستنيين اللوبي…'),h('div','who','بنستنى اللي عمل الغرفة…'));
     }
   },onFallback);
@@ -3360,6 +3368,13 @@ function onFallback(err){
   NET.leave();onStopTimer();
   var st=stage('bad',[h('div','em','📴'),h('div','who','مفيش اتصال بالغرفة'),h('div','hint',(err||'السيرفر مش راضي يرد')+' — تقدر تلعب على موبايل واحد بدل كده.')]);
   show(st,btn('العب على موبايل واحد','primary wide big',function(){ON.def.run(['لاعب ١','لاعب ٢'],{rounds:3})}),btn('جرّب تاني','wide',function(){onEnter(ON.def,ON.room)}),btn('رجوع','ghost wide',goHome));
+}
+function onRoomGone(){
+  if(ON.host)return;
+  onStopTimer();if(ON.hb){clearInterval(ON.hb);ON.hb=null}
+  NET.leave();
+  var st=stage('bad',[h('div','em','🚪'),h('div','who','الغرفة اتقفلت'),h('div','hint','اللي عمل الغرفة خرج أو قفل الصفحة، فالغرفة خلصت. تقدر تلعب على موبايل واحد.')]);
+  show(st,btn('العب على موبايل واحد','primary wide big',function(){ON.def.run(['لاعب ١','لاعب ٢'],{rounds:3})}),btn('رجوع للرئيسية','ghost wide',goHome));
 }
 function onBroadcast(){
   if(!ON.host||!ON.state)return;
@@ -3377,7 +3392,8 @@ function onMsg(m){
     onBroadcast();
     return;
   }
-  if(m.t==='state'&&!ON.host){ON.state=m.v;onDraw();return}
+  if(m.t==='hb'){ON.lastHost=Date.now();return}
+  if(m.t==='state'&&!ON.host){ON.lastHost=Date.now();ON.state=m.v;onDraw();return}
   if(m.t==='role'){ON.role=m;onDraw();return}
   if(m.t==='act'&&ON.host){onAct(m);return}
   if(m.t==='bye'&&ON.host){
@@ -3469,7 +3485,9 @@ function onDraw(){
     var rb=[onHdr('النتيجة','الجاسوس اتكشف.'),stage('ok',[h('div','em','🕵️'),h('div','who','الجاسوس: '+spy.name),h('div','hint','الكلمة كانت: '+(s.word||'—'))]),onPlayerRows(names,rows)];
     if(ON.host)rb.push(btn('جولة تانية','primary wide big',function(){onStartRound()}));
     else rb.push(onNote('مستنيين اللي عمل الغرفة يبدأ جولة تانية'));
-    rb.push(btn('اطلع من الغرفة','ghost wide',function(){NET.send({t:'bye',id:NET.id()});NET.leave();goHome()}));
+    rb.push(btn('اطلع من الغرفة','ghost wide',function(){
+      if(ON.host){NET.send({t:'bye',id:NET.id()})}else{NET.send({t:'bye',id:NET.id()})}
+      onStopTimer();if(ON.hb){clearInterval(ON.hb);ON.hb=null}NET.leave();goHome()}));
     show.apply(null,rb);
     return;
   }
@@ -14857,7 +14875,7 @@ window.addEventListener('load',function(){try{
 
 <script>
 (function(){
-  window.__BUILD='v117';
+  window.__BUILD='v118';
 (function(){try{
   if(!navigator.onLine)return;
   var last=0;try{last=parseInt(localStorage.getItem('gameya.warm')||'0',10)||0}catch(e){}
