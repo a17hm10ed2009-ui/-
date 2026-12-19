@@ -3319,6 +3319,7 @@ var NET=(function(){
 })();
 
 var ON={room:'',host:false,state:null,name:'',def:null,role:null,timer:null,hb:null,lastHost:0,priv:null,pub:'',fp:'',hpub:'',pend:null};
+var ON_PROMPTS=['مين فينا اللي بينسى موبايله في أي مكان؟','مين فيكم اللي بيصحى آخر واحد؟','مين اللي بيضحك على أتفه حاجة؟','مين اللي بيوعد ومبيجيش؟','مين فيكم اللي بيصرف كل فلوسه أول الشهر؟','مين اللي بيحكي في التليفون بالساعات؟','مين فيكم اللي بيخاف من الحشرات؟','مين اللي بيسوق أعصابه أهدى؟','مين اللي بيوصل متأخر دايمًا؟','مين فيكم اللي بيقرأ الرسايل ومبيردش؟','مين اللي بيطبخ أحلى أكل؟','مين اللي بينسى أعياد الميلاد؟'];
 var ON_WORDS=['قهوة','شاي','مدرسة','مستشفى','مطعم','بحر','مطار','سيارة','موبايل','لابتوب','كورة','شطرنج','فرح','عزومة','معمول','كنافة','فسيخ','بطيخ','صيف','شتا','مطر','شمس','قمر','نجوم','مكتب','بنك','سوق','ميكروباص','أتوبيس','حمام سباحة'];
 
 function onHdr(title,sub){
@@ -3343,7 +3344,7 @@ function onPlayerRows(names,vals){
   return box;
 }
 function onStopTimer(){if(ON.timer){clearInterval(ON.timer);ON.timer=null}}
-function onLink(){return location.origin+location.pathname+'?r='+ON.room}
+function onLink(){return location.origin+location.pathname+'?r='+ON.room+'&g='+((ON.def&&ON.def.id)||'spyonline')}
 function onInput(ph,val,max){
   var i=document.createElement('input');i.type='text';i.placeholder=ph;i.value=val||'';i.maxLength=max||12;
   i.style.cssText='width:100%;padding:13px;border-radius:14px;border:1px solid #2a3a4d;background:#0f1a2b;color:#fff;font:inherit;font-size:17px;font-weight:800;text-align:center';
@@ -3450,7 +3451,7 @@ function onMsg(m){
   }
 }
 function onAct(m){
-  if(m.a==='vote'&&ON.state.phase==='vote'){
+  if(m.a==='vote'&&(ON.state.phase==='vote'||ON.state.phase==='prompt')){
     ON.state.votes=ON.state.votes||{};
     ON.state.votes[m.id]=m.i;
     if(Object.keys(ON.state.votes).length>=ON.state.players.length)ON.state.phase='reveal';
@@ -3488,6 +3489,13 @@ function onPriv(m){
 function onStartRound(){
   if(!ON.host)return;
   var s=ON.state;
+  if(ON.def.id==='whoclose'){
+    s.votes={};s.round=(s.round||0)+1;
+    s.prompt=ON_PROMPTS[Math.floor(Math.random()*ON_PROMPTS.length)];
+    s.phase='prompt';
+    onBroadcast();
+    return;
+  }
   s.spy=Math.floor(Math.random()*s.players.length);
   s.word=ON_WORDS[Math.floor(Math.random()*ON_WORDS.length)];
   s.votes={};s.phase='card';s.round=(s.round||0)+1;
@@ -3547,6 +3555,18 @@ function onDraw(){
     },500);
     return;
   }
+  if(s.phase==='prompt'){
+    var pb=[onHdr('مين الأقرب؟ — جولة '+ad(s.round||1),s.prompt||'')];
+    var mine=(s.votes||{})[NET.id()];
+    for(i=0;i<s.players.length;i++){
+      if(s.players[i].id===NET.id())continue;
+      pb.push(onVoteBtn(s.players[i].name,i));
+    }
+    var voted=Object.keys(s.votes||{}).length;
+    pb.push(onNote(mine!=null?'صوّتت. مستنيين '+ad(Math.max(0,s.players.length-voted)):'كل واحد يصوّت من تلفونه'));
+    show.apply(null,pb);
+    return;
+  }
   if(s.phase==='vote'){
     var vb=[onHdr('مين الجاسوس؟','صوّت من تلفونك، والنتيجة هتظهر على الكل.')];
     for(i=0;i<s.players.length;i++){
@@ -3555,6 +3575,20 @@ function onDraw(){
     }
     vb.push(onNote('مستنيين '+ad(Math.max(0,s.players.length-Object.keys(s.votes||{}).length))+' صوت'));
     show.apply(null,vb);
+    return;
+  }
+  if(s.phase==='reveal'&&ON.def.id==='whoclose'){
+    var cnt={},kk;
+    for(kk in (s.votes||{})){var vv=s.votes[kk];cnt[vv]=(cnt[vv]||0)+1}
+    var rr=[],bestN=-1;
+    for(i=0;i<s.players.length;i++){rr.push(cnt[i]||0);if((cnt[i]||0)>bestN)bestN=cnt[i]||0}
+    var winners=[];
+    for(i=0;i<s.players.length;i++)if((cnt[i]||0)===bestN&&bestN>0)winners.push(s.players[i].name);
+    var wl=bestN>0?(winners.length>1?'تعادل: '+winners.join(' و '):'الأقرب: '+winners[0]):'محدش صوّت';
+    var wb=[onHdr('النتيجة','السؤال كان: '+(s.prompt||'')),stage('ok',[h('div','em','🎯'),h('div','who',wl),h('div','hint',winners.length>1?'أصوات متساوية':'بأغلب الأصوات')]),onPlayerRows(names,rr)];
+    if(ON.host)wb.push(btn('سؤال تاني','primary wide big',function(){onStartRound()}));
+    else wb.push(onNote('مستنيين اللي عمل الغرفة يجيب سؤال تاني'));
+    show.apply(null,wb);
     return;
   }
   if(s.phase==='reveal'){
@@ -3582,11 +3616,14 @@ function onVoteBtn(name,idx){
     show(onHdr('صوّتت لـ '+name,'مستنيين باقي اللاعبين…'),onNote('النتيجة هتظهر على الكل لوحدها'));
   });
 }
+GAMES.push({id:'whoclose',em:'🎯',title:'مين الأقرب؟',desc:'سؤال بيظهر على كل التلفونات وكل واحد يصوّت من عنده',min:1,max:1,sect:'party',badge:'أونلاين',
+  run:function(){onEnter(GAMES.filter(function(g){return g.id==='whoclose'})[0])},
+  rules:'اللي عمل الغرفة بيفتح غرفة بكود، والباقي بيدخلوا من تلفوناتهم. بيظهر سؤال على كل التلفونات، وكل واحد يصوّت من عنده للي شايفه الأقرب للسؤال، والنتيجة بتظهر على الكل.'});
 GAMES.push({id:'spyonline',em:'🕵️',title:'الجاسوس أونلاين',desc:'كل واحد من تلفونه، واحد فيكم جاسوس',min:1,max:1,sect:'party',badge:'أونلاين',c:['#a78bfa','#6d28d9'],
   run:function(){onEnter(GAMES.filter(function(g){return g.id==='spyonline'})[0])},
   rules:'كل لاعب بيدخل بكود الغرفة من تلفونه. واحد فيكم بياخد كارت من غير كلمة وهو الجاسوس، والباقي بيعرفوا الكلمة. بتتكلموا وتخمنوا مين الجاسوس، وكل واحد بيصوّت من تلفونه، والنتيجة بتظهر على الكل.'});
 
-try{COLORS_EXTRA.spyonline=['#a78bfa','#6d28d9','#fff']}catch(e){}
+try{COLORS_EXTRA.spyonline=['#a78bfa','#6d28d9','#fff'];COLORS_EXTRA.whoclose=['#f472b6','#9d174d','#fff']}catch(e){}
 /* deep link: ?r=CODE opens the online room directly */
 (function(){try{
   var q=new URLSearchParams(location.search),r=q.get('r');
@@ -3598,7 +3635,9 @@ try{COLORS_EXTRA.spyonline=['#a78bfa','#6d28d9','#fff']}catch(e){}
     if(prof){
       clearInterval(iv);
       try{G.go('party')}catch(e){}
-      setTimeout(function(){onEnter(GAMES.filter(function(g){return g.id==='spyonline'})[0],r)},350);
+      var gid=q.get('g')||'spyonline';
+      var dd=GAMES.filter(function(x){return x.id===gid})[0]||GAMES.filter(function(x){return x.id==='spyonline'})[0];
+      setTimeout(function(){onEnter(dd,r)},350);
     }
     if(tries>90)clearInterval(iv);
   },400);
@@ -14957,7 +14996,7 @@ window.addEventListener('load',function(){try{
 
 <script>
 (function(){
-  window.__BUILD='v123';
+  window.__BUILD='v124';
 (function(){try{
   if(!navigator.onLine)return;
   var last=0;try{last=parseInt(localStorage.getItem('gameya.warm')||'0',10)||0}catch(e){}
