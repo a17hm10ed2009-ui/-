@@ -24,12 +24,6 @@ window.ROZ_TOOLS = [
     icon:'<path d="M4 5h7v14H4zM13 5h7v14h-7z"/>' },
 
   /* ---------- ثقافة ---------- */
-  { id:'fact', name:'معلومة اليوم', cat:'thaqafa', soon:true,
-    icon:'<circle cx="12" cy="12" r="8"/><path d="M12 8v.01M11 12h1v4h1"/>' },
-
-  { id:'quote', name:'حكمة اليوم', cat:'thaqafa', soon:true,
-    icon:'<path d="M7 7h4v6H7zM13 7h4v6h-4zM9 13v3M15 13v3"/>' },
-
   /* ---------- صحة ---------- */
   { id:'bmi', name:'حاسبة كتلة الجسم', cat:'seha',
     icon:'<path d="M12 20s-7-4.3-7-9a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 4.7-7 9-7 9z"/>',
@@ -59,7 +53,7 @@ window.ROZ_TOOLS = [
   { id:'calendar', name:'التقويم الشهري', cat:'taqwim', builtin:true,
     icon:'<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4M16 3v4M4 10h16"/>' },
 
-  { id:'occasions', name:'المناسبات', cat:'taqwim', soon:true,
+  { id:'occasions', name:'المناسبات والأعياد', cat:'adawat', soon:true,
     icon:'<path d="M12 4l2.2 4.6 5 .7-3.6 3.5.9 5-4.5-2.4-4.5 2.4.9-5L4.8 9.3l5-.7z"/>' },
 
   /* ---------- أدوات ---------- */
@@ -119,6 +113,18 @@ window.ROZ_TOOLS = [
 
   { id:'settings', name:'الإعدادات', cat:'adawat',
     icon:'<circle cx="12" cy="12" r="3.2"/><path d="M12 3v2.2M12 18.8V21M4.4 7.6l1.9 1.1M17.7 15.3l1.9 1.1M4.4 16.4l1.9-1.1M17.7 8.7l1.9-1.1"/>' },
+
+  { id:'agecalc', name:'أحسب عمرك', cat:'adawat', soon:true,
+    icon:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 1.5M9 3h6"/>' },
+
+  { id:'weather', name:'حالة الطقس', cat:'adawat', soon:true,
+    icon:'<circle cx="8" cy="9" r="3"/><path d="M4 16h11a3 3 0 0 0 0-6 5 5 0 0 0-9.6 1.5A2.8 2.8 0 0 0 4 16z"/>' },
+
+  { id:'moon', name:'أطوار القمر', cat:'adawat', soon:true,
+    icon:'<path d="M15 4a8 8 0 1 0 5 12 7 7 0 0 1-5-12z"/>' },
+
+  { id:'worldclock', name:'التوقيت حول العالم', cat:'adawat', soon:true,
+    icon:'<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2M3.5 12h17"/>' },
 
   { id:'dateconv', name:'تحويل التاريخ', cat:'adawat', soon:true,
     icon:'<path d="M4 8h16M4 16h16M9 4v16M15 4v16"/>' }
