@@ -35,7 +35,13 @@ var CSS=[
 '.cwcell.bad{background:rgba(179,64,47,.14);border-color:var(--danger)}',
 '.cwclue{border:1px solid var(--line);background:var(--field);color:var(--text);border-radius:10px;font-family:inherit;font-size:11.5px;font-weight:800;padding:7px 9px;text-align:start;cursor:pointer;margin-bottom:5px;width:100%;line-height:1.5}',
 '.cwclue.on{border-color:var(--gold);background:var(--tintGold);color:var(--gold2)}',
-'.cwnum{display:inline-block;min-width:15px;font-weight:900;color:var(--gold2);margin-inline-end:5px}'
+'.cwnum{display:inline-block;min-width:15px;font-weight:900;color:var(--gold2);margin-inline-end:5px}',
+'.c4grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;direction:ltr;max-width:330px;margin:6px auto}',
+'.c4c{aspect-ratio:1;border-radius:50%;border:1px solid var(--line);background:var(--field);cursor:pointer}',
+'.c4c.r{background:#c8503f;border-color:#a83f30}',
+'.c4c.y{background:#e3bb52;border-color:#cfa336}',
+'.c4c.last{box-shadow:inset 0 0 0 2px rgba(255,255,255,.75)}',
+'.c4c.won{box-shadow:inset 0 0 0 3px #fff}'
 ].join('\n');
 var st=document.createElement('style');st.textContent=CSS;document.head.appendChild(st);
 
@@ -642,6 +648,91 @@ var cross={
  }
 };
 
+/* ---------- ٧) الأربعة تربح ---------- */
+function c4win(g,R,C){
+  var dirs=[[0,1],[1,0],[1,1],[1,-1]];
+  for(var r=0;r<R;r++)for(var c=0;c<C;c++){
+    var v=g[r][c];if(!v)continue;
+    for(var d=0;d<4;d++){
+      var dr=dirs[d][0],dc=dirs[d][1],cells=[[r,c]],ok=true;
+      for(var k=1;k<4;k++){
+        var rr=r+dr*k,cc=c+dc*k;
+        if(rr<0||rr>=R||cc<0||cc>=C||g[rr][cc]!==v){ok=false;break}
+        cells.push([rr,cc]);
+      }
+      if(ok)return {who:v,cells:cells};
+    }
+  }
+  for(var r2=0;r2<R;r2++)for(var c2=0;c2<C;c2++)if(!g[r2][c2])return null;
+  return {who:0,cells:[]};
+}
+var c4={
+ id:'c4',name:'الأربعة تربح',
+ icon:'<rect x="4" y="4" width="7" height="7" rx="1"/><rect x="13" y="4" width="7" height="7" rx="1"/><rect x="4" y="13" width="7" height="7" rx="1"/><rect x="13" y="13" width="7" height="7" rx="1"/>',
+ testWin:function(g){return c4win(g,6,7)},
+ start:function(root){
+  var R=6,C=7,g,busy=false,score={w:0,l:0,d:0},win=null;
+  root.innerHTML='<div class="gw"><div class="gbar"><span id="c4Score"></span><button class="gbtn" id="c4New">من الأول</button></div>'+
+    '<div class="c4grid" id="c4Grid"></div><div class="gmsg" id="c4Msg">اختار عمود وانزل القرص بتاعك</div></div>';
+  var grid=root.querySelector('#c4Grid'),msg=root.querySelector('#c4Msg'),sc=root.querySelector('#c4Score');
+  function reset(){g=[];for(var r=0;r<R;r++){g.push([]);for(var c=0;c<C;c++)g[r].push(0)}busy=false;win=null;msg.textContent='اختار عمود وانزل القرص بتاعك';paint()}
+  function drop(col,who){
+    for(var r=R-1;r>=0;r--)if(!g[r][col]){g[r][col]=who;return r}
+    return -1;
+  }
+  function top(col){for(var r=R-1;r>=0;r--)if(!g[r][col])return r;return -1}
+  function paint(last){
+    var h='';
+    for(var r=0;r<R;r++)for(var c=0;c<C;c++){
+      var v=g[r][c],cls='c4c'+(v===1?' r':(v===2?' y':''));
+      if(last&&last[0]===r&&last[1]===c)cls+=' last';
+      if(win&&win.cells.some(function(p){return p[0]===r&&p[1]===c}))cls+=' won';
+      h+='<div class="'+cls+'" data-c="'+c+'" data-r="'+r+'"></div>';
+    }
+    grid.innerHTML=h;
+    sc.innerHTML='كسبت <b>'+ad(score.w)+'</b> · خسرت <b>'+ad(score.l)+'</b> · تعادل <b>'+ad(score.d)+'</b>';
+  }
+  function finish(res){
+    win=res;
+    if(res.who===1){score.w++;msg.textContent='كسبت! أربعة على التوالي 🎉'}
+    else if(res.who===2){score.l++;msg.textContent='الكمبيوتر كسب. جرّب تاني.'}
+    else{score.d++;msg.textContent='تعادل، اللوحة اتملت.'}
+    paint();
+  }
+  function tryCol(col,who){
+    if(top(col)<0)return false;
+    var r=drop(col,who);
+    var res=c4win(g,R,C);
+    if(res){paint([r,col]);finish(res);return true}
+    paint([r,col]);
+    return false;
+  }
+  function aiMove(){
+    var c;
+    for(c=0;c<C;c++){if(top(c)<0)continue;var r=drop(c,2);var w=c4win(g,R,C);g[r][c]=0;if(w&&w.who===2)return c}
+    for(c=0;c<C;c++){if(top(c)<0)continue;var r2=drop(c,1);var w2=c4win(g,R,C);g[r2][c]=0;if(w2&&w2.who===1)return c}
+    var order=[3,2,4,1,5,0,6];
+    for(var i=0;i<order.length;i++)if(top(order[i])>=0&&Math.random()<0.7)return order[i];
+    for(var j=0;j<order.length;j++)if(top(order[j])>=0)return order[j];
+    return -1;
+  }
+  grid.onclick=function(ev){
+    var t=ev.target.closest('.c4c');if(!t||busy||win)return;
+    var col=+t.getAttribute('data-c');
+    if(top(col)<0)return;
+    if(tryCol(col,1))return;
+    busy=true;
+    setTimeout(function(){
+      var ac=aiMove();
+      if(ac>=0)tryCol(ac,2);
+      busy=false;
+    },220);
+  };
+  root.querySelector('#c4New').onclick=reset;
+  reset();
+ }
+};
+
 window.ROZ_GAMES=[
  { id:'football', name:'كرة قدم', soon:true, icon:'<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M12 4v16M4 12h16"/><circle cx="12" cy="12" r="3"/>' },
  { id:'zainlien', name:'مغامرات زين و لين', soon:true, icon:'<circle cx="9" cy="9" r="3"/><circle cx="16" cy="14" r="3"/><path d="M4 20c1-3 3-4 5-4M13 6c1-2 3-2 4 0"/>' },
@@ -656,7 +747,7 @@ window.ROZ_GAMES=[
  { id:'onlyroad', name:'الطريق الوحيد', soon:true, icon:'<path d="M12 3v18M8 6l4-3 4 3M8 18l4 3 4-3"/>' },
  flow,
  { id:'diff', name:'الفرق بين صورتين', soon:true, icon:'<circle cx="11" cy="11" r="6"/><path d="M15.5 15.5L21 21"/>' },
- { id:'square4', name:'الأربعة تربح', soon:true, icon:'<rect x="4" y="4" width="7" height="7" rx="1"/><rect x="13" y="4" width="7" height="7" rx="1"/><rect x="4" y="13" width="7" height="7" rx="1"/><rect x="13" y="13" width="7" height="7" rx="1"/>' },
+ c4,
  wordle,
  fourwords,
  { id:'airhockey', name:'الهوكي الهوائي', soon:true, icon:'<circle cx="12" cy="12" r="3"/><path d="M4 8h16M4 16h16"/>' },
