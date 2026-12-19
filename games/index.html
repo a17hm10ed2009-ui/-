@@ -3249,6 +3249,261 @@ function lieRun(names,cfg){
   }
 }
 
+/* ================= ONLINE ROOMS (shared layer) ================= */
+var NET=(function(){
+  var MQTT_URL='wss://broker.emqx.io:8084/mqtt';
+  var st={cli:null,room:'',host:false,ok:false,topic:'',onmsg:null};
+  function code(){var A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',s='';for(var i=0;i<5;i++)s+=A[Math.floor(Math.random()*A.length)];return s}
+  function myId(){var k='games.netid',v=null;try{v=sessionStorage.getItem(k)}catch(e){}if(!v){v='p'+Math.random().toString(36).slice(2,8);try{sessionStorage.setItem(k,v)}catch(e){}}return v}
+  function load(cb){if(window.mqtt)return cb(null);var s=document.createElement('script');s.src='https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js';s.onload=function(){cb(null)};s.onerror=function(){cb(new Error('load'))};document.head.appendChild(s)}
+  function connect(room,host,onmsg,onready,onfail){
+    st.room=room;st.host=host;st.onmsg=onmsg;st.topic='pggame/'+room;
+    load(function(e){
+      if(e){onfail('مش قادرين نحمّل الاتصال');return}
+      var settled=false;
+      var timer=setTimeout(function(){if(!settled){settled=true;onfail('السيرفر مش بيرد')}},10000);
+      var cli=mqtt.connect(MQTT_URL,{clientId:'pg_'+myId()+'_'+Math.random().toString(16).slice(2,6),connectTimeout:8000,reconnectPeriod:0,clean:true});
+      st.cli=cli;
+      cli.on('connect',function(){
+        if(settled)return;settled=true;clearTimeout(timer);st.ok=true;
+        cli.subscribe(st.topic,function(){});
+        cli.subscribe(st.topic+'/'+myId(),function(){});
+        onready();
+      });
+      cli.on('message',function(topic,payload){
+        var m=null;try{m=JSON.parse(payload.toString())}catch(err){return}
+        if(m&&m.to&&m.to!==myId())return;
+        if(st.onmsg)st.onmsg(m);
+      });
+      cli.on('error',function(){if(!settled){settled=true;clearTimeout(timer);onfail('السيرفر رفض الاتصال')}});
+    });
+  }
+  function send(o){if(!st.cli||!st.ok)return false;try{st.cli.publish(st.topic,JSON.stringify(o));return true}catch(e){return false}}
+  function sendTo(id,o){if(!st.cli||!st.ok)return false;o.to=id;try{st.cli.publish(st.topic,JSON.stringify(o));return true}catch(e){return false}}
+  function leave(){try{if(st.cli)st.cli.end(true)}catch(e){}st.cli=null;st.ok=false}
+  return {code:code,id:myId,connect:connect,send:send,sendTo:sendTo,leave:leave,st:st};
+})();
+
+var ON={room:'',host:false,state:null,name:'',def:null,role:null,timer:null};
+var ON_WORDS=['قهوة','شاي','مدرسة','مستشفى','مطعم','بحر','مطار','سيارة','موبايل','لابتوب','كورة','شطرنج','فرح','عزومة','معمول','كنافة','فسيخ','بطيخ','صيف','شتا','مطر','شمس','قمر','نجوم','مكتب','بنك','سوق','ميكروباص','أتوبيس','حمام سباحة'];
+
+function onHdr(title,sub){
+  var w=h('div','');
+  w.appendChild(h('div','who',title));
+  if(sub)w.appendChild(h('div','hint',sub));
+  return w;
+}
+function onNote(txt){
+  var d=h('div','pill',txt);
+  d.style.marginTop='8px';
+  return d;
+}
+function onPlayerRows(names,vals){
+  var box=h('div');box.style.cssText='display:grid;gap:7px;margin-top:10px';
+  for(var i=0;i<names.length;i++){
+    var r=h('div');r.style.cssText='display:flex;justify-content:space-between;padding:9px 12px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid #2a3a4d';
+    r.appendChild(h('div','',names[i]));
+    r.appendChild(h('div','',vals&&vals[i]!=null?String(vals[i]):''));
+    box.appendChild(r);
+  }
+  return box;
+}
+function onStopTimer(){if(ON.timer){clearInterval(ON.timer);ON.timer=null}}
+function onLink(){return location.origin+location.pathname+'?r='+ON.room}
+function onInput(ph,val,max){
+  var i=document.createElement('input');i.type='text';i.placeholder=ph;i.value=val||'';i.maxLength=max||12;
+  i.style.cssText='width:100%;padding:13px;border-radius:14px;border:1px solid #2a3a4d;background:#0f1a2b;color:#fff;font:inherit;font-size:17px;font-weight:800;text-align:center';
+  return i;
+}
+
+function onEnter(def,forcedRoom){
+  ON.def=def;ON.state=null;ON.role=null;ON.name='';ON.room=forcedRoom?String(forcedRoom).toUpperCase():'';
+  if(ON.room){onAskName();return}
+  var wrap=onHdr(def.em+' '+def.title,'كل واحد بيلعب من تلفونه. الغرفة بكود، واللي عملها هو اللي بيبدأ.');
+  var b1=btn('اعمل غرفة','primary wide big',function(){ON.host=true;ON.room=NET.code();onAskName()});
+  var b2=btn('ادخل بكود','wide',function(){onAskCode()});
+  show(wrap,b1,b2,onNote('لو السيرفر مش راضي يرد، اللعبة هتقولك كده وتنقلك للعب على موبايل واحد.'));
+}
+function onAskCode(){
+  var inp=onInput('الكود', '', 5);
+  inp.style.letterSpacing='6px';inp.style.textTransform='uppercase';inp.style.fontSize='20px';
+  var go=btn('ادخل','primary wide big',function(){
+    var v=(inp.value||'').trim().toUpperCase();
+    if(v.length<4){toast('الكود ٥ حروف');return}
+    ON.host=false;ON.room=v;onAskName();
+  });
+  show(onHdr('ادخل بكود الغرفة','الكود ٥ حروف، اللي عمل الغرفة بيشوفه على شاشته.'),inp,go);
+}
+function onAskName(){
+  var saved='';try{saved=G.store.get('games.netname','')||''}catch(e){}
+  var inp=onInput('اسمك',saved,12);
+  var go=btn(ON.host?'ابدأ الغرفة':'ادخل الغرفة','primary wide big',function(){
+    var v=(inp.value||'').trim()||'لاعب';
+    ON.name=v;try{G.store.set('games.netname',v)}catch(e){}
+    onConnect();
+  });
+  show(onHdr(ON.host?'غرفتك: '+ON.room:'الغرفة '+ON.room,ON.host?'ابعت الكود أو اللينك لأصحابك، وكلهم هيظهروا هنا.':'اكتب اسمك وهتدخل اللوبي.'),inp,go);
+}
+function onConnect(){
+  show(onHdr('الغرفة '+ON.room,'بنتصل بالسيرفر…'),h('div','who','ثانية واحدة…'));
+  NET.connect(ON.room,ON.host,onMsg,function(){
+    NET.send({t:'join',id:NET.id(),name:ON.name,host:ON.host});
+    if(ON.host){
+      ON.state={phase:'lobby',players:[{id:NET.id(),name:ON.name}],round:0};
+      onBroadcast();
+    }else{
+      show(onHdr('الغرفة '+ON.room,'دخلنا، مستنيين اللوبي…'),h('div','who','بنستنى اللي عمل الغرفة…'));
+    }
+  },onFallback);
+}
+function onFallback(err){
+  NET.leave();onStopTimer();
+  var st=stage('bad',[h('div','em','📴'),h('div','who','مفيش اتصال بالغرفة'),h('div','hint',(err||'السيرفر مش راضي يرد')+' — تقدر تلعب على موبايل واحد بدل كده.')]);
+  show(st,btn('العب على موبايل واحد','primary wide big',function(){ON.def.run(['لاعب ١','لاعب ٢'],{rounds:3})}),btn('جرّب تاني','wide',function(){onEnter(ON.def,ON.room)}),btn('رجوع','ghost wide',goHome));
+}
+function onBroadcast(){
+  if(!ON.host||!ON.state)return;
+  NET.send({t:'state',v:ON.state});
+  onDraw();
+}
+function onMsg(m){
+  if(!m||!m.t)return;
+  if(m.t==='join'){
+    if(!ON.host)return;
+    var p=ON.state.players,i,found=false;
+    for(i=0;i<p.length;i++)if(p[i].id===m.id){p[i].name=m.name;found=true}
+    if(!found)p.push({id:m.id,name:m.name});
+    NET.sendTo(m.id,{t:'hi',room:ON.room});
+    onBroadcast();
+    return;
+  }
+  if(m.t==='state'&&!ON.host){ON.state=m.v;onDraw();return}
+  if(m.t==='role'){ON.role=m;onDraw();return}
+  if(m.t==='act'&&ON.host){onAct(m);return}
+  if(m.t==='bye'&&ON.host){
+    ON.state.players=ON.state.players.filter(function(x){return x.id!==m.id});
+    onBroadcast();return;
+  }
+}
+function onAct(m){
+  if(m.a==='vote'&&ON.state.phase==='vote'){
+    ON.state.votes=ON.state.votes||{};
+    ON.state.votes[m.id]=m.i;
+    if(Object.keys(ON.state.votes).length>=ON.state.players.length)ON.state.phase='reveal';
+    onBroadcast();
+  }
+}
+function onStartRound(){
+  if(!ON.host)return;
+  var s=ON.state;
+  s.spy=Math.floor(Math.random()*s.players.length);
+  s.word=ON_WORDS[Math.floor(Math.random()*ON_WORDS.length)];
+  s.votes={};s.phase='card';s.round=(s.round||0)+1;
+  for(var i=0;i<s.players.length;i++){
+    NET.sendTo(s.players[i].id,{t:'role',spy:i===s.spy,word:i===s.spy?'':s.word});
+  }
+  onBroadcast();
+}
+function onDraw(){
+  if(!ON.state)return;
+  var s=ON.state,names=s.players.map(function(p){return p.name}),i;
+  onStopTimer();
+  if(s.phase==='lobby'){
+    var lb=[onHdr('الغرفة '+ON.room,'ابعت الكود أو اللينك. اللي يدخل بيظهر تحت على طول.'),onPlayerRows(names)];
+    lb.push(onNote('الكود: '+ON.room));
+    lb.push(btn('انسخ لينك الغرفة','wide',function(){try{navigator.clipboard.writeText(onLink())}catch(e){}toast('اتنسخ')}));
+    if(ON.host)lb.push(btn('ابدأ','primary wide big',function(){onStartRound()}));
+    else lb.push(onNote('مستنيين اللي عمل الغرفة يبدأ'));
+    show.apply(null,lb);
+    return;
+  }
+  if(s.phase==='card'){
+    var inner=h('div','');
+    if(ON.role&&ON.role.spy){
+      inner.appendChild(h('div','who','انت الجاسوس 🕵️'));
+      inner.appendChild(h('div','hint','مفيش كلمة عندك. اسمع كلام الناس وحاول تعرف الكلمة من غير ما تتكشف.'));
+    }else if(ON.role&&ON.role.word){
+      inner.appendChild(h('div','who','الكلمة: '+ON.role.word));
+      inner.appendChild(h('div','hint','متقولش الكلمة بصراحة، ادّي تلميح وخلّي الجاسوس يتلخبط.'));
+    }else{
+      inner.appendChild(h('div','hint','بنجهّز كارتك…'));
+    }
+    var args=[onHdr('الجاسوس — جولة '+ad(s.round||1),'كل واحد بيشوف كارتة على تلفونه لوحده.'),stage('ok',[inner])];
+    if(ON.host)args.push(btn('ابدأ المناقشة','primary wide big',function(){ON.state.phase='talk';ON.state.endsAt=Date.now()+120000;onBroadcast()}));
+    show.apply(null,args);
+    return;
+  }
+  if(s.phase==='talk'){
+    var t=h('div','');
+    var secs=Math.max(0,Math.round(((s.endsAt||0)-Date.now())/1000));
+    var clock=h('div','who',ad(Math.floor(secs/60))+':'+ad(('0'+(secs%60)).slice(-2)));
+    t.appendChild(h('div','em','⏱️'));t.appendChild(clock);
+    t.appendChild(h('div','hint','كل واحد يقول تلميح من غير ما يقول الكلمة. لما الوقت يخلص نصوّت.'));
+    var a2=[onHdr('وقت المناقشة','اسألوا بعض وخمّنوا مين الجاسوس.'),stage('hot',[t])];
+    if(ON.host)a2.push(btn('خلصنا، نصوّت','primary wide big',function(){ON.state.phase='vote';ON.state.votes={};onBroadcast()}));
+    show.apply(null,a2);
+    ON.timer=setInterval(function(){
+      if(!ON.state||ON.state.phase!=='talk'){onStopTimer();return}
+      var left=Math.max(0,Math.round(((ON.state.endsAt||0)-Date.now())/1000));
+      clock.textContent=ad(Math.floor(left/60))+':'+ad(('0'+(left%60)).slice(-2));
+      if(left<=0)onStopTimer();
+    },500);
+    return;
+  }
+  if(s.phase==='vote'){
+    var vb=[onHdr('مين الجاسوس؟','صوّت من تلفونك، والنتيجة هتظهر على الكل.')];
+    for(i=0;i<s.players.length;i++){
+      if(s.players[i].id===NET.id())continue;
+      vb.push(onVoteBtn(s.players[i].name,i));
+    }
+    vb.push(onNote('مستنيين '+ad(Math.max(0,s.players.length-Object.keys(s.votes||{}).length))+' صوت'));
+    show.apply(null,vb);
+    return;
+  }
+  if(s.phase==='reveal'){
+    var spy=s.players[s.spy]||{name:'—'};
+    var counts={},k;
+    for(k in (s.votes||{})){var v=s.votes[k];counts[v]=(counts[v]||0)+1}
+    var rows=[];
+    for(i=0;i<s.players.length;i++)rows.push(counts[i]||0);
+    var rb=[onHdr('النتيجة','الجاسوس اتكشف.'),stage('ok',[h('div','em','🕵️'),h('div','who','الجاسوس: '+spy.name),h('div','hint','الكلمة كانت: '+(s.word||'—'))]),onPlayerRows(names,rows)];
+    if(ON.host)rb.push(btn('جولة تانية','primary wide big',function(){onStartRound()}));
+    else rb.push(onNote('مستنيين اللي عمل الغرفة يبدأ جولة تانية'));
+    rb.push(btn('اطلع من الغرفة','ghost wide',function(){NET.send({t:'bye',id:NET.id()});NET.leave();goHome()}));
+    show.apply(null,rb);
+    return;
+  }
+  show(onHdr('الغرفة '+ON.room,'بنجهّز…'));
+}
+function onVoteBtn(name,idx){
+  return btn(name,'wide',function(){
+    NET.send({t:'act',a:'vote',id:NET.id(),i:idx});
+    toast('صوّتت لـ '+name);
+    show(onHdr('صوّتت لـ '+name,'مستنيين باقي اللاعبين…'),onNote('النتيجة هتظهر على الكل لوحدها'));
+  });
+}
+GAMES.push({id:'spyonline',em:'🕵️',title:'الجاسوس أونلاين',desc:'كل واحد من تلفونه، واحد فيكم جاسوس',min:1,max:1,sect:'party',badge:'أونلاين',c:['#a78bfa','#6d28d9'],
+  run:function(){onEnter(GAMES.filter(function(g){return g.id==='spyonline'})[0])},
+  rules:'كل لاعب بيدخل بكود الغرفة من تلفونه. واحد فيكم بياخد كارت من غير كلمة وهو الجاسوس، والباقي بيعرفوا الكلمة. بتتكلموا وتخمنوا مين الجاسوس، وكل واحد بيصوّت من تلفونه، والنتيجة بتظهر على الكل.'});
+
+try{COLORS_EXTRA.spyonline=['#a78bfa','#6d28d9','#fff']}catch(e){}
+/* deep link: ?r=CODE opens the online room directly */
+(function(){try{
+  var q=new URLSearchParams(location.search),r=q.get('r');
+  if(!r||r.length<4)return;
+  var tries=0;
+  var iv=setInterval(function(){
+    tries++;
+    var prof=null;try{prof=localStorage.getItem('games.profile.v1')}catch(e){}
+    if(prof){
+      clearInterval(iv);
+      try{G.go('party')}catch(e){}
+      setTimeout(function(){onEnter(GAMES.filter(function(g){return g.id==='spyonline'})[0],r)},350);
+    }
+    if(tries>90)clearInterval(iv);
+  },400);
+}catch(e){}})();
+
 /* ---- من الأسرع ---- */
 function fastRun(names,cfg){
   S.scores=names.map(function(){return 0});
@@ -14602,7 +14857,7 @@ window.addEventListener('load',function(){try{
 
 <script>
 (function(){
-  window.__BUILD='v116';
+  window.__BUILD='v117';
 (function(){try{
   if(!navigator.onLine)return;
   var last=0;try{last=parseInt(localStorage.getItem('gameya.warm')||'0',10)||0}catch(e){}
