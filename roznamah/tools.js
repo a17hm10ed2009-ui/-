@@ -48,8 +48,16 @@ window.ROZ_TOOLS=[
     icon:'<path d="M5 4h9l3 3v13H5z"/><path d="M9 10h6M9 14h6M9 18h3"/>' },
   { id:'irab', name:'إعراب القرآن الكريم', cat:'islamiyat', soon:true,
     icon:'<path d="M4 7h16M4 12h10M4 17h13"/>' },
-  { id:'adhkar', name:'أدعية وأذكار', cat:'islamiyat', soon:true,
-    icon:'<path d="M12 4v3M7 8h10a3 3 0 0 1 0 6H7a3 3 0 0 1 0-6z"/><path d="M8 14v3a4 4 0 0 0 8 0v-3"/>' },
+  { id:'adhkar', name:'أدعية وأذكار', cat:'islamiyat',
+    icon:'<path d="M12 4v3M7 8h10a3 3 0 0 1 0 6H7a3 3 0 0 1 0-6z"/><path d="M8 14v3a4 4 0 0 0 8 0v-3"/>',
+    render:function(){
+      return '<div class="card"><div class="ttl">أدعية وأذكار</div>'+
+        '<div class="muted">أدعية من القرآن الكريم، كل دعاء مكتوب تحت آيته. الأذكار من السنة هتتضاف بعد ما أتأكد من مراجعها.</div>'+
+        '<div class="occrow" id="dwTags" style="margin-top:9px"></div></div>'+
+        '<div class="card"><div id="dwOut"><div class="muted">بنجهّز النص…</div></div>'+
+        '<div class="qfoot">نصوص الأدعية من <a href="https://tanzil.net" target="_blank" rel="noopener">مشروع تنزيل</a> — الرسم العثماني، رواية حفص.</div></div>';
+    },
+    bind:function(){ duasBind(); } },
   { id:'hadith', name:'الأحاديث النبوية', cat:'islamiyat', soon:true,
     icon:'<rect x="5" y="4" width="14" height="16" rx="2"/><path d="M9 9h6M9 13h6M9 17h4"/>' },
   { id:'names99', name:'أسماء الله الحسنى', cat:'islamiyat', soon:true,
@@ -612,4 +620,49 @@ function qSearchBind(){
   [].forEach.call(document.querySelectorAll('#qsChips [data-q]'),function(b){
     b.onclick=function(){inp.value=b.getAttribute('data-q');run(inp.value)};
   });
+}
+
+
+/* ============================================================
+   أدعية من القرآن
+   ============================================================ */
+function duasBind(){
+  var out=document.getElementById('dwOut'),tagsEl=document.getElementById('dwTags');
+  if(!out)return;
+  var list=window.ROZ_DUAS||[],cur='الكل',V=null;
+  function tags(){
+    var seen={},h='<button data-t="الكل" class="on">الكل</button>';
+    list.forEach(function(d){if(!seen[d.t]){seen[d.t]=1;h+='<button data-t="'+d.t+'">'+d.t+'</button>'}});
+    tagsEl.innerHTML=h;
+    [].forEach.call(tagsEl.querySelectorAll('[data-t]'),function(b){
+      b.onclick=function(){
+        cur=b.getAttribute('data-t');
+        [].forEach.call(tagsEl.querySelectorAll('[data-t]'),function(x){x.classList.toggle('on',x===b)});
+        paint();
+      };
+    });
+  }
+  function paint(){
+    if(!V){out.innerHTML='<div class="muted">بنجهّز النص…</div>';return}
+    var h='';
+    list.forEach(function(d){
+      if(cur!=='الكل'&&d.t!==cur)return;
+      var s=window.QURAN_SURA[d.s-1];if(!s)return;
+      var from=window.QURAN_SURA.slice(0,d.s-1).reduce(function(a,x){return a+x.ayah},0);
+      h+='<div class="dua"><div class="dtext">'+V[from+d.a-1]+'</div>'+
+         '<div class="drow"><span class="dref">سورة '+s.name+' · آية '+quranAd(d.a)+'</span>'+
+         '<button class="back2" data-s="'+d.s+'" data-a="'+d.a+'">افتح في المصحف</button></div></div>';
+    });
+    out.innerHTML=h||'<div class="muted">مفيش أدعية في القسم ده.</div>';
+    [].forEach.call(out.querySelectorAll('[data-s]'),function(b){
+      b.onclick=function(){
+        var ss=+b.getAttribute('data-s'),aa=+b.getAttribute('data-a');
+        try{localStorage.setItem('roznamah.quran',JSON.stringify({s:ss,a:aa}))}catch(e){}
+        window.ROZ_QJUMP={s:ss,a:aa};
+        if(window.ROZ_goTool)window.ROZ_goTool('quran');
+      };
+    });
+  }
+  tags();
+  quranLoad(function(){V=quranVerses();paint()},function(){out.innerHTML='<div class="muted">مش عارف أحمّل النص. اتأكد من النت وجرّب تاني.</div>'});
 }
