@@ -65,7 +65,13 @@ var CSS=[
 '.blp{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:11px;direction:ltr}',
 '.blpc{display:grid;gap:2px;padding:5px;border-radius:9px;border:1px solid var(--line);background:var(--field);cursor:pointer}',
 '.blpc.on{border-color:var(--gold);box-shadow:0 0 0 2px var(--tintGold)}',
-'.blu{width:13px;height:13px;border-radius:3px}'
+'.blu{width:13px;height:13px;border-radius:3px}',
+'.orw{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;direction:ltr;width:min(100%,300px);margin:8px auto}',
+'.orc{aspect-ratio:1;border-radius:9px;border:1px solid var(--line);background:var(--field);cursor:pointer;position:relative;display:flex;align-items:center;justify-content:center}',
+'.orc.v{background:var(--tintGold);border-color:var(--gold)}',
+'.orc.cur{background:#e3bb52;border-color:#cfa336;box-shadow:inset 0 0 0 2px #fffdf7}',
+'.orc.st::after{content:"";width:9px;height:9px;border-radius:50%;background:var(--text)}',
+'.orc.en::after{content:"";width:12px;height:12px;border-radius:50%;border:3px solid var(--text)}'
 ].join('\n');
 var st=document.createElement('style');st.textContent=CSS;document.head.appendChild(st);
 
@@ -1174,6 +1180,77 @@ var blocks={
  }
 };
 
+/* ---------- الطريق الوحيد ---------- */
+var onlyroad={
+ id:'onlyroad',name:'الطريق الوحيد',
+ icon:'<path d="M12 3v18M8 6l4-3 4 3M8 18l4 3 4-3"/>',
+ start:function(root){
+  var N=5,TOT=N*N;
+  var path=[],full=[];
+  root.innerHTML='<div class="gw"><div class="gbar"><span id="orMv"></span><button class="gbtn" id="orUndo">تراجع</button><button class="gbtn" id="orNew">من الأول</button></div>'+
+    '<div class="orw" id="orGrid"></div><div class="gmsg" id="orMsg"></div></div>';
+  var grid=root.querySelector('#orGrid'),msg=root.querySelector('#orMsg'),mvEl=root.querySelector('#orMv');
+  function nbrs(i){
+    var r=Math.floor(i/N),c=i%N,o=[];
+    if(r>0)o.push(i-N);if(r<N-1)o.push(i+N);
+    if(c>0)o.push(i-1);if(c<N-1)o.push(i+1);
+    return o;
+  }
+  function ham(){
+    var seen=[],p=[];
+    for(var i=0;i<TOT;i++)seen.push(false);
+    function dfs(c){
+      p.push(c);seen[c]=true;
+      if(p.length===TOT)return true;
+      var ns=nbrs(c).filter(function(x){return !seen[x]});
+      for(var i=ns.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=ns[i];ns[i]=ns[j];ns[j]=t}
+      for(var i=0;i<ns.length;i++){if(dfs(ns[i]))return true}
+      p.pop();seen[c]=false;return false;
+    }
+    for(var tries=0;tries<40;tries++){
+      p=[];for(var i=0;i<TOT;i++)seen[i]=false;
+      if(dfs(Math.floor(Math.random()*TOT)))return p.slice();
+    }
+    return null;
+  }
+  function newGame(){
+    var h=ham();
+    if(!h){h=[];for(var i=0;i<TOT;i++)h.push(i)}
+    full=h;path=[h[0]];msg.textContent='';paint();
+  }
+  function paint(){
+    grid.innerHTML='';
+    var cur=path[path.length-1];
+    for(var i=0;i<TOT;i++){
+      var d=document.createElement('div');d.className='orc';
+      if(path.indexOf(i)>=0)d.classList.add('v');
+      if(i===cur)d.classList.add('cur');
+      if(i===full[0])d.classList.add('st');
+      if(i===full[TOT-1])d.classList.add('en');
+      (function(i){d.onclick=function(){tap(i)}})(i);
+      grid.appendChild(d);
+    }
+    mvEl.textContent=ad(path.length)+' من '+ad(TOT);
+  }
+  function tap(i){
+    var cur=path[path.length-1];
+    if(i===cur)return;
+    if(path.length>1&&i===path[path.length-2]){path.pop();msg.textContent='';paint();return}
+    if(path.indexOf(i)>=0){msg.textContent='المربع ده مشيت عليه خلاص';return}
+    if(nbrs(cur).indexOf(i)<0){msg.textContent='لازم تمشي في مربع جنب اللي إنت فيه';return}
+    path.push(i);msg.textContent='';paint();
+    if(path.length===TOT){
+      msg.textContent=(path[TOT-1]===full[TOT-1])?'وصلت لآخر الطريق من غير ما تعدي مربع مرتين 🎉':'مشيت كل المربعات، بس خلصت بعيد عن الدايرة';
+    }
+  }
+  root.querySelector('#orUndo').onclick=function(){if(path.length>1){path.pop();msg.textContent='';paint()}};
+  root.querySelector('#orNew').onclick=newGame;
+  root.__or={get path(){return path.slice()},get full(){return full.slice()}};
+  newGame();
+  msg.textContent='ابدأ من النقطة، وامشي في المربعات كلها مرة واحدة لحد الدايرة';
+ }
+};
+
 window.ROZ_GAMES=[
  { id:'football', name:'كرة قدم', soon:true, icon:'<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M12 4v16M4 12h16"/><circle cx="12" cy="12" r="3"/>' },
  { id:'zainlien', name:'مغامرات زين و لين', soon:true, icon:'<circle cx="9" cy="9" r="3"/><circle cx="16" cy="14" r="3"/><path d="M4 20c1-3 3-4 5-4M13 6c1-2 3-2 4 0"/>' },
@@ -1185,7 +1262,7 @@ window.ROZ_GAMES=[
  secret,
  cross,
  nonogram,
- { id:'onlyroad', name:'الطريق الوحيد', soon:true, icon:'<path d="M12 3v18M8 6l4-3 4 3M8 18l4 3 4-3"/>' },
+ onlyroad,
  flow,
  { id:'diff', name:'الفرق بين صورتين', soon:true, icon:'<circle cx="11" cy="11" r="6"/><path d="M15.5 15.5L21 21"/>' },
  c4,
