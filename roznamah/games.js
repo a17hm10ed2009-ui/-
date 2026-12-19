@@ -130,11 +130,77 @@ var wordle={
  }
 };
 
+
+/* ---------- ٣) كلمة السر ---------- */
+var SECRET=[
+ {w:'مفتاح',h:'بندور عليه ونفتح بيه الباب'},
+ {w:'مكتبة',h:'مكان مليان كتب'},
+ {w:'حديقة',h:'فيها زرع وشجر'},
+ {w:'سفينة',h:'بتمشي في البحر'},
+ {w:'طائرة',h:'بتطير في السما'},
+ {w:'ثلاجة',h:'بتحفظ الأكل بارد'},
+ {w:'صحراء',h:'رمال واسعة'},
+ {w:'جزيرة',h:'أرض حواليها مية'},
+ {w:'حافلة',h:'بتركبها في الشارع'},
+ {w:'مروحة',h:'بتلف وتبرّد'},
+ {w:'فنجان',h:'بنشرب فيه القهوة'},
+ {w:'عصفور',h:'طير صغير'},
+ {w:'زرافة',h:'أطول حيوان في الغابة'},
+ {w:'مزرعة',h:'فيها زرع وحيوانات'},
+ {w:'وسادة',h:'بتنام عليها'},
+ {w:'نافذة',h:'بنفتحها للهوا'},
+ {w:'ملعقة',h:'بنأكل بيها'},
+ {w:'زجاجة',h:'فيها مية'},
+ {w:'حقيبة',h:'بنشيل فيها الكتب'},
+ {w:'مدينة',h:'شوارع وعمارات وناس كتير'}
+];
+var secret={
+ id:'secret',name:'كلمة السر',
+ icon:'<rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8.5 10V7.5a3.5 3.5 0 0 1 7 0V10"/>',
+ start:function(root){
+  var item,g,lives,guessed;
+  root.innerHTML='<div class="gw"><div class="gbar"><span id="secLives"></span><button class="gbtn" id="secReset">كلمة تانية</button></div>'+
+    '<div class="muted" id="secHint" style="text-align:center;margin-bottom:10px;font-size:12.5px"></div>'+
+    '<div class="wrow" id="secRow" style="grid-template-columns:repeat(6,1fr)"></div><div class="kb" id="secKb"></div><div class="gmsg" id="secMsg"></div></div>';
+  var row=root.querySelector('#secRow'),kb=root.querySelector('#secKb'),msg=root.querySelector('#secMsg'),
+      livesEl=root.querySelector('#secLives'),hintEl=root.querySelector('#secHint');
+  function reset(){
+    item=SECRET[Math.floor(Math.random()*SECRET.length)];g=item.w.split('');lives=6;guessed={};msg.textContent='';
+    row.style.gridTemplateColumns='repeat('+g.length+',1fr)';paint();
+  }
+  function won(){return g.every(function(ch){return guessed[ch]})}
+  function paint(){
+    hintEl.textContent='اللغز: '+item.h;
+    livesEl.innerHTML='<b>'+ad(lives)+'</b> محاولات غلط باقية';
+    var h='';
+    g.forEach(function(ch){var on=guessed[ch];h+='<div class="wc'+(on?' g':'')+'" style="font-size:17px">'+(on?ch:'')+'</div>'});
+    row.innerHTML=h;
+    var kh='';
+    LETTERS.forEach(function(L){
+      var st=guessed[L]?(item.w.indexOf(L)>=0?'g':'x'):'';
+      kh+='<button data-l="'+L+'"'+(st?' class="'+st+'"':'')+'>'+L+'</button>';
+    });
+    kb.innerHTML=kh;
+  }
+  kb.onclick=function(ev){
+    var b=ev.target.closest('button');if(!b)return;
+    var L=b.getAttribute('data-l');
+    if(guessed[L]||lives<=0||won())return;
+    guessed[L]=1;
+    if(item.w.indexOf(L)<0)lives--;
+    paint();
+    if(won())msg.textContent='برافو! الكلمة هي '+item.w+' 🎉';
+    else if(lives<=0)msg.textContent='خلصت المحاولات. الكلمة كانت: '+item.w;
+  };
+  root.querySelector('#secReset').onclick=reset;
+  reset();
+ }
+};
+
 window.ROZ_GAMES=[
- flow, wordle,
+ flow, wordle, secret,
  { id:'sudoku', name:'سودوكو', soon:true, icon:'<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M9.3 4v16M14.7 4v16M4 9.3h16M4 14.7h16"/>' },
  { id:'cross', name:'كلمات متقاطعة', soon:true, icon:'<path d="M4 6h16M4 12h16M4 18h10"/>' },
- { id:'secret', name:'كلمة السر', soon:true, icon:'<rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8.5 10V7.5a3.5 3.5 0 0 1 7 0V10"/>' },
  { id:'trobo', name:'تربوغراف', soon:true, icon:'<path d="M4 18l5-9 4 5 3-4 4 8z"/>' },
  { id:'square4', name:'أربعة تربيع', soon:true, icon:'<rect x="4" y="4" width="7" height="7" rx="1"/><rect x="13" y="4" width="7" height="7" rx="1"/><rect x="4" y="13" width="7" height="7" rx="1"/><rect x="13" y="13" width="7" height="7" rx="1"/>' },
  { id:'khamsat', name:'كلمات', soon:true, icon:'<path d="M4 7h16M4 12h11M4 17h7"/>' }
