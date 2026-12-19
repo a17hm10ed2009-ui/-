@@ -3576,7 +3576,8 @@ function onDraw(){
 }
 function onVoteBtn(name,idx){
   return btn(name,'wide',function(){
-    NET.send({t:'act',a:'vote',id:NET.id(),i:idx});
+    if(ON.host)onAct({a:'vote',id:NET.id(),i:idx});
+    else NET.send({t:'act',a:'vote',id:NET.id(),i:idx});
     toast('صوّتت لـ '+name);
     show(onHdr('صوّتت لـ '+name,'مستنيين باقي اللاعبين…'),onNote('النتيجة هتظهر على الكل لوحدها'));
   });
@@ -14956,7 +14957,7 @@ window.addEventListener('load',function(){try{
 
 <script>
 (function(){
-  window.__BUILD='v121';
+  window.__BUILD='v122';
 (function(){try{
   if(!navigator.onLine)return;
   var last=0;try{last=parseInt(localStorage.getItem('gameya.warm')||'0',10)||0}catch(e){}
