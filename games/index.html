@@ -3474,6 +3474,7 @@ function dealCards(s){
       }).catch(function(){});
     })(i);
   }
+  onDraw();
 }
 function onPriv(m){
   if(!m||m.t!=='card')return;
@@ -14952,7 +14953,7 @@ window.addEventListener('load',function(){try{
 
 <script>
 (function(){
-  window.__BUILD='v119';
+  window.__BUILD='v120';
 (function(){try{
   if(!navigator.onLine)return;
   var last=0;try{last=parseInt(localStorage.getItem('gameya.warm')||'0',10)||0}catch(e){}
