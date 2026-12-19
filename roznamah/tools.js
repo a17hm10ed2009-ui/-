@@ -4,6 +4,82 @@
    الحقول: id / name / icon / cat / soon / render / bind
    cat: islamiyat | thaqafa | seha | tarfeh | taqwim | adawat
    ============================================================ */
+
+/* ---- تلاوة: نص عثماني + صوت مشاري العفاسي (AlQuran Cloud) ---- */
+function tilawaBind(){
+  var sel=document.getElementById('tlSurah'),box=document.getElementById('tlAyahs'),
+      now=document.getElementById('tlNow'),playB=document.getElementById('tlPlay'),
+      stopB=document.getElementById('tlStop');
+  if(!sel||!box)return;
+  var audio=null,cur=-1,playing=false,ayahs=[],suraName='';
+  var KEY='roz.tilawa.surah';
+  function setNow(t){if(now)now.textContent=t||''}
+  function stopAll(){playing=false;if(audio){try{audio.pause()}catch(e){}audio=null}cur=-1;paint()}
+  function paint(){
+    var rows=box.querySelectorAll('[data-i]');
+    for(var k=0;k<rows.length;k++){
+      var on=(+rows[k].getAttribute('data-i'))===cur;
+      rows[k].style.background=on?'rgba(23,150,110,.12)':'';
+      rows[k].style.borderColor=on?'#17966e':'';
+    }
+  }
+  function playAyah(i){
+    if(i<0||i>=ayahs.length){stopAll();setNow('خلصت السورة');return}
+    cur=i;paint();
+    var url=ayahs[i].audio;
+    audio=new Audio(url);
+    setNow(suraName+' — آية '+ad2(ayahs[i].n));
+    audio.onended=function(){if(playing)playAyah(i+1)};
+    audio.onerror=function(){setNow('الصوت مش راضي يتحمّل، جرّب تاني');playing=false};
+    audio.play().catch(function(){setNow('دوس على الآية نفسها عشان تسمعها');playing=false});
+  }
+  function draw(){
+    box.innerHTML='';
+    ayahs.forEach(function(a,i){
+      var d=document.createElement('div');
+      d.setAttribute('data-i',i);
+      d.style.cssText='padding:9px 10px;border:1px solid var(--line);border-radius:12px;margin-bottom:7px;cursor:pointer;line-height:2';
+      d.innerHTML='<span style="color:var(--gold2);font-weight:900;font-size:12px">'+ad2(a.n)+'</span> '+a.t;
+      d.onclick=function(){playing=false;if(audio){try{audio.pause()}catch(e){}}playAyah(i)};
+      box.appendChild(d);
+    });
+    paint();
+  }
+  function load(n){
+    box.innerHTML='<div class="muted">بنحمّل السورة…</div>';setNow('');
+    fetch('https://api.alquran.cloud/v1/surah/'+n+'/ar.alafasy').then(function(r){return r.json()}).then(function(j){
+      if(!j||!j.data||!j.data.ayahs){box.innerHTML='<div class="muted">مش قادرين نجيب السورة دلوقتي، جرّب تاني.</div>';return}
+      suraName=j.data.name;
+      ayahs=j.data.ayahs.map(function(a){return {n:a.numberInSurah,t:a.text,audio:a.audio}});
+      try{localStorage.setItem(KEY,String(n))}catch(e){}
+      draw();
+      setNow(suraName+' — '+ad2(ayahs.length)+' آية');
+    }).catch(function(){box.innerHTML='<div class="muted">مفيش نت؟ التلاوة محتاجة اتصال عشان تحمّل الصوت.</div>'});
+  }
+  function fillList(list){
+    sel.innerHTML='';
+    list.forEach(function(s){
+      var o=document.createElement('option');
+      o.value=s.number;o.textContent=ad2(s.number)+' — '+s.name.replace(/سُورَةُ\s*/,'');
+      sel.appendChild(o);
+    });
+    var last=114;try{last=parseInt(localStorage.getItem(KEY)||'114',10)||114}catch(e){}
+    if(last<1||last>114)last=114;
+    sel.value=String(last);
+    load(last);
+  }
+  sel.onchange=function(){stopAll();load(sel.value)};
+  if(playB)playB.onclick=function(){playing=true;playAyah(0)};
+  if(stopB)stopB.onclick=function(){stopAll();setNow('وقفت')};
+  var cached=null;try{cached=JSON.parse(localStorage.getItem('roz.tilawa.list')||'null')}catch(e){}
+  if(cached&&cached.length){fillList(cached)}
+  else fetch('https://api.alquran.cloud/v1/surah').then(function(r){return r.json()}).then(function(j){
+    var list=(j&&j.data||[]).map(function(s){return {number:s.number,name:s.name}});
+    try{localStorage.setItem('roz.tilawa.list',JSON.stringify(list))}catch(e){}
+    fillList(list);
+  }).catch(function(){box.innerHTML='<div class="muted">مفيش نت؟ محتاجين اتصال عشان نجيب قائمة السور.</div>'});
+}
+
 var PV=[
  ['القرد في عين أمه غزال','كل واحد شايف اللي بتاعه أحلى من أي حاجة في الدنيا.'],
  ['اللي على راسه بطحة بيحسس عليها','اللي عنده غلطة بيتضايق أول ما حد يقرب من الموضوع.'],
@@ -1123,8 +1199,21 @@ window.ROZ_TOOLS=[
         '<div class="card" id="qsOutCard" hidden><div class="muted" id="qsCount" style="margin-bottom:8px"></div><div id="qsOut"></div></div>';
     },
     bind:function(){ qSearchBind(); } },
-  { id:'tilawa', name:'تلاوة القرآن الكريم', cat:'islamiyat', soon:true,
-    icon:'<path d="M4 14a8 8 0 0 1 16 0"/><rect x="9" y="14" width="4" height="7" rx="2"/>' },
+  { id:'tilawa', name:'تلاوة القرآن الكريم', cat:'islamiyat',
+    icon:'<path d="M4 14a8 8 0 0 1 16 0"/><rect x="9" y="14" width="4" height="7" rx="2"/>',
+    render:function(){
+      return '<div class="card">'+
+        '<div class="ttl">تلاوة القرآن الكريم</div>'+
+        '<div class="muted">اختار السورة واسمعها بصوت مشاري راشد العفاسي، آية آية. الصوت بيتحمّل من النت.</div>'+
+        '<div style="margin-top:10px"><select id="tlSurah" class="sel" style="width:100%;padding:11px;border-radius:12px;border:1px solid var(--line);background:var(--field);color:var(--text);font-family:inherit;font-size:14px;font-weight:800"></select></div>'+
+        '<div style="display:flex;gap:8px;margin-top:9px">'+
+          '<button class="btn" id="tlPlay" style="flex:1">شغّل السورة</button>'+
+          '<button class="btn ghost" id="tlStop" style="width:92px">وقّف</button></div>'+
+        '<div class="muted" id="tlNow" style="margin-top:8px;min-height:18px"></div></div>'+
+        '<div class="card"><div id="tlAyahs" class="ayahs"><div class="muted">بنحمّل السورة…</div></div>'+
+        '<div class="qfoot">النص العثماني والتلاوة عبر <a href="https://alquran.cloud" target="_blank" rel="noopener">AlQuran Cloud</a> — صوت الشيخ مشاري راشد العفاسي، والصوت بيتحمّل من cdn.islamic.network.</div></div>';
+    },
+    bind:function(){ tilawaBind(); } },
   { id:'quran', name:'القرآن الكريم', cat:'islamiyat',
     icon:'<path d="M4 5h7v14H4zM13 5h7v14h-7z"/>',
     render:function(){
