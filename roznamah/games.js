@@ -45,7 +45,16 @@ var CSS=[
 '.rt{display:flex;gap:5px;justify-content:center;flex-wrap:nowrap;margin:8px 0}',
 '.rtube{width:42px;height:176px;border:2px solid var(--lineStrong);border-radius:8px 8px 14px 14px;background:var(--field);display:flex;flex-direction:column-reverse;align-items:center;padding:4px;gap:2px;cursor:pointer}',
 '.rtube.sel{border-color:var(--gold);box-shadow:0 0 0 2px var(--tintGold)}',
-'.rring{width:31px;height:33px;border-radius:50%;box-sizing:border-box;border:8px solid #ccc;flex:0 0 auto}'
+'.rring{width:31px;height:33px;border-radius:50%;box-sizing:border-box;border:8px solid #ccc;flex:0 0 auto}',
+'.pk{display:flex;gap:2px;direction:ltr;margin:10px 0 2px;touch-action:manipulation}',
+'.pkw{position:relative;flex:1;height:190px;border:1px solid var(--lineStrong);border-radius:0 0 9px 9px;background:var(--card);display:flex;align-items:flex-end;justify-content:center;padding-bottom:7px;font-size:10px;font-weight:900;color:var(--muted);cursor:pointer}',
+'.pkw.down{background:var(--tintGold)}',
+'.pkb{position:absolute;top:0;right:0;width:64%;height:60%;background:var(--text);border-radius:0 0 6px 6px;transform:translateX(50%);z-index:2;cursor:pointer}',
+'.pkb.down{background:var(--gold)}',
+'.pkseq{display:flex;gap:5px;justify-content:center;margin:9px 0 2px;min-height:18px;flex-wrap:wrap;direction:ltr}',
+'.pkdot{width:15px;height:15px;border-radius:50%;border:1px solid var(--line);background:var(--field)}',
+'.pkdot.on{background:var(--gold);border-color:var(--gold2)}',
+'.pkdot.done{background:#2f9e6f;border-color:#279061}'
 ].join('\n');
 var st=document.createElement('style');st.textContent=CSS;document.head.appendChild(st);
 
@@ -869,6 +878,91 @@ var rings={
  }
 };
 
+/* ---------- بيانو ---------- */
+var piano={
+ id:'piano',name:'بيانو',
+ icon:'<rect x="3" y="7" width="18" height="10" rx="1.5"/><path d="M7 7v6M11 7v6M15 7v6"/>',
+ start:function(root){
+  var WH=[0,2,4,5,7,9,11,12],LBL=['دو','ري','مي','فا','صول','لا','سي','دو'],PENT=[0,1,2,4,5];
+  var ac=null,seq=[],pos=0,level=0,best=0,playing=false,timers=[];
+  root.innerHTML='<div class="gw"><div class="gbar"><span id="pkBest"></span><button class="gbtn" id="pkStart">ابدأ اللحن</button></div>'+
+   '<div class="pkseq" id="pkSeq"></div><div class="pk" id="pkKeys"></div><div class="gmsg" id="pkMsg"></div></div>';
+  var keysEl=root.querySelector('#pkKeys'),msg=root.querySelector('#pkMsg'),
+      bestEl=root.querySelector('#pkBest'),seqEl=root.querySelector('#pkSeq');
+  var whiteBtns=[];
+  for(var i=0;i<8;i++){
+    var d=document.createElement('div');d.className='pkw';d.textContent=LBL[i];d.setAttribute('data-i',i);
+    d.onclick=function(){hit(+this.getAttribute('data-i'))};
+    keysEl.appendChild(d);whiteBtns.push(d);
+    var sm=WH[i];
+    if([1,3,6,8,10].indexOf(sm+1)>=0){
+      var b=document.createElement('div');b.className='pkb';b.setAttribute('data-s',sm+1);
+      b.onclick=function(e){e.stopPropagation();snd(+this.getAttribute('data-s'));this.classList.add('down');
+        var bb=this;setTimeout(function(){bb.classList.remove('down')},180)};
+      d.appendChild(b);
+    }
+  }
+  function freq(s){return 261.6256*Math.pow(2,s/12)}
+  function acx(){if(!ac){var C=window.AudioContext||window.webkitAudioContext;if(C){try{ac=new C()}catch(e){ac=null}}}return ac}
+  function snd(s){
+    var a=acx();if(!a)return;
+    try{if(a.state==='suspended')a.resume()}catch(e){}
+    var o=a.createOscillator(),g=a.createGain(),t=a.currentTime;
+    o.type='triangle';o.frequency.value=freq(s);
+    g.gain.setValueAtTime(0.0001,t);
+    g.gain.exponentialRampToValueAtTime(0.2,t+0.012);
+    g.gain.exponentialRampToValueAtTime(0.0001,t+0.5);
+    o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+0.55);
+  }
+  function clearT(){for(var i=0;i<timers.length;i++)clearTimeout(timers[i]);timers=[]}
+  function flash(i,ms){var d=whiteBtns[i];if(!d)return;d.classList.add('down');
+    setTimeout(function(){d.classList.remove('down')},ms||180)}
+  function paintBest(){bestEl.textContent='أحسن نتيجة: '+ad(best)}
+  function mark(){
+    var h='';
+    for(var i=0;i<seq.length;i++)h+='<span class="pkdot'+(i<pos?' done':(i===pos&&playing?' on':''))+'"></span>';
+    seqEl.innerHTML=h;
+  }
+  function hit(i){
+    snd(WH[i]);flash(i,180);
+    if(!playing)return;
+    if(i===seq[pos]){
+      pos++;mark();
+      if(pos>=seq.length){
+        playing=false;level++;if(level>best)best=level;paintBest();
+        msg.textContent='صح! مستواك '+ad(level);
+        timers.push(setTimeout(nextSeq,950));
+      }
+    }else{
+      playing=false;
+      msg.textContent='غلط — اسمع اللحن تاني';
+      timers.push(setTimeout(playSeq,950));
+    }
+  }
+  function playSeq(){
+    clearT();pos=0;playing=false;mark();
+    var gap=540;
+    for(var k=0;k<seq.length;k++)(function(k){
+      timers.push(setTimeout(function(){
+        flash(seq[k],250);snd(WH[seq[k]]);
+        if(k===seq.length-1)timers.push(setTimeout(function(){pos=0;playing=true;mark()},450));
+      },k*gap));
+    })(k);
+  }
+  function nextSeq(){
+    clearT();
+    var n=Math.min(2+level,8);seq=[];
+    for(var i=0;i<n;i++)seq.push(PENT[Math.floor(Math.random()*PENT.length)]);
+    msg.textContent='اسمع اللحن وكرره';
+    playSeq();
+  }
+  root.querySelector('#pkStart').onclick=function(){clearT();level=0;playing=false;nextSeq()};
+  root.__pkt=function(){return{seq:seq.slice(),pos:pos,level:level,playing:playing,best:best}};
+  paintBest();mark();
+  msg.textContent='دوس على المفاتيح تسمع النغمة، أو ابدأ اللحن وكرره';
+ }
+};
+
 window.ROZ_GAMES=[
  { id:'football', name:'كرة قدم', soon:true, icon:'<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M12 4v16M4 12h16"/><circle cx="12" cy="12" r="3"/>' },
  { id:'zainlien', name:'مغامرات زين و لين', soon:true, icon:'<circle cx="9" cy="9" r="3"/><circle cx="16" cy="14" r="3"/><path d="M4 20c1-3 3-4 5-4M13 6c1-2 3-2 4 0"/>' },
@@ -888,7 +982,7 @@ window.ROZ_GAMES=[
  fourwords,
  { id:'airhockey', name:'الهوكي الهوائي', soon:true, icon:'<circle cx="12" cy="12" r="3"/><path d="M4 8h16M4 16h16"/>' },
  rings,
- { id:'piano', name:'بيانو', soon:true, icon:'<rect x="3" y="7" width="18" height="10" rx="1.5"/><path d="M7 7v6M11 7v6M15 7v6"/>' },
+ piano,
  xo,
 ];
 })();
