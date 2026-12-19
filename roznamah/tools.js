@@ -55,15 +55,6 @@ window.ROZ_TOOLS = [
     icon:'<path d="M12 3s6 6.5 6 10a6 6 0 0 1-12 0c0-3.5 6-10 6-10z"/>' },
 
   /* ---------- ترفيه ---------- */
-  { id:'games', name:'تطبيق الألعاب', cat:'tarfeh', href:'../games/',
-    icon:'<circle cx="12" cy="12" r="8"/><path d="M9 10h.01M15 10h.01M9 15h6"/>' },
-
-  { id:'wordgame', name:'كلمات متقاطعة', cat:'tarfeh', soon:true,
-    icon:'<path d="M4 6h16M4 12h16M4 18h10"/>' },
-
-  { id:'sudoku', name:'سودوكو', cat:'tarfeh', soon:true,
-    icon:'<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M9.3 4v16M14.7 4v16M4 9.3h16M4 14.7h16"/>' },
-
   /* ---------- تقويم ---------- */
   { id:'calendar', name:'التقويم الشهري', cat:'taqwim', builtin:true,
     icon:'<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4M16 3v4M4 10h16"/>' },
