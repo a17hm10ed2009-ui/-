@@ -167,16 +167,104 @@ window.ROZ_TOOLS=[
     icon:'<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4M16 3v4M4 10h16"/>' },
 
   /* ---------- أدوات ---------- */
-  { id:'agecalc', name:'أحسب عمرك', cat:'adawat', soon:true,
-    icon:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 1.5M9 3h6"/>' },
+  { id:'agecalc', name:'أحسب عمرك', cat:'adawat',
+    icon:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 1.5M9 3h6"/>',
+    render:function(){
+      return '<div class="card"><div class="ttl">أحسب عمرك</div>'+
+        '<div class="row"><label>تاريخ الميلاد</label><input type="date" id="ageD" style="width:150px"></div>'+
+        '<button class="btn" id="ageGo" style="width:100%;margin-top:6px">احسب عمري</button>'+
+        '<div id="ageOut" class="muted" style="margin-top:10px"></div></div>';
+    },
+    bind:function(){
+      var b=document.getElementById('ageGo');if(!b)return;
+      b.onclick=function(){
+        var v=document.getElementById('ageD').value,o=document.getElementById('ageOut'),ad=window.ROZ.ad;
+        if(!v){o.textContent='اختار تاريخ الميلاد الأول.';return}
+        var d=new Date(v+'T00:00:00'),n=new Date();
+        if(isNaN(d.getTime())){o.textContent='التاريخ مش مفهوم.';return}
+        if(d>n){o.textContent='التاريخ ده في المستقبل.';return}
+        var y=n.getFullYear()-d.getFullYear(),m=n.getMonth()-d.getMonth(),dd=n.getDate()-d.getDate();
+        if(dd<0){m--;dd+=new Date(n.getFullYear(),n.getMonth(),0).getDate()}
+        if(m<0){y--;m+=12}
+        var days=Math.floor((n-d)/86400000);
+        var nb=new Date(n.getFullYear(),d.getMonth(),d.getDate());
+        if(nb<n)nb.setFullYear(nb.getFullYear()+1);
+        var left=Math.ceil((nb-n)/86400000);
+        o.innerHTML='عمرك: <b style="color:var(--gold2)">'+ad(y)+' سنة و'+ad(m)+' شهر و'+ad(dd)+' يوم</b><br>'+
+          'بالأيام: '+ad(days)+' يوم<br>عيد ميلادك الجاي بعد '+ad(left)+' يوم.';
+      };
+    } },
   { id:'occasions', name:'المناسبات والأعياد', cat:'adawat', soon:true,
     icon:'<path d="M12 4l2.2 4.6 5 .7-3.6 3.5.9 5-4.5-2.4-4.5 2.4.9-5L4.8 9.3l5-.7z"/>' },
   { id:'weather', name:'حالة الطقس', cat:'adawat', soon:true,
     icon:'<circle cx="8" cy="9" r="3"/><path d="M4 16h11a3 3 0 0 0 0-6 5 5 0 0 0-9.6 1.5A2.8 2.8 0 0 0 4 16z"/>' },
-  { id:'moon', name:'أطوار القمر', cat:'adawat', soon:true,
-    icon:'<path d="M15 4a8 8 0 1 0 5 12 7 7 0 0 1-5-12z"/>' },
-  { id:'worldclock', name:'التوقيت حول العالم', cat:'adawat', soon:true,
-    icon:'<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2M3.5 12h17"/>' },
+  { id:'moon', name:'أطوار القمر', cat:'adawat',
+    icon:'<path d="M15 4a8 8 0 1 0 5 12 7 7 0 0 1-5-12z"/>',
+    render:function(){
+      var p=moonPhase(new Date());
+      var names=['قمر جديد','هلال متزايد','تربيع أول','أحدب متزايد','بدر','أحدب متناقص','تربيع أخير','هلال متناقص'];
+      var d=Math.round(p.illum*100);
+      return '<div class="card"><div class="ttl">أطوار القمر النهارده</div>'+
+        '<div style="display:flex;align-items:center;gap:14px"><canvas id="moonCv" width="150" height="150" style="width:96px;height:96px"></canvas>'+
+        '<div><div style="font-size:15px;font-weight:900;color:var(--teal)">'+names[p.idx]+'</div>'+
+        '<div class="muted">نسبة الإضاءة: '+window.ROZ.ad(d)+'٪</div>'+
+        '<div class="muted">عمر القمر: '+window.ROZ.ad(Math.floor(p.age))+' يوم</div></div></div>'+
+        '<div class="muted" style="margin-top:9px">حساب فلكي بسيط (الشهر القمري ٢٩٫٥٣ يوم) من لحظة القمر الجديد، مش رصد فلكي. التاريخ الهجري الرسمي في مصر بيتحدد بالرؤية.</div></div>';
+    },
+    bind:function(){
+      var cv=document.getElementById('moonCv');if(!cv)return;
+      var c=cv.getContext('2d'),p=moonPhase(new Date()),W2=cv.width,H2=cv.height;
+      var img=c.createImageData(W2,H2),data=img.data;
+      var r=W2/2-4,cx=W2/2,cy=H2/2,k=Math.cos(2*Math.PI*p.phase),waxing=p.phase<0.5;
+      for(var y=0;y<H2;y++){
+        for(var x=0;x<W2;x++){
+          var dx=(x-cx)/r,dy=(y-cy)/r,i=(y*W2+x)*4;
+          if(dx*dx+dy*dy>1){data[i+3]=0;continue}
+          var t=Math.sqrt(Math.max(0,1-dy*dy));
+          var lit=waxing?(dx>k*t):(dx<-k*t);
+          if(lit){data[i]=240;data[i+1]=232;data[i+2]=208}else{data[i]=47;data[i+1]=43;data[i+2]=63}
+          data[i+3]=255;
+        }
+      }
+      c.putImageData(img,0,0);
+      c.beginPath();c.arc(cx,cy,r,0,Math.PI*2);c.strokeStyle='#5E5D6E';c.lineWidth=2;c.stroke();
+    } },
+  { id:'worldclock', name:'التوقيت حول العالم', cat:'adawat',
+    icon:'<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2M3.5 12h17"/>',
+    render:function(){
+      var zs=[['القاهرة','Africa/Cairo'],['مكة المكرمة','Asia/Riyadh'],['دبي','Asia/Dubai'],['لندن','Europe/London'],['باريس','Europe/Paris'],['نيويورك','America/New_York'],['إسطنبول','Europe/Istanbul'],['كوالالمبور','Asia/Kuala_Lumpur'],['طوكيو','Asia/Tokyo']];
+      var rows='';
+      zs.forEach(function(z){
+        rows+='<tr data-tz="'+z[1]+'"><td class="nm">'+z[0]+'</td><td class="tm" data-clock="1">—</td></tr>';
+      });
+      return '<div class="card"><div class="ttl">التوقيت حول العالم</div><table class="ptable">'+rows+'</table>'+
+        '<div class="muted" style="margin-top:9px">بيتحسب من توقيت جهازك ومن بيانات المناطق الزمنية في المتصفح، فبيظبط مع التوقيت الصيفي لوحده.</div></div>';
+    },
+    bind:function(){
+      function tick(){
+        [].forEach.call(document.querySelectorAll('tr[data-tz]'),function(tr){
+          var tz=tr.getAttribute('data-tz'),cell=tr.querySelector('[data-clock]');
+          try{
+            var t=new Intl.DateTimeFormat('ar-EG',{timeZone:tz,hour:'2-digit',minute:'2-digit',hour12:true}).format(new Date());
+            cell.textContent=t;
+          }catch(e){cell.textContent='—'}
+        });
+      }
+      tick();
+      if(window.__wcTimer)clearInterval(window.__wcTimer);
+      window.__wcTimer=setInterval(tick,15000);
+    } },
   { id:'dateconv', name:'تحويل التاريخ', cat:'adawat', soon:true,
     icon:'<path d="M4 8h16M4 16h16M9 4v16M15 4v16"/>' }
 ];
+
+/* حساب طور القمر: من لحظة قمر جديد معروفة (٦ يناير ٢٠٠٠) والشهر القمري ٢٩٫٥٣٠٥٨٨٨٥٣ يوم */
+function moonPhase(d){
+  var syn=29.530588853;
+  var epoch=Date.UTC(2000,0,6,18,14,0);
+  var days=(d.getTime()-epoch)/86400000;
+  var phase=((days/syn)%1+1)%1;
+  var idx=Math.round(phase*8)%8;
+  var illum=(1-Math.cos(2*Math.PI*phase))/2;
+  return {phase:phase,idx:idx,illum:illum,age:phase*syn};
+}
