@@ -80,7 +80,22 @@ var CSS=[
 '.jkq{font-size:15px;font-weight:800;line-height:1.8;color:var(--text)}',
 '.jka{font-size:15px;font-weight:900;line-height:1.8;color:var(--gold2)}',
 '.jkrow{display:flex;gap:8px;margin-top:10px}',
-'.jkrow .gbtn{flex:1;padding:10px 8px;font-size:12.5px}'
+'.jkrow .gbtn{flex:1;padding:10px 8px;font-size:12.5px}',
+'.fbg{position:relative;height:150px;border:3px solid var(--lineStrong);border-radius:8px 8px 3px 3px;overflow:hidden;margin:8px 0 6px;display:flex;direction:ltr;background:var(--field)}',
+'.fbg::before{content:"";position:absolute;inset:0;background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:22px 22px;opacity:.55}',
+'.fbz{position:relative;flex:1;border-inline-end:1px dashed var(--line);cursor:crosshair;z-index:2}',
+'.fbz:last-child{border-inline-end:0}',
+'.fbz:active{background:rgba(227,187,82,.18)}',
+'.fbk{position:absolute;bottom:2px;width:34px;height:52px;transition:left .28s ease,transform .28s ease;z-index:3;pointer-events:none}',
+'.fbk .h{position:absolute;left:50%;top:0;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:#3b342a}',
+'.fbk .b{position:absolute;left:50%;top:14px;width:22px;height:24px;margin-left:-11px;border-radius:7px;background:#c8503f}',
+'.fbk .l{position:absolute;bottom:0;left:6px;width:7px;height:16px;border-radius:3px;background:#3b342a}',
+'.fbk .l2{position:absolute;bottom:0;right:6px;width:7px;height:16px;border-radius:3px;background:#3b342a}',
+'.fbball{position:absolute;width:15px;height:15px;border-radius:50%;background:#fffdf7;border:2px solid #3b342a;bottom:4px;z-index:4;transition:all .3s ease}',
+'.fbsh{display:flex;gap:5px;justify-content:center;margin-top:2px;direction:ltr}',
+'.fbsh i{width:20px;height:5px;border-radius:3px;background:var(--line);display:block}',
+'.fbsh i.g{background:#2f9e6f}',
+'.fbsh i.s{background:var(--danger)}'
 ].join('\n');
 var st=document.createElement('style');st.textContent=CSS;document.head.appendChild(st);
 
@@ -1398,8 +1413,82 @@ var jokesGame={
  }
 };
 
+/* ---------- كرة قدم ---------- */
+var football={
+ id:'football',name:'كرة قدم',
+ icon:'<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M12 4v16M4 12h16"/><circle cx="12" cy="12" r="3"/>',
+ start:function(root){
+  var NZ=5,shots=[],shot=0,busy=false,kz=2;
+  root.innerHTML='<div class="gw"><div class="gbar"><span id="fbSc"></span><button class="gbtn" id="fbNew">من الأول</button></div>'+
+    '<div class="fbg" id="fbGoal"><div class="fbball" id="fbBall"></div>'+
+    '<div class="fbk" id="fbK"><div class="h"></div><div class="b"></div><div class="l"></div><div class="l2"></div></div></div>'+
+    '<div class="fbsh" id="fbSh"></div><div class="gmsg" id="fbMsg"></div></div>';
+  var goal=root.querySelector('#fbGoal'),keeper=root.querySelector('#fbK'),
+      ball=root.querySelector('#fbBall'),shEl=root.querySelector('#fbSh'),
+      sc=root.querySelector('#fbSc'),msg=root.querySelector('#fbMsg');
+  for(var i=0;i<NZ;i++){
+    var z=document.createElement('div');z.className='fbz';z.setAttribute('data-z',i);
+    (function(i){z.onclick=function(){shoot(i)}})(i);
+    goal.insertBefore(z,keeper);
+  }
+  function keeperPos(z,dive){
+    var w=goal.clientWidth||300,zw=w/NZ;
+    keeper.style.left=Math.round(zw*z+zw/2-17)+'px';
+    if(dive)keeper.style.transform='translateY(-6px)';
+  }
+  function paint(){
+    var g=0;for(var i=0;i<shots.length;i++)if(shots[i]==='g')g++;
+    sc.textContent='جون '+ad(g)+' من '+ad(shot);
+    var h='';
+    for(var i=0;i<NZ;i++){
+      var c='';
+      if(i<shots.length)c=shots[i]==='g'?'g':'s';
+      h+='<i class="'+c+'"></i>';
+    }
+    shEl.innerHTML=h;
+  }
+  function newGame(){
+    shots=[];shot=0;busy=false;kz=Math.floor(Math.random()*NZ);
+    keeperPos(kz,false);keeper.style.transform='none';
+    ball.style.left='50%';ball.style.bottom='4px';ball.style.opacity='1';
+    paint();msg.textContent='صوّب بعيد عن الحارس — لو اتلمسها بقت صدّة';
+  }
+  function shoot(z){
+    if(busy||shot>=NZ)return;
+    busy=true;shot++;
+    var dive=Math.random()<0.5?(kz+(Math.random()<0.5?-1:1)):kz;
+    if(dive<0)dive=0;if(dive>NZ-1)dive=NZ-1;
+    var zw=(goal.clientWidth||300)/NZ;
+    ball.style.left=Math.round(zw*z+zw/2-7)+'px';
+    ball.style.bottom='96px';
+    keeperPos(dive,true);
+    var saved=(dive===z);
+    shots.push(saved?'s':'g');
+    paint();
+    msg.textContent=saved?'اتصدت! الحارس لحقها':'جون! 🎉';
+    kz=Math.floor(Math.random()*NZ);
+    setTimeout(function(){
+      keeper.style.transform='none';keeperPos(kz,false);
+      ball.style.opacity='0';
+      setTimeout(function(){
+        ball.style.transition='none';ball.style.bottom='4px';ball.style.left='50%';ball.style.opacity='1';
+        setTimeout(function(){ball.style.transition='all .3s ease'},40);
+        if(shot>=NZ){
+          var g=0;for(var i=0;i<shots.length;i++)if(shots[i]==='g')g++;
+          msg.textContent='خلصت الماتش: '+ad(g)+' من '+ad(NZ)+(g===NZ?' — كلها جون 🏆':'');
+        }
+        busy=false;
+      },320);
+    },520);
+  }
+  root.querySelector('#fbNew').onclick=newGame;
+  root.__fb={get shots(){return shots.slice()},shoot:shoot};
+  newGame();
+ }
+};
+
 window.ROZ_GAMES=[
- { id:'football', name:'كرة قدم', soon:true, icon:'<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M12 4v16M4 12h16"/><circle cx="12" cy="12" r="3"/>' },
+ football,
  { id:'zainlien', name:'مغامرات زين و لين', soon:true, icon:'<circle cx="9" cy="9" r="3"/><circle cx="16" cy="14" r="3"/><path d="M4 20c1-3 3-4 5-4M13 6c1-2 3-2 4 0"/>' },
  jokesGame,
  photopuzzle,
