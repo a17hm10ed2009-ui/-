@@ -4,6 +4,52 @@
    الحقول: id / name / icon / cat / soon / render / bind
    cat: islamiyat | thaqafa | seha | tarfeh | taqwim | adawat
    ============================================================ */
+var PV=[
+ ['القرد في عين أمه غزال','كل واحد شايف اللي بتاعه أحلى من أي حاجة في الدنيا.'],
+ ['اللي على راسه بطحة بيحسس عليها','اللي عنده غلطة بيتضايق أول ما حد يقرب من الموضوع.'],
+ ['عصفور في اليد خير من عشرة على الشجرة','اللي في إيدك أضمن من اللي بتتمناه.'],
+ ['اللي فات مات','متقعدش تندم على حاجة خلصت، شوف اللي جاي.'],
+ ['الصبر مفتاح الفرج','الاستنى والصبر بيحلوا حاجات مفيش حل تاني بيحلها.'],
+ ['يد واحدة ماتسقفش','الشغل الكبير محتاج تعاون، مش واحد لوحده.'],
+ ['الطيور على أشكالها تقع','كل واحد بيلاقي اللي شبهه ويرتاح له.'],
+ ['الجار قبل الدار','الجار الطيب أهم من البيت نفسه.'],
+ ['الجمل ما بيشوفش حدبته','الواحد بيشوف عيوب الناس ومش شايف عيوبه.'],
+ ['اللي بيته من إزاز مايرميش الناس بالحجارة','اللي عنده عيب مايعيبش على غيره.'],
+ ['على قد لحافك مد رجليك','متصرفش أكتر من اللي تقدر عليه.'],
+ ['باب النجار مخلع','اللي شغال في حرفة بيقصّر في بيته.'],
+ ['القرش الأبيض للنهار الأسود','اللي بتوفره النهاردة بيفيدك وقت الشدة.'],
+ ['كل تأخيرة وفيها خيرة','أحيانًا التأخير بيجيب حاجة أحسن من اللي كنت مستنيها.'],
+ ['الغريق بيتعلق بقشة','اللي في ضيقة بيتمسك بأي أمل، حتى لو صغير.'],
+ ['ابن الوز عوام','الولد بيطلع على أصله.'],
+ ['اللي يعيش ياما يشوف','الدنيا فيها حاجات مش متوقعة.'],
+ ['مكتوب على الجبين هتشوفه العين','النصيب بيوصل في وقته.'],
+ ['اللي يتكسف من بنت عمه مايجيبش منها ولد',"اللي بيخاف ومبيتكلمش بيخسر حاجته."],
+ ['الحيط اللي مايل مايتعدلش','الحاجة اللي فاسدة من الأصل صعب تتصلح.'],
+ ['الفاضي يعمل قاضي','اللي مالوش شغل بيقعد يحكم على الناس.'],
+ ['اللي بيته في الهوا مايباتش','اللي مفيش عنده أساس ثابت مايرتاحش.']
+];
+
+function pvBind(){
+  var T=document.getElementById('pvT'),M=document.getElementById('pvM'),
+      C=document.getElementById('pvC'),i=0,shown=false;
+  if(!T)return;
+  function paint(){
+    var e=PV[i];
+    T.textContent=e[0];
+    M.textContent=shown?e[1]:'';
+    M.style.display=shown?'block':'none';
+    C.textContent=ad2(i+1)+' من '+ad2(PV.length);
+  }
+  function next(){i=(i+1)%PV.length;shown=false;paint()}
+  document.getElementById('pvShow').onclick=function(){
+    if(shown)return;shown=true;M.textContent=PV[i][1];M.style.display='block';
+  };
+  document.getElementById('pvNext').onclick=next;
+  i=Math.floor(Math.random()*PV.length);
+  paint();
+}
+function ad2(n){var A='٠١٢٣٤٥٦٧٨٩';return String(n).replace(/[0-9]/g,function(d){return A[+d]})}
+
 window.ROZ_TOOLS=[
 
   /* ---------- إسلاميات (فيديوهات إسلامية مستبعدة) ---------- */
@@ -159,8 +205,20 @@ window.ROZ_TOOLS=[
     icon:'<circle cx="12" cy="12" r="8"/><path d="M9.5 9a2.6 2.6 0 1 1 3.2 2.5c-.5.2-.7.6-.7 1.1v.4"/><path d="M12 16.5h.01"/>' },
   { id:'quotes', name:'حكم وأقوال', cat:'thaqafa', soon:true,
     icon:'<path d="M8 6c-2 1-3 3-3 5v5h5v-5H6c0-2 .8-3 2-3z"/><path d="M18 6c-2 1-3 3-3 5v5h5v-5h-4c0-2 .8-3 2-3z"/>' },
-  { id:'proverbs', name:'أمثال شعبية', cat:'thaqafa', soon:true,
-    icon:'<path d="M4 5h16v10H9l-5 4z"/><path d="M8 9h8M8 12h5"/>' },
+  { id:'proverbs', name:'أمثال شعبية', cat:'thaqafa',
+    icon:'<path d="M4 5h16v10H9l-5 4z"/><path d="M8 9h8M8 12h5"/>',
+    render:function(){
+      return '<div class="card"><div class="ttl">أمثال شعبية</div>'+
+        '<div class="muted">مثل مصري، ومعناه تحت لما تحتاجه.</div>'+
+        '<div style="background:var(--field);border:1px solid var(--line);border-radius:12px;padding:14px 12px;margin-top:10px">'+
+          '<div id="pvT" style="font-size:16px;font-weight:900;line-height:1.95;text-align:center"></div>'+
+          '<div id="pvM" style="font-size:13px;font-weight:800;line-height:1.95;color:var(--muted);margin-top:10px;text-align:center;display:none"></div>'+
+        '</div>'+
+        '<div style="display:flex;gap:8px;margin-top:10px"><button class="btn" id="pvShow" style="flex:1">إيه معناه؟</button>'+
+        '<button class="btn" id="pvNext" style="flex:1">مثل تاني</button></div>'+
+        '<div class="muted" id="pvC" style="text-align:center;margin-top:8px;font-size:12px"></div></div>';
+    },
+    bind:function(){ pvBind(); } },
   { id:'messages', name:'مسجات ورسائل', cat:'thaqafa', soon:true,
     icon:'<path d="M4 6h13v9H8l-4 3z"/><path d="M17 9h3v8l-3-2"/>' },
   { id:'status', name:'حالات واتس اب', cat:'thaqafa', soon:true,
