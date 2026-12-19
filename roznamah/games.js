@@ -119,7 +119,11 @@ var CSS=[
 '.orlv{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;margin:8px 0}',
 '.orlv button{border:1px solid var(--line);background:var(--field);color:var(--text);border-radius:10px;font-family:inherit;font-weight:900;font-size:13px;padding:10px 0;cursor:pointer}',
 '.orlv button.on{background:var(--gold);border-color:var(--gold2);color:var(--onGold)}',
-'.orlv button.lock{opacity:.45}'
+'.orlv button.lock{opacity:.45}',
+'.orlv button.done{background:var(--tint);border-color:var(--lineStrong);color:var(--textStrong)}',
+'.orlvs{margin:6px 0 4px}',
+'.orlvh{font-size:12px;font-weight:900;color:var(--muted);margin:12px 2px 0;text-align:center}',
+'.orlgn{font-size:12.5px;font-weight:900;color:var(--accent);text-align:center;margin:4px 0 2px}'
 ].join('\n');
 var st=document.createElement('style');st.textContent=CSS;document.head.appendChild(st);
 
@@ -1229,7 +1233,85 @@ var blocks={
 };
 
 /* ---------- الطريق الوحيد ---------- */
-var OR_LV=[{R:5,C:5,b:"",sol:"4,4;4,3;4,2;4,1;4,0;3,0;2,0;1,0;0,0;0,1;1,1;2,1;3,1;3,2;3,3;3,4;2,4;2,3;2,2;1,2;0,2;0,3;1,3;1,4;0,4"},
+
+/* ---- مولّد المراحل: كل مرحلة من رقمها، والحل مضمون ---- */
+function orRand(seed){
+  var s=seed>>>0;
+  return function(){
+    s=(s+0x6D2B79F5)>>>0;
+    var t=s;
+    t=Math.imul(t^t>>>15,t|1);
+    t^=t+Math.imul(t^t>>>7,t|61);
+    return ((t^t>>>14)>>>0)/4294967296;
+  };
+}
+var OR_SIZES=[[6,6],[6,7],[7,7],[7,8],[8,8],[8,9],[9,9]];
+function orPack(R,C,path){
+  var on={},b=[],i;
+  for(i=0;i<path.length;i++)on[path[i]]=1;
+  for(i=0;i<R*C;i++)if(!on[i])b.push(((i/C)|0)+','+(i%C));
+  var sol=path.map(function(v){return ((v/C)|0)+','+(v%C)}).join(';');
+  return {R:R,C:C,b:b.join(';'),sol:sol};
+}
+function orSnake(R,C){
+  var path=[],r,c;
+  for(r=0;r<R;r++){
+    if(r%2===0){for(c=0;c<C;c++)path.push(r*C+c)}
+    else{for(c=C-1;c>=0;c--)path.push(r*C+c)}
+  }
+  return orPack(R,C,path);
+}
+function orWalk(R,C,L,rng){
+  var N=R*C,budget=120000,vis,path;
+  function nb(cell){
+    var r=(cell/C)|0,c=cell%C,o=[];
+    if(r>0)o.push(cell-C);
+    if(r<R-1)o.push(cell+C);
+    if(c>0)o.push(cell-1);
+    if(c<C-1)o.push(cell+1);
+    return o;
+  }
+  function deg(cell){var o=nb(cell),k=0,i;for(i=0;i<o.length;i++)if(!vis[o[i]])k++;return k}
+  function dfs(cell){
+    if(budget--<0)return false;
+    vis[cell]=1;path.push(cell);
+    if(path.length===L)return true;
+    var o=nb(cell),cand=[],i;
+    for(i=0;i<o.length;i++)if(!vis[o[i]])cand.push(o[i]);
+    for(i=cand.length-1;i>0;i--){var j=Math.floor(rng()*(i+1)),tmp=cand[i];cand[i]=cand[j];cand[j]=tmp}
+    cand.sort(function(a,b){return deg(a)-deg(b)});
+    for(i=0;i<cand.length;i++)if(dfs(cand[i]))return true;
+    vis[cell]=0;path.pop();return false;
+  }
+  for(var a=0;a<60;a++){
+    var start=Math.floor(rng()*N);
+    vis=new Uint8Array(N);path=[];
+    if(dfs(start))return orPack(R,C,path);
+    if(budget<0)break;
+  }
+  return null;
+}
+function orGen(n){
+  var t=Math.max(0,Math.min(1,(n-57)/243));
+  var si=Math.min(OR_SIZES.length-1,Math.floor(t*OR_SIZES.length));
+  var R=OR_SIZES[si][0],C=OR_SIZES[si][1];
+  var rng=orRand(((n*2654435761)>>>0)^0x9E3779B9);
+  var f=0.94-0.30*t;
+  f=f+(rng()-0.5)*0.06;
+  if(f>0.97)f=0.97;if(f<0.55)f=0.55;
+  var N=R*C,L=Math.round(N*f);
+  if(L>N)L=N;if(L<6)L=6;
+  var res=orWalk(R,C,L,rng);
+  if(!res)res=orSnake(R,C);
+  return res;
+}
+var OR_TOTAL=300,OR_GEN={};
+function orLevel(n){
+  if(n<=OR_BASE.length)return OR_BASE[n-1];
+  if(!OR_GEN[n])OR_GEN[n]=orGen(n);
+  return OR_GEN[n];
+}
+var OR_BASE=[{R:5,C:5,b:"",sol:"4,4;4,3;4,2;4,1;4,0;3,0;2,0;1,0;0,0;0,1;1,1;2,1;3,1;3,2;3,3;3,4;2,4;2,3;2,2;1,2;0,2;0,3;1,3;1,4;0,4"},
 {R:5,C:5,b:"",sol:"3,3;3,4;4,4;4,3;4,2;3,2;2,2;2,3;2,4;1,4;0,4;0,3;1,3;1,2;0,2;0,1;0,0;1,0;1,1;2,1;2,0;3,0;4,0;4,1;3,1"},
 {R:5,C:5,b:"",sol:"1,3;1,4;0,4;0,3;0,2;0,1;0,0;1,0;1,1;1,2;2,2;2,3;2,4;3,4;4,4;4,3;3,3;3,2;4,2;4,1;4,0;3,0;3,1;2,1;2,0"},
 {R:5,C:5,b:"0,0;0,3",sol:"2,2;3,2;4,2;4,1;4,0;3,0;3,1;2,1;2,0;1,0;1,1;0,1;0,2;1,2;1,3;2,3;3,3;4,3;4,4;3,4;2,4;1,4;0,4"},
@@ -1287,6 +1369,31 @@ var OR_LV=[{R:5,C:5,b:"",sol:"4,4;4,3;4,2;4,1;4,0;3,0;2,0;1,0;0,0;0,1;1,1;2,1;3,
 {R:7,C:7,b:"0,2;0,3;1,2;1,5;4,0;4,5;4,6;5,6;6,0;6,1;6,2;6,6",sol:"2,1;1,1;0,1;0,0;1,0;2,0;3,0;3,1;4,1;4,2;3,2;2,2;2,3;1,3;1,4;0,4;0,5;0,6;1,6;2,6;3,6;3,5;2,5;2,4;3,4;3,3;4,3;4,4;5,4;5,5;6,5;6,4;6,3;5,3;5,2;5,1;5,0"}];
 
 /* الطريق الوحيد — ٥٦ مرحلة مولّدة ومتحقَّق منها، رسم بإصبع واحد */
+
+/* ---- شاشة المراحل المشتركة لكل لعبة فيها مراحل ---- */
+function levelsList(cfg){
+  var wrap=document.createElement('div');wrap.className='orlvs';
+  var CH=cfg.chunk||50,total=cfg.total,i,start;
+  for(start=1;start<=total;start+=CH){
+    var end=Math.min(total,start+CH-1);
+    var head=document.createElement('div');head.className='orlvh';
+    head.textContent='المراحل '+ad(start)+'–'+ad(end);
+    wrap.appendChild(head);
+    var g=document.createElement('div');g.className='orlv';
+    for(i=start;i<=end;i++){(function(i){
+      var b=document.createElement('button');b.textContent=ad(i);
+      if(i>cfg.done){b.className='lock';b.disabled=true}
+      else if(i===cfg.current)b.className='on';
+      else b.className='done';
+      b.onclick=function(){cfg.onPick(i)};
+      g.appendChild(b);
+    })(i)}
+    wrap.appendChild(g);
+  }
+  setTimeout(function(){try{var on=wrap.querySelector('.on');if(on&&on.scrollIntoView)on.scrollIntoView({block:'center'})}catch(e){}},40);
+  return wrap;
+}
+
 var onlyroad={
  id:'onlyroad',name:'الطريق الوحيد',
  icon:'<path d="M12 3v18M8 6l4-3 4 3M8 18l4 3 4-3"/>',
@@ -1295,7 +1402,7 @@ var onlyroad={
   var P={max:1};
   try{var raw=localStorage.getItem(KEY);if(raw){var o=JSON.parse(raw);if(o&&o.max)P.max=o.max}}catch(e){}
   if(!P.max||P.max<1)P.max=1;
-  var lv=Math.min(P.max,OR_LV.length);
+  var lv=Math.min(P.max,OR_TOTAL);
   var R,C,blocked,startCell,openN,path=[],ph='play',screen='play',msg='',bad=false,drag=false;
   var gridEl=null,svgEl=null,hudEl=null,msgEl=null,barEl=null,rootEl=null;
 
@@ -1307,8 +1414,8 @@ var onlyroad={
   function vib(ms){try{if(navigator.vibrate)navigator.vibrate(ms)}catch(e){}}
 
   function load(n){
-    lv=Math.max(1,Math.min(n,OR_LV.length));
-    var L=OR_LV[lv-1];R=L.R;C=L.C;
+    lv=Math.max(1,Math.min(n,OR_TOTAL));
+    var L=orLevel(lv);R=L.R;C=L.C;
     blocked={};
     if(L.b)L.b.split(';').forEach(function(s){if(!s)return;var a=s.split(',');blocked[a[0]+','+a[1]]=1});
     var s0=L.sol.split(';')[0].split(',');
@@ -1418,7 +1525,7 @@ var onlyroad={
 
     var top=document.createElement('div');top.className='gbar';
     var left=document.createElement('b');
-    left.textContent=(screen==='levels')?'اختار مرحلة':('المرحلة '+ad(lv)+' من '+ad(OR_LV.length));
+    left.textContent=(screen==='levels')?'اختار مرحلة':('المرحلة '+ad(lv)+' من '+ad(OR_TOTAL));
     top.appendChild(left);
     var rgt=document.createElement('div');rgt.style.cssText='display:flex;gap:6px';
     if(screen==='play')rgt.appendChild(btn('المراحل','gbtn',function(){screen='levels';render()}));
@@ -1427,16 +1534,10 @@ var onlyroad={
     w.appendChild(top);
 
     if(screen==='levels'){
-      var g=document.createElement('div');g.className='orlv';
-      for(var i=1;i<=OR_LV.length;i++)(function(i){
-        var b=document.createElement('button');
-        b.textContent=ad(i);
-        if(i>P.max){b.className='lock';b.disabled=true}
-        else if(i===lv)b.className='on';
-        b.onclick=function(){load(i);render()};
-        g.appendChild(b);
-      })(i);
-      w.appendChild(g);
+      var st=document.createElement('div');st.className='orlgn';
+      st.textContent='خلصت '+ad(Math.max(0,P.max-1))+' مرحلة من '+ad(OR_TOTAL)+' — اللي جاي: '+ad(Math.min(OR_TOTAL,P.max));
+      w.appendChild(st);
+      w.appendChild(levelsList({total:OR_TOTAL,done:P.max,current:lv,onPick:function(i){load(i);render()}}));
       root.appendChild(w);return;
     }
 
@@ -1453,7 +1554,7 @@ var onlyroad={
       s.style.cssText='font-size:12.5px;font-weight:800;color:var(--muted);margin-bottom:14px';
       card.appendChild(t);card.appendChild(s);
       var col=document.createElement('div');col.style.cssText='display:flex;flex-direction:column;gap:8px';
-      if(lv<OR_LV.length){
+      if(lv<OR_TOTAL){
         var nb=btn('المرحلة الجاية ('+ad(lv+1)+')','gbtn',function(){load(lv+1);render()});
         nb.style.cssText='background:var(--gold);border-color:var(--gold2);color:var(--onGold);padding:12px';
         col.appendChild(nb);
@@ -1535,7 +1636,7 @@ var onlyroad={
 
   rootEl=root;
   load(lv);render();
-  root.__or={get path(){return path.slice()},get lv(){return lv},get sol(){return OR_LV[lv-1].sol},get C(){return C}};
+  root.__or={get path(){return path.slice()},get lv(){return lv},get sol(){return orLevel(lv).sol},get C(){return C}};
  }
 };
 
