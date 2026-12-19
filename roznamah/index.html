@@ -11,7 +11,7 @@
 <meta property="og:title" content="روزنامة — مواقيت الصلاة والتقويم الهجري">
 <meta property="og:description" content="مواقيت الصلاة في مصر على طريقة الهيئة المصرية العامة للمساحة، التاريخ الهجري والميلادي، القبلة، التسبيح والزكاة.">
 <meta property="og:url" content="https://a17hm10ed2009-ui.github.io/-/roznamah/">
-<meta name="build" content="122">
+<meta name="build" content="123">
 <link rel="manifest" href="./manifest.webmanifest">
 <style>
 :root{
@@ -137,9 +137,55 @@ body{margin:0;background:linear-gradient(180deg,var(--bg) 0%,var(--bg2) 55%,var(
 .cfld span{display:block;font-size:12px;font-weight:800;color:var(--muted);margin-bottom:5px}
 .cfld input,.cfld textarea{width:100%;background:var(--field);border:1px solid var(--line);border-radius:11px;color:var(--text);font-family:inherit;font-size:14px;font-weight:700;padding:10px 11px;text-align:start}
 .cfld textarea{min-height:64px;resize:vertical;line-height:1.7}
+
+/* ---------- شاشة الافتتاح ---------- */
+#splash{position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;
+  background:radial-gradient(circle at 50% 38%,#fbf8ee 0%,#f0efe2 45%,#e3ecef 100%);
+  animation:spOut .5s ease 1.55s forwards}
+#splash.gone{display:none}
+.sp-in{text-align:center;padding:0 24px}
+.sp-emblem{width:132px;height:132px;margin:0 auto 14px;animation:spIn .9s cubic-bezier(.2,.9,.25,1) both}
+.sp-emblem svg{width:100%;height:100%;display:block}
+.sp-name{font-size:34px;font-weight:900;color:#157f6f;letter-spacing:.5px;animation:spUp .55s ease .05s both}
+.sp-sub{font-size:12.5px;font-weight:800;color:#5f7f79;margin-top:7px;animation:spUp .55s ease .18s both}
+.sp-orn{margin-top:14px;font-size:9px;color:#c99a35;letter-spacing:9px;animation:spUp .55s ease .28s both}
+@keyframes spIn{0%{opacity:0;transform:scale(.72) rotate(-9deg)}60%{opacity:1}100%{opacity:1;transform:scale(1) rotate(0)}}
+@keyframes spUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+@keyframes spOut{to{opacity:0;visibility:hidden}}
+@media (prefers-reduced-motion: reduce){#splash{animation:none;display:none}}
 </style>
 </head>
 <body>
+
+<div id="splash">
+  <div class="sp-in">
+    <div class="sp-emblem">
+      <svg viewBox="0 0 120 120" fill="none">
+        <rect x="14" y="24" width="92" height="80" rx="18" fill="#fffdf5" stroke="#9dc9bd" stroke-width="3"/>
+        <path d="M14 46h92" stroke="#9dc9bd" stroke-width="3"/>
+        <circle cx="34" cy="35" r="3.4" fill="#c99a35"/><circle cx="50" cy="35" r="3.4" fill="#c99a35"/>
+        <circle cx="66" cy="35" r="3.4" fill="#c99a35"/><circle cx="82" cy="35" r="3.4" fill="#c99a35"/>
+        <circle cx="60" cy="74" r="24" fill="#f1d99f"/>
+        <path d="M64 50a24 24 0 1 0 12 33 19 19 0 1 1-12-33z" fill="#157f6f"/>
+        <circle cx="92" cy="56" r="3" fill="#c99a35"/><circle cx="86" cy="64" r="2" fill="#c99a35"/>
+      </svg>
+    </div>
+    <div class="sp-name">روزنامة</div>
+    <div class="sp-sub">مواقيت الصلاة والتقويم الهجري</div>
+    <div class="sp-orn">✦ ✦ ✦</div>
+  </div>
+</div>
+<script>
+(function(){
+  var sp=document.getElementById('splash');if(!sp)return;
+  try{if(sessionStorage.getItem('roznamah.splash')==='1'){sp.className='gone';return}}catch(e){}
+  setTimeout(function(){
+    sp.className='gone';
+    try{sessionStorage.setItem('roznamah.splash','1')}catch(e){}
+  },2150);
+})();
+</script>
+
 <div class="app">
   <div class="hero" id="hero">
     <div class="hrow">
