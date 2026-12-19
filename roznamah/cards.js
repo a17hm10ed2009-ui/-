@@ -412,7 +412,8 @@ function cardsHTML(){
     '<div class="occrow" id="cOcc">'+oh+'</div></div>'+
    '<div class="card" style="padding:8px"><canvas id="cCanvas" width="1080" height="1080" style="width:100%;height:auto;border-radius:16px;display:block"></canvas></div>'+
    '<div class="card"><div class="ttl">التصميم</div><div class="desrow" id="cDes">'+dh+'</div>'+
-    '<div class="cfld" style="margin-top:10px"><span>اسم اللي بتهنيه</span><input id="cName" value="'+esc(S.name)+'" placeholder="مثال: أحمد"></div>'+
+    '<div class="cfld" style="margin-top:10px"><span>اسم اللي بتهنيه (اختياري — سيبها فاضية لو البطاقة بدون اسم)</span>'+
+      '<div style="display:flex;gap:6px"><input id="cName" value="'+esc(S.name)+'" placeholder="مثال: أحمد" style="flex:1"><button class="btn ghost" id="cNoName" style="padding:9px 12px;white-space:nowrap">بدون اسم</button></div></div>'+
     '<div class="cfld"><span>رسالتك</span><textarea id="cMsg" placeholder="'+esc(occ.msg)+'"></textarea></div>'+
     '<div style="display:flex;gap:8px;margin-top:4px"><button class="btn" id="cDown" style="flex:1">تحميل الصورة</button>'+
     '<button class="btn ghost" id="cShare" style="flex:1" hidden>مشاركة</button></div>'+
@@ -456,6 +457,8 @@ function bindCards(root){
   }
   minis();redraw();startLoop();
   if(nameEl)nameEl.oninput=function(){sync();redraw()};
+  var nn=root.querySelector('#cNoName');
+  if(nn)nn.onclick=function(){if(nameEl){nameEl.value=''}S.name='';redraw();if(nameEl)nameEl.focus()};
   if(msgEl)msgEl.oninput=function(){sync();redraw()};
   [].forEach.call(root.querySelectorAll('[data-occ]'),function(b){
     b.onclick=function(){
