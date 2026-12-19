@@ -13,12 +13,23 @@ var METHODS=[
 ];
 var DEF={bg:'#e6f1f6',card:'#fffdf5',accent:'#157f6f'};
 var PRESETS=[
- {id:'light',name:'فاتح',bg:'#e6f1f6',card:'#fffdf5',accent:'#157f6f'},
- {id:'blue',name:'أزرق فاتح',bg:'#ddedf7',card:'#f8fcff',accent:'#1567a0'},
- {id:'sand',name:'بيج دافئ',bg:'#f7eeda',card:'#fffdf3',accent:'#2f6f5f'},
- {id:'dark',name:'داكن',bg:'#08251f',card:'#0d3a31',accent:'#4ed3a8'}
+ {id:'light',name:'فاتح',bg:'#e6f1f6',card:'#fffdf5',accent:'#157f6f',text:'#142f2b',muted:'#5f7f79',line:'#d3e6df'},
+ {id:'blue',name:'أزرق فاتح',bg:'#ddedf7',card:'#f8fcff',accent:'#1567a0',text:'#12314a',muted:'#5a7691',line:'#cfe3ef'},
+ {id:'dark',name:'داكن',bg:'#08251f',card:'#0d3a31',accent:'#4ed3a8',text:'#f2f7f4',muted:'#9db8b1',line:'#2a5a4e'},
+ {id:'loz',name:'لوزي',bg:'#f4e9d8',card:'#fffaf2',accent:'#a9713f',text:'#3a2a1a',muted:'#7a6553',line:'#e7d6c2'},
+ {id:'goz',name:'جوزي',bg:'#ece0d0',card:'#fdf8f1',accent:'#6b4a2f',text:'#2f2118',muted:'#74604d',line:'#dccbb8'},
+ {id:'bondok',name:'بندق',bg:'#f0e2cf',card:'#fff9ef',accent:'#8f5a29',text:'#35251a',muted:'#7b6450',line:'#e2cfb8'},
+ {id:'fosto2',name:'فستق',bg:'#eef3dd',card:'#fbfdf2',accent:'#557425',text:'#25301a',muted:'#64715a',line:'#dbe5c4'},
+ {id:'kago',name:'كاجو',bg:'#f8f0df',card:'#fffcf4',accent:'#a9782f',text:'#3b2c14',muted:'#7e6c4e',line:'#ebdcc0'},
+ {id:'kastana',name:'كستناء',bg:'#e8d9c6',card:'#fbf4ea',accent:'#7a4526',text:'#33200f',muted:'#77604a',line:'#d9c4ac'},
+ {id:'erfa',name:'قرفة',bg:'#f0dcc9',card:'#fff7ee',accent:'#8f3f1d',text:'#3a1f12',muted:'#82634f',line:'#e5cbb6'},
+ {id:'asali',name:'عسلي',bg:'#f8ecc4',card:'#fffbea',accent:'#94660c',text:'#3b2c07',muted:'#77642f',line:'#ecdca8'},
+ {id:'beige',name:'بيج دافئ',bg:'#f7eeda',card:'#fffdf3',accent:'#2f6f5f',text:'#33260f',muted:'#74654a',line:'#e9dcc2'},
+ {id:'red',name:'أحمر دافئ',bg:'#f7e2dd',card:'#fff7f5',accent:'#a32a1c',text:'#3a1512',muted:'#7d5a54',line:'#eccfc8'},
+ {id:'yellow',name:'أصفر دافئ',bg:'#f6ecc8',card:'#fffdf0',accent:'#8a5a06',text:'#33280a',muted:'#7a6836',line:'#e9dda8'},
+ {id:'orange',name:'برتقالي',bg:'#fbe6d2',card:'#fffaf3',accent:'#b4530c',text:'#3b2110',muted:'#82664c',line:'#efd7bf'}
 ];
-var SET={method:'egypt',fajrOff:0,ishaOff:0,notify:false,lead:10,bg:DEF.bg,card:DEF.card,accent:DEF.accent};
+var SET={method:'egypt',fajrOff:0,ishaOff:0,notify:false,lead:10,bg:DEF.bg,card:DEF.card,accent:DEF.accent,text:'',muted:'',line:''};
 try{var sv=JSON.parse(localStorage.getItem(KEY)||'null');if(sv&&typeof sv==='object')for(var k in SET)if(sv[k]!==undefined&&sv[k]!==null)SET[k]=sv[k]}catch(e){}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(SET))}catch(e){}}
 function method(){for(var i=0;i<METHODS.length;i++)if(METHODS[i].id===SET.method)return METHODS[i];return METHODS[0]}
@@ -38,7 +49,9 @@ function applyColors(){
   for(var i=0;i<6&&contrast(accentUse,card)<3;i++){
     accentUse=mix(accentUse,isDark(card)?'#ffffff':'#000000',0.32);
   }
-  var text=dark?'#f2f7f4':'#142f2b';
+  var text=SET.text||(dark?'#f2f7f4':'#142f2b');
+  if(contrast(text,card)<4.5)text=dark?'#f2f7f4':'#142f2b';
+  var textStrong=SET.text?(dark?'#ffffff':mix(text,'#000000',0.3)):(dark?'#ffffff':'#0d2723');
   var gold=dark?'#e6c169':'#8a6516';
   var r=document.documentElement.style;
   r.setProperty('--bg',bg);
@@ -48,12 +61,14 @@ function applyColors(){
   r.setProperty('--cardHi',mix(card,'#ffffff',dark?0.12:0.45));
   r.setProperty('--card2',mix(card,dark?'#000000':'#efe6cf',0.25));
   r.setProperty('--field',mix(card,dark?'#000000':'#f2e8ce',dark?0.3:0.35));
-  r.setProperty('--line',mix(card,text,0.16));
+  r.setProperty('--line',SET.line||mix(card,text,0.16));
   r.setProperty('--line2',mix(card,text,0.09));
   r.setProperty('--lineStrong',mix(card,text,0.32));
   r.setProperty('--text',text);
-  r.setProperty('--textStrong',dark?'#ffffff':'#0d2723');
-  r.setProperty('--muted',mix(text,bg,0.42));
+  r.setProperty('--textStrong',textStrong);
+  var muted=SET.muted||mix(text,bg,0.42);
+  if(contrast(muted,card)<3)muted=mix(text,card,0.08);
+  r.setProperty('--muted',muted);
   r.setProperty('--accent',accentUse);
   r.setProperty('--gold',gold);
   r.setProperty('--gold2',gold);
@@ -70,6 +85,7 @@ function warnings(){
   var cCard=contrast(SET.card||DEF.card,SET.bg||DEF.bg);
   if(cAcc<3)w.push('اللون الأساسي اللي اخترته قريب أوي من لون الكروت، فظبطناه لوحده لحد ما يبان. اختار لون تاني لو مش عاجبك.');
   if(cCard<1.08)w.push('لون الكروت قريب أوي من لون الخلفية — الكروت مش هتفرق. غيّر واحد منهم.');
+  if(SET.text&&contrast(SET.text,SET.card||DEF.card)<4.5)w.push('لون الخط في الثيم ده ماكانش مقروء على الكروت، فظبطناه لوحده.');
   return w;
 }
 window.ROZ_SET=SET;
@@ -86,7 +102,8 @@ function settingsHTML(){
   });
   var ps='';
   PRESETS.forEach(function(p){
-    ps+='<button data-p="'+p.id+'"><span class="dot" style="background:'+p.accent+'"></span>'+p.name+'</button>';
+    var on=(SET.bg===p.bg&&SET.card===p.card&&SET.accent===p.accent);
+    ps+='<button data-p="'+p.id+'"'+(on?' class="on"':'')+'><span class="dot" style="background:'+p.bg+';border-color:'+p.accent+'"></span>'+p.name+'</button>';
   });
   var leads=[5,10,15,20].map(function(n){return '<option value="'+n+'"'+(SET.lead===n?' selected':'')+'>'+ad(n)+' دقيقة</option>'}).join('');
   return '<div class="card"><div class="ttl">المدينة</div>'+
@@ -129,14 +146,17 @@ function bindSettings(root){
     if(el)el.innerHTML=w.length?'<div class="warn">'+w.join('<br>')+'</div>':'';
   }
   var bg=root.querySelector('#colBg'),cd=root.querySelector('#colCard'),ac=root.querySelector('#colAccent');
-  function onPick(){SET.bg=bg.value;SET.card=cd.value;SET.accent=ac.value;save();applyColors();repaintWarn()}
+  function onPick(){SET.bg=bg.value;SET.card=cd.value;SET.accent=ac.value;SET.text='';SET.muted='';SET.line='';save();applyColors();repaintWarn();
+    [].forEach.call(root.querySelectorAll('[data-p]'),function(x){x.classList.remove('on')})}
   if(bg)bg.oninput=onPick;if(cd)cd.oninput=onPick;if(ac)ac.oninput=onPick;
   [].forEach.call(root.querySelectorAll('[data-p]'),function(b){
     b.onclick=function(){
       var id=b.getAttribute('data-p'),p=null;
       PRESETS.forEach(function(x){if(x.id===id)p=x});
       if(!p)return;
-      SET.bg=p.bg;SET.card=p.card;SET.accent=p.accent;save();applyColors();
+      SET.bg=p.bg;SET.card=p.card;SET.accent=p.accent;
+      SET.text=p.text||'';SET.muted=p.muted||'';SET.line=p.line||'';
+      save();applyColors();
       if(bg)bg.value=p.bg;if(cd)cd.value=p.card;if(ac)ac.value=p.accent;
       [].forEach.call(root.querySelectorAll('[data-p]'),function(x){x.classList.toggle('on',x===b)});
       repaintWarn();
@@ -144,7 +164,9 @@ function bindSettings(root){
   });
   var rs=root.querySelector('#colReset');
   if(rs)rs.onclick=function(){
-    SET.bg=DEF.bg;SET.card=DEF.card;SET.accent=DEF.accent;save();applyColors();
+    SET.bg=DEF.bg;SET.card=DEF.card;SET.accent=DEF.accent;
+    SET.text='';SET.muted='';SET.line='';
+    save();applyColors();
     if(bg)bg.value=DEF.bg;if(cd)cd.value=DEF.card;if(ac)ac.value=DEF.accent;
     repaintWarn();
   };
