@@ -261,6 +261,113 @@ function rcBind(){
   paint();
 }
 
+var QUOTES=[
+ ['الإمام الشافعي','ما حكَّ جلدَك مثلَ ظفرِك، فتولَّ أنت جميعَ أمرِك.'],
+ ['الإمام الشافعي','بقدرِ الكدِّ تُكتسبُ المعالي، ومن طلبَ العلا سهِرَ الليالي.'],
+ ['المتنبي','على قدرِ أهلِ العزمِ تأتي العزائمُ، وتأتي على قدرِ الكرامِ المكارمُ.'],
+ ['المتنبي','إذا أنتَ أكرمتَ الكريمَ ملكتَه، وإن أنتَ أكرمتَ اللئيمَ تمرّدا.'],
+ ['أحمد شوقي','قُمْ للمعلمِ وفِّهِ التبجيلا، كادَ المعلمُ أن يكونَ رسولا.'],
+ ['ابن خلدون','الظلم مؤذنٌ بخراب العُمران.'],
+ ['من كلام الناس','اللي يشتري رخيص، بيدفع غالي مرتين.'],
+ ['من كلام الناس','الوقت من ذهب، واللي بيضيّعه بيصرف أغلى حاجة عنده.'],
+ ['من كلام الناس','مفيش نجاح من غير تعب، ومفيش تعب بيضيع.'],
+ ['من كلام الناس','اللي بيتعلم من غيره، بيوفّر على نفسه سنين.'],
+ ['من كلام الناس','خير الكلام ما قلّ ودلّ.'],
+ ['من كلام الناس','الصبر مفتاح الفرج، بس المفتاح محتاج إيد تلفّه.'],
+ ['من كلام الناس','اللي عنده مبدأ، بيبقى عنده طريق.'],
+ ['من كلام الناس','اللي بيخاف من التجربة، بيفضل مكانه.'],
+ ['من كلام الناس','القراءة بتفتح عقول مقفولة.'],
+ ['من كلام الناس','اللي بيحترم وقته، الناس بتحترم وقته.'],
+ ['من كلام الناس','الشغل الصح في الوقت الصح، نص النجاح.'],
+ ['من كلام الناس','العلم بيزيد صاحبه تواضعًا، مش غرورًا.'],
+ ['من كلام الناس','اللي بيساعد الناس، بيلاقي ناس لما يحتاج.'],
+ ['من كلام الناس','السمعة الطيبة أصعب حاجة تتبني وأسهل حاجة تتهد.'],
+ ['من كلام الناس','مفيش حد بيعرف كل حاجة، واسأل اللي يعرف.'],
+ ['من كلام الناس','الإتقان في الشغل الصغير، بيخليك تتاخد بجد في الشغل الكبير.'],
+ ['من كلام الناس','اللي بيوعد لازم ينفّذ، واللي مش قادر ميُوعدش.']
+];
+function qoCopy(t){
+  try{if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t);if(window.toast)window.toast('اتنسخ');return}}catch(e){}
+  if(window.toast)window.toast('مش عارف أنسخ، اختار النص بإيدك');
+}
+function qoBind(){
+  var T=document.getElementById('qoT'),A=document.getElementById('qoA'),C=document.getElementById('qoC');
+  if(!T)return;
+  var i=Math.floor(Math.random()*QUOTES.length);
+  function paint(){T.textContent=QUOTES[i][1];A.textContent=QUOTES[i][0];C.textContent=ad2(i+1)+' من '+ad2(QUOTES.length)}
+  document.getElementById('qoNext').onclick=function(){i=(i+1)%QUOTES.length;paint()};
+  document.getElementById('qoCopy').onclick=function(){qoCopy(QUOTES[i][1])};
+  paint();
+}
+
+var DYK=[
+ ['هل تعلم؟','عظام الإنسان البالغ عددها ٢٠٦ عظمة، والطفل بيبدأ بحوالي ٣٠٠ عظمة بتلتحم مع النمو.'],
+ ['هل تعلم؟','الضوء بياخد حوالي ٨ دقايق و٢٠ ثانية عشان يوصل من الشمس للأرض.'],
+ ['هل تعلم؟','الماء بيغلي عند ١٠٠ درجة مئوية على سطح البحر، وعند قمم الجبال أقل من كده.'],
+ ['هل تعلم؟','القلب بينبض حوالي ١٠٠ ألف نبضة في اليوم.'],
+ ['هل تعلم؟','العسل بيقدر يفضل سليم لفترات طويلة جدًا لو اتحفظ صح في مكان جاف.'],
+ ['هل تعلم؟','النملة بتشيل أوزان أكتر من وزن جسمها بأضعاف.'],
+ ['هل تعلم؟','الأخطبوط عنده ٣ قلوب ودمه أزرق.'],
+ ['هل تعلم؟','الصحراء الكبرى أكبر صحراء حارة في العالم.'],
+ ['هل تعلم؟','النيل أطول أنهار العالم بطول حوالي ٦٦٥٠ كيلومتر.'],
+ ['هل تعلم؟','الجمل بيقدر يعيش أسبوعين بدون ماء في الظروف الصحراوية.'],
+ ['هل تعلم؟','سرعة الصوت في الهوا حوالي ٣٤٣ متر في الثانية.'],
+ ['هل تعلم؟','المخ البشري بيستهلك حوالي ٢٠٪ من طاقة الجسم وهو مرتاح.'],
+ ['هل تعلم؟','الفيل هو الحيوان الوحيد اللي مبيعرفش يقفز.'],
+ ['هل تعلم؟','الشمس أكبر من الأرض بحوالي ١.٣ مليون مرة في الحجم.'],
+ ['هل تعلم؟','الفراولة مش فاكهة بالمعنى النباتي، هي امتداد لزهرة النبات.'],
+ ['هل تعلم؟','القمر بيبعد عن الأرض حوالي ٣.٨ سنتيمتر كل سنة.'],
+ ['هل تعلم؟','الليمون فيه فيتامين C بكمية عالية، وكان بيُستخدم في الرحلات الطويلة ضد الإسقربوط.'],
+ ['هل تعلم؟','الجاذبية على القمر حوالي سُدس جاذبية الأرض.'],
+ ['هل تعلم؟','النوم المنتظم بيحسّن الذاكرة والتركيز.'],
+ ['هل تعلم؟','المشي ٣٠ دقيقة يوميًا بيساعد على صحة القلب والمفاصل.'],
+ ['هل تعلم؟','البرتقال والليمون من عيلة واحدة، واسمها الحمضيات.'],
+ ['هل تعلم؟','الدماغ البشري فيه حوالي ٨٦ مليار خلية عصبية.']
+];
+function dkBind(){
+  var T=document.getElementById('dkT'),C=document.getElementById('dkC');
+  if(!T)return;
+  var i=Math.floor(Math.random()*DYK.length);
+  function paint(){T.textContent=DYK[i][1];C.textContent=ad2(i+1)+' من '+ad2(DYK.length)}
+  document.getElementById('dkNext').onclick=function(){i=(i+1)%DYK.length;paint()};
+  document.getElementById('dkCopy').onclick=function(){
+    try{if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(DYK[i][1]);if(window.toast)window.toast('اتنسخ');return}}catch(e){}
+    if(window.toast)window.toast('مش عارف أنسخ، اختار النص بإيدك');
+  };
+  paint();
+}
+
+var DREAMS=[
+ ['الحية','في التراث الشعبي بتُفسّر على إن في حد حاسد أو كلام وحش حواليك، وبتُقال كمان على العدو القريب.'],
+ ['المية','المية الصافية بتُفسّر على الرزق والسعة، والمية العكرة على همّ أو حاجة مش واضحة.'],
+ ['الطيران','الطيران في الحلم بيرتبط بالطموح والحرية، ولو الطيران عالي أوي ممكن يعكس خوف من فقدان السيطرة.'],
+ ['السقوط','السقوط من مكان عالي بيتفسّر على إحساس بعدم الأمان أو خوف من الفشل.'],
+ ['الموت','في التراث، موت حد في الحلم بيتفسّر على طول عمر أو تغيير كبير في حياة صاحب الحلم، مش على موت حقيقي.'],
+ ['العرس','العرس في الحلم بيرتبط بفرحة جاية أو التزام جديد، وممكن يكون تعب لو الحلم كان مزدحم.'],
+ ['السنّ بيقع','سقوط الأسنان بيتفسّر على القلق على الأهل أو على فلوس، وبعض التفاسير بتربطه بالكلام اللي بتقوله.'],
+ ['الذهب','الذهب في الحلم بيتفسّر على الفرح والرزق، ولو ضاع ممكن يعكس خوف من ضياع حاجة غالية.'],
+ ['العيون','العين في الحلم بترتبط بالحسد والنظر، والحلم بيهدي إنك تحصن نفسك وتستعيذ.'],
+ ['البحر','البحر الهادي بيتفسّر على راحة وسعة رزق، والبحر الهائج على فترة صعبة بتعدّي.'],
+ ['القصر أو البيت الجديد','بيتفسّر على تغيير في الحال أو مكان جديد، وبيت الجديد بيُقال عليه سعة في الرزق.'],
+ ['الكلب','الكلب في التراث بيتفسّر على صاحب أو حد بيحميك، ولو الكلب عقور ممكن يعكس خصومة.'],
+ ['القطة','القطة بتُفسّر على حد قريب من البيت أو خدم، ولونها بيفرق في التفسير الشعبي.'],
+ ['الضرس','وجع الضرس في الحلم بيتفسّر على قلق على حد من الأهل أو مشكلة في البيت.'],
+ ['الحمل','الحمل في الحلم بيتفسّر على همّ أو مسؤولية جاية، أو خير في الطريق.'],
+ ['الشمس','الشمس الساطعة بتُفسّر على الخير والسُلطة، والشمس اللي تغيب على نهاية مرحلة.'],
+ ['المطر','المطر بيتفسّر على رحمة وخير ورزق، والمطر الغزير أوي ممكن يعكس إحساس إن الأمور زيادة عن طاقتك.'],
+ ['الشعر بيقع','سقوط الشعر بيتفسّر على قلق أو إحساس بفقدان هيبة أو مكانة.'],
+ ['الضياع','الضياع في مكان مجهول بيتفسّر على حاجة مش واضحة في حياتك أو قرار محتاج تفكير.'],
+ ['الطيور','الطيور بتُفسّر على أخبار وأرزاق، والطيور البيضا على خير، والسودا على كلام مش مريح.']
+];
+function drBind(){
+  var W=document.getElementById('drW'),M=document.getElementById('drM'),C=document.getElementById('drC');
+  if(!W)return;
+  var i=Math.floor(Math.random()*DREAMS.length);
+  function paint(){W.textContent=DREAMS[i][0];M.textContent=DREAMS[i][1];C.textContent=ad2(i+1)+' من '+ad2(DREAMS.length)}
+  document.getElementById('drNext').onclick=function(){i=(i+1)%DREAMS.length;paint()};
+  paint();
+}
+
 window.ROZ_TOOLS=[
 
   /* ---------- إسلاميات (فيديوهات إسلامية مستبعدة) ---------- */
@@ -409,8 +516,19 @@ window.ROZ_TOOLS=[
     icon:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 16l4-4 4 4 3-3 7 7"/><circle cx="8" cy="9" r="1.3"/>',
     render:function(){return window.ROZ_cardsHTML()},
     bind:function(){window.ROZ_bindCards(document.getElementById('view'))} },
-  { id:'dreams', name:'تفسير الأحلام', cat:'thaqafa', soon:true,
-    icon:'<path d="M20 14a8 8 0 1 1-9-9 6 6 0 0 0 9 9z"/>' },
+  { id:'dreams', name:'تفسير الأحلام', cat:'thaqafa',
+    icon:'<path d="M20 14a8 8 0 1 1-9-9 6 6 0 0 0 9 9z"/>',
+    render:function(){
+      return '<div class="card"><div class="ttl">تفسير الأحلام</div>'+
+        '<div class="muted">ده تراث شعبي مصري في تفسير الرموز، مش علم ومش فتوى، والحلم مبيغيّرش حاجة في الواقع.</div>'+
+        '<div style="background:var(--field);border:1px solid var(--line);border-radius:12px;padding:16px 14px;margin-top:10px">'+
+          '<div id="drW" style="font-size:19px;font-weight:900;text-align:center"></div>'+
+          '<div id="drM" style="font-size:14px;font-weight:700;line-height:2;text-align:center;margin-top:10px"></div>'+
+        '</div>'+
+        '<button class="btn" id="drNext" style="width:100%;margin-top:10px">رمز تاني</button>'+
+        '<div class="muted" id="drC" style="text-align:center;margin-top:8px;font-size:12px"></div></div>';
+    },
+    bind:function(){ drBind(); } },
   { id:'names', name:'معاني الأسماء', cat:'thaqafa',
     icon:'<circle cx="12" cy="8" r="3.4"/><path d="M5 20a7 7 0 0 1 14 0"/>',
     render:function(){
@@ -452,10 +570,35 @@ window.ROZ_TOOLS=[
     bind:function(){ rcBind(); } },
   { id:'atlas', name:'أطلس العالم', cat:'thaqafa', soon:true,
     icon:'<circle cx="12" cy="12" r="8"/><path d="M4 12h16M12 4a14 14 0 0 1 0 16 14 14 0 0 1 0-16z"/>' },
-  { id:'didyouknow', name:'هل تعلم؟', cat:'thaqafa', soon:true,
-    icon:'<circle cx="12" cy="12" r="8"/><path d="M9.5 9a2.6 2.6 0 1 1 3.2 2.5c-.5.2-.7.6-.7 1.1v.4"/><path d="M12 16.5h.01"/>' },
-  { id:'quotes', name:'حكم وأقوال', cat:'thaqafa', soon:true,
-    icon:'<path d="M8 6c-2 1-3 3-3 5v5h5v-5H6c0-2 .8-3 2-3z"/><path d="M18 6c-2 1-3 3-3 5v5h5v-5h-4c0-2 .8-3 2-3z"/>' },
+  { id:'didyouknow', name:'هل تعلم؟', cat:'thaqafa',
+    icon:'<circle cx="12" cy="12" r="9"/><path d="M12 8v.01M11 12h1v4h1"/>',
+    render:function(){
+      return '<div class="card"><div class="ttl">هل تعلم؟</div>'+
+        '<div class="muted">معلومة كل مرة، بسيطة ومظبوطة.</div>'+
+        '<div style="background:var(--field);border:1px solid var(--line);border-radius:12px;padding:18px 14px;margin-top:10px;min-height:110px;display:flex;align-items:center">'+
+          '<div id="dkT" style="font-size:15px;font-weight:800;line-height:2.05;text-align:center;width:100%"></div>'+
+        '</div>'+
+        '<div style="display:flex;gap:8px;margin-top:10px">'+
+          '<button class="btn" id="dkCopy" style="flex:1">انسخ</button>'+
+          '<button class="btn" id="dkNext" style="flex:1">معلومة تانية</button></div>'+
+        '<div class="muted" id="dkC" style="text-align:center;margin-top:8px;font-size:12px"></div></div>';
+    },
+    bind:function(){ dkBind(); } },
+  { id:'quotes', name:'حكم وأقوال', cat:'thaqafa',
+    icon:'<path d="M4 5h7v7H6v6H4z"/><path d="M14 5h7v7h-5v6h-2z"/>',
+    render:function(){
+      return '<div class="card"><div class="ttl">حكم وأقوال</div>'+
+        '<div class="muted">قول قصير كل مرة، ومكتوب تحت القول صاحبه.</div>'+
+        '<div style="background:var(--field);border:1px solid var(--line);border-radius:12px;padding:18px 12px;margin-top:10px;text-align:center">'+
+          '<div id="qoT" style="font-size:16px;font-weight:800;line-height:2.1"></div>'+
+          '<div id="qoA" style="font-size:12.5px;font-weight:900;color:var(--gold2);margin-top:10px"></div>'+
+        '</div>'+
+        '<div style="display:flex;gap:8px;margin-top:10px">'+
+          '<button class="btn" id="qoCopy" style="flex:1">انسخ</button>'+
+          '<button class="btn" id="qoNext" style="flex:1">قول تاني</button></div>'+
+        '<div class="muted" id="qoC" style="text-align:center;margin-top:8px;font-size:12px"></div></div>';
+    },
+    bind:function(){ qoBind(); } },
   { id:'proverbs', name:'أمثال شعبية', cat:'thaqafa',
     icon:'<path d="M4 5h16v10H9l-5 4z"/><path d="M8 9h8M8 12h5"/>',
     render:function(){
