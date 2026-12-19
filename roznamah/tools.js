@@ -194,8 +194,19 @@ window.ROZ_TOOLS=[
           'بالأيام: '+ad(days)+' يوم<br>عيد ميلادك الجاي بعد '+ad(left)+' يوم.';
       };
     } },
-  { id:'occasions', name:'المناسبات والأعياد', cat:'adawat', soon:true,
-    icon:'<path d="M12 4l2.2 4.6 5 .7-3.6 3.5.9 5-4.5-2.4-4.5 2.4.9-5L4.8 9.3l5-.7z"/>' },
+  { id:'occasions', name:'المناسبات والأعياد', cat:'adawat',
+    icon:'<path d="M12 4l2.2 4.6 5 .7-3.6 3.5.9 5-4.5-2.4-4.5 2.4.9-5L4.8 9.3l5-.7z"/>',
+    render:function(){
+      var list=nextOccasions(new Date()),ad=window.ROZ.ad,rows='';
+      list.forEach(function(o){
+        rows+='<div style="display:flex;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid var(--line2)">'+
+          '<div style="flex:1"><div style="font-size:13.5px;font-weight:900;color:var(--text)">'+o.name+'</div>'+
+          '<div class="muted" style="font-size:11px">'+o.date+' · '+o.hijri+'</div></div>'+
+          '<div style="font-size:12px;font-weight:900;color:var(--gold2);white-space:nowrap">'+(o.days===0?'النهارده':o.days===1?'بكرة':'بعد '+ad(o.days)+' يوم')+'</div></div>';
+      });
+      return '<div class="card"><div class="ttl">المناسبات والأعياد الجاية</div>'+rows+
+        '<div class="muted" style="margin-top:10px">المناسبات الإسلامية بتتحسب من التقويم الهجري (أم القرى) في المتصفح، والعيد الرسمي في مصر بيتحدد بالرؤية فممكن يفرق يوم.</div></div>';
+    } },
   { id:'weather', name:'حالة الطقس', cat:'adawat', soon:true,
     icon:'<circle cx="8" cy="9" r="3"/><path d="M4 16h11a3 3 0 0 0 0-6 5 5 0 0 0-9.6 1.5A2.8 2.8 0 0 0 4 16z"/>' },
   { id:'moon', name:'أطوار القمر', cat:'adawat',
@@ -254,8 +265,41 @@ window.ROZ_TOOLS=[
       if(window.__wcTimer)clearInterval(window.__wcTimer);
       window.__wcTimer=setInterval(tick,15000);
     } },
-  { id:'dateconv', name:'تحويل التاريخ', cat:'adawat', soon:true,
-    icon:'<path d="M4 8h16M4 16h16M9 4v16M15 4v16"/>' }
+  { id:'dateconv', name:'تحويل التاريخ', cat:'adawat',
+    icon:'<path d="M4 8h16M4 16h16M9 4v16M15 4v16"/>',
+    render:function(){
+      var mn=HIJRI_MONTHS.map(function(m,i){return '<option value="'+(i+1)+'">'+m+'</option>'}).join('');
+      return '<div class="card"><div class="ttl">ميلادي ← هجري</div>'+
+        '<div class="row"><label>التاريخ الميلادي</label><input type="date" id="dcG" style="width:150px"></div>'+
+        '<button class="btn" id="dcGo" style="width:100%;margin-top:6px">حوّل</button>'+
+        '<div id="dcOut" class="muted" style="margin-top:10px"></div></div>'+
+       '<div class="card"><div class="ttl">هجري ← ميلادي</div>'+
+        '<div class="row"><label>اليوم</label><input id="dcHD" inputmode="numeric" value="1" style="width:70px"></div>'+
+        '<div class="row"><label>الشهر</label><select id="dcHM" style="width:130px">'+mn+'</select></div>'+
+        '<div class="row"><label>السنة</label><input id="dcHY" inputmode="numeric" value="1448" style="width:90px"></div>'+
+        '<button class="btn ghost" id="dcGo2" style="width:100%;margin-top:6px">حوّل للميلادي</button>'+
+        '<div id="dcOut2" class="muted" style="margin-top:10px"></div></div>';
+    },
+    bind:function(){
+      var ad=window.ROZ.ad;
+      var b=document.getElementById('dcGo');
+      if(b)b.onclick=function(){
+        var v=document.getElementById('dcG').value,o=document.getElementById('dcOut');
+        if(!v){o.textContent='اختار تاريخ الأول.';return}
+        var d=new Date(v+'T00:00:00'),h=hijriOf(d);
+        if(!h){o.textContent='المتصفح مش قادر يحوّل التاريخ.';return}
+        o.innerHTML='<b style="color:var(--gold2)">'+ad(h.d)+' '+HIJRI_MONTHS[h.m-1]+' '+ad(h.y)+' هـ</b>';
+      };
+      var b2=document.getElementById('dcGo2');
+      if(b2)b2.onclick=function(){
+        var d0=+(document.getElementById('dcHD').value||0),m0=+(document.getElementById('dcHM').value||0),
+            y0=+(document.getElementById('dcHY').value||0),o=document.getElementById('dcOut2');
+        if(!d0||!m0||!y0||d0>30){o.textContent='اكتب يوم وشهر وسنة صح.';return}
+        var g=findGregorian(y0,m0,d0);
+        if(!g){o.textContent='مش لاقي التاريخ ده، راجع الأرقام.';return}
+        o.innerHTML='<b style="color:var(--gold2)">'+ad(g.getDate())+' '+AR_MONTHS[g.getMonth()]+' '+ad(g.getFullYear())+'</b>';
+      };
+    } }
 ];
 
 /* حساب طور القمر: من لحظة قمر جديد معروفة (٦ يناير ٢٠٠٠) والشهر القمري ٢٩٫٥٣٠٥٨٨٨٥٣ يوم */
@@ -267,4 +311,56 @@ function moonPhase(d){
   var idx=Math.round(phase*8)%8;
   var illum=(1-Math.cos(2*Math.PI*phase))/2;
   return {phase:phase,idx:idx,illum:illum,age:phase*syn};
+}
+
+/* ---------- تحويل التاريخ والمناسبات ---------- */
+var HIJRI_MONTHS=['محرم','صفر','ربيع الأول','ربيع الآخر','جمادى الأولى','جمادى الآخرة','رجب','شعبان','رمضان','شوال','ذو القعدة','ذو الحجة'];
+var AR_MONTHS=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+function hijriOf(d){
+  try{
+    var f=new Intl.DateTimeFormat('en-u-ca-islamic-umalqura',{day:'numeric',month:'numeric',year:'numeric'});
+    var o={};
+    f.formatToParts(d).forEach(function(p){o[p.type]=p.value});
+    if(!o.day||!o.month||!o.year)return null;
+    return {d:+o.day,m:+o.month,y:+o.year};
+  }catch(e){return null}
+}
+function findGregorian(hy,hm,hd){
+  var gy=621.57+hy*0.970224+((hm-1)/12)*0.970224;
+  var est=new Date(Math.round(gy),0,1),base=new Date(est.getTime()-120*86400000);
+  for(var i=0;i<420;i++){
+    var d=new Date(base.getTime()+i*86400000),h=hijriOf(d);
+    if(h&&h.y===hy&&h.m===hm&&h.d===hd)return d;
+  }
+  return null;
+}
+function nextOccasions(now){
+  var out=[],start=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+  var fixed=[
+    [0,1,'رأس السنة الميلادية'],[0,7,'عيد الميلاد المجيد'],[0,25,'عيد الشرطة وثورة ٢٥ يناير'],
+    [2,21,'عيد الأم'],[3,25,'عيد تحرير سيناء'],[4,1,'عيد العمال'],
+    [5,30,'ثورة ٣٠ يونيو'],[6,23,'ثورة ٢٣ يوليو'],[9,6,'عيد القوات المسلحة']
+  ];
+  fixed.forEach(function(f){
+    var d=new Date(start.getFullYear()+((start.getMonth()>f[0]||(start.getMonth()===f[0]&&start.getDate()>f[1]))?1:0),f[0],f[1]);
+    var h=hijriOf(d);
+    out.push({name:f[2],date:d,days:Math.round((d-start)/86400000),
+      hijri:h?(HIJRI_MONTHS[h.m-1]+' '+h.y):''});
+  });
+  var islamic=[[1,1,'رأس السنة الهجرية'],[3,12,'المولد النبوي'],[10,1,'عيد الفطر'],[12,9,'يوم عرفة'],[12,10,'عيد الأضحى']];
+  islamic.forEach(function(f){
+    for(var i=0;i<400;i++){
+      var d=new Date(start.getTime()+i*86400000),h=hijriOf(d);
+      if(h&&h.m===f[0]&&h.d===f[1]){
+        out.push({name:f[2],date:d,days:i,hijri:HIJRI_MONTHS[h.m-1]+' '+h.y});
+        break;
+      }
+    }
+  });
+  out.sort(function(a,b){return a.days-b.days});
+  return out.slice(0,8).map(function(o){
+    return {name:o.name,days:o.days,
+      date:AR_MONTHS[o.date.getMonth()]+' '+o.date.getDate(),
+      hijri:o.hijri?o.hijri+' هـ':''};
+  });
 }
