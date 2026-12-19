@@ -648,6 +648,230 @@ var PAPERS=[
  ['الشبيبة','صحيفة عُمانية.','https://shabiba.com/']
 ];
 
+var CUR=[
+ ['أرياري مدغشقري','MGA','مدغشقر'],
+ ['أفغاني','AFN','أفغانستان'],
+ ['أوقية موريتانية','MRU','موريتانيا'],
+ ['إيسكودو جزر الرأس الأخضر','CVE','الرأس الأخضر'],
+ ['الجلدر الكاريبي','XCG','سينت مارتن، كوراساو، مملكة هولندا'],
+ ['بات تايلاندي','THB','تايلاند'],
+ ['بالبوا بنمي','PAB','بنما'],
+ ['بانجا تونجي','TOP','تونغا'],
+ ['بوتسوانا بولا','BWP','بوتسوانا'],
+ ['بوليفار السيادي','VES','فنزويلا'],
+ ['بوليفيانو بوليفي','BOB','بوليفيا'],
+ ['بيتكوين','','السلفادور'],
+ ['بير إثيوبي','ETB','إثيوبيا'],
+ ['بيزو أرجنتيني','ARS','الأرجنتين'],
+ ['بيزو أوروغواني','UYU','الأوروغواي'],
+ ['بيزو تشيلي','CLP','تشيلي'],
+ ['بيزو دومنيكاني','DOP','جمهورية الدومينيكان'],
+ ['بيزو كوبي','CUP','كوبا'],
+ ['بيزو كولومبي','COP','كولومبيا'],
+ ['بيزو مكسيكي','MXN','المكسيك'],
+ ['بيسو فلبيني','PHP','الفلبين'],
+ ['تاكا بنغلاديشي','BDT','بنغلاديش'],
+ ['تالا ساموي','WST','ساموا'],
+ ['تنك قزاقستاني','KZT','كازاخستان'],
+ ['توغروغ منغولي','MNT','منغوليا'],
+ ['جنيه إسترليني','GBP','المملكة المتحدة، زيمبابوي'],
+ ['جنيه جنوب سوداني','SSP','جنوب السودان'],
+ ['جنيه سوداني','SDG','السودان'],
+ ['جنيه مصري','EGP','مصر'],
+ ['جوردة هايتية','HTG','هايتي'],
+ ['دالاسي غامبي','GMD','غامبيا'],
+ ['درام أرميني','AMD','أرمينيا'],
+ ['درهم إماراتي','AED','الإمارات العربية المتحدة'],
+ ['درهم مغربي','MAD','المغرب'],
+ ['دوبرا ساو تومي وبرينسيب','STN','ساو تومي وبرينسيب'],
+ ['دولار أسترالي','AUD','أستراليا، توفالو، زيمبابوي، كيريباتي، ناورو'],
+ ['دولار أمريكي','USD','الإكوادور، السلفادور، الولايات المتحدة، بالاو، بنما، تيمور الشرقية'],
+ ['دولار بربادوسي','BBD','باربادوس'],
+ ['دولار بروني','BND','بروناي'],
+ ['دولار بليزي','BZD','بليز'],
+ ['دولار بهامي','BSD','جزر البهاما'],
+ ['دولار ترينيداد وتوباغو','TTD','ترينيداد وتوباغو'],
+ ['دولار توفالو','','توفالو'],
+ ['دولار جامايكي','JMD','جامايكا'],
+ ['دولار جزر سليمان','SBD','جزر سليمان'],
+ ['دولار جزر كوك','','جزر كوك'],
+ ['دولار زيمبابوي','ZWD','زيمبابوي'],
+ ['دولار سنغافوري','SGD','سنغافورة'],
+ ['دولار سورينامي','SRD','سورينام'],
+ ['دولار شرق الكاريبي','XCD','أنتيغوا وباربودا، دومينيكا، سانت فينسنت والغرينادين، سانت كيتس ونيفيس، سانت لوسيا، غرنادة'],
+ ['دولار غوياني','GYD','غيانا'],
+ ['دولار فيجي','FJD','فيجي'],
+ ['دولار كندي','CAD','كندا'],
+ ['دولار كيريباتي','','كيريباتي'],
+ ['دولار ليبيري','LRD','ليبيريا'],
+ ['دولار ناميبي','NAD','ناميبيا'],
+ ['دولار نيوزيلندي','NZD','جزر كوك، نيوزيلندا، نييوي'],
+ ['دونغ فيتنام الجنوبية','','Provisional Revolutionary Government of the Republic of South Vietnam'],
+ ['دونغ فيتنامي','VND','فيتنام'],
+ ['دينار أردني','JOD','الأردن'],
+ ['دينار البوسنة والهرسك','BAD','البوسنة والهرسك'],
+ ['دينار بحريني','BHD','البحرين'],
+ ['دينار تونسي','TND','تونس'],
+ ['دينار جزائري','DZD','الجزائر'],
+ ['دينار صربي','RSD','صربيا'],
+ ['دينار عراقي','IQD','العراق'],
+ ['دينار كويتي','KWD','الكويت'],
+ ['دينار ليبي','LYD','ليبيا'],
+ ['دينار مقدوني','MKD','مقدونيا الشمالية'],
+ ['ذهب زيمبابوي','ZWG','زيمبابوي'],
+ ['راند جنوب إفريقي','ZAR','جنوب إفريقيا، زيمبابوي، ليسوتو، ناميبيا'],
+ ['رنمينبي','CNY','الصين، زيمبابوي'],
+ ['روبل بيلاروسي','BYN','بيلاروس'],
+ ['روبل روسي','RUB','روسيا'],
+ ['روبي موريشي','MUR','موريشيوس'],
+ ['روبية إندونيسية','IDR','إندونيسيا'],
+ ['روبية باكستانية','PKR','باكستان'],
+ ['روبية خليجية','','سلطنة مسقط وعمان'],
+ ['روبية سريلانكية','LKR','سريلانكا'],
+ ['روبية سيشلية','SCR','سيشل'],
+ ['روبية نيبالية','NPR','نيبال'],
+ ['روبية هندية','INR','الهند، زيمبابوي'],
+ ['روفية مالديفية','MVR','المالديف'],
+ ['ريال إيراني','IRR','إيران، الدولة البهلوية'],
+ ['ريال برازيلي','BRL','البرازيل'],
+ ['ريال سعودي','SAR','السعودية'],
+ ['ريال سعيدي','','سلطنة مسقط وعمان'],
+ ['ريال عُماني','OMR','سلطنة عمان'],
+ ['ريال قطري','QAR','قطر'],
+ ['ريال كمبودي','KHR','كمبوديا'],
+ ['ريال يمني','YER','اليمن'],
+ ['رينغيت ماليزي','MYR','ماليزيا'],
+ ['زواتي بولندي','PLZ','بولندا'],
+ ['ساماني طاجيكي','TJS','طاجيكستان'],
+ ['سنتافو تيموري','','تيمور الشرقية'],
+ ['سول بيروفي جديد','PEN','بيرو'],
+ ['سوم أوزبكستاني','UZS','أوزبكستان'],
+ ['سوم قيرغيزستاني','KGS','قرغيزستان'],
+ ['سيدي غاني','GHS','غانا'],
+ ['شلن أرض الصومال','','أرض الصومال'],
+ ['شلن أوغندي','UGX','أوغندا'],
+ ['شلن تنزاني','TZS','تنزانيا'],
+ ['شلن صومالي','SOS','الصومال'],
+ ['شلن كيني','KES','كينيا'],
+ ['شيكل إسرائيلي جديد','ILS','إسرائيل، دولة فلسطين'],
+ ['غواراني باراغواي','PYG','باراغواي'],
+ ['فاتو فانواتي','VUV','فانواتو'],
+ ['فرنك باسيفيكي','XPF','فرنسا'],
+ ['فرنك بوروندي','BIF','بوروندي'],
+ ['فرنك جيبوتي','DJF','جيبوتي'],
+ ['فرنك روندي','RWF','رواندا'],
+ ['فرنك سويسري','CHF','سويسرا، ليختنشتاين'],
+ ['فرنك غرب إفريقي','XOF','السنغال، النيجر، بنين، بوركينا فاسو، توغو، ساحل العاج'],
+ ['فرنك غيني','GNF','غينيا'],
+ ['فرنك قمري','KMF','جزر القمر'],
+ ['فرنك كونغولي','CDF','جمهورية الكونغو الديمقراطية'],
+ ['فرنك وسط إفريقي','XAF','الغابون، الكاميرون، تشاد، جمهورية إفريقيا الوسطى، جمهورية الكونغو، غينيا الاستوائية'],
+ ['فلورن أروبي','AWG','أروبا، مملكة هولندا'],
+ ['فورنت مجري','HUF','المجر'],
+ ['كتزال غواتيمالي','GTQ','غواتيمالا'],
+ ['كرونة آيسلندية','ISK','آيسلندا'],
+ ['كرونة تشيكية','203','جمهورية التشيك'],
+ ['كرونة دنماركية','DKK','الدنمارك، مملكة الدنمارك'],
+ ['كرونة سويدية','SEK','السويد'],
+ ['كرونة فاروية','','مملكة الدنمارك'],
+ ['كرونة نروجية','NOK','النرويج'],
+ ['كواشا زامبي','ZMW','زامبيا'],
+ ['كواشا ملاوية','MWK','ملاوي'],
+ ['كوانزا أنغولي','AOA','أنغولا'],
+ ['كوردبا نيكاراغوا','NIO','نيكاراغوا'],
+ ['كولون كوستاريكي','CRC','كوستاريكا'],
+ ['كيات ميانماري','MMK','ميانمار'],
+ ['كيب لاوي','LAK','لاوس'],
+ ['كينا بابوا غينيا الجديدة','PGK','بابوا غينيا الجديدة'],
+ ['لاري جورجي','GEL','جورجيا'],
+ ['لمبيرة هندوراسية','HNL','هندوراس'],
+ ['لو ملداوي','MDL','مولدوفا'],
+ ['لوتي ليسوتو','LSL','ليسوتو'],
+ ['ليرة تركية','TRY','تركيا، قبرص الشمالية'],
+ ['ليرة سورية','SYP','سوريا'],
+ ['ليرة لبنانية','LBP','لبنان'],
+ ['ليك ألباني','ALL','ألبانيا'],
+ ['ليلانغيني سوازيلندي','SZL','إسواتيني'],
+ ['ليو روماني','RON','رومانيا'],
+ ['ليون سيراليوني','SLE','سيراليون'],
+ ['مارك بوسني','BAM','البوسنة والهرسك'],
+ ['مانات أذربيجاني','AZN','أذربيجان'],
+ ['مثقال موزنبيقي','MZN','موزمبيق'],
+ ['من كوري','','كوريا الجنوبية'],
+ ['منات تركمانستاني','TMT','تركمانستان'],
+ ['نغولترم بوتاني','BTN','بوتان'],
+ ['نقفة','ERN','إرتريا'],
+ ['نيرة نيجيرية','NGN','نيجيريا'],
+ ['هريفنا أوكرانية','UAH','أوكرانيا'],
+ ['وون كوري جنوبي','KRW','كوريا الجنوبية'],
+ ['وون كوري شمالي','KPW','كوريا الشمالية'],
+ ['ين ياباني','JPY','اليابان، زيمبابوي'],
+ ['يورو','EUR','ألمانيا، أندورا، أيرلندا، إسبانيا، إستونيا، إيطاليا'],
+];
+function cuBind(){
+  var Q=document.getElementById('cuQ'),L=document.getElementById('cuL'),C=document.getElementById('cuC');
+  if(!Q)return;
+  function paint(){
+    var v=(Q.value||'').trim(),out=[],n=0;
+    for(var i=0;i<CUR.length;i++){
+      var r=CUR[i];
+      if(v&&r[0].indexOf(v)<0&&r[2].indexOf(v)<0&&r[1].indexOf(v)<0)continue;
+      n++;
+      if(out.length<60)out.push('<div style="padding:9px 0;border-bottom:1px solid var(--line)">'+
+        '<div style="display:flex;justify-content:space-between;gap:8px"><div style="font-size:13.5px;font-weight:900">'+r[0]+'</div>'+
+        '<div style="font-size:12px;font-weight:900;color:var(--gold2)">'+(r[1]||'')+'</div></div>'+
+        '<div style="font-size:11.5px;font-weight:700;color:var(--muted);line-height:1.7">'+r[2]+'</div></div>');
+    }
+    L.innerHTML=out.join('')||'<div class="muted">مفيش نتيجة.</div>';
+    C.textContent=ad2(n)+' عملة';
+  }
+  Q.oninput=paint;paint();
+}
+
+function caBind(){
+  var b=document.getElementById('caGo');
+  if(!b)return;
+  b.onclick=function(){
+    var w=parseFloat(document.getElementById('caW').value)||0;
+    var h=parseFloat(document.getElementById('caH').value)||0;
+    var a=parseFloat(document.getElementById('caA').value)||0;
+    var male=document.getElementById('caM').checked;
+    var act=parseFloat(document.getElementById('caAct').value)||1.375;
+    var out=document.getElementById('caOut');
+    if(!w||!h||!a){out.innerHTML='<div class="muted">اكتب الوزن والطول والسن الأول.</div>';return}
+    var bmr=10*w+6.25*h-5*a+(male?5:-161);
+    var tdee=bmr*act;
+    function f(x){return ad2(Math.round(x))}
+    out.innerHTML='<div style="font-size:13.5px;font-weight:800;line-height:2.1">'+
+      'سعرات الراحة: <b>'+f(bmr)+'</b> سعر/يوم<br>'+
+      'احتياجك اليومي: <b>'+f(tdee)+'</b> سعر/يوم<br>'+
+      'تخسيس: '+f(tdee-500)+' إلى '+f(tdee-300)+' سعر<br>'+
+      'تثبيت: '+f(tdee-150)+' إلى '+f(tdee+150)+' سعر<br>'+
+      'زيادة وزن: '+f(tdee+300)+' إلى '+f(tdee+500)+' سعر</div>';
+  };
+}
+
+function prBind(){
+  var b=document.getElementById('prGo');
+  if(!b)return;
+  b.onclick=function(){
+    var v=document.getElementById('prD').value;
+    var out=document.getElementById('prOut');
+    if(!v){out.innerHTML='<div class="muted">اختار تاريخ أول يوم في آخر دورة.</div>';return}
+    var d=new Date(v+'T00:00:00');
+    if(isNaN(d.getTime())){out.innerHTML='<div class="muted">التاريخ مش مفهوم.</div>';return}
+    var due=new Date(d.getTime()+280*86400000);
+    var now=new Date();
+    var days=Math.floor((now-d)/86400000);
+    var wk=Math.floor(days/7), rem=days%7;
+    function fd(x){return ad2(x.getDate())+' / '+ad2(x.getMonth()+1)+' / '+ad2(x.getFullYear())}
+    out.innerHTML='<div style="font-size:13.5px;font-weight:800;line-height:2.1">'+
+      (days>=0?'إنت في الأسبوع <b>'+ad2(wk)+'</b> ويوم '+ad2(rem)+' من الحمل<br>':'')+
+      'ميعاد الولادة المتوقع: <b>'+fd(due)+'</b><br>'+
+      '<span style="font-size:11.5px;color:var(--muted)">حساب تقديري بقاعدة نيجيل (٢٨٠ يوم من أول يوم في آخر دورة)، مش بديل عن دكتور.</span></div>';
+  };
+}
+
 window.ROZ_TOOLS=[
 
   /* ---------- إسلاميات (فيديوهات إسلامية مستبعدة) ---------- */
@@ -839,8 +1063,17 @@ window.ROZ_TOOLS=[
     icon:'<rect x="7" y="3" width="10" height="18" rx="2"/><path d="M10.5 18h3"/>' },
   { id:'stamps', name:'موسوعة الطوابع', cat:'thaqafa', soon:true,
     icon:'<rect x="4" y="6" width="16" height="12" rx="1"/><path d="M8 6v12M16 6v12"/>' },
-  { id:'coins', name:'موسوعة العملات', cat:'thaqafa', soon:true,
-    icon:'<circle cx="12" cy="12" r="8"/><path d="M12 8v8M9.5 10h5"/>' },
+  { id:'coins', name:'موسوعة العملات', cat:'thaqafa',
+    icon:'<circle cx="12" cy="12" r="8"/><path d="M12 8v8M9.5 10h5M9.5 14h5"/>',
+    render:function(){
+      return '<div class="card"><div class="ttl">موسوعة العملات</div>'+
+        '<div class="muted">عملات العالم وكودها والدول اللي بتتعامل بيها. اكتب اسم عملة أو دولة.</div>'+
+        '<input id="cuQ" placeholder="اكتب عملة أو دولة…" style="margin-top:10px;width:100%;box-sizing:border-box;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:var(--field);font-family:inherit;font-size:14px;font-weight:700;text-align:right;color:inherit">'+
+        '<div id="cuL" style="margin-top:6px"></div>'+
+        '<div class="muted" id="cuC" style="text-align:center;margin-top:8px;font-size:12px"></div>'+
+        '<div class="muted" style="margin-top:6px;font-size:11px">المصدر: ويكي بيانات (Wikidata)</div></div>';
+    },
+    bind:function(){ cuBind(); } },
   { id:'recipes', name:'وصفات أكلات', cat:'thaqafa',
     icon:'<path d="M6 3v7a3 3 0 0 0 6 0V3M9 10v11"/><path d="M17 3c-1.6 1.5-2 3-2 5s.8 3 2 3v10"/>',
     render:function(){
@@ -963,8 +1196,18 @@ window.ROZ_TOOLS=[
     icon:'<path d="M4 9v6M7 7v10M17 7v10M20 9v6M7 12h10"/>' },
   { id:'period', name:'حاسبة الدورة الشهرية', cat:'seha', soon:true,
     icon:'<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>' },
-  { id:'pregnancy', name:'حاسبة الحمل', cat:'seha', soon:true,
-    icon:'<circle cx="12" cy="7" r="3"/><path d="M9 20a4 4 0 0 1 0-8h3a4 4 0 0 1 4 4v4"/>' },
+  { id:'pregnancy', name:'حاسبة الحمل', cat:'seha',
+    icon:'<circle cx="12" cy="6" r="2.5"/><path d="M9 20c0-5 1-9 3-9s3 4 3 9"/>',
+    render:function(){
+      return '<div class="card"><div class="ttl">حاسبة الحمل</div>'+
+        '<div class="muted">ميعاد الولادة المتوقع والأسبوع اللي إنت فيه.</div>'+
+        '<div style="font-size:12.5px;font-weight:900;margin-top:12px">أول يوم في آخر دورة</div>'+
+        '<input type="date" id="prD" style="margin-top:6px;width:100%;box-sizing:border-box;padding:11px 10px;border:1px solid var(--line);border-radius:10px;background:var(--field);font-family:inherit;font-size:14px;font-weight:700;color:inherit">'+
+        '<button class="btn" id="prGo" style="width:100%;margin-top:12px">احسب</button>'+
+        '<div id="prOut" style="margin-top:12px"></div>'+
+        '<div class="muted" style="margin-top:8px;font-size:11px">المصدر: قاعدة نيجيل (٢٨٠ يوم). الحساب تقديري، والسونار أدق.</div></div>';
+    },
+    bind:function(){ prBind(); } },
   { id:'bmi', name:'حساب كتلة الجسم', cat:'seha',
     icon:'<path d="M12 20s-7-4.3-7-9a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 4.7-7 9-7 9z"/>',
     render:function(){
@@ -984,8 +1227,31 @@ window.ROZ_TOOLS=[
         o.innerHTML='مؤشر كتلة الجسم: <b style="color:var(--gold2)">'+window.ROZ.ad(v.toFixed(1))+'</b><br>التقييم: <b style="color:var(--gold2)">'+t+'</b>';
       };
     } },
-  { id:'calories', name:'السعرات الحرارية', cat:'seha', soon:true,
-    icon:'<path d="M12 3c3 4 5 6 5 9a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3 1-5 1-8z"/>' },
+  { id:'calories', name:'السعرات الحرارية', cat:'seha',
+    icon:'<path d="M12 3c3 4 5 6 5 9a5 5 0 0 1-10 0c0-3 2-5 5-9z"/>',
+    render:function(){
+      return '<div class="card"><div class="ttl">السعرات الحرارية</div>'+
+        '<div class="muted">احسب احتياجك اليومي من السعرات على معادلة Mifflin-St Jeor.</div>'+
+        '<div style="display:flex;gap:8px;margin-top:10px">'+
+          '<input id="caW" inputmode="decimal" placeholder="الوزن كجم" style="flex:1 1 0;min-width:0;width:0;box-sizing:border-box;padding:11px 8px;border:1px solid var(--line);border-radius:10px;background:var(--field);font-family:inherit;font-size:13px;font-weight:700;text-align:right;color:inherit">'+
+          '<input id="caH" inputmode="decimal" placeholder="الطول سم" style="flex:1 1 0;min-width:0;width:0;box-sizing:border-box;padding:11px 8px;border:1px solid var(--line);border-radius:10px;background:var(--field);font-family:inherit;font-size:13px;font-weight:700;text-align:right;color:inherit">'+
+          '<input id="caA" inputmode="numeric" placeholder="السن" style="flex:1 1 0;min-width:0;width:0;box-sizing:border-box;padding:11px 8px;border:1px solid var(--line);border-radius:10px;background:var(--field);font-family:inherit;font-size:13px;font-weight:700;text-align:right;color:inherit">'+
+        '</div>'+
+        '<div style="display:flex;gap:14px;align-items:center;margin-top:10px;font-size:13px;font-weight:800">'+
+          '<label><input type="radio" name="caS" id="caM" checked> راجل</label>'+
+          '<label><input type="radio" name="caS" id="caF"> ست</label>'+
+        '</div>'+
+        '<select id="caAct" style="margin-top:10px;width:100%;padding:11px 10px;border:1px solid var(--line);border-radius:10px;background:var(--field);font-family:inherit;font-size:13.5px;font-weight:700;color:inherit">'+
+          '<option value="1.2">قاعد معظم اليوم</option>'+
+          '<option value="1.375" selected>حركة خفيفة</option>'+
+          '<option value="1.55">حركة متوسطة</option>'+
+          '<option value="1.725">حركة عالية</option>'+
+        '</select>'+
+        '<button class="btn" id="caGo" style="width:100%;margin-top:12px">احسب</button>'+
+        '<div id="caOut" style="margin-top:12px"></div>'+
+        '<div class="muted" style="margin-top:8px;font-size:11px">المصدر: معادلة Mifflin-St Jeor. الأرقام تقديرية ومش بديل عن متخصص تغذية.</div></div>';
+    },
+    bind:function(){ caBind(); } },
   { id:'herbs', name:'موسوعة الأعشاب', cat:'seha', soon:true,
     icon:'<path d="M12 20V9M12 9c0-3 2-5 5-5 0 3-2 5-5 5zM12 12c0-3-2-5-5-5 0 3 2 5 5 5z"/>' },
   { id:'body', name:'جسم الإنسان', cat:'seha', soon:true,
