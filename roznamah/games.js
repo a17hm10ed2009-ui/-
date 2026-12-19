@@ -75,7 +75,12 @@ var CSS=[
 '.dfw{display:flex;flex-direction:column;gap:8px;margin:6px 0}',
 '.dfp{position:relative;border:1px solid var(--line);border-radius:11px;overflow:hidden;background:var(--field);line-height:0}',
 '.dfp svg{display:block;width:100%;height:auto;cursor:crosshair}',
-'.dfp.bad{outline:2px solid var(--danger);outline-offset:-2px}'
+'.dfp.bad{outline:2px solid var(--danger);outline-offset:-2px}',
+'.jk{background:var(--field);border:1px solid var(--line);border-radius:14px;padding:16px 14px;min-height:150px;display:flex;flex-direction:column;justify-content:center;gap:11px;text-align:center;margin-top:4px}',
+'.jkq{font-size:15px;font-weight:800;line-height:1.8;color:var(--text)}',
+'.jka{font-size:15px;font-weight:900;line-height:1.8;color:var(--gold2)}',
+'.jkrow{display:flex;gap:8px;margin-top:10px}',
+'.jkrow .gbtn{flex:1;padding:10px 8px;font-size:12.5px}'
 ].join('\n');
 var st=document.createElement('style');st.textContent=CSS;document.head.appendChild(st);
 
@@ -1330,10 +1335,73 @@ var diffgame={
  }
 };
 
+/* ---------- طرف مضحكة ---------- */
+var jokes=[
+ {q:"واحد صاحي من النوم بدري جدًا، سألوه ليه؟",a:"قال: عشان ألحق أنام تاني."},
+ {q:"الأستاذ للتلميذ: إنت ليه جاي متأخر؟",a:"عشان الطريق كان زحمة. الأستاذ: ولو كنت جاي بدري؟ التلميذ: كان الطريق فاضي."},
+ {q:"واحد بيقول لمراته: إنتي عارفة إن الفلوس مش بتجيب السعادة؟",a:"قالتله: طب هات الفلوس وأنا هجيب السعادة."},
+ {q:"واحد راح للدكتور قاله: كل ما أشرب شاي أحس إني عايز أنام.",a:"قاله الدكتور: طب اشرب قهوة. قاله: ليه؟ قاله: عشان أنا دكتور باطنة، والشاي مش تخصصي."},
+ {q:"بخيل جاله ضيف، قاله: تحب تشرب إيه؟",a:"قاله الضيف: مية. قاله: لو عايز حاجة تانية قولي، بس مفيش."},
+ {q:"واحد سأل صاحبه: إنت عندك ذاكرة حديد؟",a:"قاله: آه. قاله: طيب قلتلي إيه امبارح؟ قاله: قلتلي إن عندك ذاكرة حديد."},
+ {q:"واحد دخل امتحان، سألوه: إيه أهم حاجة في الكورة؟",a:"قال: الجون. قالوا: وبعدين؟ قال: مفيش، الجون وبس."},
+ {q:"واحد بيقول لصاحبه: أنا مبسوط جدًا النهاردة.",a:"قاله: ليه؟ قاله: عشان بكرة هيكون النهاردة برضه."},
+ {q:"الولد لأمه: أنا مش عايز أروح المدرسة.",a:"قالتله: ليه يا حبيبي؟ قال: عشان المدرسين بيسألوا أسئلة. قالت: ودي مشكلة؟ قال: أيوه، أنا اللي بسأل."},
+ {q:"واحد راح يشتري عربية، قال للبياع: دي بتجري كام؟",a:"قاله البياع: دي بتجري كتير، بس لو جريت وراها مش هتلحقها."},
+ {q:"واحد صاحي لقي نفسه في المستشفى، سأل الممرضة: أنا جيت هنا إزاي؟",a:"قالتله: إنت نمت في الشغل. قال: يعني جابوني هنا يشتغلوا؟"},
+ {q:"واحد قال لصاحبه: أنا قلت لمراتي إنها أحلى واحدة في الدنيا.",a:"قاله: وهي صدقت؟ قال: لأ، قالتلي إنت كداب، بس أنا بحبك."},
+ {q:"مدرس سأل التلميذ: إيه أسرع حاجة في الدنيا؟",a:"قال: الفلوس، بتخلص قبل ما تحس."},
+ {q:"واحد لقي شغله بقى من البيت، فرح جدًا.",a:"بعد شهر قال: أنا عايز أرجع الشغل تاني، عشان أقدر أرتاح."},
+ {q:"واحد بيقول لأخوه: أنا شفت في المنام إني غني.",a:"قاله: وإيه عملت؟ قال: صحيت."},
+ {q:"واحد سأل جاره: إنت بتحط مية في الشاي ولا شاي في المية؟",a:"قاله: أنا بحط سكر، والباقي بييجي لوحده."},
+ {q:"واحد بيقول للدكتور: يا دكتور، أنا بنسى كل حاجة.",a:"قاله الدكتور: من إمتي؟ قاله: من إمتي إيه؟"},
+ {q:"تلميذ سأل الأستاذ: هو ممكن أتكلم مع اللي جنبي؟",a:"قاله: لأ. قال: طيب ممكن أسأله سؤال؟"},
+ {q:"واحد ركب تاكسي، قال للسواق: عايز أروح أسرع طريق.",a:"قاله: طيب اركب قدام."},
+ {q:"واحد قال لصاحبه: أنا بقيت بفكر قبل ما أتكلم.",a:"قاله: وبعدين؟ قال: لقيت إن أحسن حاجة إني أسكت."},
+ {q:"واحد بيقول لمراته: أنا مش بحب الطبخ.",a:"قالتله: ولا أنا، بس إحنا الاتنين بنحب ناكل."},
+ {q:"واحد سألوه: إنت بتحب القطة اللي عندك؟",a:"قال: آه، بس هي بتحب الأكل أكتر مني."}
+];
+var jokesGame={
+ id:'jokes',name:'طرف مضحكة',
+ icon:'<circle cx="12" cy="12" r="8"/><path d="M9 10h.01M15 10h.01M8.5 14.5a4.5 4.5 0 0 0 7 0"/>',
+ start:function(root){
+  var order=[],i=0,shown=false;
+  root.innerHTML='<div class="gw"><div class="gbar"><span id="jkC"></span><button class="gbtn" id="jkNew">اخلط الطرف</button></div>'+
+    '<div class="jk"><div class="jkq" id="jkQ"></div><div class="jka" id="jkA"></div></div>'+
+    '<div class="jkrow"><button class="gbtn" id="jkShow">قول النكتة</button><button class="gbtn" id="jkNext">طرفة تانية</button></div>'+
+    '<div class="gmsg" id="jkMsg"></div></div>';
+  var qEl=root.querySelector('#jkQ'),aEl=root.querySelector('#jkA'),cEl=root.querySelector('#jkC'),
+      msg=root.querySelector('#jkMsg');
+  function shuffle(){
+    order=[];for(var k=0;k<jokes.length;k++)order.push(k);
+    for(var k=order.length-1;k>0;k--){var j=Math.floor(Math.random()*(k+1));var t=order[k];order[k]=order[j];order[j]=t}
+    i=0;
+  }
+  function paint(){
+    var j=jokes[order[i]];
+    qEl.textContent=j.q;
+    aEl.textContent=shown?j.a:'';
+    aEl.style.display=shown?'block':'none';
+    cEl.textContent=ad(i+1)+' من '+ad(jokes.length);
+    msg.textContent='';
+  }
+  root.querySelector('#jkShow').onclick=function(){
+    if(shown)return;
+    shown=true;aEl.textContent=jokes[order[i]].a;aEl.style.display='block';
+  };
+  root.querySelector('#jkNext').onclick=function(){
+    i=(i+1)%order.length;if(i===0)shuffle();shown=false;paint();
+  };
+  root.querySelector('#jkNew').onclick=function(){shuffle();shown=false;paint()};
+  root.__jk={get i(){return i},get shown(){return shown},get n(){return jokes.length}};
+  shuffle();shown=false;paint();
+  msg.textContent='دوس «قول النكتة» تعرف آخرها';
+ }
+};
+
 window.ROZ_GAMES=[
  { id:'football', name:'كرة قدم', soon:true, icon:'<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M12 4v16M4 12h16"/><circle cx="12" cy="12" r="3"/>' },
  { id:'zainlien', name:'مغامرات زين و لين', soon:true, icon:'<circle cx="9" cy="9" r="3"/><circle cx="16" cy="14" r="3"/><path d="M4 20c1-3 3-4 5-4M13 6c1-2 3-2 4 0"/>' },
- { id:'jokes', name:'طرف مضحكة', soon:true, icon:'<circle cx="12" cy="12" r="8"/><path d="M9 10h.01M15 10h.01M8.5 14.5a4.5 4.5 0 0 0 7 0"/>' },
+ jokesGame,
  photopuzzle,
  { id:'honeycomb', name:'قطع خلية النحل', soon:true, icon:'<path d="M12 3l6 3.5v7L12 17l-6-3.5v-7z"/>' },
  blocks,
