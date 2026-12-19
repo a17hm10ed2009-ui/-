@@ -955,6 +955,41 @@ function faBind(){
   });
 }
 
+function wkList(boxId,items){
+  var B=document.getElementById(boxId);
+  if(!B)return;
+  B.innerHTML='<div class="muted">بيحمّل من ويكيبيديا…</div>';
+  var parts=[];
+  var i=0;
+  function next(){
+    if(i>=items.length){
+      var html=parts.filter(Boolean).join('');
+      B.innerHTML=html||'<div class="muted">محتاج إنترنت عشان يجيب المحتوى من ويكيبيديا.</div>';
+      return;
+    }
+    var it=items[i++];
+    fetch('https://ar.wikipedia.org/api/rest_v1/page/summary/'+encodeURIComponent(it[0]))
+    .then(function(r){return r.json()})
+    .then(function(j){
+      var ex=(j.extract||'').trim();
+      if(ex){
+        if(ex.length>280){var cut=ex.slice(0,280);var sp=Math.max(cut.lastIndexOf('. '),cut.lastIndexOf('، '));ex=(sp>110?cut.slice(0,sp+1):cut)+'…'}
+        var lk=(j.content_urls&&j.content_urls.desktop&&j.content_urls.desktop.page)||('https://ar.wikipedia.org/wiki/'+encodeURIComponent(it[0]));
+        parts.push('<div style="padding:10px 0;border-bottom:1px solid var(--line)">'+
+          '<div style="font-size:13.5px;font-weight:900">'+it[1]+'</div>'+
+          '<div style="font-size:12.5px;font-weight:700;line-height:1.95;color:var(--muted)">'+ex+'</div>'+
+          '<a href="'+lk+'" target="_blank" rel="noopener" style="font-size:11px;font-weight:800;color:var(--gold2)">اقرأ التفاصيل في ويكيبيديا</a></div>');
+      }
+      setTimeout(next,120);
+    })
+    .catch(function(){setTimeout(next,120)});
+  }
+  next();
+}
+
+var BODY=[['قلب','القلب'],['كبد','الكبد'],['كلية','الكُلية'],['رئة','الرئتان'],['معدة','المعدة'],['دماغ','الدماغ']];
+var MED=[['ضغط الدم','ضغط الدم'],['سكري','السكري'],['فقر الدم','فقر الدم (الأنيميا)'],['كوليسترول','الكوليسترول']];
+
 window.ROZ_TOOLS=[
 
   /* ---------- إسلاميات (فيديوهات إسلامية مستبعدة) ---------- */
@@ -1271,8 +1306,15 @@ window.ROZ_TOOLS=[
     } },
 
   /* ---------- صحة (فيديوهات طبية مستبعدة) ---------- */
-  { id:'medinfo', name:'معلومات طبية', cat:'seha', soon:true,
-    icon:'<path d="M12 4v16M4 12h16"/>' },
+  { id:'medinfo', name:'معلومات طبية', cat:'seha',
+    icon:'<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8v8M8 12h8"/>',
+    render:function(){
+      return '<div class="card"><div class="ttl">معلومات طبية</div>'+
+        '<div class="muted">تعريف بأشهر الحالات المزمنة، من ويكيبيديا العربية. مش تشخيص ولا بديل عن دكتور.</div>'+
+        '<div id="mdL" style="margin-top:6px"></div>'+
+        '<div class="muted" style="margin-top:10px;font-size:11px">المصدر: ويكيبيديا العربية</div></div>';
+    },
+    bind:function(){ wkList('mdL',MED); } },
   { id:'firstaid', name:'الإسعافات الأولية', cat:'seha',
     icon:'<path d="M12 6v12M6 12h12"/><rect x="4" y="4" width="16" height="16" rx="4"/>',
     render:function(){
@@ -1368,8 +1410,15 @@ window.ROZ_TOOLS=[
     bind:function(){ caBind(); } },
   { id:'herbs', name:'موسوعة الأعشاب', cat:'seha', soon:true,
     icon:'<path d="M12 20V9M12 9c0-3 2-5 5-5 0 3-2 5-5 5zM12 12c0-3-2-5-5-5 0 3 2 5 5 5z"/>' },
-  { id:'body', name:'جسم الإنسان', cat:'seha', soon:true,
-    icon:'<circle cx="12" cy="5" r="2.2"/><path d="M12 8v7M8 11h8M9 21l3-6 3 6"/>' },
+  { id:'body', name:'جسم الإنسان', cat:'seha',
+    icon:'<circle cx="12" cy="5" r="2.5"/><path d="M12 8v7M8 11l4-2 4 2M9 20l3-5 3 5"/>',
+    render:function(){
+      return '<div class="card"><div class="ttl">جسم الإنسان</div>'+
+        '<div class="muted">أعضاء الجسم الرئيسية ووظيفة كل واحد، من ويكيبيديا العربية.</div>'+
+        '<div id="bdL" style="margin-top:6px"></div>'+
+        '<div class="muted" style="margin-top:10px;font-size:11px">المصدر: ويكيبيديا العربية</div></div>';
+    },
+    bind:function(){ wkList('bdL',BODY); } },
   { id:'meds', name:'موسوعة الدواء', cat:'seha', soon:true,
     icon:'<rect x="3" y="9" width="18" height="6" rx="3" transform="rotate(-45 12 12)"/><path d="M12 12l4-4"/>' },
 
