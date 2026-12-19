@@ -207,8 +207,36 @@ window.ROZ_TOOLS=[
       return '<div class="card"><div class="ttl">المناسبات والأعياد الجاية</div>'+rows+
         '<div class="muted" style="margin-top:10px">المناسبات الإسلامية بتتحسب من التقويم الهجري (أم القرى) في المتصفح، والعيد الرسمي في مصر بيتحدد بالرؤية فممكن يفرق يوم.</div></div>';
     } },
-  { id:'weather', name:'حالة الطقس', cat:'adawat', soon:true,
-    icon:'<circle cx="8" cy="9" r="3"/><path d="M4 16h11a3 3 0 0 0 0-6 5 5 0 0 0-9.6 1.5A2.8 2.8 0 0 0 4 16z"/>' },
+  { id:'weather', name:'حالة الطقس', cat:'adawat',
+    icon:'<circle cx="8" cy="9" r="3"/><path d="M4 16h11a3 3 0 0 0 0-6 5 5 0 0 0-9.6 1.5A2.8 2.8 0 0 0 4 16z"/>',
+    render:function(){
+      return '<div class="card"><div class="ttl">حالة الطقس في '+window.ROZ.CITY.name+'</div>'+
+        '<div id="wxOut" class="muted">بيحمّل…</div>'+
+        '<div class="muted" style="margin-top:10px">البيانات من Open-Meteo مباشرة ومحتاجة إنترنت. لو الشبكة مش متاحة بيظهر «مش متاح دلوقتي».</div></div>';
+    },
+    bind:function(){
+      var out=document.getElementById('wxOut');if(!out)return;
+      var c=window.ROZ.CITY,ad=window.ROZ.ad;
+      var url='https://api.open-meteo.com/v1/forecast?latitude='+c.lat+'&longitude='+c.lng+
+        '&current=temperature_2m,relative_humidity_2m,wind_speed_10m,weather_code'+
+        '&daily=temperature_2m_max,temperature_2m_min,weather_code&timezone=auto&forecast_days=3';
+      fetch(url).then(function(r){return r.json()}).then(function(j){
+        var cur=j.current||{},d=j.daily||{};
+        var h='<div style="display:flex;align-items:baseline;gap:10px"><div style="font-size:38px;font-weight:900;color:var(--teal)">'+ad(Math.round(cur.temperature_2m))+'°</div>'+
+          '<div style="font-size:13px;font-weight:900">'+wxText(cur.weather_code)+'</div></div>'+
+          '<div class="muted">رطوبة '+ad(Math.round(cur.relative_humidity_2m||0))+'٪ · رياح '+ad(Math.round(cur.wind_speed_10m||0))+' كم/س</div>';
+        if(d.time&&d.time.length){
+          h+='<div style="margin-top:10px">';
+          for(var i=0;i<d.time.length;i++){
+            h+='<div style="display:flex;justify-content:space-between;gap:6px;font-size:12px;font-weight:800;padding:6px 0;border-top:1px solid var(--line2)">'+
+              '<span>'+d.time[i].slice(5)+'</span><span style="color:var(--muted)">'+wxText(d.weather_code[i])+'</span>'+
+              '<span>'+ad(Math.round(d.temperature_2m_min[i]))+'° / '+ad(Math.round(d.temperature_2m_max[i]))+'°</span></div>';
+          }
+          h+='</div>';
+        }
+        out.innerHTML=h;
+      }).catch(function(){out.textContent='مش متاح دلوقتي.'});
+    } },
   { id:'moon', name:'أطوار القمر', cat:'adawat',
     icon:'<path d="M15 4a8 8 0 1 0 5 12 7 7 0 0 1-5-12z"/>',
     render:function(){
@@ -363,4 +391,16 @@ function nextOccasions(now){
       date:AR_MONTHS[o.date.getMonth()]+' '+o.date.getDate(),
       hijri:o.hijri?o.hijri+' هـ':''};
   });
+}
+function wxText(c){
+  if(c===0)return 'صافي';
+  if(c<=2)return 'صافي جزئيًا';
+  if(c<=3)return 'غيوم';
+  if(c<=48)return 'شبورة';
+  if(c<=57)return 'رزاز';
+  if(c<=67)return 'مطر';
+  if(c<=77)return 'تلج';
+  if(c<=82)return 'زخات مطر';
+  if(c<=86)return 'زخات تلج';
+  return 'عواصف رعدية';
 }
