@@ -60,8 +60,16 @@ window.ROZ_TOOLS=[
     bind:function(){ duasBind(); } },
   { id:'hadith', name:'الأحاديث النبوية', cat:'islamiyat', soon:true,
     icon:'<rect x="5" y="4" width="14" height="16" rx="2"/><path d="M9 9h6M9 13h6M9 17h4"/>' },
-  { id:'names99', name:'أسماء الله الحسنى', cat:'islamiyat', soon:true,
-    icon:'<circle cx="12" cy="12" r="8"/><path d="M9 15V9l6 6V9"/>' },
+  { id:'names99', name:'أسماء الله الحسنى', cat:'islamiyat',
+    icon:'<circle cx="12" cy="12" r="8"/><path d="M9 15V9l6 6V9"/>',
+    render:function(){
+      var l=window.ROZ_NAMES99||[],h='';
+      l.forEach(function(n,i){h+='<div class="ncell"><span class="nn">'+quranAd(i+1)+'</span><span class="nt">'+n+'</span></div>'});
+      return '<div class="card"><div class="ttl">أسماء الله الحسنى</div>'+
+        '<div class="muted">القائمة دي هي سرد الأسماء في حديث الترمذي (جامع الترمذي ٣٥٠٧). العدد المشهور ٩٩، والنص المنشور فيه ٩٨ اسم، والحديث نفسه ضعّفه الترمذي وابن حجر وابن تيمية. وأهل العلم على أن أسماء الله مش محصورة في عدد.</div>'+
+        '<div class="ngrid" style="margin-top:10px">'+h+'</div>'+
+        '<div class="qfoot">المصدر: <a href="https://sunnah.com/tirmidhi:3507" target="_blank" rel="noopener">جامع الترمذي ٣٥٠٧</a> · وفتوى <a href="https://islamqa.info/ar/answers/72318" target="_blank" rel="noopener">الإسلام سؤال وجواب ٧٢٣١٨</a> في أن الأسماء غير محصورة في تسعة وتسعين.</div></div>';
+    } },
   { id:'tasbih', name:'المسبحة', cat:'islamiyat',
     icon:'<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>',
     render:function(){
