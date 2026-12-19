@@ -25,7 +25,17 @@ var CSS=[
 '.kb button:active{background:var(--tint)}',
 '.kb button.g{background:#2f9e6f;color:#fff;border-color:#279061}',
 '.kb button.y{background:#e3bb52;color:var(--onGold);border-color:#cfa336}',
-'.kb button.x{background:var(--line2);color:var(--muted)}'
+'.kb button.x{background:var(--line2);color:var(--muted)}',
+'.cwcell{position:relative;aspect-ratio:1;border:1px solid var(--line);border-radius:7px;background:var(--field);display:flex;align-items:center;justify-content:center}',
+'.cwcell.empty{border:0;background:transparent}',
+'.cwcell input{width:100%;height:100%;border:0;background:transparent;text-align:center;font-family:inherit;font-size:17px;font-weight:900;color:var(--text);padding:0;outline:none}',
+'.cwcell .cwn{position:absolute;top:1px;inset-inline-start:3px;font-size:8px;font-weight:900;color:var(--muted);line-height:1}',
+'.cwcell.on{background:var(--tint);border-color:var(--lineStrong)}',
+'.cwcell.good{background:rgba(47,158,111,.16);border-color:#2f9e6f}',
+'.cwcell.bad{background:rgba(179,64,47,.14);border-color:var(--danger)}',
+'.cwclue{border:1px solid var(--line);background:var(--field);color:var(--text);border-radius:10px;font-family:inherit;font-size:11.5px;font-weight:800;padding:7px 9px;text-align:start;cursor:pointer;margin-bottom:5px;width:100%;line-height:1.5}',
+'.cwclue.on{border-color:var(--gold);background:var(--tintGold);color:var(--gold2)}',
+'.cwnum{display:inline-block;min-width:15px;font-weight:900;color:var(--gold2);margin-inline-end:5px}'
 ].join('\n');
 var st=document.createElement('style');st.textContent=CSS;document.head.appendChild(st);
 
@@ -488,6 +498,150 @@ var nonogram={
  }
 };
 
+/* ---------- ٨) كلمات متقاطعة ---------- */
+var cross={
+ id:'cross',name:'كلمات متقاطعة',
+ icon:'<path d="M4 6h16M4 12h16M4 18h10"/>',
+ start:function(root){
+  var PUZ=[
+   {w:6,h:5,words:[
+     {a:'سلام',clue:'تحية المسلمين',r:0,c:0,d:'h'},
+     {a:'مصر',clue:'البلد اللي انت فيها',r:0,c:3,d:'v'},
+     {a:'بدر',clue:'قمر مكتمل',r:2,c:1,d:'h'},
+     {a:'بيت',clue:'مكان السكن',r:2,c:1,d:'v'},
+     {a:'رمل',clue:'تراب ناعم في الصحرا',r:2,c:3,d:'v'},
+     {a:'ليل',clue:'وقت الظلام',r:4,c:3,d:'h'}
+   ]},
+   {w:5,h:5,words:[
+     {a:'علم',clue:'عكس الجهل',r:0,c:0,d:'h'},
+     {a:'مطر',clue:'مية بتنزل من السما',r:0,c:2,d:'v'},
+     {a:'نهر',clue:'مية جارية',r:2,c:0,d:'h'},
+     {a:'نور',clue:'عكس الظلام',r:2,c:0,d:'v'},
+     {a:'رمل',clue:'تراب ناعم',r:4,c:0,d:'h'}
+   ]}
+  ];
+  var idx=0,cells={},activeWord=0,won=false;
+  root.innerHTML='<div class="gw"><div class="gbar"><span>اكتب الحروف في المربعات</span><button class="gbtn" id="cwNew">لغز تاني</button></div>'+
+    '<div id="cwGrid" style="margin-bottom:10px"></div>'+
+    '<div id="cwClues"></div>'+
+    '<div style="display:flex;gap:7px;margin-top:4px"><button class="gbtn" id="cwCheck" style="flex:1">تحقق</button>'+
+    '<button class="gbtn" id="cwClear" style="flex:1">مسح</button></div>'+
+    '<div class="gmsg" id="cwMsg"></div></div>';
+  var gridEl=root.querySelector('#cwGrid'),cluesEl=root.querySelector('#cwClues'),msg=root.querySelector('#cwMsg');
+
+  function build(p){
+    cells={};won=false;activeWord=0;
+    p.words.forEach(function(w){
+      for(var k=0;k<w.a.length;k++){
+        var r=w.r+(w.d==='v'?k:0),c=w.c+(w.d==='h'?k:0),key=r+','+c;
+        if(!cells[key])cells[key]={ch:w.a[k],num:0};
+        cells[key].ch=w.a[k];
+        if(k===0)cells[key].start=1;
+      }
+    });
+    var n=0;
+    Object.keys(cells).sort(function(a,b){
+      var A=a.split(','),B=b.split(',');
+      return (+A[0])-(+B[0])||(+A[1])-(+B[1]);
+    }).forEach(function(k){if(cells[k].start){n++;cells[k].num=n}});
+  }
+  function wordCells(w){
+    var out=[];
+    for(var k=0;k<w.a.length;k++)out.push((w.r+(w.d==='v'?k:0))+','+(w.c+(w.d==='h'?k:0)));
+    return out;
+  }
+  function paint(){
+    var p=PUZ[idx];
+    var h='<div style="display:grid;grid-template-columns:repeat('+p.w+',1fr);gap:3px;max-width:320px;margin:0 auto">';
+    for(var r=0;r<p.h;r++)for(var c=0;c<p.w;c++){
+      var key=r+','+c,cell=cells[key];
+      if(!cell){h+='<div class="cwcell empty"></div>';continue}
+      h+='<div class="cwcell" data-cell="'+key+'">'+(cell.num?'<span class="cwn">'+ad(cell.num)+'</span>':'')+
+         '<input maxlength="1" data-key="'+key+'" autocomplete="off" autocorrect="off" spellcheck="false" inputmode="text"></div>';
+    }
+    h+='</div>';
+    gridEl.innerHTML=h;
+    var ch='<div class="sec" style="margin:0 0 6px">أفقي</div>';
+    var cv='<div class="sec" style="margin:10px 0 6px">رأسي</div>';
+    p.words.forEach(function(w,i){
+      var num=cells[w.r+','+w.c].num;
+      var btn='<button class="cwclue" data-w="'+i+'"><span class="cwnum">'+ad(num)+'</span>'+w.clue+'</button>';
+      if(w.d==='h')ch+=btn;else cv+=btn;
+    });
+    cluesEl.innerHTML=ch+cv;
+    markWord();
+  }
+  function markWord(){
+    var p=PUZ[idx],w=p.words[activeWord];
+    [].forEach.call(gridEl.querySelectorAll('.cwcell'),function(c){c.classList.remove('on')});
+    [].forEach.call(cluesEl.querySelectorAll('.cwclue'),function(c){c.classList.remove('on')});
+    wordCells(w).forEach(function(k){
+      var c=gridEl.querySelector('[data-cell="'+k+'"]');
+      if(c)c.classList.add('on');
+    });
+    var b=cluesEl.querySelector('[data-w="'+activeWord+'"]');
+    if(b)b.classList.add('on');
+  }
+  function wordAt(key){
+    var p=PUZ[idx];
+    for(var i=0;i<p.words.length;i++)if(wordCells(p.words[i]).indexOf(key)>=0)return i;
+    return -1;
+  }
+  gridEl.onclick=function(ev){
+    var inp=ev.target.closest('input');if(!inp)return;
+    var i=wordAt(inp.getAttribute('data-key'));
+    if(i>=0&&i!==activeWord){activeWord=i;markWord()}
+  };
+  gridEl.oninput=function(ev){
+    var inp=ev.target.closest('input');if(!inp)return;
+    inp.value=(inp.value||'').replace(/\s/g,'').slice(0,1);
+    var key=inp.getAttribute('data-key');
+    inp.parentNode.classList.remove('good','bad');
+    var w=PUZ[idx].words[activeWord],keys=wordCells(w),pos=keys.indexOf(key);
+    if(inp.value&&pos>=0&&pos<keys.length-1){
+      var nx=gridEl.querySelector('input[data-key="'+keys[pos+1]+'"]');
+      if(nx){nx.focus();nx.select()}
+    }
+  };
+  gridEl.onkeydown=function(ev){
+    var inp=ev.target.closest('input');if(!inp)return;
+    if(ev.key==='Backspace'&&!inp.value){
+      var keys=wordCells(PUZ[idx].words[activeWord]),pos=keys.indexOf(inp.getAttribute('data-key'));
+      if(pos>0){var pv=gridEl.querySelector('input[data-key="'+keys[pos-1]+'"]');if(pv){pv.focus();pv.select();ev.preventDefault()}}
+    }
+  };
+  cluesEl.onclick=function(ev){
+    var b=ev.target.closest('.cwclue');if(!b)return;
+    activeWord=+b.getAttribute('data-w');
+    markWord();
+    var keys=wordCells(PUZ[idx].words[activeWord]);
+    var first=gridEl.querySelector('input[data-key="'+keys[0]+'"]');
+    if(first)first.focus();
+  };
+  root.querySelector('#cwCheck').onclick=function(){
+    var ok=true;
+    Object.keys(cells).forEach(function(k){
+      var inp=gridEl.querySelector('input[data-key="'+k+'"]');
+      if(!inp)return;
+      var v=(inp.value||'').trim(),good=v===cells[k].ch;
+      inp.parentNode.classList.toggle('good',good);
+      inp.parentNode.classList.toggle('bad',!good&&v!=='');
+      if(!good)ok=false;
+    });
+    if(ok){won=true;msg.textContent='حلّيتها! 🎉'}
+    else msg.textContent='في حروف ناقصة أو غلط، شوف المربعات الحمرا.';
+  };
+  root.querySelector('#cwClear').onclick=function(){
+    [].forEach.call(gridEl.querySelectorAll('input'),function(i){i.value='';i.parentNode.classList.remove('good','bad')});
+    msg.textContent='';
+  };
+  root.querySelector('#cwNew').onclick=function(){
+    idx=(idx+1)%PUZ.length;build(PUZ[idx]);paint();msg.textContent='';
+  };
+  build(PUZ[idx]);paint();
+ }
+};
+
 window.ROZ_GAMES=[
  { id:'mixlab', name:'مختبر الألوان', soon:true, icon:'<path d="M9 3h6M10 3v4l-4 9a3 3 0 0 0 2.8 4h6.4A3 3 0 0 0 18 16l-4-9V3"/>' },
  { id:'treasure', name:'الكنز المفقود', soon:true, icon:'<path d="M4 10h16v9H4z"/><path d="M4 10l2-4h12l2 4M12 10v9"/>' },
@@ -501,7 +655,7 @@ window.ROZ_GAMES=[
  { id:'blocks', name:'تركيب المكعبات', soon:true, icon:'<rect x="4" y="13" width="7" height="7" rx="1"/><rect x="13" y="13" width="7" height="7" rx="1"/><rect x="8" y="5" width="7" height="7" rx="1"/>' },
  sudoku,
  secret,
- { id:'cross', name:'كلمات متقاطعة', soon:true, icon:'<path d="M4 6h16M4 12h16M4 18h10"/>' },
+ cross,
  nonogram,
  { id:'onlyroad', name:'الطريق الوحيد', soon:true, icon:'<path d="M12 3v18M8 6l4-3 4 3M8 18l4 3 4-3"/>' },
  flow,
