@@ -105,7 +105,18 @@ var CSS=[
 '.zlp{font-size:14.5px;font-weight:800;line-height:1.95;color:var(--text);min-height:96px}',
 '.zlc{display:flex;flex-direction:column;gap:8px;margin-top:12px}',
 '.zlc .gbtn{width:100%;padding:11px 10px;font-size:13px;text-align:start}',
-'.zlt{font-size:12px;font-weight:800;color:var(--muted);margin-top:8px;text-align:center}'
+'.zlt{font-size:12px;font-weight:800;color:var(--muted);margin-top:8px;text-align:center}',
+'.orboard{position:relative;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px;margin:4px 0 2px}',
+'.orgrid{position:relative;display:grid;gap:5px;direction:ltr;touch-action:none;user-select:none;-webkit-user-select:none}',
+'.orc.tree{background:rgba(47,158,111,.10);border-color:rgba(47,158,111,.30)}',
+'.orc.house{background:var(--tintGold);border-color:var(--gold)}',
+'.orc svg{width:80%;height:80%}',
+'.orbar{height:7px;border-radius:99px;background:var(--line2);overflow:hidden;margin:0 0 8px}',
+'.orbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--gold));border-radius:99px;transition:width .12s}',
+'.orlv{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;margin:8px 0}',
+'.orlv button{border:1px solid var(--line);background:var(--field);color:var(--text);border-radius:10px;font-family:inherit;font-weight:900;font-size:13px;padding:10px 0;cursor:pointer}',
+'.orlv button.on{background:var(--gold);border-color:var(--gold2);color:var(--onGold)}',
+'.orlv button.lock{opacity:.45}'
 ].join('\n');
 var st=document.createElement('style');st.textContent=CSS;document.head.appendChild(st);
 
@@ -1215,73 +1226,313 @@ var blocks={
 };
 
 /* ---------- الطريق الوحيد ---------- */
+var OR_LV=[{R:5,C:5,b:"",sol:"4,4;4,3;4,2;4,1;4,0;3,0;2,0;1,0;0,0;0,1;1,1;2,1;3,1;3,2;3,3;3,4;2,4;2,3;2,2;1,2;0,2;0,3;1,3;1,4;0,4"},
+{R:5,C:5,b:"",sol:"3,3;3,4;4,4;4,3;4,2;3,2;2,2;2,3;2,4;1,4;0,4;0,3;1,3;1,2;0,2;0,1;0,0;1,0;1,1;2,1;2,0;3,0;4,0;4,1;3,1"},
+{R:5,C:5,b:"",sol:"1,3;1,4;0,4;0,3;0,2;0,1;0,0;1,0;1,1;1,2;2,2;2,3;2,4;3,4;4,4;4,3;3,3;3,2;4,2;4,1;4,0;3,0;3,1;2,1;2,0"},
+{R:5,C:5,b:"0,0;0,3",sol:"2,2;3,2;4,2;4,1;4,0;3,0;3,1;2,1;2,0;1,0;1,1;0,1;0,2;1,2;1,3;2,3;3,3;4,3;4,4;3,4;2,4;1,4;0,4"},
+{R:5,C:5,b:"2,2;3,0",sol:"3,1;2,1;2,0;1,0;0,0;0,1;1,1;1,2;0,2;0,3;0,4;1,4;1,3;2,3;2,4;3,4;4,4;4,3;3,3;3,2;4,2;4,1;4,0"},
+{R:5,C:5,b:"4,0;4,4",sol:"0,1;0,0;1,0;1,1;1,2;0,2;0,3;0,4;1,4;1,3;2,3;2,4;3,4;3,3;4,3;4,2;4,1;3,1;3,2;2,2;2,1;2,0;3,0"},
+{R:5,C:5,b:"2,0;4,0",sol:"3,2;2,2;2,1;1,1;1,0;0,0;0,1;0,2;1,2;1,3;0,3;0,4;1,4;2,4;2,3;3,3;3,4;4,4;4,3;4,2;4,1;3,1;3,0"},
+{R:5,C:5,b:"0,0;1,3;2,3;2,4",sol:"1,2;2,2;3,2;3,3;3,4;4,4;4,3;4,2;4,1;4,0;3,0;3,1;2,1;2,0;1,0;1,1;0,1;0,2;0,3;0,4;1,4"},
+{R:5,C:5,b:"1,3;2,3;3,2;4,2",sol:"1,1;0,1;0,0;1,0;2,0;3,0;4,0;4,1;3,1;2,1;2,2;1,2;0,2;0,3;0,4;1,4;2,4;3,4;4,4;4,3;3,3"},
+{R:5,C:5,b:"1,1;1,2;2,1;3,3",sol:"4,0;3,0;2,0;1,0;0,0;0,1;0,2;0,3;0,4;1,4;1,3;2,3;2,4;3,4;4,4;4,3;4,2;4,1;3,1;3,2;2,2"},
+{R:5,C:6,b:"0,0;1,2;1,5",sol:"4,5;3,5;2,5;2,4;1,4;1,3;2,3;2,2;3,2;3,3;3,4;4,4;4,3;4,2;4,1;4,0;3,0;3,1;2,1;2,0;1,0;1,1;0,1;0,2;0,3;0,4;0,5"},
+{R:5,C:6,b:"0,4;0,5;1,4",sol:"3,1;4,1;4,0;3,0;2,0;2,1;2,2;1,2;1,1;1,0;0,0;0,1;0,2;0,3;1,3;2,3;2,4;3,4;3,3;3,2;4,2;4,3;4,4;4,5;3,5;2,5;1,5"},
+{R:5,C:6,b:"2,3;4,0;4,4",sol:"4,5;3,5;2,5;1,5;0,5;0,4;0,3;0,2;0,1;0,0;1,0;1,1;1,2;1,3;1,4;2,4;3,4;3,3;4,3;4,2;4,1;3,1;3,0;2,0;2,1;2,2;3,2"},
+{R:5,C:6,b:"1,5;2,3;4,0",sol:"2,5;3,5;4,5;4,4;3,4;2,4;1,4;1,3;1,2;2,2;3,2;3,3;4,3;4,2;4,1;3,1;3,0;2,0;2,1;1,1;1,0;0,0;0,1;0,2;0,3;0,4;0,5"},
+{R:5,C:6,b:"0,3;1,3;4,0",sol:"0,5;0,4;1,4;1,5;2,5;3,5;4,5;4,4;3,4;2,4;2,3;3,3;4,3;4,2;4,1;3,1;3,2;2,2;2,1;1,1;1,2;0,2;0,1;0,0;1,0;2,0;3,0"},
+{R:5,C:6,b:"0,5;1,5;2,0;2,5;3,5",sol:"2,3;2,4;3,4;3,3;3,2;2,2;1,2;1,3;1,4;0,4;0,3;0,2;0,1;0,0;1,0;1,1;2,1;3,1;3,0;4,0;4,1;4,2;4,3;4,4;4,5"},
+{R:5,C:6,b:"0,2;0,3;1,3;3,4;4,0",sol:"2,1;2,0;3,0;3,1;4,1;4,2;4,3;4,4;4,5;3,5;2,5;1,5;0,5;0,4;1,4;2,4;2,3;3,3;3,2;2,2;1,2;1,1;1,0;0,0;0,1"},
+{R:5,C:6,b:"0,5;2,1;2,2;3,4;4,0",sol:"0,0;0,1;1,1;1,0;2,0;3,0;3,1;4,1;4,2;3,2;3,3;4,3;4,4;4,5;3,5;2,5;1,5;1,4;0,4;0,3;0,2;1,2;1,3;2,3;2,4"},
+{R:5,C:6,b:"0,0;0,5;1,3;3,2;3,5",sol:"4,5;4,4;4,3;4,2;4,1;4,0;3,0;3,1;2,1;2,0;1,0;1,1;0,1;0,2;1,2;2,2;2,3;3,3;3,4;2,4;2,5;1,5;1,4;0,4;0,3"},
+{R:5,C:6,b:"0,3;1,1;1,2;1,3;4,3",sol:"4,2;4,1;4,0;3,0;3,1;3,2;3,3;3,4;4,4;4,5;3,5;2,5;1,5;0,5;0,4;1,4;2,4;2,3;2,2;2,1;2,0;1,0;0,0;0,1;0,2"},
+{R:6,C:6,b:"2,5;3,3;4,1;5,5",sol:"5,4;5,3;4,3;4,4;4,5;3,5;3,4;2,4;2,3;1,3;1,4;1,5;0,5;0,4;0,3;0,2;1,2;2,2;3,2;4,2;5,2;5,1;5,0;4,0;3,0;3,1;2,1;2,0;1,0;0,0;0,1;1,1"},
+{R:6,C:6,b:"0,5;1,2;3,5;4,2",sol:"3,0;2,0;2,1;1,1;1,0;0,0;0,1;0,2;0,3;0,4;1,4;1,5;2,5;2,4;3,4;3,3;4,3;4,4;4,5;5,5;5,4;5,3;5,2;5,1;5,0;4,0;4,1;3,1;3,2;2,2;2,3;1,3"},
+{R:6,C:6,b:"1,2;4,4;5,0;5,1",sol:"5,3;5,4;5,5;4,5;3,5;2,5;1,5;0,5;0,4;1,4;1,3;0,3;0,2;0,1;0,0;1,0;1,1;2,1;2,0;3,0;4,0;4,1;3,1;3,2;2,2;2,3;2,4;3,4;3,3;4,3;4,2;5,2"},
+{R:6,C:6,b:"1,3;2,3;4,2;5,0",sol:"3,2;2,2;1,2;0,2;0,3;0,4;0,5;1,5;1,4;2,4;2,5;3,5;3,4;3,3;4,3;4,4;4,5;5,5;5,4;5,3;5,2;5,1;4,1;4,0;3,0;3,1;2,1;2,0;1,0;0,0;0,1;1,1"},
+{R:6,C:6,b:"1,0;1,1;2,2;3,2",sol:"2,5;3,5;4,5;5,5;5,4;5,3;5,2;5,1;5,0;4,0;3,0;2,0;2,1;3,1;4,1;4,2;4,3;4,4;3,4;3,3;2,3;2,4;1,4;1,5;0,5;0,4;0,3;1,3;1,2;0,2;0,1;0,0"},
+{R:6,C:6,b:"0,1;1,3;4,5;5,5",sol:"0,0;1,0;1,1;1,2;0,2;0,3;0,4;0,5;1,5;1,4;2,4;2,5;3,5;3,4;4,4;5,4;5,3;5,2;5,1;5,0;4,0;4,1;4,2;4,3;3,3;2,3;2,2;3,2;3,1;3,0;2,0;2,1"},
+{R:6,C:6,b:"0,2;0,5;1,2;3,1;3,3;4,1;4,4",sol:"3,4;2,4;2,3;1,3;0,3;0,4;1,4;1,5;2,5;3,5;4,5;5,5;5,4;5,3;4,3;4,2;3,2;2,2;2,1;1,1;0,1;0,0;1,0;2,0;3,0;4,0;5,0;5,1;5,2"},
+{R:6,C:6,b:"0,5;1,5;2,2;2,3;2,4;2,5;5,0",sol:"0,2;0,3;0,4;1,4;1,3;1,2;1,1;0,1;0,0;1,0;2,0;2,1;3,1;3,0;4,0;4,1;5,1;5,2;4,2;3,2;3,3;4,3;5,3;5,4;5,5;4,5;3,5;3,4;4,4"},
+{R:6,C:6,b:"0,0;3,0;3,1;3,2;4,5;5,1;5,5",sol:"5,0;4,0;4,1;4,2;5,2;5,3;5,4;4,4;4,3;3,3;3,4;3,5;2,5;2,4;2,3;2,2;2,1;2,0;1,0;1,1;0,1;0,2;1,2;1,3;0,3;0,4;0,5;1,5;1,4"},
+{R:6,C:6,b:"1,1;2,3;2,5;3,1;3,5;5,4;5,5",sol:"2,1;2,2;3,2;3,3;3,4;2,4;1,4;1,5;0,5;0,4;0,3;1,3;1,2;0,2;0,1;0,0;1,0;2,0;3,0;4,0;5,0;5,1;4,1;4,2;5,2;5,3;4,3;4,4;4,5"},
+{R:6,C:6,b:"0,5;1,1;1,2;1,3;2,4;4,2;5,2",sol:"4,5;5,5;5,4;5,3;4,3;4,4;3,4;3,5;2,5;1,5;1,4;0,4;0,3;0,2;0,1;0,0;1,0;2,0;3,0;4,0;5,0;5,1;4,1;3,1;2,1;2,2;3,2;3,3;2,3"},
+{R:6,C:6,b:"0,2;0,4;0,5;3,2;3,3;3,4;3,5",sol:"5,4;5,5;4,5;4,4;4,3;5,3;5,2;4,2;4,1;5,1;5,0;4,0;3,0;3,1;2,1;2,0;1,0;0,0;0,1;1,1;1,2;2,2;2,3;2,4;2,5;1,5;1,4;1,3;0,3"},
+{R:6,C:7,b:"0,0;2,1;2,2;3,6;5,0;5,3",sol:"5,1;5,2;4,2;3,2;3,1;4,1;4,0;3,0;2,0;1,0;1,1;0,1;0,2;1,2;1,3;0,3;0,4;0,5;0,6;1,6;2,6;2,5;1,5;1,4;2,4;2,3;3,3;4,3;4,4;5,4;5,5;5,6;4,6;4,5;3,5;3,4"},
+{R:6,C:7,b:"0,0;1,0;2,0;2,1;2,2;3,4",sol:"4,1;5,1;5,0;4,0;3,0;3,1;3,2;3,3;2,3;2,4;2,5;3,5;4,5;4,4;4,3;4,2;5,2;5,3;5,4;5,5;5,6;4,6;3,6;2,6;1,6;0,6;0,5;1,5;1,4;0,4;0,3;1,3;1,2;1,1;0,1;0,2"},
+{R:6,C:7,b:"0,2;0,4;1,4;1,6;2,1;2,6",sol:"0,3;1,3;1,2;1,1;0,1;0,0;1,0;2,0;3,0;3,1;3,2;2,2;2,3;3,3;4,3;4,2;4,1;4,0;5,0;5,1;5,2;5,3;5,4;5,5;5,6;4,6;3,6;3,5;4,5;4,4;3,4;2,4;2,5;1,5;0,5;0,6"},
+{R:6,C:7,b:"1,3;3,4;3,5;4,1;5,1;5,6",sol:"3,3;2,3;2,2;1,2;0,2;0,3;0,4;0,5;0,6;1,6;1,5;1,4;2,4;2,5;2,6;3,6;4,6;4,5;5,5;5,4;4,4;4,3;5,3;5,2;4,2;3,2;3,1;2,1;1,1;0,1;0,0;1,0;2,0;3,0;4,0;5,0"},
+{R:6,C:7,b:"0,0;0,2;1,4;2,1;3,1;3,2",sol:"5,5;5,6;4,6;4,5;3,5;3,6;2,6;2,5;1,5;1,6;0,6;0,5;0,4;0,3;1,3;1,2;2,2;2,3;2,4;3,4;3,3;4,3;4,4;5,4;5,3;5,2;4,2;4,1;5,1;5,0;4,0;3,0;2,0;1,0;1,1;0,1"},
+{R:6,C:7,b:"0,4;0,5;0,6;1,0;1,6;4,2",sol:"4,3;5,3;5,2;5,1;5,0;4,0;4,1;3,1;3,0;2,0;2,1;1,1;1,2;2,2;3,2;3,3;2,3;2,4;3,4;4,4;5,4;5,5;5,6;4,6;4,5;3,5;3,6;2,6;2,5;1,5;1,4;1,3;0,3;0,2;0,1;0,0"},
+{R:6,C:7,b:"0,2;0,5;0,6;1,5;2,2;2,3;3,6;5,0;5,3",sol:"1,2;1,3;0,3;0,4;1,4;2,4;3,4;3,3;3,2;3,1;2,1;1,1;0,1;0,0;1,0;2,0;3,0;4,0;4,1;5,1;5,2;4,2;4,3;4,4;5,4;5,5;5,6;4,6;4,5;3,5;2,5;2,6;1,6"},
+{R:6,C:7,b:"0,0;0,1;0,2;2,4;2,5;3,0;3,2;4,6;5,1",sol:"5,0;4,0;4,1;3,1;2,1;2,0;1,0;1,1;1,2;2,2;2,3;1,3;0,3;0,4;1,4;1,5;0,5;0,6;1,6;2,6;3,6;3,5;3,4;3,3;4,3;4,2;5,2;5,3;5,4;4,4;4,5;5,5;5,6"},
+{R:6,C:7,b:"0,0;0,5;0,6;1,0;2,0;2,5;2,6;3,3;4,1",sol:"5,6;5,5;5,4;5,3;4,3;4,4;4,5;4,6;3,6;3,5;3,4;2,4;2,3;2,2;3,2;4,2;5,2;5,1;5,0;4,0;3,0;3,1;2,1;1,1;0,1;0,2;1,2;1,3;0,3;0,4;1,4;1,5;1,6"},
+{R:6,C:7,b:"0,0;0,4;1,0;3,1;3,4;3,5;3,6;4,3;4,4",sol:"5,6;4,6;4,5;5,5;5,4;5,3;5,2;5,1;5,0;4,0;3,0;2,0;2,1;2,2;1,2;1,1;0,1;0,2;0,3;1,3;1,4;1,5;0,5;0,6;1,6;2,6;2,5;2,4;2,3;3,3;3,2;4,2;4,1"},
+{R:6,C:7,b:"0,1;0,2;1,5;2,5;3,2;3,3;4,0;5,0;5,4",sol:"5,3;5,2;5,1;4,1;4,2;4,3;4,4;3,4;3,5;4,5;5,5;5,6;4,6;3,6;2,6;1,6;0,6;0,5;0,4;0,3;1,3;1,4;2,4;2,3;2,2;1,2;1,1;2,1;3,1;3,0;2,0;1,0;0,0"},
+{R:6,C:7,b:"0,3;0,6;2,4;2,5;3,1;3,2;5,1;5,2;5,3",sol:"3,0;2,0;2,1;1,1;1,0;0,0;0,1;0,2;1,2;2,2;2,3;1,3;1,4;0,4;0,5;1,5;1,6;2,6;3,6;4,6;5,6;5,5;5,4;4,4;4,5;3,5;3,4;3,3;4,3;4,2;4,1;4,0;5,0"},
+{R:7,C:7,b:"0,0;0,1;2,6;3,2;3,3;3,4;3,6;4,6;6,2",sol:"0,6;1,6;1,5;0,5;0,4;1,4;2,4;2,5;3,5;4,5;4,4;4,3;4,2;4,1;3,1;2,1;2,2;2,3;1,3;0,3;0,2;1,2;1,1;1,0;2,0;3,0;4,0;5,0;6,0;6,1;5,1;5,2;5,3;6,3;6,4;5,4;5,5;6,5;6,6;5,6"},
+{R:7,C:7,b:"0,6;2,0;3,4;4,2;5,2;5,3;5,4;5,6;6,6",sol:"5,5;6,5;6,4;6,3;6,2;6,1;6,0;5,0;5,1;4,1;4,0;3,0;3,1;3,2;3,3;4,3;4,4;4,5;4,6;3,6;3,5;2,5;2,6;1,6;1,5;0,5;0,4;0,3;0,2;0,1;0,0;1,0;1,1;2,1;2,2;1,2;1,3;2,3;2,4;1,4"},
+{R:7,C:7,b:"2,0;3,1;3,2;5,6;6,0;6,1;6,4;6,5;6,6",sol:"2,4;3,4;3,3;2,3;2,2;2,1;1,1;1,0;0,0;0,1;0,2;1,2;1,3;0,3;0,4;1,4;1,5;0,5;0,6;1,6;2,6;2,5;3,5;3,6;4,6;4,5;5,5;5,4;4,4;4,3;5,3;6,3;6,2;5,2;4,2;4,1;5,1;5,0;4,0;3,0"},
+{R:7,C:7,b:"1,3;1,4;3,0;3,3;3,5;3,6;4,0;4,3;6,0",sol:"1,5;2,5;2,6;1,6;0,6;0,5;0,4;0,3;0,2;1,2;1,1;0,1;0,0;1,0;2,0;2,1;3,1;4,1;4,2;3,2;2,2;2,3;2,4;3,4;4,4;4,5;4,6;5,6;6,6;6,5;5,5;5,4;6,4;6,3;5,3;5,2;6,2;6,1;5,1;5,0"},
+{R:7,C:7,b:"0,0;1,2;2,4;3,2;5,2;5,3;6,2;6,3;6,4",sol:"0,5;0,6;1,6;1,5;2,5;2,6;3,6;4,6;5,6;6,6;6,5;5,5;5,4;4,4;4,5;3,5;3,4;3,3;4,3;4,2;4,1;5,1;6,1;6,0;5,0;4,0;3,0;3,1;2,1;2,2;2,3;1,3;1,4;0,4;0,3;0,2;0,1;1,1;1,0;2,0"},
+{R:7,C:7,b:"0,0;0,1;0,2;1,2;2,4;3,0;4,2;6,0;6,3",sol:"2,5;2,6;1,6;0,6;0,5;1,5;1,4;0,4;0,3;1,3;2,3;2,2;3,2;3,3;3,4;3,5;3,6;4,6;5,6;6,6;6,5;6,4;5,4;5,5;4,5;4,4;4,3;5,3;5,2;6,2;6,1;5,1;5,0;4,0;4,1;3,1;2,1;2,0;1,0;1,1"},
+{R:7,C:7,b:"0,0;1,5;2,1;2,5;3,4;3,5;4,2;5,3;5,6;6,2;6,3;6,6",sol:"5,2;5,1;6,1;6,0;5,0;4,0;4,1;3,1;3,0;2,0;1,0;1,1;0,1;0,2;0,3;0,4;0,5;0,6;1,6;2,6;3,6;4,6;4,5;5,5;6,5;6,4;5,4;4,4;4,3;3,3;3,2;2,2;1,2;1,3;2,3;2,4;1,4"},
+{R:7,C:7,b:"0,3;1,0;1,1;2,4;2,6;3,4;3,6;4,3;4,4;6,0;6,3;6,4",sol:"0,0;0,1;0,2;1,2;1,3;1,4;0,4;0,5;0,6;1,6;1,5;2,5;3,5;4,5;4,6;5,6;6,6;6,5;5,5;5,4;5,3;5,2;6,2;6,1;5,1;5,0;4,0;3,0;2,0;2,1;3,1;4,1;4,2;3,2;3,3;2,3;2,2"},
+{R:7,C:7,b:"0,2;0,6;1,6;2,0;2,6;3,0;3,2;3,6;4,6;5,1;5,5;6,3",sol:"1,0;0,0;0,1;1,1;1,2;1,3;0,3;0,4;0,5;1,5;1,4;2,4;2,5;3,5;4,5;4,4;3,4;3,3;2,3;2,2;2,1;3,1;4,1;4,0;5,0;6,0;6,1;6,2;5,2;4,2;4,3;5,3;5,4;6,4;6,5;6,6;5,6"},
+{R:7,C:7,b:"2,6;3,0;3,3;4,2;4,3;4,4;5,4;5,6;6,0;6,1;6,2;6,6",sol:"3,4;2,4;2,3;2,2;3,2;3,1;4,1;4,0;5,0;5,1;5,2;5,3;6,3;6,4;6,5;5,5;4,5;4,6;3,6;3,5;2,5;1,5;1,6;0,6;0,5;0,4;1,4;1,3;0,3;0,2;1,2;1,1;2,1;2,0;1,0;0,0;0,1"},
+{R:7,C:7,b:"0,5;0,6;1,0;1,3;1,6;2,0;2,1;2,2;4,1;4,2;6,5;6,6",sol:"5,5;5,6;4,6;4,5;4,4;4,3;5,3;5,4;6,4;6,3;6,2;5,2;5,1;6,1;6,0;5,0;4,0;3,0;3,1;3,2;3,3;2,3;2,4;3,4;3,5;3,6;2,6;2,5;1,5;1,4;0,4;0,3;0,2;1,2;1,1;0,1;0,0"},
+{R:7,C:7,b:"0,2;0,3;1,2;1,5;4,0;4,5;4,6;5,6;6,0;6,1;6,2;6,6",sol:"2,1;1,1;0,1;0,0;1,0;2,0;3,0;3,1;4,1;4,2;3,2;2,2;2,3;1,3;1,4;0,4;0,5;0,6;1,6;2,6;3,6;3,5;2,5;2,4;3,4;3,3;4,3;4,4;5,4;5,5;6,5;6,4;6,3;5,3;5,2;5,1;5,0"}];
+
+/* الطريق الوحيد — ٥٦ مرحلة مولّدة ومتحقَّق منها، رسم بإصبع واحد */
 var onlyroad={
  id:'onlyroad',name:'الطريق الوحيد',
  icon:'<path d="M12 3v18M8 6l4-3 4 3M8 18l4 3 4-3"/>',
  start:function(root){
-  var N=5,TOT=N*N;
-  var path=[],full=[];
-  root.innerHTML='<div class="gw"><div class="gbar"><span id="orMv"></span><button class="gbtn" id="orUndo">تراجع</button><button class="gbtn" id="orNew">من الأول</button></div>'+
-    '<div class="orw" id="orGrid"></div><div class="gmsg" id="orMsg"></div></div>';
-  var grid=root.querySelector('#orGrid'),msg=root.querySelector('#orMsg'),mvEl=root.querySelector('#orMv');
-  function nbrs(i){
-    var r=Math.floor(i/N),c=i%N,o=[];
-    if(r>0)o.push(i-N);if(r<N-1)o.push(i+N);
-    if(c>0)o.push(i-1);if(c<N-1)o.push(i+1);
+  var KEY='roz.onlyroad.prog';
+  var P={max:1};
+  try{var raw=localStorage.getItem(KEY);if(raw){var o=JSON.parse(raw);if(o&&o.max)P.max=o.max}}catch(e){}
+  if(!P.max||P.max<1)P.max=1;
+  var lv=Math.min(P.max,OR_LV.length);
+  var R,C,blocked,startCell,openN,path=[],ph='play',screen='play',msg='',bad=false,drag=false;
+  var gridEl=null,svgEl=null,hudEl=null,msgEl=null,barEl=null,rootEl=null;
+
+  function save(){try{localStorage.setItem(KEY,JSON.stringify({max:P.max}))}catch(e){}}
+  function K(r,c){return r+','+c}
+  function isB(r,c){return !!blocked[K(r,c)]}
+  function at(r,c){for(var i=0;i<path.length;i++)if(path[i][0]===r&&path[i][1]===c)return i;return -1}
+  function inside(r,c){return r>=0&&c>=0&&r<R&&c<C}
+  function vib(ms){try{if(navigator.vibrate)navigator.vibrate(ms)}catch(e){}}
+
+  function load(n){
+    lv=Math.max(1,Math.min(n,OR_LV.length));
+    var L=OR_LV[lv-1];R=L.R;C=L.C;
+    blocked={};
+    if(L.b)L.b.split(';').forEach(function(s){if(!s)return;var a=s.split(',');blocked[a[0]+','+a[1]]=1});
+    var s0=L.sol.split(';')[0].split(',');
+    startCell=[+s0[0],+s0[1]];
+    openN=R*C-Object.keys(blocked).length;
+    path=[];ph='play';screen='play';msg='';bad=false;drag=false;
+  }
+
+  var HOUSE='<svg viewBox="0 0 40 40"><path d="M5 20 L20 6 L35 20" fill="none" stroke="#c99a35" stroke-width="4.5" stroke-linecap="round"/><rect x="9" y="19" width="22" height="16" fill="#c99a35" stroke="#3a2a05" stroke-width="2.5"/><rect x="17" y="25" width="7" height="10" fill="#fffdf5"/></svg>';
+  var TREE='<svg viewBox="0 0 40 40"><rect x="17" y="25" width="6" height="11" fill="#8b5a2b"/><circle cx="20" cy="17" r="11" fill="#2f9e6f"/><circle cx="12" cy="21" r="7" fill="#279061"/><circle cx="28" cy="21" r="7" fill="#279061"/></svg>';
+
+  function tipFrom(p){
+    var o=[];
+    [[1,0],[-1,0],[0,1],[0,-1]].forEach(function(d){
+      var r=p[0]+d[0],c=p[1]+d[1];
+      if(!inside(r,c)||isB(r,c)||at(r,c)>=0)return;
+      o.push([r,c]);
+    });
     return o;
   }
-  function ham(){
-    var seen=[],p=[];
-    for(var i=0;i<TOT;i++)seen.push(false);
-    function dfs(c){
-      p.push(c);seen[c]=true;
-      if(p.length===TOT)return true;
-      var ns=nbrs(c).filter(function(x){return !seen[x]});
-      for(var i=ns.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=ns[i];ns[i]=ns[j];ns[j]=t}
-      for(var i=0;i<ns.length;i++){if(dfs(ns[i]))return true}
-      p.pop();seen[c]=false;return false;
+
+  function sync(){
+    if(!gridEl)return;
+    var on={};path.forEach(function(p){on[K(p[0],p[1])]=1});
+    var head=path[path.length-1];
+    for(var i=0;i<gridEl.children.length;i++){
+      var el=gridEl.children[i];
+      if(!el||!el.getAttribute)continue;
+      var rr=el.getAttribute('data-r');
+      if(rr===null)continue;
+      var r=+rr,c=+el.getAttribute('data-c');
+      el.className='orc';
+      if(isB(r,c))el.classList.add('tree');
+      else if(r===startCell[0]&&c===startCell[1])el.classList.add('house');
+      else if(on[K(r,c)])el.classList.add('v');
+      if(head&&r===head[0]&&c===head[1]&&path.length>1)el.classList.add('cur');
     }
-    for(var tries=0;tries<40;tries++){
-      p=[];for(var i=0;i<TOT;i++)seen[i]=false;
-      if(dfs(Math.floor(Math.random()*TOT)))return p.slice();
+    var pts=[];
+    for(var k=0;k<path.length;k++)pts.push((path[k][1]+0.5).toFixed(2)+' '+(path[k][0]+0.5).toFixed(2));
+    if(svgEl)svgEl.innerHTML=pts.length>1?'<polyline points="'+pts.join(' ')+'" fill="none" stroke="#157f6f" stroke-width="0.34" stroke-linecap="round" stroke-linejoin="round" opacity=".9"/>':'';
+    if(hudEl)hudEl.textContent=ad(path.length)+' من '+ad(openN)+' مربع';
+    if(barEl)barEl.firstChild.style.width=Math.round(path.length/openN*100)+'%';
+    if(msgEl){msgEl.textContent=msg;msgEl.style.color=bad?'var(--danger,#b3402f)':'var(--gold2)'}
+  }
+
+  function say(t,b){msg=t;bad=!!b}
+
+  function push(p){
+    path.push(p);say('');
+    if(path.length===openN){win();return}
+    if(tipFrom(p).length===0){say('وصلت لطريق مسدود. دوس «تراجع» وارجع خطوة.',true);vib(30)}
+    sync();
+  }
+
+  function moveTo(r,c){
+    if(ph!=='play'||!path.length)return;
+    var guard=0;
+    while(guard++<200){
+      var last=path[path.length-1];
+      if(last[0]===r&&last[1]===c)return;
+      var dr=r-last[0],dc=c-last[1],steps=[];
+      if(Math.abs(dr)>=Math.abs(dc)){
+        if(dr)steps.push([last[0]+(dr>0?1:-1),last[1]]);
+        if(dc)steps.push([last[0],last[1]+(dc>0?1:-1)]);
+      }else{
+        if(dc)steps.push([last[0],last[1]+(dc>0?1:-1)]);
+        if(dr)steps.push([last[0]+(dr>0?1:-1),last[1]]);
+      }
+      var moved=false;
+      for(var i=0;i<steps.length;i++){
+        var s=steps[i];
+        if(!inside(s[0],s[1])||isB(s[0],s[1])||at(s[0],s[1])>=0)continue;
+        if(Math.abs(s[0]-last[0])+Math.abs(s[1]-last[1])!==1)continue;
+        push(s);moved=true;break;
+      }
+      if(!moved){say('مش ممكن تعدي من هنا.',true);vib(25);return}
+      if(ph!=='play')return;
     }
-    return null;
   }
-  function newGame(){
-    var h=ham();
-    if(!h){h=[];for(var i=0;i<TOT;i++)h.push(i)}
-    full=h;path=[h[0]];msg.textContent='';paint();
+
+  function cellFromPoint(x,y){
+    if(!gridEl||!gridEl.children.length)return null;
+    var gb=gridEl.getBoundingClientRect();
+    if(!gb.width)return null;
+    if(x<gb.left-6||x>gb.right+6||y<gb.top-6||y>gb.bottom+6)return null;
+    var w=(gb.width-5*(C-1))/C;
+    var c=Math.floor((x-gb.left)/(w+5)),r=Math.floor((y-gb.top)/(w+5));
+    if(c<0)c=0;if(c>C-1)c=C-1;if(r<0)r=0;if(r>R-1)r=R-1;
+    return [r,c];
   }
-  function paint(){
-    grid.innerHTML='';
-    var cur=path[path.length-1];
-    for(var i=0;i<TOT;i++){
-      var d=document.createElement('div');d.className='orc';
-      if(path.indexOf(i)>=0)d.classList.add('v');
-      if(i===cur)d.classList.add('cur');
-      if(i===full[0])d.classList.add('st');
-      if(i===full[TOT-1])d.classList.add('en');
-      (function(i){d.onclick=function(){tap(i)}})(i);
-      grid.appendChild(d);
+
+  function win(){
+    ph='win';
+    if(lv+1>P.max){P.max=lv+1;save()}
+    vib([20,40,20]);
+    screen='win';render();
+  }
+
+  function btn(label,cls,fn){
+    var b=document.createElement('button');
+    b.className=cls||'gbtn';b.textContent=label;b.onclick=fn;return b;
+  }
+
+  function render(){
+    root.innerHTML='';
+    var w=document.createElement('div');w.className='gw';
+
+    var top=document.createElement('div');top.className='gbar';
+    var left=document.createElement('b');
+    left.textContent=(screen==='levels')?'اختار مرحلة':('المرحلة '+ad(lv)+' من '+ad(OR_LV.length));
+    top.appendChild(left);
+    var rgt=document.createElement('div');rgt.style.cssText='display:flex;gap:6px';
+    if(screen==='play')rgt.appendChild(btn('المراحل','gbtn',function(){screen='levels';render()}));
+    else if(screen==='levels')rgt.appendChild(btn('رجوع','gbtn',function(){screen='play';render()}));
+    top.appendChild(rgt);
+    w.appendChild(top);
+
+    if(screen==='levels'){
+      var g=document.createElement('div');g.className='orlv';
+      for(var i=1;i<=OR_LV.length;i++)(function(i){
+        var b=document.createElement('button');
+        b.textContent=ad(i);
+        if(i>P.max){b.className='lock';b.disabled=true}
+        else if(i===lv)b.className='on';
+        b.onclick=function(){load(i);render()};
+        g.appendChild(b);
+      })(i);
+      w.appendChild(g);
+      root.appendChild(w);return;
     }
-    mvEl.textContent=ad(path.length)+' من '+ad(TOT);
-  }
-  function tap(i){
-    var cur=path[path.length-1];
-    if(i===cur)return;
-    if(path.length>1&&i===path[path.length-2]){path.pop();msg.textContent='';paint();return}
-    if(path.indexOf(i)>=0){msg.textContent='المربع ده مشيت عليه خلاص';return}
-    if(nbrs(cur).indexOf(i)<0){msg.textContent='لازم تمشي في مربع جنب اللي إنت فيه';return}
-    path.push(i);msg.textContent='';paint();
-    if(path.length===TOT){
-      msg.textContent=(path[TOT-1]===full[TOT-1])?'وصلت لآخر الطريق من غير ما تعدي مربع مرتين 🎉':'مشيت كل المربعات، بس خلصت بعيد عن الدايرة';
+
+    if(screen==='win'){
+      var card=document.createElement('div');
+      card.style.cssText='border:1px solid var(--line);background:var(--card);border-radius:14px;padding:18px 14px;text-align:center;margin:6px 0';
+      var ic=document.createElement('div');
+      ic.style.cssText='width:52px;height:52px;border-radius:50%;background:var(--tint);display:grid;place-items:center;margin:0 auto 10px';
+      ic.innerHTML='<svg viewBox="0 0 24 24" style="width:30px;height:30px"><path d="M4 12.5l5 5L20 6.5" fill="none" stroke="#157f6f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+      card.appendChild(ic);
+      var t=document.createElement('div');t.textContent='تمام! المرحلة '+ad(lv)+' خلصت';
+      t.style.cssText='font-size:17px;font-weight:900;color:var(--text);margin-bottom:4px';
+      var s=document.createElement('div');s.textContent='قطعت '+ad(openN)+' مربع من غير ما تعدّي على شجرة';
+      s.style.cssText='font-size:12.5px;font-weight:800;color:var(--muted);margin-bottom:14px';
+      card.appendChild(t);card.appendChild(s);
+      var col=document.createElement('div');col.style.cssText='display:flex;flex-direction:column;gap:8px';
+      if(lv<OR_LV.length){
+        var nb=btn('المرحلة الجاية ('+ad(lv+1)+')','gbtn',function(){load(lv+1);render()});
+        nb.style.cssText='background:var(--gold);border-color:var(--gold2);color:var(--onGold);padding:12px';
+        col.appendChild(nb);
+      }else{
+        var dn=document.createElement('div');dn.textContent='خلصت كل المراحل. جامد!';
+        dn.style.cssText='font-size:13px;font-weight:900;color:var(--accent)';col.appendChild(dn);
+      }
+      col.appendChild(btn('أعيدها','gbtn',function(){load(lv);render()}));
+      col.appendChild(btn('كل المراحل','gbtn',function(){screen='levels';render()}));
+      card.appendChild(col);
+      w.appendChild(card);root.appendChild(w);return;
     }
+
+    var hud=document.createElement('div');
+    hud.style.cssText='display:flex;justify-content:space-between;font-size:12px;font-weight:800;color:var(--muted);margin-bottom:5px';
+    hudEl=document.createElement('span');hudEl.textContent=ad(path.length)+' من '+ad(openN)+' مربع';
+    var hint=document.createElement('span');hint.textContent='اسحب من البيت';
+    hud.appendChild(hint);hud.appendChild(hudEl);w.appendChild(hud);
+
+    var bar=document.createElement('div');bar.className='orbar';
+    barEl=document.createElement('i');bar.appendChild(barEl);w.appendChild(bar);
+    barEl=bar;
+
+    var board=document.createElement('div');board.className='orboard';
+    gridEl=document.createElement('div');gridEl.className='orgrid';
+    gridEl.style.gridTemplateColumns='repeat('+C+',1fr)';
+    for(var r=0;r<R;r++)for(var c=0;c<C;c++){
+      var el=document.createElement('div');
+      el.className='orc';el.setAttribute('data-r',r);el.setAttribute('data-c',c);
+      if(r===startCell[0]&&c===startCell[1])el.innerHTML=HOUSE;
+      else if(isB(r,c))el.innerHTML=TREE;
+      gridEl.appendChild(el);
+    }
+    svgEl=document.createElementNS('http://www.w3.org/2000/svg','svg');
+    svgEl.setAttribute('viewBox','0 0 '+C+' '+R);
+    svgEl.setAttribute('preserveAspectRatio','none');
+    svgEl.setAttribute('style','position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none');
+    gridEl.appendChild(svgEl);
+    board.appendChild(gridEl);
+    w.appendChild(board);
+
+    msgEl=document.createElement('div');msgEl.className='gmsg';w.appendChild(msgEl);
+
+    var row=document.createElement('div');
+    row.style.cssText='display:flex;gap:8px;justify-content:center;margin-top:8px';
+    row.appendChild(btn('تراجع','gbtn',function(){if(path.length){path.pop();say('');sync()}}));
+    row.appendChild(btn('من الأول','gbtn',function(){path=[];say('');sync()}));
+    w.appendChild(row);
+
+    gridEl.addEventListener('pointerdown',function(e){
+      if(ph!=='play')return;
+      var t=cellFromPoint(e.clientX,e.clientY);if(!t)return;
+      try{gridEl.setPointerCapture(e.pointerId)}catch(err){}
+      var pi=at(t[0],t[1]);
+      if(pi>=0){path=path.slice(0,pi+1);say('');drag=pi===path.length-1;sync();try{e.preventDefault()}catch(err){};return}
+      if(!path.length){
+        if(t[0]===startCell[0]&&t[1]===startCell[1]){path=[[t[0],t[1]]];say('');drag=true;sync()}
+        else{say('ابدأ من البيت',true);vib(25)}
+      }else{drag=true;moveTo(t[0],t[1])}
+      try{e.preventDefault()}catch(err){}
+    },{passive:false});
+    gridEl.addEventListener('pointermove',function(e){
+      if(!drag||ph!=='play')return;
+      var t=cellFromPoint(e.clientX,e.clientY);if(!t)return;
+      var last=path[path.length-1];
+      if(last&&last[0]===t[0]&&last[1]===t[1])return;
+      moveTo(t[0],t[1]);
+      try{e.preventDefault()}catch(err){}
+    },{passive:false});
+    function up(){drag=false}
+    gridEl.addEventListener('pointerup',up);
+    gridEl.addEventListener('pointercancel',up);
+
+    root.appendChild(w);
+    sync();
+    if(!msg)say('اسحب من البيت على كل المربعات مرة واحدة، والشجر ممنوع.');
+    sync();
   }
-  root.querySelector('#orUndo').onclick=function(){if(path.length>1){path.pop();msg.textContent='';paint()}};
-  root.querySelector('#orNew').onclick=newGame;
-  root.__or={get path(){return path.slice()},get full(){return full.slice()}};
-  newGame();
-  msg.textContent='ابدأ من النقطة، وامشي في المربعات كلها مرة واحدة لحد الدايرة';
+
+  rootEl=root;
+  load(lv);render();
+  root.__or={get path(){return path.slice()},get lv(){return lv},get sol(){return OR_LV[lv-1].sol},get C(){return C}};
  }
 };
 
