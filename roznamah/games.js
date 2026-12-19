@@ -1,0 +1,142 @@
+/* ============================================================
+   ألعاب روزنامة — كل لعبة عنصر واحد في window.ROZ_GAMES
+   الحقول: id, name, icon (SVG paths), start(root) أو soon:true
+   ============================================================ */
+(function(){
+"use strict";
+var AR='٠١٢٣٤٥٦٧٨٩';
+function ad(n){return String(n).replace(/[0-9]/g,function(d){return AR[+d]})}
+var CSS=[
+'.gw{font-family:inherit;color:var(--text)}',
+'.gbar{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;font-weight:800;color:var(--muted);margin-bottom:9px}',
+'.gbar b{color:var(--gold2)}',
+'.gbtn{border:1px solid var(--line);background:#0b3b33;color:var(--text);border-radius:10px;font-family:inherit;font-size:12px;font-weight:800;padding:7px 11px;cursor:pointer}',
+'.gmsg{font-size:12.5px;font-weight:800;text-align:center;margin-top:9px;min-height:18px;color:var(--gold2)}',
+'.fcell{aspect-ratio:1;border-radius:10px;background:#0a352d;border:1px solid #1d5d4e;position:relative;cursor:pointer}',
+'.fcell .dot{position:absolute;inset:27%;border-radius:50%}',
+'.flowgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;direction:ltr}',
+'.wrow{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;direction:ltr;margin-bottom:6px}',
+'.wc{aspect-ratio:1;border:1px solid #1d5d4e;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:19px;font-weight:900;background:#0a352d;color:var(--text)}',
+'.wc.g{background:#2f9e6f;border-color:#45c793;color:#04231b}',
+'.wc.y{background:#c9a227;border-color:#e6c169;color:#241c02}',
+'.wc.x{background:#123c34;color:#7d9b90;border-color:#164a3f}',
+'.kb{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;direction:rtl;margin-top:4px}',
+'.kb button{border:1px solid var(--line);background:#0b3b33;color:var(--text);border-radius:8px;font-family:inherit;font-size:13px;font-weight:800;padding:9px 0;cursor:pointer}',
+'.kb button:active{background:#14584b}',
+'.kb button.g{background:#2f9e6f;color:#04231b;border-color:#45c793}',
+'.kb button.y{background:#c9a227;color:#241c02;border-color:#e6c169}',
+'.kb button.x{background:#0a2c26;color:#5d7a70}'
+].join('\n');
+var st=document.createElement('style');st.textContent=CSS;document.head.appendChild(st);
+
+/* ---------- ١) توصيل الألوان ---------- */
+var flow={
+ id:'flow',name:'توصيل الألوان',
+ icon:'<circle cx="6" cy="6" r="2.6"/><circle cx="18" cy="18" r="2.6"/><path d="M8.6 6H14a2 2 0 0 1 2 2v7.4"/>',
+ start:function(root){
+  var N=5, COL=['#e6c169','#4ed3a8','#8fb6ff','#ff9a9a'];
+  var ends=[[[0,0],[4,4]],[[0,4],[4,0]],[[0,2],[4,2]],[[2,0],[2,4]]];
+  var paths={},active=null;
+  root.innerHTML='<div class="gw"><div class="gbar"><span>وصّل كل نقطتين بلونها</span><button class="gbtn" id="flowReset">من الأول</button></div>'+
+    '<div class="flowgrid" id="flowGrid"></div><div class="gmsg" id="flowMsg"></div></div>';
+  var grid=root.querySelector('#flowGrid'),msg=root.querySelector('#flowMsg');
+  function ep(r,c){for(var i=0;i<ends.length;i++)for(var j=0;j<2;j++)if(ends[i][j][0]===r&&ends[i][j][1]===c)return i;return -1}
+  function owner(r,c){for(var k in paths){var p=paths[k];for(var i=0;i<p.length;i++)if(p[i][0]===r&&p[i][1]===c)return +k}return -1}
+  function idx(p,r,c){for(var i=0;i<p.length;i++)if(p[i][0]===r&&p[i][1]===c)return i;return -1}
+  function connected(i){var p=paths[i];if(!p)return false;var a=idx(p,ends[i][0][0],ends[i][0][1])>=0,b=idx(p,ends[i][1][0],ends[i][1][1])>=0;return a&&b}
+  function paint(){
+    grid.innerHTML='';
+    for(var r=0;r<N;r++)for(var c=0;c<N;c++){
+      var d=document.createElement('div');d.className='fcell';d.setAttribute('data-r',r);d.setAttribute('data-c',c);
+      var o=owner(r,c),e=ep(r,c);
+      if(o>=0){d.style.background=COL[o]+'55';d.style.borderColor=COL[o]}
+      if(e>=0){var s=document.createElement('span');s.className='dot';s.style.background=COL[e];d.appendChild(s)}
+      grid.appendChild(d);
+    }
+    var done=0;for(var i=0;i<ends.length;i++)if(connected(i))done++;
+    msg.textContent=done===ends.length?'كملت! كل الألوان متوصلة 🎉':'متوصل '+ad(done)+' من '+ad(ends.length);
+  }
+  function tap(r,c){
+    var e=ep(r,c);
+    if(active===null){ if(e>=0){active=e;paths[e]=[[r,c]];paint()} return }
+    var p=paths[active],last=p[p.length-1];
+    if(p.length>1&&last[0]===r&&last[1]===c){p.pop();paint();return}
+    if(Math.abs(last[0]-r)+Math.abs(last[1]-c)!==1)return;
+    if(e>=0){ if(e===active&&p.length>1){p.push([r,c]);active=null;paint()} return }
+    var o=owner(r,c); if(o>=0&&o!==active)return;
+    var k=idx(p,r,c); if(k>=0){p.length=k+1;paint();return}
+    p.push([r,c]);paint();
+  }
+  grid.onclick=function(ev){var t=ev.target.closest('.fcell');if(!t)return;tap(+t.getAttribute('data-r'),+t.getAttribute('data-c'))};
+  root.querySelector('#flowReset').onclick=function(){paths={};active=null;paint()};
+  paint();
+ }
+};
+
+/* ---------- ٢) خمسات ---------- */
+var WORDS5=['شمسية','مفتاح','صديقة','حاسوب','طاولة','مدينة','مكتبة','ملعقة','زجاجة','فنجان','كرتون','مرتبة','سجادة','خزانة','مروحة','عصفور','زرافة','تفاحة','بطيخة','ليمون','جزيرة','صحراء','حقيبة','قاطرة','سفينة','طائرة','حافلة','دراجة','عمارة','حديقة','مزرعة','جامعة','مطبعة','نافذة','ستارة','وسادة','ثلاجة','مكنسة','صينية','زيتون'];
+var LETTERS='ابتثجحخدذرزسشصضطظعغفقكلمنهوي'.split('').concat(['ة']);
+var wordle={
+ id:'wordle',name:'خمسات',
+ icon:'<rect x="4" y="4" width="7" height="7" rx="1.6"/><rect x="13" y="4" width="7" height="7" rx="1.6"/><rect x="4" y="13" width="7" height="7" rx="1.6"/><rect x="13" y="13" width="7" height="7" rx="1.6"/>',
+ start:function(root){
+  var target=WORDS5[Math.floor(Math.random()*WORDS5.length)],tries=[],cur='',state={};
+  root.innerHTML='<div class="gw"><div class="gbar"><span>خمّن الكلمة في ٦ محاولات</span><button class="gbtn" id="wlReset">كلمة تانية</button></div>'+
+    '<div id="wlRows"></div><div class="kb" id="wlKb"></div><div class="gmsg" id="wlMsg"></div></div>';
+  var rowsEl=root.querySelector('#wlRows'),kb=root.querySelector('#wlKb'),msg=root.querySelector('#wlMsg');
+  function score(g){
+    var res=[],tg=target.split(''),gg=g.split(''),used=[];
+    for(var i=0;i<5;i++){if(gg[i]===tg[i]){res[i]='g';used[i]=1}else res[i]=''}
+    for(var i=0;i<5;i++){if(res[i])continue;for(var j=0;j<5;j++){if(!used[j]&&tg[j]===gg[i]){res[i]='y';used[j]=1;break}}}
+    for(var i=0;i<5;i++)if(!res[i])res[i]='x';
+    return res;
+  }
+  function paint(){
+    var h='';
+    for(var r=0;r<6;r++){
+      var g=tries[r],sc=g?score(g):null;
+      h+='<div class="wrow">';
+      for(var c=0;c<5;c++){
+        var ch=g?g[c]:(r===tries.length?cur[c]||'':'');
+        h+='<div class="wc'+(sc?' '+sc[c]:'')+'">'+(ch||'')+'</div>';
+      }
+      h+='</div>';
+    }
+    rowsEl.innerHTML=h;
+    var kh='';
+    LETTERS.forEach(function(L){kh+='<button data-l="'+L+'"'+(state[L]?' class="'+state[L]+'"':'')+'>'+L+'</button>'});
+    kh+='<button data-l="⌫">⌫</button>';
+    kb.innerHTML=kh;
+  }
+  function submit(){
+    if(cur.length<5){msg.textContent='الكلمة ناقصة';return}
+    tries.push(cur);
+    var sc=score(cur);
+    sc.forEach(function(s,i){var L=cur[i];if(state[L]!=='g')state[L]=(s==='g'?'g':(s==='y'&&state[L]!=='g'?'y':(state[L]==='y'?'y':'x')))});
+    var won=cur===target;
+    cur='';paint();
+    if(won){msg.textContent='صح! الكلمة هي '+target+' 🎉'}
+    else if(tries.length>=6){msg.textContent='خلصت المحاولات. الكلمة كانت: '+target}
+    else msg.textContent='باقي '+ad(6-tries.length)+' محاولات';
+  }
+  kb.onclick=function(ev){
+    var b=ev.target.closest('button');if(!b)return;
+    var L=b.getAttribute('data-l');
+    if(L==='⌫'){cur=cur.slice(0,-1);paint();return}
+    if(cur.length<5&&tries.length<6){cur+=L;paint();if(cur.length===5)setTimeout(submit,140)}
+  };
+  root.querySelector('#wlReset').onclick=function(){target=WORDS5[Math.floor(Math.random()*WORDS5.length)];tries=[];cur='';state={};msg.textContent='';paint()};
+  paint();
+ }
+};
+
+window.ROZ_GAMES=[
+ flow, wordle,
+ { id:'sudoku', name:'سودوكو', soon:true, icon:'<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M9.3 4v16M14.7 4v16M4 9.3h16M4 14.7h16"/>' },
+ { id:'cross', name:'كلمات متقاطعة', soon:true, icon:'<path d="M4 6h16M4 12h16M4 18h10"/>' },
+ { id:'secret', name:'كلمة السر', soon:true, icon:'<rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8.5 10V7.5a3.5 3.5 0 0 1 7 0V10"/>' },
+ { id:'trobo', name:'تربوغراف', soon:true, icon:'<path d="M4 18l5-9 4 5 3-4 4 8z"/>' },
+ { id:'square4', name:'أربعة تربيع', soon:true, icon:'<rect x="4" y="4" width="7" height="7" rx="1"/><rect x="13" y="4" width="7" height="7" rx="1"/><rect x="4" y="13" width="7" height="7" rx="1"/><rect x="13" y="13" width="7" height="7" rx="1"/>' },
+ { id:'khamsat', name:'كلمات', soon:true, icon:'<path d="M4 7h16M4 12h11M4 17h7"/>' }
+];
+})();
