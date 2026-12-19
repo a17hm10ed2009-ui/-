@@ -11,7 +11,7 @@
 <meta property="og:title" content="روزنامة — مواقيت الصلاة والتقويم الهجري">
 <meta property="og:description" content="مواقيت الصلاة في مصر على طريقة الهيئة المصرية العامة للمساحة، التاريخ الهجري والميلادي، القبلة، التسبيح والزكاة.">
 <meta property="og:url" content="https://a17hm10ed2009-ui.github.io/-/roznamah/">
-<meta name="build" content="114">
+<meta name="build" content="115">
 <link rel="manifest" href="./manifest.webmanifest">
 <style>
 :root{
@@ -125,6 +125,17 @@ body{margin:0;background:linear-gradient(180deg,var(--bg) 0%,var(--bg2) 55%,var(
 .presets button{border:1px solid var(--line);background:var(--field);color:var(--text);border-radius:10px;font-family:inherit;font-size:11.5px;font-weight:800;padding:7px 10px;cursor:pointer;display:flex;align-items:center;gap:6px}
 .presets .dot{width:14px;height:14px;border-radius:50%;border:1px solid rgba(0,0,0,.15)}
 .warn{background:var(--tintGold);border:1px solid var(--gold);border-radius:12px;padding:9px 11px;font-size:11.5px;font-weight:800;color:var(--text);margin-top:9px}
+.occrow{display:flex;gap:7px;overflow-x:auto;padding-bottom:5px;margin:9px -2px 2px;-webkit-overflow-scrolling:touch}
+.occrow button{white-space:nowrap;border:1px solid var(--line);background:var(--field);color:var(--text);border-radius:999px;font-family:inherit;font-size:12.5px;font-weight:800;padding:8px 13px;cursor:pointer;flex:0 0 auto}
+.occrow button.on{border-color:var(--gold);background:var(--tintGold);color:var(--gold2)}
+.desrow{display:flex;gap:8px;overflow-x:auto;padding-bottom:5px}
+.desrow button{border:2px solid var(--line);border-radius:15px;padding:0;background:none;cursor:pointer;flex:0 0 auto;line-height:0;overflow:hidden}
+.desrow button.on{border-color:var(--gold)}
+.desrow canvas{width:86px;height:86px;border-radius:12px;display:block}
+.cfld{display:block;margin:9px 0}
+.cfld span{display:block;font-size:12px;font-weight:800;color:var(--muted);margin-bottom:5px}
+.cfld input,.cfld textarea{width:100%;background:var(--field);border:1px solid var(--line);border-radius:11px;color:var(--text);font-family:inherit;font-size:14px;font-weight:700;padding:10px 11px;text-align:start}
+.cfld textarea{min-height:64px;resize:vertical;line-height:1.7}
 </style>
 </head>
 <body>
@@ -161,6 +172,7 @@ body{margin:0;background:linear-gradient(180deg,var(--bg) 0%,var(--bg2) 55%,var(
 <script src="./tools.js"></script>
 <script src="./games.js"></script>
 <script src="./settings.js"></script>
+<script src="./cards.js"></script>
 <script>
 (function(){
 "use strict";
