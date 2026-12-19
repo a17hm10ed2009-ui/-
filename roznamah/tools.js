@@ -11,8 +11,26 @@ window.ROZ_TOOLS=[
     icon:'<circle cx="11" cy="11" r="6"/><path d="M15.5 15.5L21 21"/>' },
   { id:'tilawa', name:'تلاوة القرآن الكريم', cat:'islamiyat', soon:true,
     icon:'<path d="M4 14a8 8 0 0 1 16 0"/><rect x="9" y="14" width="4" height="7" rx="2"/>' },
-  { id:'quran', name:'القرآن الكريم', cat:'islamiyat', soon:true,
-    icon:'<path d="M4 5h7v14H4zM13 5h7v14h-7z"/>' },
+  { id:'quran', name:'القرآن الكريم', cat:'islamiyat',
+    icon:'<path d="M4 5h7v14H4zM13 5h7v14h-7z"/>',
+    render:function(){
+      return '<div class="card">'+
+        '<div class="ttl">القرآن الكريم</div>'+
+        '<div class="muted">المصحف كامل، ١١٤ سورة بالرسم العثماني. بيتحفظ مكان وقوفك لوحده.</div>'+
+        '<div class="qbar"><button class="btn" id="qContinue" style="flex:1" hidden></button>'+
+          '<button class="btn ghost" id="qFsm" style="width:46px" aria-label="تصغير الخط">أ−</button>'+
+          '<button class="btn ghost" id="qFsp" style="width:46px" aria-label="تكبير الخط">أ+</button></div></div>'+
+        '<div class="card" id="qListCard"><div id="qList"><div class="muted">بنجهّز النص…</div></div></div>'+
+        '<div id="qReadWrap" hidden><div class="card">'+
+          '<div class="qhead"><button class="back2" id="qToList">‹ السور</button>'+
+            '<div class="qtitle" id="qSuraName"></div>'+
+            '<button class="back2" id="qPrevS">السابقة</button>'+
+            '<button class="back2" id="qNextS">التالية</button></div>'+
+          '<div id="qAyahs" class="ayahs"></div>'+
+          '<div class="qfoot">نص القرآن من <a href="https://tanzil.net" target="_blank" rel="noopener">مشروع تنزيل</a> — الرسم العثماني، رواية حفص.</div>'+
+        '</div></div>';
+    },
+    bind:function(){ quranBind(); } },
   { id:'qurantr', name:'ترجمة القرآن الكريم', cat:'islamiyat', soon:true,
     icon:'<path d="M4 6h10M9 6v12M6 18h6"/><path d="M15 11h5M17.5 11v7M15.5 18h4"/>' },
   { id:'tafsir', name:'تفسير القرآن', cat:'islamiyat', soon:true,
@@ -403,4 +421,84 @@ function wxText(c){
   if(c<=82)return 'زخات مطر';
   if(c<=86)return 'زخات تلج';
   return 'عواصف رعدية';
+}
+
+
+/* ============================================================
+   القرآن الكريم — قارئ المصحف
+   ============================================================ */
+var QS={s:0,a:0};
+function quranLoad(cb,fail){
+  if(window.QURAN_TEXT)return cb();
+  var sc=document.createElement('script');
+  sc.src='quran.js';
+  sc.onload=function(){cb()};
+  sc.onerror=function(){fail()};
+  document.head.appendChild(sc);
+}
+function quranAd(n){return window.ROZ&&window.ROZ.ad?window.ROZ.ad(n):String(n)}
+function quranVerses(){
+  return window.QURAN_TEXT.split('\n');
+}
+function quranBind(){
+  var listEl=document.getElementById('qList');
+  if(!listEl)return;
+  var wrap=document.getElementById('qReadWrap'),listCard=document.getElementById('qListCard'),
+      nameEl=document.getElementById('qSuraName'),ayEl=document.getElementById('qAyahs'),
+      cont=document.getElementById('qContinue');
+  var V=null;
+  try{var sv=JSON.parse(localStorage.getItem('roznamah.quran')||'null');if(sv&&sv.s)QS=sv}catch(e){}
+  var fs=+(localStorage.getItem('roznamah.qfs')||27);
+  function applyFs(){ayEl.style.fontSize=fs+'px';try{localStorage.setItem('roznamah.qfs',fs)}catch(e){}}
+  document.getElementById('qFsp').onclick=function(){fs=Math.min(40,fs+2);applyFs()};
+  document.getElementById('qFsm').onclick=function(){fs=Math.max(19,fs-2);applyFs()};
+
+  function paintList(){
+    if(!V)V=quranVerses();
+    var h='';
+    window.QURAN_SURA.forEach(function(s){
+      h+='<button class="qrow" data-s="'+s.n+'"><span class="qn">'+quranAd(s.n)+'</span>'+
+         '<span class="qs">'+s.name+'</span><span class="qm">'+s.type+' · '+quranAd(s.ayah)+' آية</span></button>';
+    });
+    listEl.innerHTML=h;
+    [].forEach.call(listEl.querySelectorAll('[data-s]'),function(b){
+      b.onclick=function(){openSura(+b.getAttribute('data-s'))};
+    });
+    if(QS.s&&window.QURAN_SURA[QS.s-1]){
+      cont.hidden=false;
+      cont.textContent='كمّل من حيث وقفت: '+window.QURAN_SURA[QS.s-1].name+' · آية '+quranAd(QS.a||1);
+      cont.onclick=function(){openSura(QS.s,QS.a)};
+    }
+  }
+  function openSura(n,ayah){
+    if(!V)V=quranVerses();
+    var s=window.QURAN_SURA[n-1];if(!s)return;
+    var from=window.QURAN_SURA.slice(0,n-1).reduce(function(a,x){return a+x.ayah},0);
+    var h='';
+    if(n!==1&&n!==9)h+='<div class="basmala">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div>';
+    for(var i=0;i<s.ayah;i++){
+      h+='<span class="ay">'+V[from+i]+'<span class="aynum">'+quranAd(i+1)+'</span></span> ';
+    }
+    nameEl.textContent='سورة '+s.name;
+    ayEl.innerHTML=h;
+    applyFs();
+    listCard.hidden=true;wrap.hidden=false;
+    QS={s:n,a:ayah||1};
+    try{localStorage.setItem('roznamah.quran',JSON.stringify(QS))}catch(e){}
+    document.getElementById('qPrevS').disabled=(n<=1);
+    document.getElementById('qNextS').disabled=(n>=114);
+    window.scrollTo(0,0);
+  }
+  document.getElementById('qToList').onclick=function(){
+    wrap.hidden=true;listCard.hidden=false;window.scrollTo(0,0);
+    if(QS.s&&window.QURAN_SURA[QS.s-1]){
+      cont.hidden=false;
+      cont.textContent='كمّل من حيث وقفت: '+window.QURAN_SURA[QS.s-1].name+' · آية '+quranAd(QS.a||1);
+    }
+  };
+  document.getElementById('qPrevS').onclick=function(){if(QS.s>1)openSura(QS.s-1)};
+  document.getElementById('qNextS').onclick=function(){if(QS.s<114)openSura(QS.s+1)};
+  quranLoad(paintList,function(){
+    listEl.innerHTML='<div class="muted">مش عارف أحمّل نص القرآن. اتأكد إن فيه نت وجرّب تفتح الأداة تاني.</div>';
+  });
 }
