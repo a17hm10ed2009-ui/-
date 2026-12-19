@@ -134,12 +134,16 @@ var OCC=[
  {id:'ramadan',name:'رمضان',greet:'رمضان كريم',msg:'ربنا يتقبل منك الصيام والقيام',designs:[
    {id:'r1',name:'هلال ذهبي',bg:['#0d3a37','#125c52'],ink:'#fdf3d9',accent:'#e6c169',art:'crescent'},
    {id:'r2',name:'فانوس',bg:['#231a45','#4a2f7a'],ink:'#fff6e2',accent:'#f0c96a',art:'lantern'},
-   {id:'r3',name:'زخرفة كريمي',bg:['#f8eed6','#efe0bf'],ink:'#3a2a05',accent:'#0f6f60',art:'stars',light:1}
+   {id:'r3',name:'زخرفة كريمي',bg:['#f8eed6','#efe0bf'],ink:'#3a2a05',accent:'#0f6f60',art:'stars',light:1},
+   {id:'r4',name:'مسجد ونور',bg:['#0b2f3a','#155666'],ink:'#eefaff',accent:'#ffd166',art:'mosque'},
+   {id:'r5',name:'فوانيس طايرة',bg:['#1b1030','#3a1d55'],ink:'#fff2d6',accent:'#ffb84d',art:'lantern'}
  ]},
  {id:'eidf',name:'عيد الفطر',greet:'عيد فطر مبارك',msg:'كل سنة وانت طيب وعيدك سعيد',designs:[
    {id:'f1',name:'هلال ونجوم',bg:['#0f3b3a','#14615a'],ink:'#fff8e6',accent:'#e3bf6c',art:'crescent'},
    {id:'f2',name:'مسجد',bg:['#102f52','#1d4f7c'],ink:'#f4fbff',accent:'#9fd7e6',art:'mosque'},
-   {id:'f3',name:'كريمي',bg:['#fbf1dc','#f2e3c4'],ink:'#3d2a08',accent:'#8a6516',art:'stars',light:1}
+   {id:'f3',name:'كريمي',bg:['#fbf1dc','#f2e3c4'],ink:'#3d2a08',accent:'#8a6516',art:'stars',light:1},
+   {id:'f4',name:'فانوس العيد',bg:['#101d3d','#1f3a6e'],ink:'#f4f9ff',accent:'#ffd166',art:'lantern'},
+   {id:'f5',name:'بالونات العيد',bg:['#eaf6f3','#d6ece6'],ink:'#123a34',accent:'#0f6f60',art:'balloons',light:1}
  ]},
  {id:'eida',name:'عيد الأضحى',greet:'عيد أضحى مبارك',msg:'تقبل الله منا ومنكم صالح الأعمال',designs:[
    {id:'a1',name:'مسجد أخضر',bg:['#10382a','#1d5c42'],ink:'#f6fbf2',accent:'#e0c37a',art:'mosque'},
@@ -149,12 +153,16 @@ var OCC=[
  {id:'mother',name:'عيد الأم',greet:'كل سنة وانتي طيبة',msg:'يا أغلى حد في الدنيا، بحبك',designs:[
    {id:'m1',name:'وردة',bg:['#fdeef0','#f7d9de'],ink:'#5c1f2b',accent:'#c2415c',art:'flower',light:1},
    {id:'m2',name:'قلب',bg:['#7a1f2e','#b93a52'],ink:'#fff1f3',accent:'#ffd0d8',art:'heart'},
-   {id:'m3',name:'باقة',bg:['#fdf6ec','#f6e6cf'],ink:'#4a2c14',accent:'#b4562f',art:'bouquet',light:1}
+   {id:'m3',name:'باقة',bg:['#fdf6ec','#f6e6cf'],ink:'#4a2c14',accent:'#b4562f',art:'bouquet',light:1},
+   {id:'m4',name:'قلوب طايرة',bg:['#fdeaf2','#f7cfe0'],ink:'#5a1b34',accent:'#c2417a',art:'hearts',light:1},
+   {id:'m5',name:'نجوم وردية',bg:['#4a1226','#7d2340'],ink:'#fff0f5',accent:'#ffb3cd',art:'stars'}
  ]},
  {id:'birthday',name:'أعياد الميلاد',greet:'عيد ميلاد سعيد',msg:'سنة حلوة عليك وكل أمنياتك تتحقق',designs:[
    {id:'b1',name:'بالونات',bg:['#123a5a','#1d5e86'],ink:'#f4fbff',accent:'#ffd166',art:'balloons'},
    {id:'b2',name:'كنفيتي',bg:['#fdf0e4','#f8dcc4'],ink:'#4a2311',accent:'#e0653a',art:'confetti',light:1},
-   {id:'b3',name:'ليل بنفسجي',bg:['#2b1b46','#4b2a75'],ink:'#fff2ff',accent:'#ffc7f0',art:'balloons'}
+   {id:'b3',name:'ليل بنفسجي',bg:['#2b1b46','#4b2a75'],ink:'#fff2ff',accent:'#ffc7f0',art:'balloons'},
+   {id:'b4',name:'كاب تخرج',bg:['#12233d','#1f3f63'],ink:'#f4faff',accent:'#ffd166',art:'cap'},
+   {id:'b5',name:'قلوب العيد',bg:['#fff2f6','#ffdfe9'],ink:'#4a1526',accent:'#e0653a',art:'hearts',light:1}
  ]},
  {id:'mawlid',name:'المولد النبوي',greet:'المولد النبوي الشريف',msg:'اللهم صل وسلم على نبينا محمد',designs:[
    {id:'w1',name:'فانوس أخضر',bg:['#0f3527','#1a5b3f'],ink:'#f2fbf4',accent:'#e6c169',art:'lantern'},
@@ -244,6 +252,57 @@ function drawArt(c,des,y,r){
       capShape(c,W/2,y+r*0.16,r*0.92,a);
       confetti(c,7,[a,des.light?'#c2415c':'#9fd7e6'],40,0.35);
       break;
+  }
+}
+
+
+/* ---------- حركة البطاقة (نجوم بتلمع، فوانيس، بالونات، قلوب، كنفيتي) ---------- */
+function drawMotion(c,des,t){
+  var kind=des.art,seed=des.id.charCodeAt(0)*7+des.id.length*13;
+  var N=kind==='confetti'||kind==='cap'?18:14;
+  for(var i=0;i<N;i++){
+    var r=seeded(seed+i*17);
+    var x0=r()*W, y0=r()*H, sp=0.25+r()*0.8, sz=7+r()*15, ph=r()*Math.PI*2, a0=0.25+r()*0.55;
+    var x,y,al=a0,rot=0;
+    if(kind==='balloons'){
+      y=H+120-((t*sp*0.55+y0)%(H+260));
+      x=x0+Math.sin(t*0.9+ph)*26;
+      c.save();c.globalAlpha=a0;
+      balloon(c,x,y,sz*0.62,sz*0.78,i%2?des.accent:'#ffd166');
+      c.restore();
+      continue;
+    }
+    if(kind==='confetti'||kind==='cap'){
+      y=((t*sp*0.9+y0)%(H+80))-40;
+      x=x0+Math.sin(t*1.3+ph)*22;
+      c.save();c.globalAlpha=a0;c.translate(x,y);c.rotate(t*1.6+ph);
+      c.fillStyle=i%3===0?des.accent:(des.light?'#157f6f':'#ffd166');
+      if(i%3===0){c.beginPath();c.arc(0,0,sz*0.3,0,Math.PI*2);c.fill()}
+      else c.fillRect(-sz*0.45,-sz*0.15,sz*0.9,sz*0.3);
+      c.restore();
+      continue;
+    }
+    if(kind==='heart'||kind==='hearts'||kind==='flower'||kind==='bouquet'){
+      y=H+90-((t*sp*0.45+y0)%(H+220));
+      x=x0+Math.sin(t*1.1+ph)*20;
+      c.save();c.globalAlpha=a0*0.9;
+      heartShape(c,x,y,sz*0.62,des.accent);
+      c.restore();
+      continue;
+    }
+    if(kind==='lantern'){
+      y=((t*sp*0.4+y0)%(H+140))-70;
+      x=x0+Math.sin(t*0.8+ph)*24;
+      c.save();c.globalAlpha=a0;
+      lantern(c,x,y,sz*1.9,des.accent,des.light?'#fff0bf':'#ffd98a');
+      c.restore();
+      continue;
+    }
+    /* نجوم بتلمع */
+    al=a0*(0.45+0.55*Math.abs(Math.sin(t*1.7+ph)));
+    c.save();c.globalAlpha=al;
+    sparkle(c,x0,y0,sz*0.7,des.accent);
+    c.restore();
   }
 }
 
@@ -367,14 +426,34 @@ function bindCards(root){
   var nameEl=root.querySelector('#cName'),msgEl=root.querySelector('#cMsg');
   if(msgEl){if(!msgEl.value)msgEl.value=S.msg||occ.msg;S.msg=msgEl.value}
   function sync(){if(nameEl)S.name=nameEl.value;if(msgEl)S.msg=msgEl.value}
-  function redraw(){drawCard(cv,occ,des,{greeting:occ.greet,name:nameEl?nameEl.value:S.name,message:msgEl?msgEl.value:S.msg})}
+  var base=document.createElement('canvas'),raf=null,t0=0;
+  function opts(){return {greeting:occ.greet,name:nameEl?nameEl.value:S.name,message:msgEl?msgEl.value:S.msg}}
+  function redraw(){
+    drawCard(base,occ,des,opts());
+    cv.width=W;cv.height=H;
+    var c=cv.getContext('2d');
+    c.drawImage(base,0,0);
+  }
+  function startLoop(){
+    if(raf)cancelAnimationFrame(raf);
+    t0=performance.now();
+    function frame(ts){
+      if(!document.body.contains(cv)){raf=null;return}
+      var t=(ts-t0)/1000;
+      var c=cv.getContext('2d');
+      c.drawImage(base,0,0);
+      drawMotion(c,des,t);
+      raf=requestAnimationFrame(frame);
+    }
+    raf=requestAnimationFrame(frame);
+  }
   function minis(){
     [].forEach.call(root.querySelectorAll('[data-mini]'),function(mc){
       var d=findDes(occ,mc.getAttribute('data-mini'));
       drawCard(mc,occ,d,{greeting:occ.greet,name:'',message:''});
     });
   }
-  minis();redraw();
+  minis();redraw();startLoop();
   if(nameEl)nameEl.oninput=function(){sync();redraw()};
   if(msgEl)msgEl.oninput=function(){sync();redraw()};
   [].forEach.call(root.querySelectorAll('[data-occ]'),function(b){
@@ -387,7 +466,7 @@ function bindCards(root){
     b.onclick=function(){
       sync();S.des=b.getAttribute('data-des');occ=findOcc(S.occ);des=findDes(occ,S.des);
       [].forEach.call(root.querySelectorAll('[data-des]'),function(x){x.classList.toggle('on',x===b)});
-      redraw();
+      redraw();startLoop();
     };
   });
   var down=root.querySelector('#cDown');
