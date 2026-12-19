@@ -10,22 +10,22 @@ var CSS=[
 '.gw{font-family:inherit;color:var(--text)}',
 '.gbar{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;font-weight:800;color:var(--muted);margin-bottom:9px}',
 '.gbar b{color:var(--gold2)}',
-'.gbtn{border:1px solid #d3e6df;background:#f7fbf8;color:var(--text);border-radius:10px;font-family:inherit;font-size:12px;font-weight:800;padding:7px 11px;cursor:pointer}',
+'.gbtn{border:1px solid var(--line);background:var(--field);color:var(--text);border-radius:10px;font-family:inherit;font-size:12px;font-weight:800;padding:7px 11px;cursor:pointer}',
 '.gmsg{font-size:12.5px;font-weight:800;text-align:center;margin-top:9px;min-height:18px;color:var(--gold2)}',
-'.fcell{aspect-ratio:1;border-radius:10px;background:#f5faf5;border:1px solid #d9e8e1;position:relative;cursor:pointer}',
+'.fcell{aspect-ratio:1;border-radius:10px;background:var(--tint);border:1px solid var(--line);position:relative;cursor:pointer}',
 '.fcell .dot{position:absolute;inset:27%;border-radius:50%}',
 '.flowgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;direction:ltr}',
 '.wrow{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;direction:ltr;margin-bottom:6px}',
-'.wc{aspect-ratio:1;border:1px solid #dbe9e3;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:19px;font-weight:900;background:#fdfaf0;color:var(--text)}',
+'.wc{aspect-ratio:1;border:1px solid var(--line);border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:19px;font-weight:900;background:var(--field);color:var(--text)}',
 '.wc.g{background:#2f9e6f;border-color:#279061;color:#fff}',
-'.wc.y{background:#e3bb52;border-color:#cfa336;color:#2c2205}',
-'.wc.x{background:#eef2ec;color:#93aaa3;border-color:#dde7e2}',
+'.wc.y{background:#e3bb52;border-color:#cfa336;color:var(--onGold)}',
+'.wc.x{background:var(--line2);color:var(--muted);border-color:var(--line)}',
 '.kb{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;direction:rtl;margin-top:4px}',
-'.kb button{border:1px solid #d3e6df;background:#fdfaf0;color:var(--text);border-radius:8px;font-family:inherit;font-size:13px;font-weight:800;padding:9px 0;cursor:pointer}',
-'.kb button:active{background:#eaf5ef}',
+'.kb button{border:1px solid var(--line);background:var(--field);color:var(--text);border-radius:8px;font-family:inherit;font-size:13px;font-weight:800;padding:9px 0;cursor:pointer}',
+'.kb button:active{background:var(--tint)}',
 '.kb button.g{background:#2f9e6f;color:#fff;border-color:#279061}',
-'.kb button.y{background:#e3bb52;color:#2c2205;border-color:#cfa336}',
-'.kb button.x{background:#eef2ec;color:#9db2ab}'
+'.kb button.y{background:#e3bb52;color:var(--onGold);border-color:#cfa336}',
+'.kb button.x{background:var(--line2);color:var(--muted)}'
 ].join('\n');
 var st=document.createElement('style');st.textContent=CSS;document.head.appendChild(st);
 
@@ -254,7 +254,7 @@ var sudoku={
  start:function(root){
   var P=sdPuzzle(),cur=P.puz.slice(),sel=-1;
   root.innerHTML='<div class="gw"><div class="gbar"><span>املأ كل صف وعمود ومربع ٣×٣ من ١ لـ ٩</span><button class="gbtn" id="sdNew">لعبة جديدة</button></div>'+
-    '<div id="sdGrid" style="display:grid;grid-template-columns:repeat(9,1fr);direction:ltr;gap:0;border:2px solid #2b6f60;border-radius:8px;overflow:hidden;max-width:330px;margin:0 auto"></div>'+
+    '<div id="sdGrid" style="display:grid;grid-template-columns:repeat(9,1fr);direction:ltr;gap:0;border:2px solid var(--lineStrong);border-radius:8px;overflow:hidden;max-width:330px;margin:0 auto"></div>'+
     '<div id="sdPad" style="display:grid;grid-template-columns:repeat(9,1fr);gap:4px;direction:rtl;margin-top:10px"></div>'+
     '<div class="gmsg" id="sdMsg"></div></div>';
   var grid=root.querySelector('#sdGrid'),pad=root.querySelector('#sdPad'),msg=root.querySelector('#sdMsg');
@@ -265,12 +265,12 @@ var sudoku={
       var v=cur[i]?ad(cur[i]):'';
       var given=P.puz[i]!==0;
       var bad=v&&!given&&!sdOk(cur.map(function(x,j){return j===i?0:x}),i,cur[i]);
-      var bg=given?'#edf6f1':(i===sel?'#fdf3d9':'#fffdf5');
-      var bd='1px solid #dbe9e3';
+      var bg=given?'var(--tint)':(i===sel?'var(--tintGold)':'var(--card)');
+      var bd='1px solid var(--line)';
       var st='background:'+bg+';border-top:'+bd+';border-left:'+bd+';';
-      if(c===2||c===5)st+='border-right:2px solid #9dc9bd;';
-      if(r===2||r===5)st+='border-bottom:2px solid #9dc9bd;';
-      st+='color:'+(bad?'#b3402f':(given?'#0f3b36':'#157f6f'))+';font-weight:'+(given?'900':'800')+';font-size:15px;aspect-ratio:1;display:flex;align-items:center;justify-content:center;cursor:pointer';
+      if(c===2||c===5)st+='border-right:2px solid var(--lineStrong);';
+      if(r===2||r===5)st+='border-bottom:2px solid var(--lineStrong);';
+      st+='color:'+(bad?'var(--danger)':(given?'var(--textStrong)':'var(--accent)'))+';font-weight:'+(given?'900':'800')+';font-size:15px;aspect-ratio:1;display:flex;align-items:center;justify-content:center;cursor:pointer';
       h+='<div class="sdc" data-i="'+i+'" style="'+st+'">'+v+'</div>';
     }
     grid.innerHTML=h;
@@ -337,7 +337,7 @@ var xo={
     var h='';
     for(var i=0;i<9;i++){
       var v=b[i];
-      h+='<div class="xoc" data-i="'+i+'" style="aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:900;border-radius:12px;border:1px solid #d3e6df;background:'+(v?'#edf6f1':'#fdfaf0')+';color:'+(v==='X'?'#157f6f':'#8a6516')+';cursor:pointer">'+v+'</div>';
+      h+='<div class="xoc" data-i="'+i+'" style="aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:900;border-radius:12px;border:1px solid var(--line);background:'+(v?'var(--tint)':'var(--field)')+';color:'+(v==='X'?'var(--accent)':'var(--gold2)')+';cursor:pointer">'+v+'</div>';
     }
     grid.innerHTML=h;
     sc.innerHTML='كسبت <b>'+ad(score.w)+'</b> · خسرت <b>'+ad(score.l)+'</b> · تعادل <b>'+ad(score.d)+'</b>';
