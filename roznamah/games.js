@@ -365,9 +365,29 @@ var xo={
 };
 
 window.ROZ_GAMES=[
- flow, wordle, secret, sudoku, xo,
+ { id:'mixlab', name:'مختبر الألوان', soon:true, icon:'<path d="M9 3h6M10 3v4l-4 9a3 3 0 0 0 2.8 4h6.4A3 3 0 0 0 18 16l-4-9V3"/>' },
+ { id:'treasure', name:'الكنز المفقود', soon:true, icon:'<path d="M4 10h16v9H4z"/><path d="M4 10l2-4h12l2 4M12 10v9"/>' },
+ { id:'carpenter', name:'السمكري الذكي', soon:true, icon:'<path d="M4 17l6-6 3 3-6 6zM14 4l6 6-3 3-6-6z"/>' },
+ { id:'sunmoon', name:'شمس وقمر', soon:true, icon:'<circle cx="9" cy="9" r="3.5"/><path d="M17 13a4 4 0 1 0 3 6 5 5 0 0 1-3-6z"/>' },
+ { id:'jokes', name:'طرف مضحكة', soon:true, icon:'<circle cx="12" cy="12" r="8"/><path d="M9 10h.01M15 10h.01M8.5 14.5a4.5 4.5 0 0 0 7 0"/>' },
+ { id:'zainlien', name:'مغامرات زين ولين', soon:true, icon:'<circle cx="9" cy="9" r="3"/><circle cx="16" cy="14" r="3"/><path d="M4 20c1-3 3-4 5-4M13 6c1-2 3-2 4 0"/>' },
+ { id:'football', name:'كرة قدم', soon:true, icon:'<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M12 4v16M4 12h16"/><circle cx="12" cy="12" r="3"/>' },
+ { id:'photopuzzle', name:'تركيب الصور', soon:true, icon:'<rect x="4" y="4" width="8" height="8" rx="1"/><rect x="12" y="12" width="8" height="8" rx="1"/><path d="M12 8h4v4"/>' },
+ { id:'honeycomb', name:'قطع خلية النحل', soon:true, icon:'<path d="M12 3l6 3.5v7L12 17l-6-3.5v-7z"/>' },
+ { id:'blocks', name:'تركيب المكعبات', soon:true, icon:'<rect x="4" y="13" width="7" height="7" rx="1"/><rect x="13" y="13" width="7" height="7" rx="1"/><rect x="8" y="5" width="7" height="7" rx="1"/>' },
+ sudoku,
+ secret,
  { id:'cross', name:'كلمات متقاطعة', soon:true, icon:'<path d="M4 6h16M4 12h16M4 18h10"/>' },
- { id:'trobo', name:'تربوغراف', soon:true, icon:'<path d="M4 18l5-9 4 5 3-4 4 8z"/>' },
- { id:'square4', name:'أربعة تربيع', soon:true, icon:'<rect x="4" y="4" width="7" height="7" rx="1"/><rect x="13" y="4" width="7" height="7" rx="1"/><rect x="4" y="13" width="7" height="7" rx="1"/><rect x="13" y="13" width="7" height="7" rx="1"/>' },
+ { id:'nonogram', name:'نونوغرام', soon:true, icon:'<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 8h4v4H8zM14 12h4v4h-4z"/>' },
+ { id:'onlyroad', name:'الطريق الوحيد', soon:true, icon:'<path d="M12 3v18M8 6l4-3 4 3M8 18l4 3 4-3"/>' },
+ flow,
+ { id:'diff', name:'الفرق بين صورتين', soon:true, icon:'<circle cx="11" cy="11" r="6"/><path d="M15.5 15.5L21 21"/>' },
+ { id:'square4', name:'الأربعة تربيع', soon:true, icon:'<rect x="4" y="4" width="7" height="7" rx="1"/><rect x="13" y="4" width="7" height="7" rx="1"/><rect x="4" y="13" width="7" height="7" rx="1"/><rect x="13" y="13" width="7" height="7" rx="1"/>' },
+ wordle,
+ { id:'fourwords', name:'٤ كلمات', soon:true, icon:'<path d="M4 7h16M4 12h11M4 17h7"/>' },
+ { id:'airhockey', name:'الهوكي الهوائي', soon:true, icon:'<circle cx="12" cy="12" r="3"/><path d="M4 8h16M4 16h16"/>' },
+ { id:'rings', name:'الحلقات الملونة', soon:true, icon:'<circle cx="9" cy="10" r="4"/><circle cx="15" cy="14" r="4"/>' },
+ { id:'piano', name:'بيانو', soon:true, icon:'<rect x="3" y="7" width="18" height="10" rx="1.5"/><path d="M7 7v6M11 7v6M15 7v6"/>' },
+ xo
 ];
 })();
