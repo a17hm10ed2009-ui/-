@@ -3557,7 +3557,7 @@ function onDraw(){
   }
   if(s.phase==='prompt'){
     var pb=[onHdr('مين الأقرب؟ — جولة '+ad(s.round||1),'كل واحد يصوّت من تلفونه لوحده'),
-      stage('ok',[h('div','em','🎯'),h('div','who',s.prompt||''),h('div','hint','اختار اللي شايفه الأقرب للسؤال')])];
+      stage('ok',[h('div','who',s.prompt||''),h('div','hint','اختار اللي شايفه الأقرب للسؤال')])];
     var mine=(s.votes||{})[NET.id()];
     for(i=0;i<s.players.length;i++){
       if(s.players[i].id===NET.id())continue;
@@ -3586,7 +3586,7 @@ function onDraw(){
     var winners=[];
     for(i=0;i<s.players.length;i++)if((cnt[i]||0)===bestN&&bestN>0)winners.push(s.players[i].name);
     var wl=bestN>0?(winners.length>1?'تعادل: '+winners.join(' و '):'الأقرب: '+winners[0]):'محدش صوّت';
-    var wb=[onHdr('النتيجة','السؤال كان: '+(s.prompt||'')),stage('ok',[h('div','em','🎯'),h('div','who',wl),h('div','hint',winners.length>1?'أصوات متساوية':'بأغلب الأصوات')]),onPlayerRows(names,rr)];
+    var wb=[onHdr('النتيجة','السؤال كان: '+(s.prompt||'')),stage('ok',[h('div','who',wl),h('div','hint',winners.length>1?'أصوات متساوية':'بأغلب الأصوات')]),onPlayerRows(names,rr)];
     if(ON.host)wb.push(btn('سؤال تاني','primary wide big',function(){onStartRound()}));
     else wb.push(onNote('مستنيين اللي عمل الغرفة يجيب سؤال تاني'));
     show.apply(null,wb);
@@ -14997,7 +14997,7 @@ window.addEventListener('load',function(){try{
 
 <script>
 (function(){
-  window.__BUILD='v125';
+  window.__BUILD='v126';
 (function(){try{
   if(!navigator.onLine)return;
   var last=0;try{last=parseInt(localStorage.getItem('gameya.warm')||'0',10)||0}catch(e){}
