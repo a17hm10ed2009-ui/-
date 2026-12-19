@@ -50,6 +50,97 @@ function pvBind(){
 }
 function ad2(n){var A='٠١٢٣٤٥٦٧٨٩';return String(n).replace(/[0-9]/g,function(d){return A[+d]})}
 
+var MSGS=[
+ ['صباح الخير','صباح الفل والياسمين ☀️ يومك سعيد إن شاء الله.'],
+ ['صباح الخير','كل صباح وأنت بخير، وربنا يفتحها في وشك النهاردة.'],
+ ['مساء الخير','مساء الورد 🌙 ارتاح شوية، اليوم خلص خلاص.'],
+ ['شكر','شكرًا من قلبي، مش عارف أرد الجميل ده إزاي.'],
+ ['شكر','تسلم إيدك، الفرحة فرحتي والله.'],
+ ['اعتذار','معلش، أنا غلطت في حقك وأنا آسف بجد. هصلحها.'],
+ ['اعتذار','آسف على التأخير في الرد، مكنتش قادر أرد قبل كده.'],
+ ['تهنئة','ألف مبروك 🎉 تستاهل كل خير، وعقبال اللي أحسن منه.'],
+ ['تهنئة','مبروك النجاح، تعبك جاب نتيجة والحمد لله.'],
+ ['تهنئة','مبروك البيت الجديد، ربنا يباركلك فيه ويجعله عامر.'],
+ ['رمضان','رمضان كريم 🌙 كل سنة وأنت طيب وبخير.'],
+ ['عيد','كل سنة وأنت طيب، وعيد سعيد عليك وعلى اللي بتحبهم.'],
+ ['عيد','عيد أضحى مبارك، ربنا يتقبل منا ومنكم.'],
+ ['دعوة','تشرفنا على الغدا الجمعة، البيت بيتك.'],
+ ['دعوة','عازمك على قعدة صغيرة الأسبوع الجاي، لازم تيجي.'],
+ ['مواساة','البقاء لله، ربنا يرحمه ويصبركم على فراقه.'],
+ ['مواساة','أنا معاك في اللي إنت فيه، لو محتاج أي حاجة كلمني في أي وقت.'],
+ ['مرض','سلامتك ألف سلامة، ربنا يشفيك وتقوم بالسلامة.'],
+ ['سؤال','إنت عامل إيه؟ وحشتني والله، أخبارك إيه.'],
+ ['مباركة سفر','رحلة سعيدة، ربنا يرجّعك بالسلامة.'],
+ ['تذكير','فاكر ميعادنا بكرة الساعة كام؟ متتأخرش عليّا.'],
+ ['شكر للعمل','شكرًا على شغلك النهاردة، تعبك باين ومحسوس.'],
+ ['مباركة مولود','ألف مبروك المولود، ربنا يجعله من الصالحين.'],
+ ['خير','ربنا يوفقك في اللي جاي، وأنا واثق إنك هتعملها.']
+];
+function msgCopy(txt){
+  try{
+    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt);if(window.toast)window.toast('اتنسخت');return}
+  }catch(e){}
+  if(window.toast)window.toast('مش عارف أنسخ، اختار النص بإيدك');
+}
+function msgBind(){
+  var T=document.getElementById('msT'),C=document.getElementById('msC');
+  if(!T)return;
+  var i=Math.floor(Math.random()*MSGS.length);
+  function paint(){
+    T.textContent=MSGS[i][1];
+    document.getElementById('msK').textContent=MSGS[i][0];
+    C.textContent=ad2(i+1)+' من '+ad2(MSGS.length);
+  }
+  document.getElementById('msNext').onclick=function(){i=(i+1)%MSGS.length;paint()};
+  document.getElementById('msCopy').onclick=function(){msgCopy(MSGS[i][1])};
+  paint();
+}
+
+var STATS=[
+ 'اللي بيجري ورا حاجة مش بتاعته، بيتعب مرتين.',
+ 'مفيش حاجة تستاهل تزعل عليها أكتر من يومها.',
+ 'اللي إيده في الماية مش زي اللي إيده في النار.',
+ 'الصبر مفتاح الفرج، والفرج بييجي في وقت مش متوقع.',
+ 'خد الأمور ببساطة، الدنيا مش محتاجة كل ده.',
+ 'اللي بيتعلم من غلطه، مبيغلطش نفس الغلطة مرتين.',
+ 'الرزق مش بالسرعة، الرزق بالتوفيق.',
+ 'سيبها على الله، وسيب همّك وراك.',
+ 'الكلام الطيب بيفتح أبواب مقفولة.',
+ 'اللي بيزرع خير بيحصد حب.',
+ 'مش كل يوم شمس، بس كل يوم فيه سبب تشكر عليه.',
+ 'قيمتك مش في اللي بتاخده، قيمتك في اللي بتديه.',
+ 'اللي بيرضى بالقليل، بيعيش مرتاح.',
+ 'متقارنش نفسك بحد، كل واحد ليه طريقه.',
+ 'الصحة تاج على رأس الأصحاء، محدش شايفه غير المريض.',
+ 'لو الدنيا ضاقت، فكّر في اللي عدّى منها قبلك.',
+ 'الأصل في الناس الخير، لحد ما يثبت العكس.',
+ 'اطلب العلم من المهد إلى اللحد.',
+ 'اللي بيصون العشرة، بيفضل عنده ناس في الضيق.',
+ 'متأجلش شغلك لبكرة، بكرة ليه شغل كتير.',
+ 'السمعة بتتبني في سنين، وبتتهد في دقيقة.',
+ 'خليك زي الشجرة: الناس بتاخد منها وهي واقفة.',
+ 'الأهل هما اللي بيفضلوا، مهما حصل.',
+ 'ادعي ربنا بيقين، واعمل اللي عليك.'
+];
+function stCopy(txt){
+  try{
+    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt);if(window.toast)window.toast('اتنسخت');return}
+  }catch(e){}
+  if(window.toast)window.toast('مش عارف أنسخ، اختار النص بإيدك');
+}
+function stBind(){
+  var T=document.getElementById('stT'),C=document.getElementById('stC');
+  if(!T)return;
+  var i=Math.floor(Math.random()*STATS.length);
+  function paint(){
+    T.textContent=STATS[i];
+    C.textContent=ad2(i+1)+' من '+ad2(STATS.length);
+  }
+  document.getElementById('stNext').onclick=function(){i=(i+1)%STATS.length;paint()};
+  document.getElementById('stCopy').onclick=function(){stCopy(STATS[i])};
+  paint();
+}
+
 window.ROZ_TOOLS=[
 
   /* ---------- إسلاميات (فيديوهات إسلامية مستبعدة) ---------- */
@@ -219,10 +310,35 @@ window.ROZ_TOOLS=[
         '<div class="muted" id="pvC" style="text-align:center;margin-top:8px;font-size:12px"></div></div>';
     },
     bind:function(){ pvBind(); } },
-  { id:'messages', name:'مسجات ورسائل', cat:'thaqafa', soon:true,
-    icon:'<path d="M4 6h13v9H8l-4 3z"/><path d="M17 9h3v8l-3-2"/>' },
-  { id:'status', name:'حالات واتس اب', cat:'thaqafa', soon:true,
-    icon:'<rect x="6" y="3" width="12" height="18" rx="3"/><path d="M9.5 8h5M9.5 11.5h5M9.5 15h3"/>' },
+  { id:'messages', name:'مسجات ورسائل', cat:'thaqafa',
+    icon:'<path d="M4 6h13v9H8l-4 3z"/><path d="M17 9h3v8l-3-2"/>',
+    render:function(){
+      return '<div class="card"><div class="ttl">مسجات ورسائل</div>'+
+        '<div class="muted">رسالة جاهزة لكل مناسبة، وانسخها وابعت على طول.</div>'+
+        '<div style="background:var(--field);border:1px solid var(--line);border-radius:12px;padding:14px 12px;margin-top:10px">'+
+          '<div id="msK" style="font-size:11.5px;font-weight:900;color:var(--gold2);text-align:center;margin-bottom:6px"></div>'+
+          '<div id="msT" style="font-size:15px;font-weight:800;line-height:1.95;text-align:center"></div>'+
+        '</div>'+
+        '<div style="display:flex;gap:8px;margin-top:10px">'+
+          '<button class="btn" id="msCopy" style="flex:1">انسخ</button>'+
+          '<button class="btn" id="msNext" style="flex:1">رسالة تانية</button></div>'+
+        '<div class="muted" id="msC" style="text-align:center;margin-top:8px;font-size:12px"></div></div>';
+    },
+    bind:function(){ msgBind(); } },
+  { id:'status', name:'حالات واتس اب', cat:'thaqafa',
+    icon:'<rect x="6" y="3" width="12" height="18" rx="3"/><path d="M9.5 8h5M9.5 11.5h5M9.5 15h3"/>',
+    render:function(){
+      return '<div class="card"><div class="ttl">حالات واتس اب</div>'+
+        '<div class="muted">كلام قصير ينفع حالة، انسخه وابعته.</div>'+
+        '<div style="background:var(--field);border:1px solid var(--line);border-radius:12px;padding:16px 14px;margin-top:10px;min-height:96px;display:flex;align-items:center;justify-content:center">'+
+          '<div id="stT" style="font-size:15.5px;font-weight:800;line-height:2;text-align:center"></div>'+
+        '</div>'+
+        '<div style="display:flex;gap:8px;margin-top:10px">'+
+          '<button class="btn" id="stCopy" style="flex:1">انسخ</button>'+
+          '<button class="btn" id="stNext" style="flex:1">حالة تانية</button></div>'+
+        '<div class="muted" id="stC" style="text-align:center;margin-top:8px;font-size:12px"></div></div>';
+    },
+    bind:function(){ stBind(); } },
   { id:'papers', name:'صحف ومجلات', cat:'thaqafa', soon:true,
     icon:'<path d="M4 5h12v14H4z"/><path d="M16 9h4v8a2 2 0 0 1-4 0z"/><path d="M7 8h6M7 11h6M7 14h4"/>' },
 
