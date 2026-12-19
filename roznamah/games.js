@@ -54,7 +54,12 @@ var CSS=[
 '.pkseq{display:flex;gap:5px;justify-content:center;margin:9px 0 2px;min-height:18px;flex-wrap:wrap;direction:ltr}',
 '.pkdot{width:15px;height:15px;border-radius:50%;border:1px solid var(--line);background:var(--field)}',
 '.pkdot.on{background:var(--gold);border-color:var(--gold2)}',
-'.pkdot.done{background:#2f9e6f;border-color:#279061}'
+'.pkdot.done{background:#2f9e6f;border-color:#279061}',
+'.pp{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;width:min(100%,300px);margin:8px auto;direction:ltr;background:var(--line);padding:3px;border-radius:13px}',
+'.ppt{aspect-ratio:1;border-radius:7px;background-size:300% 300%;background-repeat:no-repeat;cursor:pointer;border:0;padding:0}',
+'.ppt.e{background:var(--field);cursor:default}',
+'.ppt.won{outline:2px solid #2f9e6f;outline-offset:-2px}',
+'.ppth{width:30px;height:30px;border-radius:7px;border:1px solid var(--line);background-size:cover;flex:0 0 auto}'
 ].join('\n');
 var st=document.createElement('style');st.textContent=CSS;document.head.appendChild(st);
 
@@ -963,11 +968,101 @@ var piano={
  }
 };
 
+/* ---------- تركيب الصور ---------- */
+function ppPic(){
+ var x='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300">'+
+ '<rect width="300" height="300" fill="#cfe6f2"/>'+
+ '<circle cx="214" cy="70" r="30" fill="#e6c169"/>'+
+ '<path d="M0 214h300v86H0z" fill="#e9dcc0"/>'+
+ '<path d="M0 250h300v50H0z" fill="#8fb6ff"/>'+
+ '<path d="M96 268h56l-10 12H104z" fill="#8a6a45"/>'+
+ '<path d="M124 268V236l30 30z" fill="#fffdf7"/>'+
+ '<path d="M120 268v-30l-20 28z" fill="#f0e6cf"/>'+
+ '<path d="M40 214l58-92 58 92z" fill="#d9b97e"/>'+
+ '<path d="M150 214l44-64 44 64z" fill="#c9a76b"/>'+
+ '<path d="M232 214v-58" stroke="#8a6a45" stroke-width="7"/>'+
+ '<path d="M232 156c-16-4-24-14-26-24 12 2 22 8 26 16 4-8 14-14 26-16-2 10-10 20-26 24z" fill="#4ed3a8"/>'+
+ '<path d="M232 176c-12-3-19-10-21-18 10 2 18 6 21 12 3-6 11-10 21-12-2 8-9 15-21 18z" fill="#3fbf95"/>'+
+ '<circle cx="60" cy="66" r="3" fill="#fff" opacity=".7"/><circle cx="96" cy="44" r="2.4" fill="#fff" opacity=".6"/>'+
+ '<circle cx="142" cy="80" r="2.6" fill="#fff" opacity=".55"/><circle cx="28" cy="120" r="2.2" fill="#fff" opacity=".5"/>'+
+ '</svg>';
+ return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(x);
+}
+var photopuzzle={
+ id:'photopuzzle',name:'تركيب الصور',
+ icon:'<rect x="4" y="4" width="8" height="8" rx="1"/><rect x="12" y="12" width="8" height="8" rx="1"/><path d="M12 8h4v4"/>',
+ start:function(root){
+  var N=3,order=[],moves=0,pic=ppPic();
+  root.innerHTML='<div class="gw"><div class="gbar"><div style="display:flex;align-items:center;gap:7px">'+
+    '<span class="ppth" style="background-image:url(&quot;'+pic+'&quot;)"></span><span id="ppMv"></span></div>'+
+    '<button class="gbtn" id="ppNew">من الأول</button></div>'+
+    '<div class="pp" id="ppGrid"></div><div class="gmsg" id="ppMsg"></div></div>';
+  var grid=root.querySelector('#ppGrid'),msg=root.querySelector('#ppMsg'),mvEl=root.querySelector('#ppMv');
+  function pos(i){
+    var sx=(i%N)*50,sy=Math.floor(i/N)*50;
+    return sx+'% '+sy+'%';
+  }
+  function paint(){
+    grid.innerHTML='';
+    for(var i=0;i<N*N;i++){
+      var d=document.createElement('div');
+      var v=order[i];
+      if(v===N*N-1){d.className='ppt e'}
+      else{
+        d.className='ppt';
+        d.style.backgroundImage='url("'+pic+'")';
+        d.style.backgroundPosition=pos(v);
+      }
+      (function(i){d.onclick=function(){tap(i)}})(i);
+      grid.appendChild(d);
+    }
+    mvEl.textContent='حركات: '+ad(moves);
+  }
+  function solved(){for(var i=0;i<N*N-1;i++)if(order[i]!==i)return false;return true}
+  function gapAt(){for(var i=0;i<N*N;i++)if(order[i]===N*N-1)return i;return -1}
+  function adjacent(a,b){
+    var ra=Math.floor(a/N),ca=a%N,rb=Math.floor(b/N),cb=b%N;
+    return Math.abs(ra-rb)+Math.abs(ca-cb)===1;
+  }
+  function swap(a,b){var t=order[a];order[a]=order[b];order[b]=t}
+  function tap(i){
+    var g=gapAt();
+    if(!adjacent(i,g))return;
+    swap(i,g);moves++;paint();
+    if(solved()){
+      var ts=grid.querySelectorAll('.ppt');
+      for(var j=0;j<ts.length;j++)ts[j].classList.add('won');
+      msg.textContent='خلصتها في '+ad(moves)+' حركة 🎉';
+    }
+  }
+  function shuffle(){
+    order=[];for(var i=0;i<N*N;i++)order.push(i);
+    moves=0;
+    var last=-1;
+    for(var k=0;k<220;k++){
+      var g=gapAt(),ns=[];
+      var r=Math.floor(g/N),c=g%N;
+      if(r>0)ns.push(g-N);if(r<N-1)ns.push(g+N);
+      if(c>0)ns.push(g-1);if(c<N-1)ns.push(g+1);
+      ns=ns.filter(function(x){return x!==last});
+      var pick=ns[Math.floor(Math.random()*ns.length)];
+      last=g;swap(g,pick);
+    }
+    if(solved())swap(gapAt(),(gapAt()+1)%(N*N));
+    paint();
+  }
+  root.querySelector('#ppNew').onclick=function(){msg.textContent='';shuffle()};
+  root.__ppt=function(){return{order:order.slice(),moves:moves,solved:solved()}};
+  shuffle();
+  msg.textContent='دوس على قطعة جنب الفاضي تنقلها';
+ }
+};
+
 window.ROZ_GAMES=[
  { id:'football', name:'كرة قدم', soon:true, icon:'<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M12 4v16M4 12h16"/><circle cx="12" cy="12" r="3"/>' },
  { id:'zainlien', name:'مغامرات زين و لين', soon:true, icon:'<circle cx="9" cy="9" r="3"/><circle cx="16" cy="14" r="3"/><path d="M4 20c1-3 3-4 5-4M13 6c1-2 3-2 4 0"/>' },
  { id:'jokes', name:'طرف مضحكة', soon:true, icon:'<circle cx="12" cy="12" r="8"/><path d="M9 10h.01M15 10h.01M8.5 14.5a4.5 4.5 0 0 0 7 0"/>' },
- { id:'photopuzzle', name:'تركيب الصور', soon:true, icon:'<rect x="4" y="4" width="8" height="8" rx="1"/><rect x="12" y="12" width="8" height="8" rx="1"/><path d="M12 8h4v4"/>' },
+ photopuzzle,
  { id:'honeycomb', name:'قطع خلية النحل', soon:true, icon:'<path d="M12 3l6 3.5v7L12 17l-6-3.5v-7z"/>' },
  { id:'blocks', name:'تركيب المكعبات', soon:true, icon:'<rect x="4" y="13" width="7" height="7" rx="1"/><rect x="13" y="13" width="7" height="7" rx="1"/><rect x="8" y="5" width="7" height="7" rx="1"/>' },
  sudoku,
