@@ -117,6 +117,9 @@ window.ROZ_TOOLS = [
       };
     } },
 
+  { id:'settings', name:'الإعدادات', cat:'adawat',
+    icon:'<circle cx="12" cy="12" r="3.2"/><path d="M12 3v2.2M12 18.8V21M4.4 7.6l1.9 1.1M17.7 15.3l1.9 1.1M4.4 16.4l1.9-1.1M17.7 8.7l1.9-1.1"/>' },
+
   { id:'dateconv', name:'تحويل التاريخ', cat:'adawat', soon:true,
     icon:'<path d="M4 8h16M4 16h16M9 4v16M15 4v16"/>' }
 
