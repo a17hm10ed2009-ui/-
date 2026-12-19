@@ -141,6 +141,126 @@ function stBind(){
   paint();
 }
 
+var POEMS=[
+ {p:'المتنبي',b:'على قدرِ أهلِ العزمِ تأتي العزائمُ\nوتأتي على قدرِ الكرامِ المكارمُ'},
+ {p:'المتنبي',b:'الخيلُ والليلُ والبيداءُ تعرفُني\nوالسيفُ والرمحُ والقرطاسُ والقلمُ'},
+ {p:'المتنبي',b:'إذا أنتَ أكرمتَ الكريمَ ملكتَه\nوإن أنتَ أكرمتَ اللئيمَ تمرّدا'},
+ {p:'المتنبي',b:'ومن يكُ ذا فمٍ مُرٍّ مريضٍ\nيجد مُرًّا به الماءَ الزلالا'},
+ {p:'الإمام الشافعي',b:'دعِ الأيامَ تفعلْ ما تشاءُ\nوطِبْ نفسًا إذا حكمَ القضاءُ'},
+ {p:'الإمام الشافعي',b:'بقدرِ الكدِّ تُكتسبُ المعالي\nومن طلبَ العلا سهِرَ الليالي'},
+ {p:'الإمام الشافعي',b:'ما حكَّ جلدَك مثلَ ظفرِك\nفتولَّ أنتَ جميعَ أمرِك'},
+ {p:'أحمد شوقي',b:'قُمْ للمعلمِ وفِّهِ التبجيلا\nكادَ المعلمُ أن يكونَ رسولا'},
+ {p:'حافظ إبراهيم',b:'أنا البحرُ في أحشائهِ الدرُّ كامنٌ\nفهل سألوا الغوّاصَ عن صدفاتي'},
+ {p:'عنترة بن شداد',b:'هل غادرَ الشعراءُ من مُتردَّمِ\nأم هل عرفتَ الدارَ بعدَ توهُّمِ'},
+ {p:'أبو القاسم الشابي',b:'إذا الشعبُ يومًا أرادَ الحياةَ\nفلا بُدَّ أن يستجيبَ القدرْ'}
+];
+function poCopy(t){
+  try{if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t);if(window.toast)window.toast('اتنسخ');return}}catch(e){}
+  if(window.toast)window.toast('مش عارف أنسخ، اختار النص بإيدك');
+}
+function poBind(){
+  var B=document.getElementById('poB'),P=document.getElementById('poP'),C=document.getElementById('poC');
+  if(!B)return;
+  var i=Math.floor(Math.random()*POEMS.length);
+  function paint(){
+    B.innerHTML=POEMS[i].b.split('\n').map(function(l){return '<div>'+l+'</div>'}).join('');
+    P.textContent=POEMS[i].p;
+    C.textContent=ad2(i+1)+' من '+ad2(POEMS.length);
+  }
+  document.getElementById('poNext').onclick=function(){i=(i+1)%POEMS.length;paint()};
+  document.getElementById('poCopy').onclick=function(){poCopy(POEMS[i].b+'\n'+POEMS[i].p)};
+  paint();
+}
+
+var NAMES=[
+ ['محمد','ولد','الذي كثرت فيه الخصال الحميدة، ويُحمد على أفعاله.'],
+ ['أحمد','ولد','الأكثر حمدًا وشكرًا لله على نِعَمه.'],
+ ['محمود','ولد','المحمود على ما فيه من خير وصفات.'],
+ ['مصطفى','ولد','المُختار المُصطفى من بين غيره.'],
+ ['يوسف','ولد','اسم نبي الله يوسف، ومعناه الجميل الحسن.'],
+ ['عمر','ولد','من العُمر، أي الحياة والبقاء.'],
+ ['علي','ولد','العالي المرتفع الشأن والقدر.'],
+ ['حسن','ولد','الجميل الحسن الخِلقة والخُلق.'],
+ ['حسين','ولد','تصغير الحسن، أي الحسن الصغير.'],
+ ['إبراهيم','ولد','اسم نبي الله إبراهيم، ومعناه أبو الأمم.'],
+ ['خالد','ولد','الباقي الدائم الذي لا يزول.'],
+ ['كريم','ولد','الجواد السخي كثير العطاء.'],
+ ['زياد','ولد','الزيادة والنماء والكثرة.'],
+ ['أنس','ولد','الأُنس والطمأنينة ورفقة الناس.'],
+ ['طارق','ولد','النجم المضيء في الليل، ومنه سورة الطارق.'],
+ ['سيف','ولد','السيف المعروف، ويُقصد به القوة والقطع.'],
+ ['فاطمة','بنت','التي فُطم صغيرها عن الرضاع، ويُقصد بها العفة.'],
+ ['مريم','بنت','اسم السيدة مريم، ومعناه العابدة الخادمة لله.'],
+ ['سارة','بنت','الفرح والسرور، ويُقال الأميرة.'],
+ ['نور','بنت','الضياء والنور الذي يُهتدى به.'],
+ ['هدى','بنت','الدلالة والرشاد والطريق المستقيم.'],
+ ['سلمى','بنت','السليمة من كل عيب، والمسالمة.'],
+ ['ياسمين','بنت','اسم زهرة عطرية جميلة الرائحة.'],
+ ['ليلى','بنت','الليلة المظلمة، ويُقصد بها شدة السواد.'],
+ ['رنا','بنت','إطالة النظر إلى الشيء لجماله.'],
+ ['دعاء','بنت','الرجاء والطلب من الله.'],
+ ['آية','بنت','العلامة والدليل، ومنها آيات القرآن.'],
+ ['سندس','بنت','الحرير الرقيق الراقي.'],
+ ['ملك','بنت','السُلطة والحُكم، ويُقصد به الجمال أيضًا.'],
+ ['رقية','بنت','الرُّقية والعلو، ومنها رُقية القرآن.'],
+ ['جميلة','بنت','الجميلة الحسنة الصورة والخُلق.'],
+ ['شيماء','بنت','التي في وجهها شامة أو علامة جمال.'],
+ ['أمل','بنت','الرجاء والانتظار لما فيه خير.'],
+ ['سماح','بنت','الكرم والتسامح والعفو.'],
+ ['نهى','بنت','العقل والرأي، ويُقصد به النهي عن السوء.'],
+ ['ندى','بنت','الجود والعطاء، ويُقال بمعنى الندى والمطر.']
+];
+function nmBind(){
+  var N=document.getElementById('nmN'),M=document.getElementById('nmM'),G=document.getElementById('nmG'),C=document.getElementById('nmC'),Q=document.getElementById('nmQ');
+  if(!N)return;
+  var i=Math.floor(Math.random()*NAMES.length);
+  function paint(){
+    N.textContent=NAMES[i][0];
+    G.textContent=NAMES[i][1];
+    M.textContent=NAMES[i][2];
+    C.textContent=ad2(i+1)+' من '+ad2(NAMES.length);
+    if(Q)Q.value='';
+  }
+  document.getElementById('nmNext').onclick=function(){i=(i+1)%NAMES.length;paint()};
+  if(Q){Q.oninput=function(){
+    var v=Q.value.trim();
+    if(!v)return;
+    for(var k=0;k<NAMES.length;k++){
+      if(NAMES[k][0].indexOf(v)===0||NAMES[k][0].indexOf(v)>-1){i=k;paint();return}
+    }
+  }}
+  paint();
+}
+
+var RECS=[
+ {t:'كشري مصري',m:'٣٥ دقيقة',i:['رز مسلوق','مكرونة','عدس','حمص','بصل مقلي','صلصة طماطم','كمون وشطة'],s:['اسلق العدس والحمص والمكرونة كل واحد لوحده.','اعمل الصلصة: طماطم وثوم وخل وكمون على النار.','اقلي البصل لحد ما يبقى ذهبي ومقرمش.','رتّبي الطبق: رز ثم مكرونة ثم عدس وحمص، وغطّيه بالصلصة والبصل.']},
+ {t:'ملوخية بالدجاج',m:'٤٠ دقيقة',i:['ملوخية','دجاجة','ثوم','كزبرة جافة','سمن أو زيت','ملح وفلفل'],s:['اسلق الدجاجة مع ورق لاورا وحبهان.','ضيف الملوخية على الشوربة واتركها تغلي بهدوء.','اعمل الطشة: ثوم مفروم مع كزبرة في السمن.','ضيف الطشة للملوخية وقلّب، وقدّمها مع الرز.']},
+ {t:'فتة باللحمة',m:'٥٠ دقيقة',i:['لحمة مسلوقة','رز','خبز محمص','ثوم وخل','مرقة','زبادي'],s:['اسلق اللحمة واحتفظ بالمرقة.','حمّص الخبز وافركه بالثوم.','رتّبي الخبز في الصينية ورشّيه بالمرقة.','ضيف الرز واللحمة والزبادي، وقدّمها سخنة.']},
+ {t:'مسقعة بالباذنجان',m:'٣٠ دقيقة',i:['باذنجان','طماطم','فلفل أخضر','بصل','ثوم','صلصة'],s:['قطّع الباذنجان شرائح واقليه أو اشويه.','شوّح البصل والفلفل والثوم.','ضيف الطماطم والصلصة واتركها تتسبك.','رتّبي الطبقات في صينية وادخلها الفرن ١٥ دقيقة.']},
+ {t:'طعمية',m:'٢٥ دقيقة',i:['فول مدشوش منقوع','بصل','ثوم','كزبرة خضراء','شبت','سمسم'],s:['انقع الفول ليلة كاملة وصفّيه كويس.','افرم الفول مع البصل والثوم والخضرة.','ضيف الملح والكمون واعجن الخليط.','اقلي أقراص في زيت سخن لحد ما تبقى ذهبية.']},
+ {t:'بامية بالطماطم',m:'٣٥ دقيقة',i:['بامية','طماطم','بصل','ثوم','صلصة','سمنة'],s:['شوّح البصل والثوم في السمنة.','ضيف الطماطم والصلصة واتركها تغلي.','ضيف البامية وقلّب وغطّي الحلة.','اتركها على نار هادية لحد ما تستوي، وقدّمها مع الرز.']},
+ {t:'كبدة إسكندراني',m:'٢٠ دقيقة',i:['كبدة','فلفل أخضر حار','ثوم','كمون','ليمون','زيت'],s:['قطّع الكبدة شرائح رقيقة.','شوّح الثوم والفلفل في الزيت.','ضيف الكبدة على نار عالية وقلّب بسرعة.','ضيف الكمون والليمون والملح، وقدّمها فورًا.']},
+ {t:'شكشوكة',m:'١٥ دقيقة',i:['بيض','طماطم','بصل','فلفل','ثوم','كمون'],s:['شوّح البصل والفلفل والثوم.','ضيف الطماطم واتركها تتسبك ٥ دقايق.','اعمل حفر صغيرة واكسر فيها البيض.','غطّي الحلة لحد ما البيض يستوي، ورشّ الكمون.']},
+ {t:'رز باللبن',m:'٣٠ دقيقة',i:['رز','لبن','سكر','فانيليا','قرفة أو مكسرات'],s:['اسلق الرز في ماء لحد ما ينضج.','ضيف اللبن والسكر وقلّب على نار هادية.','ضيف الفانيليا واتركه يغلي ٥ دقايق.','اسكبه في أطباق ورشّ عليه القرفة والمكسرات.']},
+ {t:'أم علي',m:'٤٠ دقيقة',i:['رقاق أو عجين مورق','لبن','سكر','مكسرات','زبيب','قشطة'],s:['حمّص الرقاق وافرمه في صينية.','ضيف المكسرات والزبيب.','اغلي اللبن بالسكر واسكبه فوق الخليط.','ضيف القشطة وادخل الصينية الفرن لحد ما الوش يحمّر.']},
+ {t:'حمام محشي',m:'٩٠ دقيقة',i:['حمام','رز','لحمة مفرومة','بصل','بهارات','سمنة'],s:['حضّر الحشوة: رز ولحمة وبصل وتوابل.','احشي الحمام واقفله كويس.','اسلقه في شوربة مع بهارات لحد ما ينضج.','ادهنه بالسمنة وحمّره في الفرن.']},
+ {t:'سلطة بلدي',m:'١٠ دقايق',i:['طماطم','خيار','بصل','فلفل','بقدونس','ليمون وزيت'],s:['قطّع كل الخضار مكعبات صغيرة.','ضيف البقدونس المفروم.','تبّل بالليمون والزيت والملح.','قلّب وقدّمها مع أي أكلة.']}
+];
+function rcBind(){
+  var T=document.getElementById('rcT'),M=document.getElementById('rcM'),I=document.getElementById('rcI'),S=document.getElementById('rcS'),C=document.getElementById('rcC');
+  if(!T)return;
+  var i=Math.floor(Math.random()*RECS.length);
+  function paint(){
+    var r=RECS[i];
+    T.textContent=r.t; M.textContent=r.m;
+    I.innerHTML=r.i.map(function(x){return '<li>'+x+'</li>'}).join('');
+    S.innerHTML=r.s.map(function(x){return '<li>'+x+'</li>'}).join('');
+    C.textContent=ad2(i+1)+' من '+ad2(RECS.length);
+  }
+  document.getElementById('rcNext').onclick=function(){i=(i+1)%RECS.length;paint()};
+  paint();
+}
+
 window.ROZ_TOOLS=[
 
   /* ---------- إسلاميات (فيديوهات إسلامية مستبعدة) ---------- */
@@ -270,16 +390,42 @@ window.ROZ_TOOLS=[
   /* ---------- ثقافة (فيديوهات طبيب مستبعدة) ---------- */
   { id:'onthisday', name:'حدث في مثل هذا اليوم', cat:'thaqafa', soon:true,
     icon:'<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4M16 3v4M4 10h16M9 14h6"/>' },
-  { id:'poetry', name:'الموسوعة الشعرية', cat:'thaqafa', soon:true,
-    icon:'<path d="M6 4h9l3 3v13H6z"/><path d="M9 9h6M9 13h6M9 17h4"/>' },
+  { id:'poetry', name:'الموسوعة الشعرية', cat:'thaqafa',
+    icon:'<path d="M6 4h9l3 3v13H6z"/><path d="M9 9h6M9 13h6M9 17h4"/>',
+    render:function(){
+      return '<div class="card"><div class="ttl">الموسوعة الشعرية</div>'+
+        '<div class="muted">أبيات من عيون الشعر العربي، واسم صاحبها تحت كل بيت.</div>'+
+        '<div style="background:var(--field);border:1px solid var(--line);border-radius:12px;padding:18px 12px;margin-top:10px;text-align:center">'+
+          '<div id="poB" style="font-size:16px;font-weight:800;line-height:2.2"></div>'+
+          '<div id="poP" style="font-size:12.5px;font-weight:900;color:var(--gold2);margin-top:10px"></div>'+
+        '</div>'+
+        '<div style="display:flex;gap:8px;margin-top:10px">'+
+          '<button class="btn" id="poCopy" style="flex:1">انسخ</button>'+
+          '<button class="btn" id="poNext" style="flex:1">بيت تاني</button></div>'+
+        '<div class="muted" id="poC" style="text-align:center;margin-top:8px;font-size:12px"></div></div>';
+    },
+    bind:function(){ poBind(); } },
   { id:'cards', name:'صور وبطاقات', cat:'thaqafa',
     icon:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 16l4-4 4 4 3-3 7 7"/><circle cx="8" cy="9" r="1.3"/>',
     render:function(){return window.ROZ_cardsHTML()},
     bind:function(){window.ROZ_bindCards(document.getElementById('view'))} },
   { id:'dreams', name:'تفسير الأحلام', cat:'thaqafa', soon:true,
     icon:'<path d="M20 14a8 8 0 1 1-9-9 6 6 0 0 0 9 9z"/>' },
-  { id:'names', name:'معاني الأسماء', cat:'thaqafa', soon:true,
-    icon:'<circle cx="12" cy="8" r="3.4"/><path d="M5 20a7 7 0 0 1 14 0"/>' },
+  { id:'names', name:'معاني الأسماء', cat:'thaqafa',
+    icon:'<circle cx="12" cy="8" r="3.4"/><path d="M5 20a7 7 0 0 1 14 0"/>',
+    render:function(){
+      return '<div class="card"><div class="ttl">معاني الأسماء</div>'+
+        '<div class="muted">اكتب اسم أو اختار من القائمة وشوف معناه.</div>'+
+        '<input id="nmQ" placeholder="اكتب اسم…" style="margin-top:10px;width:100%;box-sizing:border-box;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:var(--field);font-family:inherit;font-size:14px;font-weight:700;text-align:right;color:inherit">'+
+        '<div style="background:var(--field);border:1px solid var(--line);border-radius:12px;padding:16px 12px;margin-top:10px;text-align:center">'+
+          '<div style="font-size:11px;font-weight:900;color:var(--gold2)" id="nmG"></div>'+
+          '<div id="nmN" style="font-size:24px;font-weight:900;margin-top:4px"></div>'+
+          '<div id="nmM" style="font-size:14px;font-weight:700;line-height:1.95;margin-top:8px"></div>'+
+        '</div>'+
+        '<button class="btn" id="nmNext" style="width:100%;margin-top:10px">اسم تاني</button>'+
+        '<div class="muted" id="nmC" style="text-align:center;margin-top:8px;font-size:12px"></div></div>';
+    },
+    bind:function(){ nmBind(); } },
   { id:'dict', name:'القاموس', cat:'thaqafa', soon:true,
     icon:'<path d="M5 5h6a2 2 0 0 1 2 2v12a2 2 0 0 0-2-2H5z"/><path d="M19 5h-4a2 2 0 0 0-2 2v12a2 2 0 0 1 2-2h4z"/>' },
   { id:'mobiles', name:'موسوعة الموبايلات', cat:'thaqafa', soon:true,
@@ -288,8 +434,22 @@ window.ROZ_TOOLS=[
     icon:'<rect x="4" y="6" width="16" height="12" rx="1"/><path d="M8 6v12M16 6v12"/>' },
   { id:'coins', name:'موسوعة العملات', cat:'thaqafa', soon:true,
     icon:'<circle cx="12" cy="12" r="8"/><path d="M12 8v8M9.5 10h5"/>' },
-  { id:'recipes', name:'وصفات أكلات', cat:'thaqafa', soon:true,
-    icon:'<path d="M6 3v7a3 3 0 0 0 6 0V3M9 10v11"/><path d="M17 3c-1.6 1.5-2 3-2 5s.8 3 2 3v10"/>' },
+  { id:'recipes', name:'وصفات أكلات', cat:'thaqafa',
+    icon:'<path d="M6 3v7a3 3 0 0 0 6 0V3M9 10v11"/><path d="M17 3c-1.6 1.5-2 3-2 5s.8 3 2 3v10"/>',
+    render:function(){
+      return '<div class="card"><div class="ttl">وصفات أكلات</div>'+
+        '<div class="muted">أكلات بيتي مصري، المقادير والخطوات بالترتيب.</div>'+
+        '<div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px">'+
+          '<div id="rcT" style="font-size:17px;font-weight:900"></div>'+
+          '<div id="rcM" style="font-size:11.5px;font-weight:900;color:var(--gold2)"></div></div>'+
+        '<div style="font-size:12.5px;font-weight:900;margin-top:12px;color:var(--muted)">المقادير</div>'+
+        '<ul id="rcI" style="margin:6px 0 0;padding-inline-start:18px;font-size:13.5px;font-weight:700;line-height:2"></ul>'+
+        '<div style="font-size:12.5px;font-weight:900;margin-top:12px;color:var(--muted)">الخطوات</div>'+
+        '<ol id="rcS" style="margin:6px 0 0;padding-inline-start:18px;font-size:13.5px;font-weight:700;line-height:2"></ol>'+
+        '<button class="btn" id="rcNext" style="width:100%;margin-top:14px">وصفة تانية</button>'+
+        '<div class="muted" id="rcC" style="text-align:center;margin-top:8px;font-size:12px"></div></div>';
+    },
+    bind:function(){ rcBind(); } },
   { id:'atlas', name:'أطلس العالم', cat:'thaqafa', soon:true,
     icon:'<circle cx="12" cy="12" r="8"/><path d="M4 12h16M12 4a14 14 0 0 1 0 16 14 14 0 0 1 0-16z"/>' },
   { id:'didyouknow', name:'هل تعلم؟', cat:'thaqafa', soon:true,
