@@ -3252,49 +3252,94 @@ function lieRun(names,cfg){
 /* ---- من الأسرع ---- */
 function fastRun(names,cfg){
   S.scores=names.map(function(){return 0});
+  const wins=names.map(function(){return 0});
+  const roundWins=names.map(function(){return 0});
   ttl.textContent='🚦 من الأسرع';
   const n=names.length;const COLS=['#f472b6','#60a5fa','#fbbf24','#34d399'];
   const MSK='games.best.fastms';
   let bestMs=+(G.store.get(MSK,0)||0);
-  function msLabel(ms){return (ms/1000).toFixed(2).replace('.','٫')+' ث'}
-  function round(){
-    let state='wait',lock=names.map(function(){return false}),t0=0;
+  const TOTAL=Math.max(1,cfg.rounds||5);
+  let matchBest=0,matchBestWho='';
+  function msLabel(ms){return ad((ms/1000).toFixed(2)).replace('.','٫')+' ث'}
+  function round(ri){
+    let state='wait',t0=0,ended=false;
+    const times=names.map(function(){return null});
+    const early=names.map(function(){return false});
     const pads=[];
+    const head=h('div');head.style.cssText='display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px';
+    head.appendChild(h('div','pill','الجولة '+ad(ri+1)+' من '+ad(TOTAL)));
+    head.appendChild(h('div','pill',names.map(function(nm,k){return nm+': '+ad(wins[k])}).join(' · ')));
     const wrap=h('div');wrap.style.cssText='display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px';
-    const hd=h('div','stage hot');const msg=h('div','who','استنى…');hd.appendChild(h('div','em','🚦'));hd.appendChild(msg);hd.appendChild(h('div','hint','لما الشاشة تخضر، أول واحد يدوس على مربعه يكسب. لو دست بدري هتتخصم لك نقطة!'));
+    const hd=h('div','stage hot');
+    const msg=h('div','who','استنى…');
+    hd.appendChild(h('div','em','🚦'));hd.appendChild(msg);
+    hd.appendChild(h('div','hint','لما الشاشة تخضر دوس مربعك بأسرع ما تقدر. اللي يدوس بدري يخرج من الجولة دي.'));
     names.forEach(function(nm,i){
-      const b=h('button','',nm+' · '+S.scores[i]);
+      const b=h('button','',nm+' · '+ad(wins[i]));
       b.style.cssText='min-height:130px;border-radius:22px;border:3px solid '+COLS[i]+';background:#141d28;color:#fff;font:inherit;font-weight:900;font-size:18px;cursor:pointer;touch-action:manipulation';
       b.onpointerdown=function(e){e.preventDefault();hit(i)};
       pads.push(b);wrap.appendChild(b);
     });
     if(n===3){pads[2].style.gridColumn='1 / span 2'}
+    function paintPads(){
+      pads.forEach(function(b,k){
+        if(early[k]){b.style.opacity='.45';b.textContent=names[k]+' · ⛔';return}
+        if(times[k]!=null){b.textContent=names[k]+' · '+msLabel(times[k]);b.style.opacity='1';return}
+        b.textContent=names[k]+' · '+ad(wins[k]);
+      });
+    }
     function hit(i){
-      if(state==='over')return;
+      if(ended)return;
       if(state==='wait'){
-        if(lock[i])return;lock[i]=true;S.scores[i]--;pads[i].style.opacity='.4';pads[i].textContent=names[i]+' · '+S.scores[i]+' ⛔';msg.textContent=names[i]+' دس بدري! −١';hd.className='stage bad';G.sfx.bad();vib(80);return;
+        if(early[i])return;
+        early[i]=true;msg.textContent=names[i]+' دس بدري! خرج من الجولة';hd.className='stage bad';G.sfx.bad();vib(80);
+        paintPads();
+        if(early.every(function(x){return x})){ended=true;tOut=setTimeout(function(){round(ri)},1200)}
+        return;
       }
       if(state==='go'){
-        state='over';S.scores[i]++;
-        const ms=Math.max(1,Math.round(performance.now()-t0));
-        let rec=false;
-        if(!bestMs||ms<bestMs){bestMs=ms;G.store.set(MSK,ms);rec=true}
-        msg.textContent='🏁 '+names[i]+' الأسرع · '+msLabel(ms)+(rec?' · رقم قياسي جديد!':'');
-        hd.className='stage ok';G.sfx.win();vib(60);
-        pads.forEach(function(b,j){b.textContent=names[j]+' · '+S.scores[j];b.disabled=true});
-        const mx=Math.max.apply(null,S.scores);
-        tOut=setTimeout(function(){
-          if(mx>=cfg.target)return finish(names,S.scores,{again:function(){fastRun(names,cfg)},sub:'الأول لـ'+cfg.target+' نقط'});
-          round();
-        },1400);
+        if(times[i]!=null||early[i])return;
+        times[i]=Math.max(1,Math.round(performance.now()-t0));
+        if(!matchBest||times[i]<matchBest){matchBest=times[i];matchBestWho=names[i]}
+        paintPads();
+        if(times.every(function(t){return t!=null}))endRound();
       }
     }
-    show(hd,wrap);
-    tOut=setTimeout(function(){state='go';t0=performance.now();msg.textContent='دوس دلوقتي!!!';hd.className='stage ok';hd.style.background='linear-gradient(160deg,#15803d,#0f6b32)';vib(40)},1500+Math.random()*3500);
+    function endRound(){
+      if(ended)return;ended=true;
+      let best=-1,bms=1e9;
+      times.forEach(function(t,k){if(t!=null&&t<bms){bms=t;best=k}});
+      if(best>=0){wins[best]++;S.scores[best]++;G.sfx.win();vib(60)}else G.sfx.bad();
+      const rows=h('div');rows.style.cssText='display:grid;gap:6px;margin-top:10px;text-align:right';
+      names.forEach(function(nm,k){
+        const r=h('div');r.style.cssText='display:flex;justify-content:space-between;gap:10px;padding:8px 12px;border-radius:12px;background:'+(k===best?'rgba(52,224,176,.16)':'rgba(255,255,255,.05)')+';border:1px solid '+(k===best?'#22a97f':'#2a3a4d');
+        r.appendChild(h('div','',(k===best?'🏁 ':'')+nm));
+        r.appendChild(h('div','',early[k]?'⛔ دس بدري':(times[k]!=null?msLabel(times[k]):'مادسّش')));
+        rows.appendChild(r);
+      });
+      const st=h('div','stage ok');
+      st.appendChild(h('div','em',best>=0?'🏁':'😅'));
+      st.appendChild(h('div','who',best>=0?names[best]+' كسب الجولة':'محدش دس'));
+      st.appendChild(rows);
+      const last=ri+1>=TOTAL;
+      show(st,btn(last?'النتيجة النهائية':'الجولة اللي بعدها','primary wide big',function(){
+        if(last){
+          let top=0;wins.forEach(function(w,k){if(w>wins[top])top=k});
+          const tie=wins.filter(function(w){return w===wins[top]}).length>1;
+          finish(names,S.scores,{again:function(){fastRun(names,cfg)},sub:'ماتش من '+ad(TOTAL)+' جولات · أسرع رد في الماتش: '+msLabel(matchBest||1)+' ('+matchBestWho+')'});
+        }else round(ri+1);
+      }));
+    }
+    show(head,hd,wrap);
+    tOut=setTimeout(function(){
+      state='go';t0=performance.now();msg.textContent='دوس دلوقتي!!!';
+      hd.className='stage ok';hd.style.background='linear-gradient(160deg,#15803d,#0f6b32)';vib(40);
+      tOut=setTimeout(function(){if(!ended)endRound()},2600);
+    },1500+Math.random()*3500);
   }
-  var stI=stage('',[h('div','em','🚦'),h('div','who','من الأسرع'),h('div','hint','كل لاعب بيحط صباعه جنب مربعه على الشاشة. استنى لحد ما الشاشة تخضر وبعدين دوس مربعك بأسرع ما تقدر.')]);
+  var stI=stage('',[h('div','em','🚦'),h('div','who','من الأسرع'),h('div','hint','ماتش من '+ad(TOTAL)+' جولات. كل لاعب بيحط صباعه جنب مربعه. لما الشاشة تخضر أسرع واحد يدوس مربعه ياخد الجولة، وبنشوف وقت كل واحد في آخر كل جولة.')]);
   if(bestMs)stI.appendChild(h('div','pill','أسرع رد عندك: '+msLabel(bestMs)));
-  show(stI,btn('ابدأ','primary wide big',round));
+  show(stI,btn('ابدأ الماتش','primary wide big',function(){round(0)}));
 }
 
 /* ---- القنبلة الرقمية ---- */
@@ -3585,7 +3630,7 @@ GAMES.push(
 {id:'lie',em:'🤥',title:'كذب وصدق',desc:'احكي قصة حقيقية أو مختلقة والباقي يكشفك',min:3,max:8,run:lieRun,
  rules:'كل لاعب بالدور يعرف في السر إنه لازم يحكي الحقيقة أو يكذب في موضوع معين. الباقي يسألوا ويصوّتوا. اللي يكشف صح ياخد نقطة، واللي يخدع الأغلبية ياخد نقطتين.',opts:[{k:'rounds',label:'أدوار كل لاعب',def:2,ch:[[1,'١'],[2,'٢'],[3,'٣']]}]},
 {id:'fast',em:'🚦',title:'من الأسرع',desc:'استنى الأخضر وأسرع واحد يدوس مربعه',min:2,max:4,run:fastRun,badge:'٢-٤ لاعبين',
- rules:'الموبايل في النص، وكل لاعب ليه مربع. لما الشاشة تخضر أسرع واحد يدوس مربعه ياخد نقطة. اللي يدوس بدري تتخصم منه نقطة.',opts:[{k:'target',label:'الأول لـ',def:5,ch:[[3,'٣'],[5,'٥'],[7,'٧']]}]},
+ rules:'الموبايل في النص، وكل لاعب ليه مربع. الماتش مجموعة جولات: لما الشاشة تخضر أسرع واحد يدوس مربعه ياخد الجولة، وآخر كل جولة بتشوف وقت كل لاعب. اللي يدوس بدري يخرج من الجولة دي.',opts:[{k:'rounds',label:'عدد الجولات',def:5,ch:[[3,'٣'],[5,'٥'],[7,'٧']]}]},
 {id:'num',em:'🔢',title:'القنبلة الرقمية',desc:'خمّن رقم بس خلّي بالك متلاقيش الرقم المخبي',min:2,max:8,run:numRun,
  rules:'الموبايل مخبّي رقم من ١ لـ١٠٠. كل لاعب بالدور يخمّن رقم والمدى بيضيق. اللي يخمّن الرقم المخبي نفسه بتنفجر فيه ويخسر الجولة.',opts:[{k:'rounds',label:'عدد الجولات',def:5,ch:[[3,'٣'],[5,'٥'],[8,'٨']]}]},
 {id:'math',em:'➗',title:'تحدي الرياضيات',desc:'٣٠ ثانية من العمليات الحسابية السريعة',min:1,max:4,run:mathRun,sect:'quick',badge:'١-٤ لاعبين',
@@ -14557,7 +14602,7 @@ window.addEventListener('load',function(){try{
 
 <script>
 (function(){
-  window.__BUILD='v114';
+  window.__BUILD='v115';
 (function(){try{
   if(!navigator.onLine)return;
   var last=0;try{last=parseInt(localStorage.getItem('gameya.warm')||'0',10)||0}catch(e){}
