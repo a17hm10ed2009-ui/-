@@ -9,6 +9,7 @@ FILES=[
  ('games/manifest.webmanifest','/workspace/g/manifest.webmanifest'),
  ('games/sw.js','/workspace/g/sw.js'),
  ('roznamah/index.html','/workspace/g/roznamah/index.html'),
+ ('roznamah/tools.js','/workspace/g/roznamah/tools.js'),
  ('roznamah/manifest.webmanifest','/workspace/g/roznamah/manifest.webmanifest'),
  ('roznamah/sw.js','/workspace/g/roznamah/sw.js'),
  ('games/icon-192.png','/workspace/g/icon-192.png'),
