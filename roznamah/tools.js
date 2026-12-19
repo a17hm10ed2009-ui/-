@@ -955,6 +955,66 @@ function faBind(){
   });
 }
 
+function qtBind(){
+  var sel=document.getElementById('qtS'); if(!sel)return;
+  fetch('https://api.alquran.cloud/v1/surah').then(function(r){return r.json()}).then(function(j){
+    var d=(j&&j.data)||[]; if(!d.length)throw 0;
+    sel.innerHTML=d.map(function(s){
+      var nm=String(s.name||'').replace('سُورَةُ ','').replace('سورة ','');
+      return '<option value="'+s.number+'">'+window.ROZ.ad(String(s.number))+'. '+nm+'</option>';
+    }).join('');
+    sel.value='1'; qtLoad('1');
+  }).catch(function(){ sel.innerHTML='<option>محتاج إنترنت</option>'; });
+  sel.onchange=function(){ qtLoad(sel.value); };
+}
+function qtLoad(n){
+  var o=document.getElementById('qtOut'); if(!o)return;
+  o.innerHTML='<div class="muted">بيحمّل الترجمة…</div>';
+  fetch('https://api.alquran.cloud/v1/surah/'+n+'/editions/quran-uthmani,en.sahih')
+  .then(function(r){return r.json()}).then(function(j){
+    var ar=(j.data&&j.data[0]&&j.data[0].ayahs)||[];
+    var en=(j.data&&j.data[1]&&j.data[1].ayahs)||[];
+    if(!ar.length)throw 0;
+    var h='';
+    for(var i=0;i<ar.length;i++){
+      h+='<div style="padding:10px 0;border-bottom:1px solid var(--line)">'+
+        '<div style="font-size:16px;font-weight:800;line-height:2.1">'+String(ar[i].text||'').replace(/^\uFEFF/,'')+
+        ' <span style="color:var(--gold2);font-size:12px">﴿'+window.ROZ.ad(String(ar[i].numberInSurah))+'﴾</span></div>'+
+        '<div dir="ltr" style="text-align:left;font-size:12px;font-weight:700;line-height:1.8;color:var(--muted);margin-top:6px">'+String((en[i]&&en[i].text)||'').replace(/\s*-\s*$/,'')+'</div></div>';
+    }
+    o.innerHTML=h;
+  }).catch(function(){ o.innerHTML='<div class="muted">محتاج إنترنت عشان يجيب الترجمة.</div>'; });
+}
+function tfBind(){
+  var sel=document.getElementById('tfS'); if(!sel)return;
+  sel.onchange=function(){ tfLoad(sel.value); };
+  tfLoad(sel.value);
+}
+function tfLoad(n){
+  var o=document.getElementById('tfOut'); if(!o)return;
+  o.innerHTML='<div class="muted">بيحمّل التفسير…</div>';
+  fetch('https://api.quran.com/api/v4/quran/verses/uthmani?chapter_number='+n)
+  .then(function(r){return r.json()}).then(function(j){
+    var vs=(j&&j.verses)||[]; if(!vs.length)throw 0;
+    var parts=[],i=0;
+    function step(){
+      if(i>=vs.length){ o.innerHTML=parts.join('')||'<div class="muted">مفيش بيانات.</div>'; return; }
+      var v=vs[i++];
+      fetch('https://api.quran.com/api/v4/tafsirs/16/by_ayah/'+v.verse_key)
+      .then(function(r){return r.json()})
+      .then(function(t){
+        var tx=((t&&t.tafsir&&t.tafsir.text)||'').replace(/<[^>]+>/g,'').replace(/&quot;/g,'"').replace(/&amp;/g,'&').trim();
+        parts.push('<div style="padding:10px 0;border-bottom:1px solid var(--line)">'+
+          '<div style="font-size:16px;font-weight:800;line-height:2.1">'+String(v.text_uthmani||'').replace(/^\uFEFF/,'')+
+          ' <span style="color:var(--gold2);font-size:12px">﴿'+window.ROZ.ad(String(v.verse_key).split(':')[1])+'﴾</span></div>'+
+          '<div style="font-size:12.5px;font-weight:700;line-height:1.95;color:var(--muted);margin-top:6px">'+(tx||'مفيش تفسير متاح للآية دي.')+'</div></div>');
+      })
+      .catch(function(){})
+      .then(function(){ setTimeout(step,120); });
+    }
+    step();
+  }).catch(function(){ o.innerHTML='<div class="muted">محتاج إنترنت عشان يجيب التفسير.</div>'; });
+}
 function wkList(boxId,items){
   var B=document.getElementById(boxId);
   if(!B)return;
@@ -1029,10 +1089,33 @@ window.ROZ_TOOLS=[
         '</div></div>';
     },
     bind:function(){ quranBind(); } },
-  { id:'qurantr', name:'ترجمة القرآن الكريم', cat:'islamiyat', soon:true,
-    icon:'<path d="M4 6h10M9 6v12M6 18h6"/><path d="M15 11h5M17.5 11v7M15.5 18h4"/>' },
-  { id:'tafsir', name:'تفسير القرآن', cat:'islamiyat', soon:true,
-    icon:'<path d="M5 4h9l3 3v13H5z"/><path d="M9 10h6M9 14h6M9 18h3"/>' },
+  { id:'qurantr', name:'ترجمة القرآن الكريم', cat:'islamiyat',
+    icon:'<path d="M4 6h10M9 6v12M6 18h6"/><path d="M15 11h5M17.5 11v7M15.5 18h4"/>',
+    render:function(){
+      return '<div class="card"><div class="ttl">ترجمة القرآن الكريم</div>'+
+        '<div class="muted">اختار السورة، وهتشوف الآيات بالرسم العثماني وتحتها الترجمة الإنجليزية.</div>'+
+        '<select id="qtS" style="margin-top:10px;width:100%;padding:11px 10px;border:1px solid var(--line);border-radius:10px;background:var(--field);font-family:inherit;font-size:13.5px;font-weight:700;color:inherit"><option>بيحمّل السور…</option></select>'+
+        '<div id="qtOut" style="margin-top:12px"></div>'+
+        '<div class="muted" style="margin-top:10px;font-size:11px">المصدر: النص العثماني وترجمة صحيح إنترناشونال عبر AlQuran Cloud. الترجمة اجتهاد بشري في معاني القرآن، ومش نص قرآني.</div></div>';
+    },
+    bind:function(){ qtBind(); } },
+  { id:'tafsir', name:'تفسير القرآن', cat:'islamiyat',
+    icon:'<path d="M5 4h9l3 3v13H5z"/><path d="M9 10h6M9 14h6M9 18h3"/>',
+    render:function(){
+      return '<div class="card"><div class="ttl">تفسير القرآن</div>'+
+        '<div class="muted">اختار سورة من السور القصيرة، وتشوف كل آية وتحتها تفسيرها الميسّر.</div>'+
+        '<select id="tfS" style="margin-top:10px;width:100%;padding:11px 10px;border:1px solid var(--line);border-radius:10px;background:var(--field);font-family:inherit;font-size:13.5px;font-weight:700;color:inherit">'+
+          '<option value="1">1. الفاتحة</option><option value="93">93. الضحى</option><option value="94">94. الشرح</option>'+
+          '<option value="95">95. التين</option><option value="97">97. القدر</option><option value="99">99. الزلزلة</option>'+
+          '<option value="103">103. العصر</option><option value="105">105. الفيل</option><option value="106">106. قريش</option>'+
+          '<option value="107">107. الماعون</option><option value="108">108. الكوثر</option><option value="109">109. الكافرون</option>'+
+          '<option value="110">110. النصر</option><option value="111">111. المسد</option><option value="112" selected>112. الإخلاص</option>'+
+          '<option value="113">113. الفلق</option><option value="114">114. الناس</option>'+
+        '</select>'+
+        '<div id="tfOut" style="margin-top:12px"></div>'+
+        '<div class="muted" style="margin-top:10px;font-size:11px">المصدر: التفسير الميسر عبر Quran.com. التفسير كلام بشر في معاني الآيات، ومش بديل عن قراءة أهل العلم.</div></div>';
+    },
+    bind:function(){ tfBind(); } },
   { id:'irab', name:'إعراب القرآن الكريم', cat:'islamiyat', soon:true,
     icon:'<path d="M4 7h16M4 12h10M4 17h13"/>' },
   { id:'adhkar', name:'أدعية وأذكار', cat:'islamiyat',
