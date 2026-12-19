@@ -7,8 +7,19 @@
 window.ROZ_TOOLS=[
 
   /* ---------- إسلاميات (فيديوهات إسلامية مستبعدة) ---------- */
-  { id:'quransrch', name:'البحث في القرآن الكريم', cat:'islamiyat', soon:true,
-    icon:'<circle cx="11" cy="11" r="6"/><path d="M15.5 15.5L21 21"/>' },
+  { id:'quransrch', name:'البحث في القرآن الكريم', cat:'islamiyat',
+    icon:'<circle cx="11" cy="11" r="6"/><path d="M15.5 15.5L21 21"/>',
+    render:function(){
+      var chips=['الصبر','الرزق','الدعاء','التوبة','الوالدين','الشفاء','الذكر','الجنة'];
+      var ch='';
+      chips.forEach(function(c){ch+='<button data-q="'+c+'">'+c+'</button>'});
+      return '<div class="card"><div class="ttl">البحث في القرآن الكريم</div>'+
+        '<div class="muted">اكتب كلمة أو جملة، وبيجيبلك الآيات اللي فيها. البحث بيتجاهل التشكيل وهمزات الألف.</div>'+
+        '<div class="qbar"><input id="qsIn" placeholder="مثال: الصبر" style="flex:1;background:var(--field);border:1px solid var(--line);border-radius:10px;color:var(--text);font-family:inherit;font-size:14px;padding:9px 10px"><button class="btn" id="qsGo" style="width:auto">ابحث</button></div>'+
+        '<div class="occrow" id="qsChips" style="margin-top:9px">'+ch+'</div></div>'+
+        '<div class="card" id="qsOutCard" hidden><div class="muted" id="qsCount" style="margin-bottom:8px"></div><div id="qsOut"></div></div>';
+    },
+    bind:function(){ qSearchBind(); } },
   { id:'tilawa', name:'تلاوة القرآن الكريم', cat:'islamiyat', soon:true,
     icon:'<path d="M4 14a8 8 0 0 1 16 0"/><rect x="9" y="14" width="4" height="7" rx="2"/>' },
   { id:'quran', name:'القرآن الكريم', cat:'islamiyat',
@@ -477,7 +488,7 @@ function quranBind(){
     var h='';
     if(n!==1&&n!==9)h+='<div class="basmala">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div>';
     for(var i=0;i<s.ayah;i++){
-      h+='<span class="ay">'+V[from+i]+'<span class="aynum">'+quranAd(i+1)+'</span></span> ';
+      h+='<span class="ay" data-a="'+(i+1)+'">'+V[from+i]+'<span class="aynum">'+quranAd(i+1)+'</span></span> ';
     }
     nameEl.textContent='سورة '+s.name;
     ayEl.innerHTML=h;
@@ -488,6 +499,12 @@ function quranBind(){
     document.getElementById('qPrevS').disabled=(n<=1);
     document.getElementById('qNextS').disabled=(n>=114);
     window.scrollTo(0,0);
+    if(ayah){
+      setTimeout(function(){
+        var t=ayEl.querySelector('[data-a="'+ayah+'"]');
+        if(t){t.classList.add('hit');t.scrollIntoView({block:'center'});}
+      },60);
+    }
   }
   document.getElementById('qToList').onclick=function(){
     wrap.hidden=true;listCard.hidden=false;window.scrollTo(0,0);
@@ -498,7 +515,101 @@ function quranBind(){
   };
   document.getElementById('qPrevS').onclick=function(){if(QS.s>1)openSura(QS.s-1)};
   document.getElementById('qNextS').onclick=function(){if(QS.s<114)openSura(QS.s+1)};
-  quranLoad(paintList,function(){
+  var jump=window.ROZ_QJUMP;window.ROZ_QJUMP=null;
+  quranLoad(function(){paintList();if(jump)openSura(jump.s,jump.a)},function(){
     listEl.innerHTML='<div class="muted">مش عارف أحمّل نص القرآن. اتأكد إن فيه نت وجرّب تفتح الأداة تاني.</div>';
+  });
+}
+
+
+/* ============================================================
+   البحث في القرآن الكريم
+   ============================================================ */
+function qNorm(s){
+  return String(s).replace(/[\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g,'')
+    .replace(/[إأآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ئ/g,'ي').replace(/ؤ/g,'و').replace(/ة/g,'ه')
+    .replace(/\s+/g,' ').trim();
+}
+function qFlexRe(q){
+  var out='';
+  for(var i=0;i<q.length;i++){
+    var ch=q.charAt(i);
+    if(ch===' '){out+='\\s+';continue}
+    var cls;
+    if(ch==='ا')cls='[اأإآٱ]';
+    else if(ch==='ي')cls='[يىئ]';
+    else if(ch==='ه')cls='[هة]';
+    else if(ch==='و')cls='[وؤ]';
+    else cls=ch.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+    out+=cls+'[\\u064B-\\u0652\\u0670\\u0640]*';
+  }
+  return new RegExp(out,'g');
+}
+function qSearchBind(){
+  var inp=document.getElementById('qsIn');
+  if(!inp)return;
+  var outCard=document.getElementById('qsOutCard'),out=document.getElementById('qsOut'),
+      cnt=document.getElementById('qsCount'),go=document.getElementById('qsGo');
+  var V=null,starts=null;
+  function prep(){
+    if(V)return true;
+    if(!window.QURAN_TEXT)return false;
+    V=quranVerses();
+    starts=[];var acc=0;
+    window.QURAN_SURA.forEach(function(s){starts.push(acc);acc+=s.ayah});
+    return true;
+  }
+  function locate(i){
+    var lo=0,hi=starts.length-1;
+    while(lo<hi){var mid=(lo+hi+1)>>1;if(starts[mid]<=i)lo=mid;else hi=mid-1}
+    return {s:lo+1,a:i-starts[lo]+1};
+  }
+  function run(q){
+    q=String(q||'').trim();
+    if(!q)return;
+    if(!prep()){
+      outCard.hidden=false;
+      out.innerHTML='<div class="muted">بنجهّز النص… جرّب تاني بعد ثانية.</div>';
+      quranLoad(function(){run(q)},function(){out.innerHTML='<div class="muted">مش عارف أحمّل النص. اتأكد من النت.</div>'});
+      return;
+    }
+    var nq=qNorm(q);
+    if(!nq)return;
+    var re=qFlexRe(nq),hits=[],LIMIT=60;
+    for(var i=0;i<V.length&&hits.length<LIMIT;i++){
+      re.lastIndex=0;
+      if(re.test(V[i]))hits.push(i);
+    }
+    outCard.hidden=false;
+    if(!hits.length){
+      cnt.textContent='مفيش آية فيها «'+q+'».';
+      out.innerHTML='<div class="muted">جرّب كلمة أقصر، أو شيل «ال» من أول الكلمة.</div>';
+      return;
+    }
+    cnt.textContent=hits.length+(hits.length>=LIMIT?' نتيجة (الأول '+LIMIT+' بس)':' نتيجة')+' — دوس على أي آية تفتحها في المصحف.';
+    var h='';
+    hits.forEach(function(i){
+      var p=locate(i),s=window.QURAN_SURA[p.s-1];
+      var txt=V[i].replace(re,'<mark>$&</mark>');
+      h+='<button class="qres" data-s="'+p.s+'" data-a="'+p.a+'">'+
+         '<div class="qrhead"><span class="qsura">سورة '+s.name+'</span><span class="qay">آية '+quranAd(p.a)+'</span></div>'+
+         '<div class="qrtext">'+txt+'</div></button>';
+    });
+    out.innerHTML=h;
+    [].forEach.call(out.querySelectorAll('.qres'),function(b){
+      b.onclick=function(){
+        var ss=+b.getAttribute('data-s'),aa=+b.getAttribute('data-a');
+        try{localStorage.setItem('roznamah.quran',JSON.stringify({s:ss,a:aa}))}catch(e){}
+        window.ROZ_QJUMP={s:ss,a:aa};
+        if(window.ROZ_goTool)window.ROZ_goTool('quran');
+        else if(window.renderView){window.state&&(window.state.tool='quran');window.renderView();window.scrollTo(0,0)}
+      };
+    });
+    window.scrollTo(0,0);
+  }
+  go.onclick=function(){run(inp.value)};
+  inp.onkeydown=function(e){if(e.key==='Enter'){e.preventDefault();run(inp.value)}};
+  [].forEach.call(document.querySelectorAll('#qsChips [data-q]'),function(b){
+    b.onclick=function(){inp.value=b.getAttribute('data-q');run(inp.value)};
   });
 }
