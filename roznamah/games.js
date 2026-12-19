@@ -71,7 +71,11 @@ var CSS=[
 '.orc.v{background:var(--tintGold);border-color:var(--gold)}',
 '.orc.cur{background:#e3bb52;border-color:#cfa336;box-shadow:inset 0 0 0 2px #fffdf7}',
 '.orc.st::after{content:"";width:9px;height:9px;border-radius:50%;background:var(--text)}',
-'.orc.en::after{content:"";width:12px;height:12px;border-radius:50%;border:3px solid var(--text)}'
+'.orc.en::after{content:"";width:12px;height:12px;border-radius:50%;border:3px solid var(--text)}',
+'.dfw{display:flex;flex-direction:column;gap:8px;margin:6px 0}',
+'.dfp{position:relative;border:1px solid var(--line);border-radius:11px;overflow:hidden;background:var(--field);line-height:0}',
+'.dfp svg{display:block;width:100%;height:auto;cursor:crosshair}',
+'.dfp.bad{outline:2px solid var(--danger);outline-offset:-2px}'
 ].join('\n');
 var st=document.createElement('style');st.textContent=CSS;document.head.appendChild(st);
 
@@ -1251,6 +1255,81 @@ var onlyroad={
  }
 };
 
+/* ---------- الفرق بين صورتين ---------- */
+var diffgame={
+ id:'diff',name:'الفرق بين صورتين',
+ icon:'<circle cx="11" cy="11" r="6"/><path d="M15.5 15.5L21 21"/>',
+ start:function(root){
+  var D=[{x:270,y:28,r:18},{x:43,y:90,r:14},{x:181,y:86,r:12},{x:116,y:28,r:16},{x:300,y:108,r:12}];
+  var found=[],wrong=0,sa=null,sb=null;
+  root.innerHTML='<div class="gw"><div class="gbar"><span id="dfC"></span><button class="gbtn" id="dfNew">من الأول</button></div>'+
+    '<div class="dfw"><div class="dfp" id="dfA"></div><div class="dfp" id="dfB"></div></div>'+
+    '<div class="gmsg" id="dfMsg"></div></div>';
+  var pa=root.querySelector('#dfA'),pb=root.querySelector('#dfB'),
+      msg=root.querySelector('#dfMsg'),cnt=root.querySelector('#dfC');
+  function scene(v){
+    var s2='<svg viewBox="0 0 320 160" xmlns="http://www.w3.org/2000/svg">';
+    s2+='<rect width="320" height="160" fill="#cfe6f2"/>';
+    if(v==='a')s2+='<circle cx="270" cy="28" r="15" fill="#e6c169"/>';
+    s2+='<rect y="120" width="320" height="40" fill="#e9dcc0"/>';
+    s2+='<rect x="20" y="70" width="92" height="52" fill="#f0e6cf" stroke="#d9cba6"/>';
+    s2+='<path d="M14 70L66 40l52 30z" fill="#c8503f"/>';
+    s2+='<rect x="48" y="96" width="16" height="26" fill="#8a6a45"/>';
+    s2+='<rect x="74" y="82" width="18" height="16" fill="#8fb6ff" stroke="#7aa0e0"/>';
+    if(v==='a')s2+='<rect x="34" y="82" width="18" height="16" fill="#8fb6ff" stroke="#7aa0e0"/>';
+    s2+='<rect x="176" y="86" width="10" height="36" fill="#8a6a45"/>';
+    s2+='<circle cx="181" cy="70" r="26" fill="#4ed3a8"/>';
+    s2+='<circle cx="156" cy="84" r="16" fill="#3fbf95"/>';
+    s2+='<circle cx="206" cy="84" r="16" fill="#3fbf95"/>';
+    s2+='<circle cx="170" cy="64" r="5" fill="#c8503f"/><circle cx="192" cy="72" r="5" fill="#c8503f"/>';
+    if(v==='a')s2+='<circle cx="181" cy="86" r="5" fill="#c8503f"/>';
+    if(v==='a')s2+='<path d="M100 30q8-8 16 0M116 30q8-8 16 0" stroke="#3b342a" stroke-width="2.4" fill="none"/>';
+    var xs=(v==='a')?[232,248,264,280,296]:[232,248,264,280];
+    for(var i=0;i<xs.length;i++)s2+='<rect x="'+xs[i]+'" y="96" width="7" height="26" rx="2" fill="#d9b97e"/>';
+    s2+='</svg>';
+    return s2;
+  }
+  function nf(){var n=0;for(var i=0;i<D.length;i++)if(found[i])n++;return n}
+  function paintCnt(){cnt.textContent='لقيت '+ad(nf())+' من '+ad(D.length)}
+  function mark(i){
+    found[i]=true;
+    [sa,sb].forEach(function(sv){
+      if(!sv)return;
+      var c=document.createElementNS('http://www.w3.org/2000/svg','circle');
+      c.setAttribute('cx',D[i].x);c.setAttribute('cy',D[i].y);c.setAttribute('r',D[i].r+6);
+      c.setAttribute('fill','none');c.setAttribute('stroke','#2f9e6f');c.setAttribute('stroke-width','3');
+      sv.appendChild(c);
+    });
+    paintCnt();
+    msg.textContent=(nf()===D.length)?'لقيت الفروق الخمسة كلهم 🎉':'صح، ده واحد منهم';
+  }
+  function flash(el){el.classList.add('bad');setTimeout(function(){el.classList.remove('bad')},260)}
+  function bind(el){
+    el.onclick=function(e){
+      var svg=el.querySelector('svg');if(!svg)return;
+      var r=svg.getBoundingClientRect();
+      var x=(e.clientX-r.left)*320/r.width,y=(e.clientY-r.top)*160/r.height;
+      for(var i=0;i<D.length;i++){
+        if(found[i])continue;
+        var dx=x-D[i].x,dy=y-D[i].y;
+        if(Math.sqrt(dx*dx+dy*dy)<=D[i].r+12){mark(i);return}
+      }
+      wrong++;flash(el);msg.textContent='مش هنا — جرّب تاني';
+    };
+  }
+  function newGame(){
+    found=D.map(function(){return false});wrong=0;
+    pa.innerHTML=scene('a');pb.innerHTML=scene('b');
+    sa=pa.querySelector('svg');sb=pb.querySelector('svg');
+    bind(pa);bind(pb);paintCnt();msg.textContent='';
+  }
+  root.querySelector('#dfNew').onclick=newGame;
+  root.__df={get found(){return found.slice()},get wrong(){return wrong}};
+  newGame();
+  msg.textContent='في ٥ فروق بين الصورتين — دوس على أي فرق في أي صورة';
+ }
+};
+
 window.ROZ_GAMES=[
  { id:'football', name:'كرة قدم', soon:true, icon:'<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M12 4v16M4 12h16"/><circle cx="12" cy="12" r="3"/>' },
  { id:'zainlien', name:'مغامرات زين و لين', soon:true, icon:'<circle cx="9" cy="9" r="3"/><circle cx="16" cy="14" r="3"/><path d="M4 20c1-3 3-4 5-4M13 6c1-2 3-2 4 0"/>' },
@@ -1264,7 +1343,7 @@ window.ROZ_GAMES=[
  nonogram,
  onlyroad,
  flow,
- { id:'diff', name:'الفرق بين صورتين', soon:true, icon:'<circle cx="11" cy="11" r="6"/><path d="M15.5 15.5L21 21"/>' },
+ diffgame,
  c4,
  wordle,
  fourwords,
