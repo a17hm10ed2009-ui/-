@@ -5,108 +5,122 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>روزنامة — مواقيت الصلاة والتقويم الهجري</title>
 <meta name="description" content="روزنامة: مواقيت الصلاة اليوم في مصر محسوبة على طريقة الهيئة المصرية العامة للمساحة، التاريخ الهجري والميلادي، التقويم الشهري، اتجاه القبلة، عدّاد التسبيح وحاسبة الزكاة. تعمل بدون إنترنت.">
-<meta name="theme-color" content="#0d2b23">
+<meta name="theme-color" content="#08302a">
 <link rel="canonical" href="https://a17hm10ed2009-ui.github.io/-/roznamah/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="روزنامة — مواقيت الصلاة والتقويم الهجري">
 <meta property="og:description" content="مواقيت الصلاة في مصر على طريقة الهيئة المصرية العامة للمساحة، التاريخ الهجري والميلادي، القبلة، التسبيح والزكاة.">
 <meta property="og:url" content="https://a17hm10ed2009-ui.github.io/-/roznamah/">
+<meta name="build" content="106">
 <link rel="manifest" href="./manifest.webmanifest">
 <style>
 :root{
-  --bg:#08211b;--bg2:#0d2b23;--card:#0f3329;--line:#1e4a3c;--text:#f2f7f4;--muted:#9fc3b4;
-  --gold:#e9c46a;--gold2:#f4d58d;--teal:#4fd1a5;--danger:#ff8a8a;
-  --r:18px;
+  --bg:#062a25;--bg2:#0a3b33;--card:#0d463b;--line:#1d5d4e;--text:#f3f8f5;--muted:#a5c6ba;
+  --gold:#e6c169;--gold2:#f7e0a6;--teal:#4ed3a8;--danger:#ff9a9a;--r:20px;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
-body{margin:0;background:linear-gradient(180deg,#0a251e 0%,#071c17 60%,#061713 100%) fixed;color:var(--text);
+body{margin:0;background:radial-gradient(120% 60% at 50% 0%,#0c3d34 0%,#072e28 45%,#05231f 100%) fixed;color:var(--text);
   font-family:"Segoe UI",Tahoma,"Noto Naskh Arabic",system-ui,-apple-system,sans-serif;overscroll-behavior-y:contain}
-.app{max-width:560px;margin:0 auto;padding:14px 14px calc(84px + env(safe-area-inset-bottom));min-height:100%}
-.hdr{background:linear-gradient(160deg,#12483a,#0b2b23);border:1px solid var(--line);border-radius:22px;padding:14px 16px;box-shadow:0 14px 30px -22px #000}
-.hrow{display:flex;align-items:center;gap:10px}
+.app{max-width:560px;margin:0 auto;padding:12px 12px calc(88px + env(safe-area-inset-bottom));min-height:100%}
+.hero{background:linear-gradient(168deg,#12564a 0%,#0b3d34 58%,#08322b 100%);border:1px solid #2a6b58;border-radius:26px;padding:12px 14px 13px;box-shadow:0 20px 36px -28px #000,inset 0 1px 0 rgba(247,224,166,.16);margin-bottom:14px}
+.hero[hidden]{display:none}
+.hrow{display:flex;align-items:center;gap:8px}
+.brand{font-size:14px;font-weight:900;color:var(--gold2);letter-spacing:.3px}
 .hrow .sp{flex:1}
-.brand{font-size:15px;font-weight:900;color:var(--gold2)}
-.citybtn{border:1px solid var(--line);background:#0b2b23;color:var(--text);border-radius:12px;font-family:inherit;font-size:13px;font-weight:800;padding:8px 12px;cursor:pointer;display:flex;align-items:center;gap:6px}
-.dates{display:flex;align-items:baseline;gap:10px;margin-top:10px;flex-wrap:wrap}
-.hijri{font-size:19px;font-weight:900}
-.greg{font-size:13px;color:var(--muted)}
-.count{display:flex;align-items:center;gap:12px;margin-top:12px;background:#0a2a22;border:1px solid var(--line);border-radius:16px;padding:12px 14px}
-.count .lbl{font-size:12.5px;color:var(--muted);font-weight:800}
-.count .next{font-size:15px;font-weight:900;color:var(--gold2)}
-.count .t{font-size:26px;font-weight:900;letter-spacing:1px;font-variant-numeric:tabular-nums;margin-inline-start:auto}
-.tabs{display:flex;gap:8px;margin:14px 0 10px;overflow-x:auto;padding-bottom:2px}
-.tab{flex:0 0 auto;border:1px solid var(--line);background:#0b2b23;color:var(--muted);border-radius:999px;font-family:inherit;font-size:13px;font-weight:900;padding:9px 14px;cursor:pointer}
-.tab.on{background:var(--gold);border-color:var(--gold2);color:#1d1503}
-.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;margin-bottom:12px}
-.ptable{width:100%;border-collapse:collapse}
-.ptable td{padding:11px 4px;border-bottom:1px solid var(--line);font-size:15px}
-.ptable tr:last-child td{border-bottom:0}
-.ptable .nm{font-weight:900;width:45%}
-.ptable .tm{text-align:left;font-variant-numeric:tabular-nums;font-weight:900;color:var(--gold2)}
-.ptable tr.now td{background:#123f33}
-.ptable tr.now .nm{color:var(--teal)}
-.badge{font-size:11px;font-weight:900;background:var(--teal);color:#05261c;border-radius:999px;padding:2px 8px;margin-inline-start:6px}
-.muted{color:var(--muted);font-size:12.5px;line-height:1.7}
-.bar{position:fixed;inset-inline:0;bottom:0;background:#08201a;border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:8px 4px calc(8px + env(safe-area-inset-bottom));z-index:50}
-.bt{flex:1;border:0;background:none;color:var(--muted);font-family:inherit;font-size:11px;font-weight:800;display:flex;flex-direction:column;align-items:center;gap:4px;padding:4px 0;cursor:pointer}
-.bt .ic{width:22px;height:22px;display:block}
+.citychip{border:1px solid #2f7360;background:rgba(8,47,40,.85);color:var(--text);border-radius:999px;font-family:inherit;font-size:12px;font-weight:800;padding:6px 11px;display:flex;align-items:center;gap:5px;cursor:pointer}
+.hijriWrap{text-align:center;margin:10px 0 4px}
+.orn{font-size:9px;color:var(--gold);opacity:.75;letter-spacing:8px;margin-bottom:2px}
+.hijri{font-size:22px;font-weight:900;color:#fff;line-height:1.25}
+.greg{font-size:12px;color:var(--muted);font-weight:700;margin-top:3px}
+.prow{display:grid;grid-template-columns:repeat(6,1fr);gap:3px;margin-top:11px;background:rgba(6,36,30,.72);border:1px solid var(--line);border-radius:14px;padding:7px 4px}
+.pcell{text-align:center;border-radius:10px;padding:3px 0}
+.pcell .pn{font-size:10px;color:var(--muted);font-weight:800;white-space:nowrap}
+.pcell .pt{font-size:12.5px;font-weight:900;color:var(--gold2);font-variant-numeric:tabular-nums;white-space:nowrap}
+.pcell.now{background:#14584b}
+.pcell.now .pn{color:var(--teal)}
+.countline{margin-top:10px;display:flex;align-items:center;gap:6px;justify-content:center;font-size:12px;color:var(--muted);font-weight:800}
+.countline b{color:var(--gold2)}
+.countline .t{color:#fff;font-weight:900;font-variant-numeric:tabular-nums;font-size:13px}
+.sec{font-size:13px;font-weight:900;color:var(--gold2);margin:2px 2px 8px;display:flex;align-items:center;gap:6px}
+.sec::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--line),transparent)}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-bottom:14px}
+.gi{border:1px solid var(--line);background:linear-gradient(180deg,#0e473c,#0a352d);border-radius:17px;padding:11px 5px 9px;display:flex;flex-direction:column;align-items:center;gap:7px;cursor:pointer;font-family:inherit;color:var(--text);text-align:center;position:relative;overflow:hidden}
+.gi:active{transform:scale(.97)}
+.gi .tile{width:44px;height:44px;border-radius:14px;display:flex;align-items:center;justify-content:center;background:linear-gradient(160deg,rgba(78,211,168,.20),rgba(230,193,105,.13));border:1px solid rgba(247,224,166,.20)}
+.gi .tile svg{width:24px;height:24px;fill:none;stroke:var(--gold2);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.gi .nm{font-size:11px;font-weight:800;line-height:1.35;min-height:2.7em;display:flex;align-items:center}
+.gi .tag{position:absolute;top:6px;left:6px;font-size:8.5px;font-weight:900;color:#06231e;background:var(--gold);border-radius:6px;padding:1px 5px}
+.gi.off{opacity:.6}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:13px;margin-bottom:12px}
+.ttl{font-size:14.5px;font-weight:900;margin-bottom:9px;color:var(--gold2)}
+.muted{color:var(--muted);font-size:12.5px;line-height:1.75}
+.bar{position:fixed;inset-inline:0;bottom:0;background:rgba(6,38,32,.97);border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:7px 2px calc(7px + env(safe-area-inset-bottom));z-index:50}
+.bt{flex:1;border:0;background:none;color:var(--muted);font-family:inherit;font-size:10.5px;font-weight:800;display:flex;flex-direction:column;align-items:center;gap:3px;padding:3px 0 2px;cursor:pointer;position:relative}
+.bt .ic{width:23px;height:23px}
 .bt.on{color:var(--gold)}
-.bt small{font-size:9.5px;font-weight:800;color:var(--gold2);background:#123f33;border-radius:6px;padding:1px 5px}
-.soon{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:8px;padding:34px 10px;text-align:center}
-.soon .big{font-size:16px;font-weight:900;color:var(--gold2)}
-.qibla-dial{width:210px;height:210px;border-radius:50%;border:2px solid var(--line);margin:8px auto;position:relative;background:radial-gradient(circle at 50% 40%,#12483a,#08201a)}
-.qibla-dial .n{position:absolute;top:8px;left:50%;transform:translateX(-50%);font-size:12px;color:var(--muted);font-weight:900}
-.qibla-needle{position:absolute;left:50%;top:50%;width:4px;height:88px;background:var(--gold);border-radius:2px;transform-origin:50% 100%;transform:translate(-50%,-100%) rotate(0deg)}
-.qibla-needle::after{content:"";position:absolute;top:-10px;left:-7px;width:0;height:0;border-left:9px solid transparent;border-right:9px solid transparent;border-bottom:14px solid var(--gold)}
-.qibla-dial .deg{position:absolute;bottom:12px;left:0;right:0;text-align:center;font-size:13px;font-weight:900;color:var(--gold2)}
-.cnt{display:flex;flex-direction:column;align-items:center;gap:10px;padding:6px 0}
-.cnt .num{font-size:46px;font-weight:900;color:var(--gold2);font-variant-numeric:tabular-nums}
-.cntbtn{width:150px;height:150px;border-radius:50%;border:2px solid var(--gold);background:radial-gradient(circle at 50% 35%,#175744,#0b2b23);color:var(--text);font-family:inherit;font-size:17px;font-weight:900;cursor:pointer}
-.cntbtn:active{transform:scale(.97)}
+.bt.on::before{content:"";position:absolute;top:-7px;width:26px;height:3px;border-radius:2px;background:var(--gold)}
+.ptable{width:100%;border-collapse:collapse}
+.ptable td{padding:10px 4px;border-bottom:1px solid var(--line);font-size:14.5px}
+.ptable tr:last-child td{border-bottom:0}
+.ptable .nm{font-weight:900;width:46%}
+.ptable .tm{text-align:left;font-variant-numeric:tabular-nums;font-weight:900;color:var(--gold2)}
+.ptable tr.now td{background:#12564a}
+.ptable tr.now .nm{color:var(--teal)}
+.badge{font-size:10px;font-weight:900;background:var(--teal);color:#05261c;border-radius:999px;padding:2px 7px;margin-inline-start:6px}
+.toolhead{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.toolhead .back{border:1px solid var(--line);background:#0b3b33;color:var(--text);border-radius:12px;font-family:inherit;font-size:12.5px;font-weight:800;padding:7px 12px;cursor:pointer}
+.toolhead .tt{font-size:15px;font-weight:900;color:var(--gold2)}
 .row{display:flex;gap:8px;align-items:center;margin:8px 0}
-.row label{flex:1;font-size:13px;font-weight:800;color:var(--muted)}
-.row input{width:120px;background:#0a2a22;border:1px solid var(--line);border-radius:10px;color:var(--text);font-family:inherit;font-size:14px;font-weight:900;padding:9px 10px;text-align:center}
-.btn{border:1px solid var(--gold2);background:var(--gold);color:#1d1503;border-radius:12px;font-family:inherit;font-size:14px;font-weight:900;padding:11px 16px;cursor:pointer}
-.btn.ghost{background:#0b2b23;color:var(--text);border-color:var(--line)}
-.calhead{display:flex;align-items:center;gap:8px;margin-bottom:8px}
-.calhead .t{font-size:15px;font-weight:900;color:var(--gold2)}
-.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
-.cal .dow{font-size:11px;font-weight:900;color:var(--muted);text-align:center;padding:4px 0}
-.day{aspect-ratio:1/1;border:1px solid var(--line);border-radius:12px;background:#0b2b23;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}
-.day .g{font-size:13px;font-weight:900}
-.day .h{font-size:10.5px;color:var(--muted);font-weight:800}
-.day.today{border-color:var(--gold);background:#123f33}
+.row label{flex:1;font-size:12.5px;font-weight:800;color:var(--muted)}
+.row input{width:118px;background:#0a352d;border:1px solid var(--line);border-radius:10px;color:var(--text);font-family:inherit;font-size:14px;font-weight:900;padding:9px 10px;text-align:center}
+.btn{border:1px solid var(--gold2);background:linear-gradient(180deg,#f0cf7e,#dcb355);color:#1d1503;border-radius:12px;font-family:inherit;font-size:13.5px;font-weight:900;padding:10px 16px;cursor:pointer}
+.btn.ghost{background:#0b3b33;color:var(--text);border-color:var(--line)}
+.calhead{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.calhead .t{font-size:14.5px;font-weight:900;color:var(--gold2)}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.cal .dow{font-size:10.5px;font-weight:900;color:var(--muted);text-align:center;padding:3px 0}
+.day{aspect-ratio:1/1;border:1px solid var(--line);border-radius:11px;background:#0a352d;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}
+.day .g{font-size:12.5px;font-weight:900}
+.day .h{font-size:10px;color:var(--muted);font-weight:800}
+.day.today{border-color:var(--gold);background:#12564a}
 .day.today .g{color:var(--gold2)}
 .day.empty{background:transparent;border:0}
-.sheet{position:fixed;inset:0;background:rgba(3,12,10,.6);display:flex;align-items:flex-end;justify-content:center;z-index:80}
+.sheet{position:fixed;inset:0;background:rgba(3,12,10,.65);display:flex;align-items:flex-end;justify-content:center;z-index:80}
 .sheet[hidden]{display:none}
 .sheet .in{width:100%;max-width:560px;background:var(--card);border:1px solid var(--line);border-bottom:0;border-radius:22px 22px 0 0;padding:14px 14px calc(16px + env(safe-area-inset-bottom));max-height:80vh;overflow:auto}
 .sheet h3{margin:2px 2px 10px;font-size:15px}
 .citylist{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.citylist button{border:1px solid var(--line);background:#0b2b23;color:var(--text);border-radius:12px;font-family:inherit;font-size:13px;font-weight:800;padding:11px 8px;cursor:pointer}
+.citylist button{border:1px solid var(--line);background:#0a352d;color:var(--text);border-radius:12px;font-family:inherit;font-size:12.5px;font-weight:800;padding:11px 8px;cursor:pointer}
 .citylist button.on{border-color:var(--gold);color:var(--gold2)}
-
-.ttl{font-size:15px;font-weight:900;margin-bottom:8px;color:var(--gold2)}
-.tgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.titem{display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:#0b2b23;color:var(--text);border-radius:14px;font-family:inherit;font-size:13px;font-weight:800;padding:12px 10px;cursor:pointer;text-align:start}
-.titem .tn{flex:1}
-.titem .ts{font-size:10px;font-weight:900;color:var(--gold2);background:#123f33;border-radius:6px;padding:2px 6px}
-.titem.soonitem{opacity:.92}
+.qibla-dial{width:206px;height:206px;border-radius:50%;border:2px solid var(--line);margin:8px auto;position:relative;background:radial-gradient(circle at 50% 40%,#12564a,#072e28)}
+.qibla-dial .n{position:absolute;top:8px;left:50%;transform:translateX(-50%);font-size:12px;color:var(--muted);font-weight:900}
+.qibla-needle{position:absolute;left:50%;top:50%;width:4px;height:86px;background:var(--gold);border-radius:2px;transform-origin:50% 100%;transform:translate(-50%,-100%) rotate(0deg)}
+.qibla-needle::after{content:"";position:absolute;top:-10px;left:-7px;width:0;height:0;border-left:9px solid transparent;border-right:9px solid transparent;border-bottom:14px solid var(--gold)}
+.qibla-dial .deg{position:absolute;bottom:12px;left:0;right:0;text-align:center;font-size:12.5px;font-weight:900;color:var(--gold2)}
+.cnt{display:flex;flex-direction:column;align-items:center;gap:10px;padding:6px 0}
+.cnt .num{font-size:44px;font-weight:900;color:var(--gold2);font-variant-numeric:tabular-nums}
+.cntbtn{width:146px;height:146px;border-radius:50%;border:2px solid var(--gold);background:radial-gradient(circle at 50% 35%,#175744,#0b3b33);color:var(--text);font-family:inherit;font-size:17px;font-weight:900;cursor:pointer}
+.soon{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:8px;padding:30px 10px;text-align:center}
+.soon .big{font-size:16px;font-weight:900;color:var(--gold2)}
 </style>
 </head>
 <body>
 <div class="app">
-  <div class="hdr">
+  <div class="hero" id="hero">
     <div class="hrow">
       <div class="brand">روزنامة</div>
       <div class="sp"></div>
-      <button class="citybtn" id="cityBtn"><span id="cityName">بني سويف</span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M6 9l6 6 6-6"/></svg></button>
+      <button class="citychip" id="cityBtn"><span id="cityName">بني سويف</span><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M6 9l6 6 6-6"/></svg></button>
     </div>
-    <div class="dates"><div class="hijri" id="hijriDate">—</div><div class="greg" id="gregDate">—</div></div>
-    <div class="count"><div><div class="lbl">باقي على</div><div class="next" id="nextName">—</div></div><div class="t" id="countdown">--:--:--</div></div>
+    <div class="hijriWrap">
+      <div class="orn">◆ ◆ ◆</div>
+      <div class="hijri" id="hijriDate">—</div>
+      <div class="greg" id="gregDate">—</div>
+    </div>
+    <div class="prow" id="prow"></div>
+    <div class="countline">باقي على <b id="nextName">—</b><span class="t" id="countdown">--:--:--</span></div>
   </div>
-  <div class="tabs" id="tabs"></div>
   <div id="view"></div>
 </div>
 <div class="bar" id="bar"></div>
@@ -122,6 +136,7 @@ body{margin:0;background:linear-gradient(180deg,#0a251e 0%,#071c17 60%,#061713 1
   <div style="margin-top:10px"><button class="btn ghost" id="cityClose" style="width:100%">إغلاق</button></div>
 </div></div>
 <script src="./tools.js"></script>
+<script src="./games.js"></script>
 <script>
 (function(){
 "use strict";
@@ -208,7 +223,7 @@ function hijriMonthYear(d){
 function gregFmt(d){try{return new Intl.DateTimeFormat('ar-EG',{weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(d)}catch(e){return d.toDateString()}}
 
 /* ---------- الحالة ---------- */
-var state={tab:'islamiyat',times:null,dayKey:''};
+var state={tab:'taqwim',times:null,dayKey:''};
 function computeDay(d){
   var y=d.getFullYear(),m=d.getMonth()+1,dd=d.getDate();
   return prayerTimes(y,m,dd,CITY.lat,CITY.lng,TZ);
@@ -218,30 +233,37 @@ function todayKey(d){return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()
 /* ---------- الهيدر ---------- */
 function renderHeader(){
   var d=nowLocal();
-  document.getElementById('cityName').textContent=CITY.name;
+  var cn=document.getElementById('cityName');if(cn)cn.textContent=CITY.name;
   document.getElementById('hijriDate').textContent=hijriParts(d);
   document.getElementById('gregDate').textContent=gregFmt(d);
+  renderPrayerRow();
   tick();
+}
+function renderPrayerRow(){
+  var t=state.times||computeDay(nowLocal());
+  var h='';
+  ORDER.forEach(function(k){
+    h+='<div class="pcell" data-k="'+k+'"><div class="pn">'+NAMES[k]+'</div><div class="pt">'+fmtHM(t[k])+'</div></div>';
+  });
+  var el=document.getElementById('prow');if(el)el.innerHTML=h;
 }
 function tick(){
   var d=nowLocal();
-  if(todayKey(d)!==state.dayKey){state.dayKey=todayKey(d);state.times=computeDay(d);if(state.tab==='islamiyat')renderView()}
+  if(todayKey(d)!==state.dayKey){state.dayKey=todayKey(d);state.times=computeDay(d);renderPrayerRow();if(state.tool==='prayer')renderView()}
   if(!state.times)state.times=computeDay(d);
   var nowMin=d.getHours()*60+d.getMinutes()+d.getSeconds()/60;
-  var next=null,nextName='';
-  for(var i=0;i<ORDER.length;i++){var k=ORDER[i];if(state.times[k]>nowMin){next=state.times[k];nextName=NAMES[k];break}}
-  if(next===null){var t2=computeDay(new Date(d.getTime()+86400000));next=t2.fajr+1440;nextName=NAMES.fajr}
+  var next=null,nextName='',nextKey=null;
+  for(var i=0;i<ORDER.length;i++){var k=ORDER[i];if(state.times[k]>nowMin){next=state.times[k];nextName=NAMES[k];nextKey=k;break}}
+  if(next===null){var t2=computeDay(new Date(d.getTime()+86400000));next=t2.fajr+1440;nextName=NAMES.fajr;nextKey='fajr'}
   var rem=Math.max(0,next-nowMin)*60;
   var h=Math.floor(rem/3600),m=Math.floor((rem%3600)/60),s=Math.floor(rem%60);
-  document.getElementById('nextName').textContent=nextName;
-  document.getElementById('countdown').textContent=ad(p2(h))+':'+ad(p2(m))+':'+ad(p2(s));
+  var nn=document.getElementById('nextName');if(nn)nn.textContent=nextName;
+  var cd=document.getElementById('countdown');if(cd)cd.textContent=ad(p2(h))+':'+ad(p2(m))+':'+ad(p2(s));
+  [].forEach.call(document.querySelectorAll('.pcell'),function(c){c.classList.toggle('now',c.getAttribute('data-k')===nextKey)});
 }
 
 /* ---------- التبويبات ---------- */
-var TABS=[
- ['islamiyat','إسلاميات',true],['thaqafa','ثقافة',false],['seha','صحة',false],
- ['tarfeh','ترفيه',true],['taqwim','تقويم',true],['adawat','أدوات',true]
-];
+var TABS=[['islamiyat','إسلاميات'],['thaqafa','ثقافة'],['seha','صحة'],['tarfeh','ترفيه'],['taqwim','تقويم'],['adawat','أدوات']];
 var ICONS={
  islamiyat:'<path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z"/>',
  thaqafa:'<path d="M4 5h7v14H4zM13 5h7v14h-7z"/>',
@@ -250,17 +272,21 @@ var ICONS={
  taqwim:'<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4M16 3v4M4 10h16"/>',
  adawat:'<path d="M14 4l6 6-9 9H5v-6z"/>'
 };
+function tabTitle(cat){
+  for(var i=0;i<TABS.length;i++)if(TABS[i][0]===cat)return TABS[i][1];
+  return '';
+}
 function renderBar(){
   var bar=document.getElementById('bar');bar.innerHTML='';
   TABS.forEach(function(t){
     var b=document.createElement('button');
-    b.className='bt'+(state.tab===t[0]?' on':'');
-    b.innerHTML='<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">'+ICONS[t[0]]+'</svg><span>'+t[1]+'</span>'+(t[2]?'':'<small>قريبًا</small>');
-    b.onclick=function(){if(!t[2]){state.tab=t[0];renderBar();renderView();return}state.tab=t[0];renderBar();renderView();window.scrollTo(0,0)};
+    b.className='bt'+(state.tab===t[0]&&!state.tool?' on':'');
+    b.innerHTML='<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">'+ICONS[t[0]]+'</svg><span>'+t[1]+'</span>';
+    b.onclick=function(){state.tab=t[0];state.tool=null;renderBar();renderView();window.scrollTo(0,0)};
     bar.appendChild(b);
   });
 }
-
+/* ---------- واجهة عامة للأدوات ---------- */
 window.ROZ={ad:ad,CITY:CITY,qiblaBearing:null};
 function qiblaBearing(lat,lng){
   var KLAT=21.4225,KLNG=39.8262;
@@ -287,12 +313,12 @@ function viewCalCard(){
   }
   var gm=new Intl.DateTimeFormat('ar-EG',{month:'long',year:'numeric'}).format(first);
   var hm=hijriMonthYear(first)+' — '+hijriMonthYear(new Date(y,m,days));
-  return '<div class="card"><div class="calhead"><button class="btn ghost" id="calPrev" style="padding:7px 12px">›</button>'+
+  return '<div class="card"><div class="calhead"><button class="btn ghost" id="calPrev" style="padding:6px 11px">›</button>'+
     '<div class="t" style="flex:1;text-align:center">'+gm+'</div>'+
-    '<button class="btn ghost" id="calNext" style="padding:7px 12px">‹</button></div>'+
-    '<div class="muted" style="text-align:center;margin-bottom:10px">'+hm+'</div>'+
+    '<button class="btn ghost" id="calNext" style="padding:6px 11px">‹</button></div>'+
+    '<div class="muted" style="text-align:center;margin-bottom:9px;font-size:11.5px">'+hm+'</div>'+
     '<div class="cal">'+head+cells+'</div>'+
-    '<div class="muted" style="margin-top:10px">كل مربع: اليوم الميلادي فوق والهجري تحت (أم القرى).</div></div>';
+    '<div class="muted" style="margin-top:9px;font-size:11px">الميلادي فوق والهجري (أم القرى) تحت.</div></div>';
 }
 function bindCal(){
   var p=document.getElementById('calPrev'),n=document.getElementById('calNext');
@@ -307,7 +333,7 @@ function viewPrayerCard(){
   ORDER.forEach(function(k){
     rows+='<tr data-k="'+k+'"><td class="nm">'+NAMES[k]+'<span class="badge" id="bg-'+k+'" hidden>التالي</span></td><td class="tm">'+fmtHM(t[k])+'</td></tr>';
   });
-  return '<div class="card"><div class="ttl">مواقيت النهارده</div><table class="ptable">'+rows+'</table>'+
+  return '<div class="card"><div class="ttl">مواقيت النهارده في '+CITY.name+'</div><table class="ptable">'+rows+'</table>'+
     '<div class="muted" style="margin-top:10px">طريقة الحساب: الهيئة المصرية العامة للمساحة (الفجر ١٩٫٥° — العشاء ١٧٫٥°)، محسوبة في الجهاز من إحداثيات المدينة بدون إنترنت.</div></div>';
 }
 function markNow(){
@@ -319,58 +345,72 @@ function markNow(){
   if(nextKey){var tr=document.querySelector('.ptable tr[data-k="'+nextKey+'"]');if(tr){tr.classList.add('now');var bg=document.getElementById('bg-'+nextKey);if(bg)bg.hidden=false}}
 }
 
-/* ---------- عرض الأدوات من القائمة ---------- */
+/* ---------- الشبكات ---------- */
 function toolsOf(cat){return (window.ROZ_TOOLS||[]).filter(function(t){return t.cat===cat})}
-function toolListHTML(cat){
+function gridHTML(cat){
   var list=toolsOf(cat);
   if(!list.length)return '';
-  var h='<div class="card"><div class="ttl">أدوات</div><div class="tgrid">';
+  var h='<div class="sec">'+tabTitle(cat)+'</div><div class="grid">';
   list.forEach(function(t){
-    if(t.builtin)return;
-    h+='<button class="titem'+(t.soon?' soonitem':'')+'" data-tool="'+t.id+'">'+
-       '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+(t.icon||'')+'</svg>'+
-       '<span class="tn">'+t.name+'</span>'+(t.soon?'<span class="ts">قريبًا</span>':'')+'</button>';
+    h+='<button class="gi'+(t.soon?' off':'')+'" data-tool="'+t.id+'">'+
+      '<span class="tile"><svg viewBox="0 0 24 24">'+(t.icon||'')+'</svg></span>'+
+      '<span class="nm">'+t.name+'</span>'+(t.soon?'<span class="tag">قريبًا</span>':'')+'</button>';
   });
-  return h+'</div></div>';
+  return h+'</div>';
 }
-function openTool(id){
-  var t=(window.ROZ_TOOLS||[]).filter(function(x){return x.id===id})[0];
-  if(!t)return;
-  if(t.href){location.href=t.href;return}
-  if(t.soon){state.tool=id;state.tab=state.tab;renderView();return}
-  state.tool=id;renderView();
+function gamesGridHTML(){
+  var list=window.ROZ_GAMES||[];
+  var h='<div class="sec">ألعاب روزنامة</div><div class="grid">';
+  list.forEach(function(g){
+    h+='<button class="gi'+(g.soon?' off':'')+'" data-game="'+g.id+'">'+
+      '<span class="tile"><svg viewBox="0 0 24 24">'+(g.icon||'')+'</svg></span>'+
+      '<span class="nm">'+g.name+'</span>'+(g.soon?'<span class="tag">قريبًا</span>':'')+'</button>';
+  });
+  return h+'</div>';
+}
+function findTool(id){
+  var l=(window.ROZ_TOOLS||[]).filter(function(x){return x.id===id});if(l.length)return l[0];
+  var g=(window.ROZ_GAMES||[]).filter(function(x){return x.id===id});return g.length?g[0]:null;
 }
 function viewToolDetail(t){
   var body='';
-  if(t.soon){body='<div class="card"><div class="soon"><div class="big">'+t.name+'</div><div class="muted">الأداة دي لسه مش مبنية.</div><div class="muted" style="color:var(--gold2);font-weight:900">قريبًا</div></div></div>'}
-  else if(t.render){body=t.render()}
-  return '<div class="card" style="padding:10px 12px"><button class="btn ghost" id="toolBack" style="padding:7px 12px">› رجوع</button></div>'+body;
+  if(t.id==='prayer')body=viewPrayerCard();
+  else if(t.id==='calendar')body=viewCalCard();
+  else if(t.soon)body='<div class="card"><div class="soon"><div class="big">'+t.name+'</div><div class="muted">الأداة دي لسه مش مبنية.</div><div class="muted" style="color:var(--gold2);font-weight:900">قريبًا</div></div></div>';
+  else if(t.start)body='<div class="card" id="gameRoot" style="padding:12px 10px"></div>';
+  else if(t.render)body=t.render();
+  return '<div class="toolhead"><button class="back" id="toolBack">› رجوع</button><div class="tt">'+t.name+'</div></div>'+body;
 }
 
-/* ---------- التبويبات ---------- */
+/* ---------- الرسم ---------- */
 function renderView(){
   var v=document.getElementById('view'),cat=state.tab;
+  var hero=document.getElementById('hero');
+  if(hero)hero.hidden=!(cat==='taqwim'&&!state.tool);
   if(state.tool){
-    var t=(window.ROZ_TOOLS||[]).filter(function(x){return x.id===state.tool})[0];
-    if(t){v.innerHTML=viewToolDetail(t);
-      var b=document.getElementById('toolBack');if(b)b.onclick=function(){state.tool=null;renderView()};
+    var t=findTool(state.tool);
+    if(t){
+      v.innerHTML=viewToolDetail(t);
+      var b=document.getElementById('toolBack');
+      if(b)b.onclick=function(){state.tool=null;renderView();window.scrollTo(0,0)};
+      if(t.id==='calendar')bindCal();
+      if(t.id==='prayer')markNow();
+      if(t.start){try{t.start(document.getElementById('gameRoot'))}catch(e){}}
       if(t.bind)try{t.bind()}catch(e){}
-      return}
+      return;
+    }
+    state.tool=null;
   }
   var html='';
-  if(cat==='islamiyat')html=viewPrayerCard();
-  else if(cat==='taqwim')html=viewCalCard();
-  else if(cat==='tarfeh')html='<div class="card"><div class="ttl">ألعاب روزنامة</div><div class="muted" style="margin-bottom:10px">كل ألعاب تطبيق الألعاب بتاعك على نفس الموبايل.</div><a class="btn" href="../games/" style="display:block;text-align:center;text-decoration:none">افتح تطبيق الألعاب</a></div>';
-  else if(cat==='thaqafa')html='<div class="card"><div class="muted">مقالات ومعلومات يومية قصيرة.</div></div>';
-  else if(cat==='seha')html='<div class="card"><div class="muted">نصائح صحية وأدوات بسيطة.</div></div>';
-  else if(cat==='adawat')html='<div class="card"><div class="muted">أدوات سريعة للاستخدام اليومي.</div></div>';
-  html+=toolListHTML(cat);
+  if(cat==='taqwim')html+=viewCalCard();
+  if(cat==='tarfeh')html+=gamesGridHTML();
+  html+=gridHTML(cat);
+  if(!html)html='<div class="card"><div class="muted">مفيش حاجة هنا لسه.</div></div>';
   v.innerHTML=html;
   if(cat==='taqwim')bindCal();
-  if(cat==='islamiyat')markNow();
-  [].forEach.call(v.querySelectorAll('[data-tool]'),function(b){b.onclick=function(){openTool(b.getAttribute('data-tool'))}});
+  [].forEach.call(v.querySelectorAll('[data-tool]'),function(b){b.onclick=function(){state.tool=b.getAttribute('data-tool');renderView();window.scrollTo(0,0)}});
+  [].forEach.call(v.querySelectorAll('[data-game]'),function(b){b.onclick=function(){state.tool=b.getAttribute('data-game');renderView();window.scrollTo(0,0)}});
 }
-
 /* ---------- المدينة ---------- */
 function bindCity(){
   var sheet=document.getElementById('citySheet'),list=document.getElementById('cityList');
@@ -392,10 +432,11 @@ function bindCity(){
 }
 
 /* ---------- تشغيل ---------- */
-document.getElementById('tabs').style.display='none';
+(function(){var _h=(location.hash||'').replace('#','');if(!_h)return;
+  if(_h.indexOf('tool=')===0){var _id=_h.slice(5),_t=findTool(_id);if(_t){state.tool=_id;if(_t.cat)state.tab=_t.cat;return}}
+  for(var _i=0;_i<TABS.length;_i++)if(TABS[_i][0]===_h){state.tab=_h;return}})();
 renderBar();bindCity();renderHeader();renderView();
 setInterval(tick,1000);
-setInterval(function(){if(state.tab==='islamiyat'&&!state.tool)markNow()},30000);
 if('serviceWorker' in navigator){try{navigator.serviceWorker.register('./sw.js')}catch(e){}}
 })();
 </script>
