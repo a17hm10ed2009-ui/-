@@ -956,6 +956,61 @@ function faBind(){
 }
 
 var QASAS=[{n:"آدم",x:"آدَم هو شخصية وردت في سفر التكوين، و‌العهد الجديد، و‌القرآن، كما ورد ذكره عند المورمون و‌كتاب الإيقان. وفقاً لقصة بدء الخلق في الشرائع، كان آدم أول إنسان.…",u:"https://ar.wikipedia.org/wiki/%D8%A2%D8%AF%D9%85"},{n:"نوح",x:"نوح هو نبي ورسول ورد ذكره في الكتب المقدسة في الأديان الإبراهيمية بالإضافة إلى ورود ذكر شخصية مشابهة له في ميثولوجيا بلاد الرافدين. دعا قومه 950 سنة.…",u:"https://ar.wikipedia.org/wiki/%D9%86%D9%88%D8%AD"},{n:"إبراهيم",x:"إِبرَاهِيْم وتلفظ أڤراهام ومعناها الأب الرفيع أو الأب المكرم، هو أب نسب كبير وأحد آباء اليهودية الثلاثة، وشخصية محورية في المسيحية والإسلام وأديان إبراهيمية أخرى. وردت سيرة حياته في سفر التكوين وفي القرآن أيضاً.…",u:"https://ar.wikipedia.org/wiki/%D8%A5%D8%A8%D8%B1%D8%A7%D9%87%D9%8A%D9%85"},{n:"لوط",x:"لُوط هو أحد شخصيات الكتاب المقدس في اليهودية و‌المسيحية و‌نبي من الأنبياء الذين ورد ذكرهم في القرآن في الإسلام يعتقد أنه عاش 175 سنة.",u:"https://ar.wikipedia.org/wiki/%D9%84%D9%88%D8%B7"},{n:"إسماعيل",x:"إِسْمَاعِيْل بن إبراهيم بن تارح هو عند المسلمين نبي من أنبياء الله، وابن النبي إبراهيم، بينما في اليهودية والمسيحية عبارة عن شخصية تاريخية تم ذكرها في العهد القديم،…",u:"https://ar.wikipedia.org/wiki/%D8%A5%D8%B3%D9%85%D8%A7%D8%B9%D9%8A%D9%84"},{n:"إسحاق",x:"إِسْحَاقُ. وهو أب نسب لبني إسرائيل وأحد البطاركة.",u:"https://ar.wikipedia.org/wiki/%D8%A5%D8%B3%D8%AD%D8%A7%D9%82"},{n:"يعقوب",x:"يَعْقُوب هو يعقوب بن إسحاق بن إبراهيم أحد الأنبياء المذكورين في التوراة والقرآن، وبحسب بعض الروايات و‌الآيات القرآنية فإن يعقوب كان على دين جده إبراهيم وكذلك كان أبناءه من بعده،…",u:"https://ar.wikipedia.org/wiki/%D9%8A%D8%B9%D9%82%D9%88%D8%A8"},{n:"شعيب",x:"شُعَيْب كما جاء في القرآن أو رعوئيل كما جاء في التوراة، ويقال له بالسريانية يثرون، وهو نبي عربي عُرف بخطيب الأنبياء لحكمته وفصاحته، يقال إن جدته أو أمه هي بنت لوط،…",u:"https://ar.wikipedia.org/wiki/%D8%B4%D8%B9%D9%8A%D8%A8"},{n:"موسى",x:"مُوسَى ، حسب التوراة وهي أقدم مرجع معروف عن موسى، هو نبي وقائد خروج بني إسرائيل من مصر «أرض العبودية»، ومشرّع هام. تأتي الوصايا العشر التي تلقفها منقوشة على لوحين في جبل حوريب في قمة الآثار المرتبطة به،…",u:"https://ar.wikipedia.org/wiki/%D9%85%D9%88%D8%B3%D9%89"},{n:"داود",x:"دَاوُد أو دَاوُود ، وتلفظ بالعبرية الحديثة: دافيد) معناه «محبوب»، هو ثاني ملك على مملكة إسرائيل الموحدة وأحد أنبياء بني إسرائيل بحسب الدين الإسلامي، إلا أنه في المعتقد اليهودي يعتبر ملكًا وليس نبيًّا جاء بعد إش-بوشيت ،…",u:"https://ar.wikipedia.org/wiki/%D8%AF%D8%A7%D9%88%D8%AF"},{n:"سليمان",x:"سُلَيْمَان ، هو أحد ملوك مملكة إسرائيل الموحدة حسب الوارد في سفر الملوك الأول وسفر أخبار الأيام الأول وحسب التلمود، هو أحد الأنبياء الثمانية والأربعين وابن داود وثالث ملوك مملكة إسرائيل الموحدة قبل انقسامها إلى مملكة إسرائيل الشمالية وهي ال…",u:"https://ar.wikipedia.org/wiki/%D8%B3%D9%84%D9%8A%D9%85%D8%A7%D9%86"},{n:"عيسى",x:"ٱلْمَسِيْحُ عِيْسَىٰ بْنُ مَرْيَمَ ويُعرف أيضًا باسم «عيسو» بالعبرية القديمة وبـ«يشوع» بالعبرية المعاصرة وبـ«يسوع» في العهد الجديد، هو رسول الله والمسيح في الإسلام، ويعتبر من أولي العزم من الرسل،…",u:"https://ar.wikipedia.org/wiki/%D8%B9%D9%8A%D8%B3%D9%89"},{n:"إدريس",x:"إِدْرِيس نبي من أنبياء الله. وَهو أَوَّلُ بَنِي آدَمَ أُعْطِيَ النُّبُوَّةَ بَعْدَ آدَمَ وَشِيثَ بحسب التقاليد الدينيّة.",u:"https://ar.wikipedia.org/wiki/%D8%A5%D8%AF%D8%B1%D9%8A%D8%B3"}];
+var HD_CAT=null,HD_PAGE=1;
+function hdBind(){
+  var sel=document.getElementById('hdC'); if(!sel)return;
+  var more=document.getElementById('hdMore');
+  if(more){more.onclick=function(){HD_PAGE++;hdLoad(sel.value,true);};}
+  fetch('https://hadeethenc.com/api/v1/categories/list/?language=ar').then(function(r){return r.json()}).then(function(cs){
+    if(!cs||!cs.length)throw 0;
+    var tops=cs.filter(function(c){return !c.parent_id && (+c.hadeeths_count||0)>=25;});
+    if(!tops.length)tops=cs.slice(0,12);
+    HD_CAT=tops;
+    sel.innerHTML=tops.map(function(c){return '<option value="'+c.id+'">'+c.title+' ('+window.ROZ.ad(String(c.hadeeths_count))+')</option>';}).join('');
+    var pick=tops.filter(function(c){return String(c.id)==='5';})[0]||tops[0];
+    sel.value=pick.id;
+    hdLoad(pick.id,false);
+  }).catch(function(){ sel.innerHTML='<option>محتاج إنترنت</option>'; });
+  sel.onchange=function(){HD_PAGE=1;hdLoad(sel.value,false);};
+}
+function hdLoad(catId,append){
+  var o=document.getElementById('hdOut'); if(!o)return;
+  var more=document.getElementById('hdMore');
+  if(!append){ o.innerHTML='<div class="muted">بيحمّل الأحاديث…</div>'; }
+  if(more)more.style.display='none';
+  fetch('https://hadeethenc.com/api/v1/hadeeths/list/?language=ar&category_id='+catId+'&page='+HD_PAGE+'&per_page=5')
+  .then(function(r){return r.json()}).then(function(j){
+    var arr=(j&&j.data)||[];
+    if(!arr.length){ if(!append)o.innerHTML='<div class="muted">مفيش أحاديث في الباب ده.</div>'; return; }
+    var parts=[],i=0;
+    function step(){
+      if(i>=arr.length){
+        if(append){ o.innerHTML=o.innerHTML+parts.join(''); }
+        else { o.innerHTML=parts.join(''); }
+        if(more&&arr.length>=5)more.style.display='block';
+        return;
+      }
+      var h=arr[i++];
+      fetch('https://hadeethenc.com/api/v1/hadeeths/one/?language=ar&id='+h.id)
+      .then(function(r){return r.json()})
+      .then(function(d){
+        if(typeof d==='string'||!d||!d.hadeeth)return;
+        var hd=String(d.hadeeth||'').replace(/\s+/g,' ').trim();
+        var ex=String(d.explanation||'').replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim();
+        var gr=String(d.grade||'').trim(), at=String(d.attribution||'').trim();
+        var html='<div style="padding:12px 0;border-bottom:1px solid var(--line)">'+
+          '<div style="font-size:15px;font-weight:800;line-height:2.1">'+hd+'</div>';
+        if(gr||at){html+='<div style="font-size:11.5px;font-weight:800;color:var(--gold2);margin-top:6px">'+(gr||'')+(gr&&at?' — ':'')+(at||'')+'</div>';}
+        if(ex){html+='<div style="font-size:12.5px;font-weight:700;line-height:1.95;color:var(--muted);margin-top:6px">'+ex+'</div>';}
+        html+='</div>';
+        parts.push(html);
+      })
+      .catch(function(){})
+      .then(function(){ setTimeout(step,120); });
+    }
+    step();
+  }).catch(function(){ if(!append)o.innerHTML='<div class="muted">محتاج إنترنت عشان يجيب الأحاديث.</div>'; });
+}
 function qtBind(){
   var sel=document.getElementById('qtS'); if(!sel)return;
   fetch('https://api.alquran.cloud/v1/surah').then(function(r){return r.json()}).then(function(j){
@@ -1129,8 +1184,17 @@ window.ROZ_TOOLS=[
         '<div class="qfoot">نصوص الأدعية من <a href="https://tanzil.net" target="_blank" rel="noopener">مشروع تنزيل</a> — الرسم العثماني، رواية حفص.</div></div>';
     },
     bind:function(){ duasBind(); } },
-  { id:'hadith', name:'الأحاديث النبوية', cat:'islamiyat', soon:true,
-    icon:'<rect x="5" y="4" width="14" height="16" rx="2"/><path d="M9 9h6M9 13h6M9 17h4"/>' },
+  { id:'hadith', name:'الأحاديث النبوية', cat:'islamiyat',
+    icon:'<rect x="5" y="4" width="14" height="16" rx="2"/><path d="M9 9h6M9 13h6M9 17h4"/>',
+    render:function(){
+      return '<div class="card"><div class="ttl">الأحاديث النبوية</div>'+
+        '<div class="muted">اختار باب، وتشوف الأحاديث بنصها ودرجتها وشرحها المختصر.</div>'+
+        '<select id="hdC" style="margin-top:10px;width:100%;padding:11px 10px;border:1px solid var(--line);border-radius:10px;background:var(--field);font-family:inherit;font-size:13.5px;font-weight:700;color:inherit"><option>بيحمّل الأبواب…</option></select>'+
+        '<div id="hdOut" style="margin-top:12px"></div>'+
+        '<button class="btn" id="hdMore" style="width:100%;margin-top:10px;display:none">المزيد من الأحاديث</button>'+
+        '<div class="muted" style="margin-top:10px;font-size:11px">المصدر: الموسوعة الحديثية على hadeethenc.com. النص والدرجة والشرح منقولين زي ما هم مكتوبين هناك.</div></div>';
+    },
+    bind:function(){ hdBind(); } },
   { id:'names99', name:'أسماء الله الحسنى', cat:'islamiyat',
     icon:'<circle cx="12" cy="12" r="8"/><path d="M9 15V9l6 6V9"/>',
     render:function(){
