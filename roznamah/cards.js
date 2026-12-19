@@ -416,7 +416,8 @@ function cardsHTML(){
     '<div class="cfld"><span>رسالتك</span><textarea id="cMsg" placeholder="'+esc(occ.msg)+'"></textarea></div>'+
     '<div style="display:flex;gap:8px;margin-top:4px"><button class="btn" id="cDown" style="flex:1">تحميل الصورة</button>'+
     '<button class="btn ghost" id="cShare" style="flex:1" hidden>مشاركة</button></div>'+
-    '<div class="muted" id="cNote" style="margin-top:8px">الصورة بتنزل ١٠٨٠×١٠٨٠ من غير علامة مائية.</div></div>';
+    '<button class="btn ghost" id="cGif" style="width:100%;margin-top:7px">تحميل متحرك (GIF)</button>'+
+    '<div class="muted" id="cNote" style="margin-top:8px">الصورة الثابتة بتنزل ١٠٨٠×١٠٨٠ وهي الأوضح. الـGIF للواتساب وحجمه أصغر وجودته أقل.</div></div>';
 }
 
 function bindCards(root){
@@ -483,6 +484,26 @@ function bindCards(root){
       if(window.toast)try{window.toast('نزلت البطاقة')}catch(e){}
     },'image/png');
   };
+  var gb=root.querySelector('#cGif');
+  if(gb)gb.onclick=function(){
+    sync();
+    var n=root.querySelector('#cNote');
+    if(n)n.textContent='بنجهّز الـGIF… ثانية واحدة.';
+    setTimeout(function(){
+      try{
+        var g=makeGif(occ,des,opts());
+        var blob=new Blob([g],{type:'image/gif'});
+        var url=URL.createObjectURL(blob),a=document.createElement('a');
+        a.href=url;a.download='بطاقة-'+occ.name+'.gif';
+        document.body.appendChild(a);a.click();a.remove();
+        setTimeout(function(){URL.revokeObjectURL(url)},5000);
+        if(n)n.textContent='نزل الـGIF في التنزيلات. الصورة الثابتة أوضح لو محتاج جودة أعلى.';
+        if(window.toast)try{window.toast('نزلت البطاقة المتحركة')}catch(e){}
+      }catch(e){
+        if(n)n.textContent='الـGIF مش اشتغل على المتصفح ده. الصورة الثابتة شغالة عادي.';
+      }
+    },60);
+  };
   var sh=root.querySelector('#cShare');
   if(sh&&navigator.canShare&&navigator.share){
     sh.hidden=false;
@@ -498,6 +519,29 @@ function bindCards(root){
   }
 }
 
+
+/* ---------- تصدير GIF متحرك ---------- */
+function gifFrames(occ,des,opts,N,GW,GH,stepMs){
+  var base=document.createElement('canvas');
+  drawCard(base,occ,des,opts);
+  var cv=document.createElement('canvas');cv.width=GW;cv.height=GH;
+  var c=cv.getContext('2d'),frames=[];
+  for(var i=0;i<N;i++){
+    c.clearRect(0,0,GW,GH);
+    c.drawImage(base,0,0,GW,GH);
+    c.save();c.scale(GW/W,GH/H);
+    drawMotion(c,des,i*stepMs/1000);
+    c.restore();
+    frames.push(c.getImageData(0,0,GW,GH).data);
+  }
+  return frames;
+}
+function makeGif(occ,des,opts){
+  var GW=420,GH=420,N=8,step=110;
+  var frames=gifFrames(occ,des,opts,N,GW,GH,step);
+  return window.ROZ_GIF.encode(frames,GW,GH,step);
+}
+
 window.ROZ_cardsHTML=cardsHTML;
 window.ROZ_bindCards=bindCards;
 window.ROZ_cardDataURL=function(occId,desId,name,msg){
@@ -507,4 +551,8 @@ window.ROZ_cardDataURL=function(occId,desId,name,msg){
   return cv.toDataURL('image/png');
 };
 window.ROZ_CARD_OCC=OCC;
+window.ROZ_cardGIF=function(occId,desId,name,msg){
+  var o=findOcc(occId),d=findDes(o,desId);
+  return makeGif(o,d,{greeting:o.greet,name:name,message:msg});
+};
 })();
