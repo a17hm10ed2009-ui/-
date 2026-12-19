@@ -41,7 +41,11 @@ var CSS=[
 '.c4c.r{background:#c8503f;border-color:#a83f30}',
 '.c4c.y{background:#e3bb52;border-color:#cfa336}',
 '.c4c.last{box-shadow:inset 0 0 0 2px rgba(255,255,255,.75)}',
-'.c4c.won{box-shadow:inset 0 0 0 3px #fff}'
+'.c4c.won{box-shadow:inset 0 0 0 3px #fff}',
+'.rt{display:flex;gap:5px;justify-content:center;flex-wrap:nowrap;margin:8px 0}',
+'.rtube{width:42px;height:176px;border:2px solid var(--lineStrong);border-radius:8px 8px 14px 14px;background:var(--field);display:flex;flex-direction:column-reverse;align-items:center;padding:4px;gap:2px;cursor:pointer}',
+'.rtube.sel{border-color:var(--gold);box-shadow:0 0 0 2px var(--tintGold)}',
+'.rring{width:31px;height:33px;border-radius:50%;box-sizing:border-box;border:8px solid #ccc;flex:0 0 auto}'
 ].join('\n');
 var st=document.createElement('style');st.textContent=CSS;document.head.appendChild(st);
 
@@ -733,6 +737,138 @@ var c4={
  }
 };
 
+/* ---------- ٨) الحلقات الملونة ---------- */
+function ringsSolved(st,CAP){
+  for(var i=0;i<st.length;i++){
+    var t=st[i];
+    if(!t.length)continue;
+    if(t.length!==CAP)return false;
+    for(var k=1;k<t.length;k++)if(t[k]!==t[0])return false;
+  }
+  return true;
+}
+var rings={
+ id:'rings',name:'الحلقات الملونة',
+ icon:'<circle cx="9" cy="10" r="4"/><circle cx="15" cy="14" r="4"/>',
+ testSolved:function(st){return ringsSolved(st,4)},
+ start:function(root){
+  var NC=4,CAP=4,COL=['#e6c169','#4ed3a8','#8fb6ff','#ff9a9a'],NAME=['ذهبي','أخضر','أزرق','وردي'];
+  var tubes,sel=-1,moves=0,hist=[];
+  root.innerHTML='<div class="gw"><div class="gbar"><span id="rMv"></span><button class="gbtn" id="rUndo">تراجع</button><button class="gbtn" id="rNew">من الأول</button></div>'+
+    '<div class="rt" id="rTubes"></div><div class="gmsg" id="rMsg"></div></div>';
+  var wrap=root.querySelector('#rTubes'),msg=root.querySelector('#rMsg'),mvEl=root.querySelector('#rMv');
+  function copy(st){return st.map(function(t){return t.slice()})}
+  function canPour(a,b){
+    if(a===b)return false;
+    var s=tubes[a],d=tubes[b];
+    if(!s.length)return false;
+    if(d.length>=CAP)return false;
+    return d.length===0||d[d.length-1]===s[s.length-1];
+  }
+  function pour(a,b){
+    var s=tubes[a],d=tubes[b],col=s[s.length-1],n=0;
+    for(var i=s.length-1;i>=0&&s[i]===col;i--)n++;
+    var room=CAP-d.length,k=Math.min(n,room);
+    for(var j=0;j<k;j++)d.push(s.pop());
+    return k;
+  }
+  function canPourS(st,a,b){
+    if(a===b)return false;
+    var src=st[a],dst=st[b];
+    if(!src.length||dst.length>=CAP)return false;
+    return dst.length===0||dst[dst.length-1]===src[src.length-1];
+  }
+  function pourS(st,a,b){
+    var src=st[a],dst=st[b],col=src[src.length-1],n=0;
+    for(var i=src.length-1;i>=0&&src[i]===col;i--)n++;
+    var k=Math.min(n,CAP-dst.length);
+    for(var j=0;j<k;j++)dst.push(src.pop());
+  }
+  function solvable(st){
+    var seen={},nodes=0,ok=false,CAP2=CAP;
+    function key(x){return x.map(function(t){return t.join('')}).join('|')}
+    function score(x,a,b){
+      var src=x[a],dst=x[b],col=src[src.length-1],sc=0;
+      if(dst.length&&dst[dst.length-1]===col)sc+=3;
+      if(dst.length===CAP2-1&&(!dst.length||dst[dst.length-1]===col))sc+=5;
+      var mono=true;for(var i=1;i<src.length;i++)if(src[i]!==src[0]){mono=false;break}
+      if(src.length===1)sc+=2;
+      if(!dst.length&&mono&&src.length===CAP2)sc-=8;
+      return sc;
+    }
+    function dfs(x,d){
+      if(ok||nodes>200000)return;
+      nodes++;
+      if(ringsSolved(x,CAP2)){ok=true;return}
+      if(d<=0)return;
+      var k=key(x);if(seen[k])return;seen[k]=1;
+      var moves=[];
+      for(var a=0;a<x.length;a++)for(var b=0;b<x.length;b++){
+        if(!canPourS(x,a,b))continue;
+        moves.push([a,b,score(x,a,b)]);
+      }
+      moves.sort(function(p,q){return q[2]-p[2]});
+      for(var m=0;m<moves.length;m++){
+        var n=x.map(function(t){return t.slice()});
+        pourS(n,moves[m][0],moves[m][1]);
+        dfs(n,d-1);
+        if(ok)return;
+      }
+    }
+    dfs(st.map(function(t){return t.slice()}),60);
+    return ok;
+  }
+  function scramble(){
+    for(var attempt=0;attempt<30;attempt++){
+      var bag=[];for(var i=0;i<NC;i++)for(var j=0;j<CAP;j++)bag.push(i);
+      for(var k=bag.length-1;k>0;k--){var r=Math.floor(Math.random()*(k+1)),tmp=bag[k];bag[k]=bag[r];bag[r]=tmp}
+      var st=[];
+      for(var t=0;t<NC;t++)st.push(bag.slice(t*CAP,t*CAP+CAP));
+      st.push([]);st.push([]);
+      if(ringsSolved(st,CAP))continue;
+      if(!solvable(st))continue;
+      tubes=st;return;
+    }
+    tubes=[];for(var q=0;q<NC;q++){var tt=[];for(var w=0;w<CAP;w++)tt.push(q);tubes.push(tt)}
+    tubes.push([]);tubes.push([]);
+  }
+  function paint(){
+    var h='';
+    tubes.forEach(function(t,i){
+      h+='<div class="rtube'+(sel===i?' sel':'')+'" data-t="'+i+'">';
+      t.forEach(function(c){h+='<div class="rring" style="border-color:'+COL[c]+'"></div>'});
+      h+='</div>';
+    });
+    wrap.innerHTML=h;
+    mvEl.innerHTML='حركات <b>'+ad(moves)+'</b>';
+  }
+  function done(){
+    if(!ringsSolved(tubes,CAP))return false;
+    msg.textContent='خلصتها في '+ad(moves)+' حركة 🎉';
+    return true;
+  }
+  wrap.onclick=function(ev){
+    var el=ev.target.closest('.rtube');if(!el)return;
+    var i=+el.getAttribute('data-t');
+    if(sel<0){ if(!tubes[i].length)return; sel=i;paint();return }
+    if(sel===i){sel=-1;paint();return}
+    if(canPour(sel,i)){
+      hist.push(copy(tubes));
+      pour(sel,i);moves++;sel=-1;paint();done();
+    }else{
+      sel=i;paint();
+    }
+  };
+  root.querySelector('#rUndo').onclick=function(){
+    if(!hist.length)return;
+    tubes=hist.pop();moves=Math.max(0,moves-1);sel=-1;paint();msg.textContent='';
+  };
+  root.querySelector('#rNew').onclick=function(){scramble();moves=0;hist=[];sel=-1;msg.textContent='';paint()};
+  scramble();paint();
+  msg.textContent='دوس على حلقة وانقلها لعمود فاضي أو فوق نفس لونها';
+ }
+};
+
 window.ROZ_GAMES=[
  { id:'football', name:'كرة قدم', soon:true, icon:'<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M12 4v16M4 12h16"/><circle cx="12" cy="12" r="3"/>' },
  { id:'zainlien', name:'مغامرات زين و لين', soon:true, icon:'<circle cx="9" cy="9" r="3"/><circle cx="16" cy="14" r="3"/><path d="M4 20c1-3 3-4 5-4M13 6c1-2 3-2 4 0"/>' },
@@ -751,7 +887,7 @@ window.ROZ_GAMES=[
  wordle,
  fourwords,
  { id:'airhockey', name:'الهوكي الهوائي', soon:true, icon:'<circle cx="12" cy="12" r="3"/><path d="M4 8h16M4 16h16"/>' },
- { id:'rings', name:'الحلقات الملونة', soon:true, icon:'<circle cx="9" cy="10" r="4"/><circle cx="15" cy="14" r="4"/>' },
+ rings,
  { id:'piano', name:'بيانو', soon:true, icon:'<rect x="3" y="7" width="18" height="10" rx="1.5"/><path d="M7 7v6M11 7v6M15 7v6"/>' },
  xo,
 ];
