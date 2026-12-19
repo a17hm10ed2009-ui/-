@@ -988,6 +988,7 @@ function wkList(boxId,items){
 }
 
 var BODY=[['قلب','القلب'],['كبد','الكبد'],['كلية','الكُلية'],['رئة','الرئتان'],['معدة','المعدة'],['دماغ','الدماغ']];
+var HERBS=[['بابونج','البابونج'],['نعناع','النعناع'],['زنجبيل','الزنجبيل'],['يانسون','اليانسون'],['حبة البركة','حبة البركة'],['عرقسوس','عرقسوس']];
 var MED=[['ضغط الدم','ضغط الدم'],['سكري','السكري'],['فقر الدم','فقر الدم (الأنيميا)'],['كوليسترول','الكوليسترول']];
 
 window.ROZ_TOOLS=[
@@ -1408,8 +1409,15 @@ window.ROZ_TOOLS=[
         '<div class="muted" style="margin-top:8px;font-size:11px">المصدر: معادلة Mifflin-St Jeor. الأرقام تقديرية ومش بديل عن متخصص تغذية.</div></div>';
     },
     bind:function(){ caBind(); } },
-  { id:'herbs', name:'موسوعة الأعشاب', cat:'seha', soon:true,
-    icon:'<path d="M12 20V9M12 9c0-3 2-5 5-5 0 3-2 5-5 5zM12 12c0-3-2-5-5-5 0 3 2 5 5 5z"/>' },
+  { id:'herbs', name:'موسوعة الأعشاب', cat:'seha',
+    icon:'<path d="M12 21V9"/><path d="M12 12c-4 0-6-2-6-6 4 0 6 2 6 6zM12 12c4 0 6-2 6-6-4 0-6 2-6 6z"/>',
+    render:function(){
+      return '<div class="card"><div class="ttl">موسوعة الأعشاب</div>'+
+        '<div class="muted">تعريف بأشهر الأعشاب من ويكيبيديا العربية. معلومات عامة، مش نصيحة طبية، ولو بتاخد دوا استشر دكتورك قبل الاستخدام.</div>'+
+        '<div id="hbL" style="margin-top:6px"></div>'+
+        '<div class="muted" style="margin-top:10px;font-size:11px">المصدر: ويكيبيديا العربية</div></div>';
+    },
+    bind:function(){ wkList('hbL',HERBS); } },
   { id:'body', name:'جسم الإنسان', cat:'seha',
     icon:'<circle cx="12" cy="5" r="2.5"/><path d="M12 8v7M8 11l4-2 4 2M9 20l3-5 3 5"/>',
     render:function(){
