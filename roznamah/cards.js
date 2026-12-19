@@ -346,11 +346,64 @@ function fit(c,text,maxW,maxLines,start,min,weight){
   return {size:min,lines:ls};
 }
 
+
+/* ---------- ألوان وأشكال البطاقة ---------- */
+var THEMES=[
+ {id:'',name:'ألوان التصميم',bg:null},
+ {id:'gold',name:'ذهبي',bg:['#3a2a08','#6b4c12'],ink:'#fff6dd',accent:'#ffd166'},
+ {id:'teal',name:'تركوازي',bg:['#0d3a37','#125c52'],ink:'#f0fffb',accent:'#7ce0c4'},
+ {id:'rose',name:'وردي',bg:['#5c1630','#9c2b4e'],ink:'#fff0f4',accent:'#ffb3c9'},
+ {id:'violet',name:'بنفسجي',bg:['#241645','#452a78'],ink:'#f7f1ff',accent:'#c9b6ff'},
+ {id:'green',name:'أخضر',bg:['#0f3527','#1c5f43'],ink:'#f2fbf4',accent:'#a9e6b8'},
+ {id:'red',name:'أحمر',bg:['#4a1010','#8c1f1f'],ink:'#fff2f2',accent:'#ffb3a7'},
+ {id:'orange',name:'برتقالي',bg:['#4a2306','#8f4a10'],ink:'#fff6ea',accent:'#ffc178'},
+ {id:'blue',name:'أزرق',bg:['#0f2745','#1d4d7c'],ink:'#f2f9ff',accent:'#9fd7e6'},
+ {id:'cream',name:'كريمي',bg:['#fbf3e2','#efe0c2'],ink:'#3a2a0a',accent:'#8a6516',light:1},
+ {id:'sand',name:'رملي',bg:['#f7e6cf','#e8cba4'],ink:'#3b2410',accent:'#a4561f',light:1}
+];
+var SHAPES=[
+ {id:'square',name:'مربع'},
+ {id:'circle',name:'دايرة'},
+ {id:'arch',name:'محراب'},
+ {id:'ticket',name:'تذكرة'},
+ {id:'postcard',name:'بريدية'}
+];
+function themeOf(id){for(var i=0;i<THEMES.length;i++)if(THEMES[i].id===(id||''))return THEMES[i];return THEMES[0]}
+function themed(des,tid){
+  var t=themeOf(tid);
+  if(!t.bg)return des;
+  var o={};
+  for(var k in des)o[k]=des[k];
+  o.bg=t.bg;o.ink=t.ink;o.accent=t.accent;o.light=t.light?1:0;
+  return o;
+}
+function shapePath(c,shape,pad){
+  var x=pad,y=pad,w=W-pad*2,h=H-pad*2;
+  c.beginPath();
+  if(shape==='circle'){c.arc(W/2,H/2,Math.min(w,h)/2,0,Math.PI*2);return}
+  if(shape==='arch'){
+    var r=w/2;
+    c.moveTo(x,y+h);c.lineTo(x,y+r);c.arc(x+r,y+r,r,Math.PI,0);c.lineTo(x+w,y+h);c.closePath();return
+  }
+  if(shape==='ticket'){rr(c,x,y,w,h,34);return}
+  if(shape==='postcard'){
+    rr(c,x,y,w,h,20);
+    return;
+  }
+  rr(c,x,y,w,h,44);
+}
+
 /* ---------- رسم البطاقة كاملة ---------- */
 function drawCard(cv,occ,des,opts){
   opts=opts||{};
+  des=themed(des,opts.theme);
+  var shape=opts.shape||'square';
   cv.width=W;cv.height=H;
   var c=cv.getContext('2d');
+  c.clearRect(0,0,W,H);
+  var pad=shape==='square'?0:26;
+  c.save();
+  if(shape!=='square'){shapePath(c,shape,pad);c.clip()}
   var g=c.createLinearGradient(0,0,W*0.55,H);
   g.addColorStop(0,des.bg[0]);g.addColorStop(1,des.bg[1]);
   c.fillStyle=g;c.fillRect(0,0,W,H);
@@ -359,26 +412,29 @@ function drawCard(cv,occ,des,opts){
   rg.addColorStop(1,'rgba(255,255,255,0)');
   c.fillStyle=rg;c.fillRect(0,0,W,H);
 
-  c.save();c.strokeStyle=des.accent;c.globalAlpha=.8;c.lineWidth=5;
-  rr(c,40,40,W-80,H-80,38);c.stroke();
-  c.globalAlpha=.3;c.lineWidth=2;rr(c,60,60,W-120,H-120,26);c.stroke();c.restore();
+  if(shape==='square'||shape==='postcard'){
+    c.save();c.strokeStyle=des.accent;c.globalAlpha=.8;c.lineWidth=5;
+    rr(c,40,40,W-80,H-80,38);c.stroke();
+    c.globalAlpha=.3;c.lineWidth=2;rr(c,60,60,W-120,H-120,26);c.stroke();c.restore();
+  }
 
   var artY=opts.artY||286, artR=opts.artR||148;
   drawArt(c,des,artY,artR);
 
   c.textAlign='center';c.textBaseline='alphabetic';
   var cx=W/2;
+  var tw=shape==='circle'?0.62:(shape==='arch'?0.78:(shape==='ticket'?0.8:1));
   var blocks=[];
-  var gf=fit(c,opts.greeting||occ.greet,880,2,94,48,'900');
+  var gf=fit(c,opts.greeting||occ.greet,880*tw,2,94,48,'900');
   blocks.push({lines:gf.lines,size:gf.size,weight:'900',color:des.ink,lh:1.16,gap:0});
   var name=String(opts.name||'').trim();
   if(name){
-    var nf=fit(c,name,820,2,58,30,'800');
+    var nf=fit(c,name,820*tw,2,58,30,'800');
     blocks.push({lines:nf.lines,size:nf.size,weight:'800',color:des.accent,lh:1.2,gap:22});
   }
   var msg=String(opts.message||'').trim();
   if(msg){
-    var mf=fit(c,msg,860,4,46,26,'700');
+    var mf=fit(c,msg,860*tw,4,46,26,'700');
     blocks.push({lines:mf.lines,size:mf.size,weight:'700',color:des.ink,lh:1.5,gap:26});
   }
   var top=artY+artR+64, bottom=930, total=0;
@@ -393,16 +449,37 @@ function drawCard(cv,occ,des,opts){
 
   c.save();c.globalAlpha=.55;c.strokeStyle=des.accent;c.lineWidth=4;
   c.beginPath();c.moveTo(cx-68,982);c.lineTo(cx+68,982);c.stroke();c.restore();
+  c.restore();
+  if(shape==='ticket'){
+    var notch=(W-pad*2)*0.085;
+    c.save();c.globalCompositeOperation='destination-out';
+    c.beginPath();c.arc(pad,pad+(H-pad*2)/2,notch,0,Math.PI*2);c.fill();
+    c.beginPath();c.arc(W-pad,pad+(H-pad*2)/2,notch,0,Math.PI*2);c.fill();
+    c.restore();
+  }
+  if(shape!=='square'){
+    c.save();shapePath(c,shape,pad);c.strokeStyle=des.accent;c.lineWidth=8;c.globalAlpha=.9;c.stroke();c.restore();
+  }
 }
 
 /* ---------- الواجهة ---------- */
-var S={occ:'ramadan',des:'r1',name:'',msg:''};
+var S={occ:'ramadan',des:'r1',name:'',msg:'',theme:'',shape:'square'};
 function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
 
 function cardsHTML(){
   var occ=findOcc(S.occ),des=findDes(occ,S.des);
   var oh='';
   OCC.forEach(function(o){oh+='<button data-occ="'+o.id+'"'+(o.id===occ.id?' class="on"':'')+'>'+o.name+'</button>'});
+  var th='';
+  THEMES.forEach(function(t){
+    var on=(S.theme||'')===t.id;
+    var sw=t.bg?('background:linear-gradient(140deg,'+t.bg[0]+','+t.bg[1]+');border-color:'+t.accent):'background:var(--field);border-color:var(--line)';
+    th+='<button class="thsw'+(on?' on':'')+'" data-theme="'+t.id+'" title="'+t.name+'" style="'+sw+'">'+(t.id?'':'ألوان<br>التصميم')+'</button>';
+  });
+  var sh='';
+  SHAPES.forEach(function(sp){
+    sh+='<button data-shape="'+sp.id+'"'+(S.shape===sp.id?' class="on"':'')+'>'+sp.name+'</button>';
+  });
   var dh='';
   occ.designs.forEach(function(d){
     dh+='<button data-des="'+d.id+'"'+(d.id===des.id?' class="on"':'')+'><canvas data-mini="'+d.id+'" width="1080" height="1080"></canvas></button>';
@@ -411,6 +488,8 @@ function cardsHTML(){
     '<div class="muted">اختار المناسبة، اكتب الاسم والرسالة، والبطاقة بتتظبط قدامك. تنزّلها صورة أو تبعتها زي ما هي.</div>'+
     '<div class="occrow" id="cOcc">'+oh+'</div></div>'+
    '<div class="card" style="padding:8px"><canvas id="cCanvas" width="1080" height="1080" style="width:100%;height:auto;border-radius:16px;display:block"></canvas></div>'+
+   '<div class="card"><div class="ttl">اللون</div><div class="colrow2" id="cTheme">'+th+'</div>'+
+    '<div class="ttl" style="margin-top:12px">الشكل</div><div class="occrow" id="cShape">'+sh+'</div></div>'+
    '<div class="card"><div class="ttl">التصميم</div><div class="desrow" id="cDes">'+dh+'</div>'+
     '<div class="cfld" style="margin-top:10px"><span>اسم اللي بتهنيه (اختياري — سيبها فاضية لو البطاقة بدون اسم)</span>'+
       '<div style="display:flex;gap:6px"><input id="cName" value="'+esc(S.name)+'" placeholder="مثال: أحمد" style="flex:1"><button class="btn ghost" id="cNoName" style="padding:9px 12px;white-space:nowrap">بدون اسم</button></div></div>'+
@@ -429,7 +508,7 @@ function bindCards(root){
   if(msgEl){if(!msgEl.value)msgEl.value=S.msg||occ.msg;S.msg=msgEl.value}
   function sync(){if(nameEl)S.name=nameEl.value;if(msgEl)S.msg=msgEl.value}
   var base=document.createElement('canvas'),raf=null,t0=0;
-  function opts(){return {greeting:occ.greet,name:nameEl?nameEl.value:S.name,message:msgEl?msgEl.value:S.msg}}
+  function opts(){return {greeting:occ.greet,name:nameEl?nameEl.value:S.name,message:msgEl?msgEl.value:S.msg,theme:S.theme,shape:S.shape}}
   function redraw(){
     drawCard(base,occ,des,opts());
     cv.width=W;cv.height=H;
@@ -452,7 +531,7 @@ function bindCards(root){
   function minis(){
     [].forEach.call(root.querySelectorAll('[data-mini]'),function(mc){
       var d=findDes(occ,mc.getAttribute('data-mini'));
-      drawCard(mc,occ,d,{greeting:occ.greet,name:'',message:''});
+      drawCard(mc,occ,d,{greeting:occ.greet,name:'',message:'',theme:S.theme,shape:S.shape});
     });
   }
   minis();redraw();startLoop();
@@ -471,6 +550,20 @@ function bindCards(root){
       sync();S.des=b.getAttribute('data-des');occ=findOcc(S.occ);des=findDes(occ,S.des);
       [].forEach.call(root.querySelectorAll('[data-des]'),function(x){x.classList.toggle('on',x===b)});
       redraw();startLoop();
+    };
+  });
+  [].forEach.call(root.querySelectorAll('[data-theme]'),function(b){
+    b.onclick=function(){
+      sync();S.theme=b.getAttribute('data-theme');
+      [].forEach.call(root.querySelectorAll('[data-theme]'),function(x){x.classList.toggle('on',x===b)});
+      minis();redraw();
+    };
+  });
+  [].forEach.call(root.querySelectorAll('[data-shape]'),function(b){
+    b.onclick=function(){
+      sync();S.shape=b.getAttribute('data-shape');
+      [].forEach.call(root.querySelectorAll('[data-shape]'),function(x){x.classList.toggle('on',x===b)});
+      minis();redraw();
     };
   });
   var down=root.querySelector('#cDown');
@@ -547,15 +640,15 @@ function makeGif(occ,des,opts){
 
 window.ROZ_cardsHTML=cardsHTML;
 window.ROZ_bindCards=bindCards;
-window.ROZ_cardDataURL=function(occId,desId,name,msg){
+window.ROZ_cardDataURL=function(occId,desId,name,msg,theme,shape){
   var o=findOcc(occId),d=findDes(o,desId);
   var cv=document.createElement('canvas');
-  drawCard(cv,o,d,{greeting:o.greet,name:name,message:msg});
+  drawCard(cv,o,d,{greeting:o.greet,name:name,message:msg,theme:theme||'',shape:shape||'square'});
   return cv.toDataURL('image/png');
 };
 window.ROZ_CARD_OCC=OCC;
-window.ROZ_cardGIF=function(occId,desId,name,msg){
+window.ROZ_cardGIF=function(occId,desId,name,msg,theme,shape){
   var o=findOcc(occId),d=findDes(o,desId);
-  return makeGif(o,d,{greeting:o.greet,name:name,message:msg});
+  return makeGif(o,d,{greeting:o.greet,name:name,message:msg,theme:theme||'',shape:shape||'square'});
 };
 })();
