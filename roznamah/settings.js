@@ -122,11 +122,11 @@ function settingsHTML(){
     '<div class="colrow"><label>لون الكروت</label><input type="color" id="colCard" value="'+(SET.card||DEF.card)+'"></div>'+
     '<div class="colrow"><label>اللون الأساسي</label><input type="color" id="colAccent" value="'+(SET.accent||DEF.accent)+'"></div>'+
     '<div class="presets" id="colPresets">'+ps+'</div>'+
-    '<button class="btn ghost" id="colReset" style="width:100%;margin-top:9px">رجّع ألوان روزنامة</button>'+
+    '<button class="btn ghost" id="colReset" style="width:100%;margin-top:9px">رجّع ألوان روزنمكس</button>'+
     '<div id="colWarn">'+(w.length?'<div class="warn">'+w.join('<br>')+'</div>':'')+'</div>'+
     '<div class="muted" style="margin-top:8px">لون الخط بيتظبط لوحده حسب الخلفية (غامق على الفاتح، فاتح على الغامق) عشان مايحصلش نص مش مقروء. الألوان بتتحفظ على الجهاز وبتشتغل في كل الشاشات والألعاب.</div></div>'+
    '<div class="card"><div class="ttl">عن التطبيق</div>'+
-    '<div class="muted">روزنامة — مواقيت الصلاة والتاريخ الهجري والتقويم والأدوات، عربي بالكامل.</div>'+
+    '<div class="muted">روزنمكس — مواقيت الصلاة والتاريخ الهجري والتقويم والأدوات، عربي بالكامل.</div>'+
     '<div class="muted" style="margin-top:6px">بيشتغل من غير إنترنت بعد أول فتح: التطبيق وأدواته والألعاب متخزنين على الجهاز، والقرآن هيتخزن معاهم لما ينزل.</div>'+
     '<div class="ttl" style="margin-top:12px">المصادر</div>'+
     '<div class="muted">• المواقيت: محسوبة في الجهاز بمعادلات فلكية (زوايا الفجر والعشاء حسب الطريقة اللي فوق). طريقة الهيئة المصرية الافتراضية اتأكدنا منها مقابل Aladhan API (method=5) لبني سويف والقاهرة.<br>'+
@@ -201,7 +201,7 @@ function notifierTick(){
     if(fired[id])return;
     if(nowMin>=at-lead&&nowMin<=at){
       fired[id]=1;
-      try{new Notification('روزنامة — قرب الأذان',{body:'باقي '+(at-nowMin)+' دقيقة على '+names[k],tag:id})}catch(e){}
+      try{new Notification('روزنمكس — قرب الأذان',{body:'باقي '+(at-nowMin)+' دقيقة على '+names[k],tag:id})}catch(e){}
     }
   });
 }
