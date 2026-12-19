@@ -866,10 +866,93 @@ function prBind(){
     var wk=Math.floor(days/7), rem=days%7;
     function fd(x){return ad2(x.getDate())+' / '+ad2(x.getMonth()+1)+' / '+ad2(x.getFullYear())}
     out.innerHTML='<div style="font-size:13.5px;font-weight:800;line-height:2.1">'+
+      'آخر دورة: <b>'+fd(d)+'</b><br>'+
       (days>=0?'إنت في الأسبوع <b>'+ad2(wk)+'</b> ويوم '+ad2(rem)+' من الحمل<br>':'')+
       'ميعاد الولادة المتوقع: <b>'+fd(due)+'</b><br>'+
       '<span style="font-size:11.5px;color:var(--muted)">حساب تقديري بقاعدة نيجيل (٢٨٠ يوم من أول يوم في آخر دورة)، مش بديل عن دكتور.</span></div>';
   };
+}
+
+function pdBind(){
+  var b=document.getElementById('pdGo');
+  if(!b)return;
+  b.onclick=function(){
+    var v=document.getElementById('pdD').value;
+    var cyc=parseInt(document.getElementById('pdC').value,10)||28;
+    var out=document.getElementById('pdOut');
+    if(!v){out.innerHTML='<div class="muted">اختار أول يوم في آخر دورة.</div>';return}
+    var d=new Date(v+'T00:00:00');
+    if(isNaN(d.getTime())){out.innerHTML='<div class="muted">التاريخ مش مفهوم.</div>';return}
+    if(cyc<21||cyc>40){out.innerHTML='<div class="muted">طول الدورة عادة بين ٢١ و٤٠ يوم.</div>';return}
+    var next=new Date(d.getTime()+cyc*86400000);
+    var ovu=new Date(next.getTime()-14*86400000);
+    var f1=new Date(ovu.getTime()-5*86400000);
+    var f2=new Date(ovu.getTime()+1*86400000);
+    function fd(x){return ad2(x.getDate())+' / '+ad2(x.getMonth()+1)+' / '+ad2(x.getFullYear())}
+    out.innerHTML='<div style="font-size:13.5px;font-weight:800;line-height:2.2">'+
+      'آخر دورة: <b>'+fd(d)+'</b><br>'+
+      'الدورة الجاية المتوقعة: <b>'+fd(next)+'</b><br>'+
+      'أيام التبويض المتوقعة: <b>'+fd(ovu)+'</b><br>'+
+      'الفترة الخصبة التقديرية: <b>'+fd(f1)+' إلى '+fd(f2)+'</b></div>';
+  };
+}
+
+function ftBind(){
+  var b=document.getElementById('ftGo');
+  if(!b)return;
+  b.onclick=function(){
+    var w=parseFloat(document.getElementById('ftW').value)||0;
+    var h=parseFloat(document.getElementById('ftH').value)||0;
+    var out=document.getElementById('ftOut');
+    if(!w||!h){out.innerHTML='<div class="muted">اكتب الوزن والطول الأول.</div>';return}
+    var m=h/100, bmi=w/(m*m);
+    var cat='';
+    if(bmi<18.5)cat='نقص في الوزن';
+    else if(bmi<25)cat='وزن طبيعي';
+    else if(bmi<30)cat='زيادة في الوزن';
+    else if(bmi<35)cat='سمنة درجة أولى';
+    else if(bmi<40)cat='سمنة درجة تانية';
+    else cat='سمنة مفرطة';
+    var lo=18.5*m*m, hi=24.9*m*m;
+    var water=Math.round(w*35);
+    out.innerHTML='<div style="font-size:13.5px;font-weight:800;line-height:2.2">'+
+      'مؤشر كتلة الجسم: <b>'+ad2(bmi.toFixed(1))+'</b><br>'+
+      'التصنيف: <b>'+cat+'</b><br>'+
+      'الوزن الصحي لطولك: <b>'+ad2(Math.round(lo))+'</b> إلى <b>'+ad2(Math.round(hi))+'</b> كجم<br>'+
+      'مياه في اليوم تقديريًا: <b>'+ad2(water)+'</b> مل</div>';
+  };
+}
+
+var FA=[
+ ['إسعافات أولية','أساسيات التعامل مع أي حالة طوارئ قبل وصول المساعدة.'],
+ ['إنعاش قلبي رئوي','خطوات الإنعاش القلبي الرئوي (CPR) لما الشخص مبيتنفسش.'],
+ ['اختناق','إيه اللي يحصل لما مجرى الهوا يتسد، وإزاي تتعامل.'],
+ ['نزف','إسعاف الجروح والنزيف والسيطرة على الدم.'],
+ ['حرق (إصابة)','أنواع الحروق وإسعافها الأولي.'],
+ ['غرق','التعامل مع حالة الغرق والإنقاذ الآمن.']
+];
+function faBind(){
+  var B=document.getElementById('faL');
+  if(!B)return;
+  B.innerHTML='<div class="muted">بيحمّل من ويكيبيديا…</div>';
+  var parts=[];
+  FA.forEach(function(it,idx){
+    fetch('https://ar.wikipedia.org/api/rest_v1/page/summary/'+encodeURIComponent(it[0]))
+    .then(function(r){return r.json()})
+    .then(function(j){
+      var ex=(j.extract||'').trim();
+      if(ex.length>300){var cut=ex.slice(0,300);var sp=Math.max(cut.lastIndexOf('. '),cut.lastIndexOf('، '));ex=(sp>120?cut.slice(0,sp+1):cut)+'…'}
+      if(!ex)return;
+      var lk=j.content_urls&&j.content_urls.desktop&&j.content_urls.desktop.page?j.content_urls.desktop.page:('https://ar.wikipedia.org/wiki/'+encodeURIComponent(it[0]));
+      parts[idx]='<div style="padding:10px 0;border-bottom:1px solid var(--line)">'+
+        '<div style="font-size:13.5px;font-weight:900">'+it[1]+'</div>'+
+        '<div style="font-size:12.5px;font-weight:700;line-height:1.95;color:var(--muted)">'+ex+'</div>'+
+        '<a href="'+lk+'" target="_blank" rel="noopener" style="font-size:11px;font-weight:800;color:var(--gold2)">اقرأ التفاصيل في ويكيبيديا</a></div>';
+      var html=parts.filter(Boolean).join('');
+      if(html)B.innerHTML=html;
+    })
+    .catch(function(){});
+  });
 }
 
 window.ROZ_TOOLS=[
@@ -1190,19 +1273,50 @@ window.ROZ_TOOLS=[
   /* ---------- صحة (فيديوهات طبية مستبعدة) ---------- */
   { id:'medinfo', name:'معلومات طبية', cat:'seha', soon:true,
     icon:'<path d="M12 4v16M4 12h16"/>' },
-  { id:'firstaid', name:'الإسعافات الأولية', cat:'seha', soon:true,
-    icon:'<rect x="3" y="7" width="18" height="12" rx="2"/><path d="M9 7V5h6v2M12 11v4M10 13h4"/>' },
-  { id:'fitness', name:'اللياقة البدنية', cat:'seha', soon:true,
-    icon:'<path d="M4 9v6M7 7v10M17 7v10M20 9v6M7 12h10"/>' },
-  { id:'period', name:'حاسبة الدورة الشهرية', cat:'seha', soon:true,
-    icon:'<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>' },
+  { id:'firstaid', name:'الإسعافات الأولية', cat:'seha',
+    icon:'<path d="M12 6v12M6 12h12"/><rect x="4" y="4" width="16" height="16" rx="4"/>',
+    render:function(){
+      return '<div class="card"><div class="ttl">الإسعافات الأولية</div>'+
+        '<div class="muted">ملخصات من ويكيبيديا العربية لأهم حالات الطوارئ. في الحالات الخطيرة اتصل بالإسعاف فورًا.</div>'+
+        '<div id="faL" style="margin-top:6px"></div>'+
+        '<div class="muted" style="margin-top:10px;font-size:11px">المصدر: ويكيبيديا العربية. المحتوى للتعريف العام ومش بديل عن إسعاف محترف.</div></div>';
+    },
+    bind:function(){ faBind(); } },
+  { id:'fitness', name:'اللياقة البدنية', cat:'seha',
+    icon:'<path d="M4 12h3l2-5 3 10 2-5h6"/>',
+    render:function(){
+      return '<div class="card"><div class="ttl">اللياقة البدنية</div>'+
+        '<div class="muted">مؤشر كتلة الجسم والوزن الصحي والمياه اليومية.</div>'+
+        '<div style="display:flex;gap:8px;margin-top:10px">'+
+          '<input id="ftW" inputmode="decimal" placeholder="الوزن كجم" style="flex:1 1 0;min-width:0;width:0;box-sizing:border-box;padding:11px 8px;border:1px solid var(--line);border-radius:10px;background:var(--field);font-family:inherit;font-size:13px;font-weight:700;text-align:right;color:inherit">'+
+          '<input id="ftH" inputmode="decimal" placeholder="الطول سم" style="flex:1 1 0;min-width:0;width:0;box-sizing:border-box;padding:11px 8px;border:1px solid var(--line);border-radius:10px;background:var(--field);font-family:inherit;font-size:13px;font-weight:700;text-align:right;color:inherit">'+
+        '</div>'+
+        '<button class="btn" id="ftGo" style="width:100%;margin-top:12px">احسب</button>'+
+        '<div id="ftOut" style="margin-top:12px"></div>'+
+        '<div class="muted" style="margin-top:8px;font-size:11px">المصدر: تصنيف مؤشر كتلة الجسم لمنظمة الصحة العالمية. الأرقام تقديرية.</div></div>';
+    },
+    bind:function(){ ftBind(); } },
+  { id:'period', name:'حاسبة الدورة الشهرية', cat:'seha',
+    icon:'<circle cx="12" cy="12" r="8"/><path d="M12 8v8"/>',
+    render:function(){
+      return '<div class="card"><div class="ttl">حاسبة الدورة الشهرية</div>'+
+        '<div class="muted">الدورة الجاية وأيام التبويض المتوقعة.</div>'+
+        '<div style="font-size:12.5px;font-weight:900;margin-top:12px">أول يوم في آخر دورة <span style="font-weight:700;color:var(--muted)">(يوم / شهر / سنة)</span></div>'+
+        '<input type="date" id="pdD" lang="ar-EG" style="margin-top:6px;width:100%;box-sizing:border-box;padding:11px 10px;border:1px solid var(--line);border-radius:10px;background:var(--field);font-family:inherit;font-size:14px;font-weight:700;color:inherit">'+
+        '<div style="font-size:12.5px;font-weight:900;margin-top:10px">طول الدورة (يوم)</div>'+
+        '<input id="pdC" inputmode="numeric" value="28" style="margin-top:6px;width:100%;box-sizing:border-box;padding:11px 10px;border:1px solid var(--line);border-radius:10px;background:var(--field);font-family:inherit;font-size:14px;font-weight:700;text-align:right;color:inherit">'+
+        '<button class="btn" id="pdGo" style="width:100%;margin-top:12px">احسب</button>'+
+        '<div id="pdOut" style="margin-top:12px"></div>'+
+        '<div class="muted" style="margin-top:8px;font-size:11px">حساب تقديري على أساس طول الدورة، ومش بديل عن دكتور.</div></div>';
+    },
+    bind:function(){ pdBind(); } },
   { id:'pregnancy', name:'حاسبة الحمل', cat:'seha',
     icon:'<circle cx="12" cy="6" r="2.5"/><path d="M9 20c0-5 1-9 3-9s3 4 3 9"/>',
     render:function(){
       return '<div class="card"><div class="ttl">حاسبة الحمل</div>'+
         '<div class="muted">ميعاد الولادة المتوقع والأسبوع اللي إنت فيه.</div>'+
-        '<div style="font-size:12.5px;font-weight:900;margin-top:12px">أول يوم في آخر دورة</div>'+
-        '<input type="date" id="prD" style="margin-top:6px;width:100%;box-sizing:border-box;padding:11px 10px;border:1px solid var(--line);border-radius:10px;background:var(--field);font-family:inherit;font-size:14px;font-weight:700;color:inherit">'+
+        '<div style="font-size:12.5px;font-weight:900;margin-top:12px">أول يوم في آخر دورة <span style="font-weight:700;color:var(--muted)">(يوم / شهر / سنة)</span></div>'+
+        '<input type="date" id="prD" lang="ar-EG" style="margin-top:6px;width:100%;box-sizing:border-box;padding:11px 10px;border:1px solid var(--line);border-radius:10px;background:var(--field);font-family:inherit;font-size:14px;font-weight:700;color:inherit">'+
         '<button class="btn" id="prGo" style="width:100%;margin-top:12px">احسب</button>'+
         '<div id="prOut" style="margin-top:12px"></div>'+
         '<div class="muted" style="margin-top:8px;font-size:11px">المصدر: قاعدة نيجيل (٢٨٠ يوم). الحساب تقديري، والسونار أدق.</div></div>';
