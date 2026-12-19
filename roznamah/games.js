@@ -197,12 +197,114 @@ var secret={
  }
 };
 
+
+/* ---------- ٤) سودوكو ---------- */
+function sdShuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
+function sdSolve(g,count,limit){
+  var best=-1,bestC=-1;
+  for(var i=0;i<81;i++){if(g[i]!==0)continue;var c=0;
+    for(var v=1;v<=9;v++)if(sdOk(g,i,v))c++;
+    if(c===0)return count;if(bestC<0||c<bestC){bestC=c;best=i;if(c===1)break}}
+  if(best<0)return count+1;
+  for(var v=1;v<=9;v++){
+    if(!sdOk(g,best,v))continue;
+    g[best]=v;count=sdSolve(g,count,limit);g[best]=0;
+    if(count>=limit)return count;
+  }
+  return count;
+}
+function sdOk(g,idx,v){
+  var r=Math.floor(idx/9),c=idx%9,br=Math.floor(r/3)*3,bc=Math.floor(c/3)*3;
+  for(var i=0;i<9;i++){
+    if(g[r*9+i]===v||g[i*9+c]===v)return false;
+    if(g[(br+Math.floor(i/3))*9+bc+(i%3)]===v)return false;
+  }
+  return true;
+}
+function sdMake(){
+  var g=new Array(81).fill(0);
+  var order=[];
+  for(var i=0;i<81;i++)order.push(i);
+  // fill by backtracking with random digit order
+  function fill(pos){
+    if(pos>=81)return true;
+    var idx=order[pos],vals=sdShuffle([1,2,3,4,5,6,7,8,9]);
+    for(var k=0;k<9;k++){if(sdOk(g,idx,vals[k])){g[idx]=vals[k];if(fill(pos+1))return true;g[idx]=0}}
+    return false;
+  }
+  fill(0);
+  return g;
+}
+function sdPuzzle(){
+  var sol=sdMake(),puz=sol.slice();
+  var idxs=sdShuffle([0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80]);
+  var removed=0;
+  for(var i=0;i<idxs.length&&removed<45;i++){
+    var k=idxs[i],back=puz[k];
+    if(back===0)continue;
+    puz[k]=0;
+    var test=puz.slice();
+    if(sdSolve(test,0,2)>1){puz[k]=back}else removed++;
+  }
+  return {sol:sol,puz:puz,removed:removed};
+}
+var sudoku={
+ id:'sudoku',name:'سودوكو',
+ icon:'<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M9.3 4v16M14.7 4v16M4 9.3h16M4 14.7h16"/>',
+ start:function(root){
+  var P=sdPuzzle(),cur=P.puz.slice(),sel=-1;
+  root.innerHTML='<div class="gw"><div class="gbar"><span>املأ كل صف وعمود ومربع ٣×٣ من ١ لـ ٩</span><button class="gbtn" id="sdNew">لعبة جديدة</button></div>'+
+    '<div id="sdGrid" style="display:grid;grid-template-columns:repeat(9,1fr);direction:ltr;gap:0;border:2px solid #2b6f60;border-radius:8px;overflow:hidden;max-width:330px;margin:0 auto"></div>'+
+    '<div id="sdPad" style="display:grid;grid-template-columns:repeat(9,1fr);gap:4px;direction:rtl;margin-top:10px"></div>'+
+    '<div class="gmsg" id="sdMsg"></div></div>';
+  var grid=root.querySelector('#sdGrid'),pad=root.querySelector('#sdPad'),msg=root.querySelector('#sdMsg');
+  function paint(){
+    var h='';
+    for(var i=0;i<81;i++){
+      var r=Math.floor(i/9),c=i%9;
+      var v=cur[i]?ad(cur[i]):'';
+      var given=P.puz[i]!==0;
+      var bad=v&&!given&&!sdOk(cur.map(function(x,j){return j===i?0:x}),i,cur[i]);
+      var bg=given?'#edf6f1':(i===sel?'#fdf3d9':'#fffdf5');
+      var bd='1px solid #dbe9e3';
+      var st='background:'+bg+';border-top:'+bd+';border-left:'+bd+';';
+      if(c===2||c===5)st+='border-right:2px solid #9dc9bd;';
+      if(r===2||r===5)st+='border-bottom:2px solid #9dc9bd;';
+      st+='color:'+(bad?'#b3402f':(given?'#0f3b36':'#157f6f'))+';font-weight:'+(given?'900':'800')+';font-size:15px;aspect-ratio:1;display:flex;align-items:center;justify-content:center;cursor:pointer';
+      h+='<div class="sdc" data-i="'+i+'" style="'+st+'">'+v+'</div>';
+    }
+    grid.innerHTML=h;
+    var ph='';
+    for(var n=1;n<=9;n++)ph+='<button class="gbtn" data-n="'+n+'" style="padding:10px 0;font-size:15px">'+ad(n)+'</button>';
+    ph+='<button class="gbtn" data-n="0" style="grid-column:span 3;padding:8px 0">مسح</button>';
+    pad.innerHTML=ph;
+  }
+  function checkWin(){
+    for(var i=0;i<81;i++)if(cur[i]!==P.sol[i])return false;
+    return true;
+  }
+  grid.onclick=function(ev){
+    var t=ev.target.closest('.sdc');if(!t)return;
+    var i=+t.getAttribute('data-i');
+    if(P.puz[i]!==0){sel=i;paint();return}
+    sel=i;paint();
+  };
+  pad.onclick=function(ev){
+    var b=ev.target.closest('button');if(!b)return;
+    if(sel<0||P.puz[sel]!==0)return;
+    var n=+b.getAttribute('data-n');
+    cur[sel]=n;paint();
+    if(checkWin())msg.textContent='حليتها! 🎉';
+  };
+  root.querySelector('#sdNew').onclick=function(){P=sdPuzzle();cur=P.puz.slice();sel=-1;msg.textContent='';paint()};
+  paint();
+ }
+};
+
 window.ROZ_GAMES=[
- flow, wordle, secret,
- { id:'sudoku', name:'سودوكو', soon:true, icon:'<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M9.3 4v16M14.7 4v16M4 9.3h16M4 14.7h16"/>' },
+ flow, wordle, secret, sudoku,
  { id:'cross', name:'كلمات متقاطعة', soon:true, icon:'<path d="M4 6h16M4 12h16M4 18h10"/>' },
  { id:'trobo', name:'تربوغراف', soon:true, icon:'<path d="M4 18l5-9 4 5 3-4 4 8z"/>' },
  { id:'square4', name:'أربعة تربيع', soon:true, icon:'<rect x="4" y="4" width="7" height="7" rx="1"/><rect x="13" y="4" width="7" height="7" rx="1"/><rect x="4" y="13" width="7" height="7" rx="1"/><rect x="13" y="13" width="7" height="7" rx="1"/>' },
- { id:'khamsat', name:'كلمات', soon:true, icon:'<path d="M4 7h16M4 12h11M4 17h7"/>' }
 ];
 })();
