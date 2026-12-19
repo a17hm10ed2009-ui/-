@@ -1508,10 +1508,10 @@ var onlyroad={
   }
 
   function win(){
-    ph='win';
-    if(lv+1>P.max){P.max=lv+1;save()}
+    if(lv+1>P.max){P.max=Math.min(OR_TOTAL,lv+1);save()}
     vib([20,40,20]);
-    screen='win';render();
+    if(lv<OR_TOTAL){lv=lv+1;load(lv);render();return}
+    ph='end';render();
   }
 
   function btn(label,cls,fn){
@@ -1528,8 +1528,8 @@ var onlyroad={
     left.textContent=(screen==='levels')?'اختار مرحلة':('المرحلة '+ad(lv)+' من '+ad(OR_TOTAL));
     top.appendChild(left);
     var rgt=document.createElement('div');rgt.style.cssText='display:flex;gap:6px';
-    if(screen==='play')rgt.appendChild(btn('المراحل','gbtn',function(){screen='levels';render()}));
-    else if(screen==='levels')rgt.appendChild(btn('رجوع','gbtn',function(){screen='play';render()}));
+    if(screen==='play')rgt.appendChild(btn('كل المراحل','gbtn',function(){screen='levels';render()}));
+    else if(screen==='levels')rgt.appendChild(btn('المرحلة الحالية','gbtn',function(){screen='play';render()}));
     top.appendChild(rgt);
     w.appendChild(top);
 
@@ -1539,33 +1539,6 @@ var onlyroad={
       w.appendChild(st);
       w.appendChild(levelsList({total:OR_TOTAL,done:P.max,current:lv,onPick:function(i){load(i);render()}}));
       root.appendChild(w);return;
-    }
-
-    if(screen==='win'){
-      var card=document.createElement('div');
-      card.style.cssText='border:1px solid var(--line);background:var(--card);border-radius:14px;padding:18px 14px;text-align:center;margin:6px 0';
-      var ic=document.createElement('div');
-      ic.style.cssText='width:52px;height:52px;border-radius:50%;background:var(--tint);display:grid;place-items:center;margin:0 auto 10px';
-      ic.innerHTML='<svg viewBox="0 0 24 24" style="width:30px;height:30px"><path d="M4 12.5l5 5L20 6.5" fill="none" stroke="#157f6f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-      card.appendChild(ic);
-      var t=document.createElement('div');t.textContent='تمام! المرحلة '+ad(lv)+' خلصت';
-      t.style.cssText='font-size:17px;font-weight:900;color:var(--text);margin-bottom:4px';
-      var s=document.createElement('div');s.textContent='قطعت '+ad(openN)+' مربع من غير ما تعدّي على شجرة';
-      s.style.cssText='font-size:12.5px;font-weight:800;color:var(--muted);margin-bottom:14px';
-      card.appendChild(t);card.appendChild(s);
-      var col=document.createElement('div');col.style.cssText='display:flex;flex-direction:column;gap:8px';
-      if(lv<OR_TOTAL){
-        var nb=btn('المرحلة الجاية ('+ad(lv+1)+')','gbtn',function(){load(lv+1);render()});
-        nb.style.cssText='background:var(--gold);border-color:var(--gold2);color:var(--onGold);padding:12px';
-        col.appendChild(nb);
-      }else{
-        var dn=document.createElement('div');dn.textContent='خلصت كل المراحل. جامد!';
-        dn.style.cssText='font-size:13px;font-weight:900;color:var(--accent)';col.appendChild(dn);
-      }
-      col.appendChild(btn('أعيدها','gbtn',function(){load(lv);render()}));
-      col.appendChild(btn('كل المراحل','gbtn',function(){screen='levels';render()}));
-      card.appendChild(col);
-      w.appendChild(card);root.appendChild(w);return;
     }
 
     var hud=document.createElement('div');
@@ -1604,6 +1577,7 @@ var onlyroad={
     row.appendChild(btn('من الأول','gbtn',function(){path=[];say('');sync()}));
     w.appendChild(row);
 
+
     gridEl.addEventListener('pointerdown',function(e){
       if(ph!=='play')return;
       var t=cellFromPoint(e.clientX,e.clientY);if(!t)return;
@@ -1628,6 +1602,20 @@ var onlyroad={
     gridEl.addEventListener('pointerup',up);
     gridEl.addEventListener('pointercancel',up);
 
+    if(ph==='end'){
+      var fin=document.createElement('div');
+      fin.style.cssText='margin-top:12px;text-align:center';
+      var fl=document.createElement('div');
+      fl.textContent='خلصت كل المراحل الـ'+ad(OR_TOTAL)+'. جامد!';
+      fl.style.cssText='font-size:13px;font-weight:900;color:var(--accent);margin-bottom:8px';
+      fin.appendChild(fl);
+      var rp=document.createElement('button');rp.className='gbtn';rp.textContent='أعيدها';
+      rp.style.cssText='padding:8px 16px';
+      rp.onclick=function(){load(lv);render()};
+      fin.appendChild(rp);
+      w.appendChild(fin);
+    }
+
     root.appendChild(w);
     sync();
     if(!msg)say('اسحب من البيت على كل المربعات مرة واحدة، والشجر ممنوع.');
@@ -1635,7 +1623,7 @@ var onlyroad={
   }
 
   rootEl=root;
-  load(lv);render();
+  load(lv);screen='levels';render();
   root.__or={get path(){return path.slice()},get lv(){return lv},get sol(){return orLevel(lv).sol},get C(){return C}};
  }
 };
