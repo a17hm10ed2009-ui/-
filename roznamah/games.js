@@ -420,6 +420,74 @@ var fourwords={
  }
 };
 
+
+/* ---------- ٧) نونوغرام ---------- */
+var nonogram={
+ id:'nonogram',name:'نونوغرام',
+ icon:'<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 8h4v4H8zM14 12h4v4h-4z"/>',
+ start:function(root){
+  var N=5,sol=[],marks=[],won=false;
+  function makePuzzle(){
+    marks=[];won=false;
+    var best=null;
+    for(var t=0;t<80;t++){
+      var p=[],f=0;
+      for(var i=0;i<N*N;i++){var v=Math.random()<0.5?1:0;p.push(v);f+=v}
+      if(f>=7&&f<=17){best=p;break}
+    }
+    if(!best)best=[1,1,0,1,1,1,0,0,0,1,1,1,0,1,1,0,0,1,0,0,1,0,0,0,1];
+    sol=best;
+    for(var i=0;i<N*N;i++)marks.push(0);
+  }
+  function clues(line){
+    var out=[],run=0;
+    line.forEach(function(v){if(v){run++}else{if(run)out.push(run);run=0}});
+    if(run)out.push(run);
+    return out.length?out:[0];
+  }
+  function rowLine(r){var a=[];for(var c=0;c<N;c++)a.push(sol[r*N+c]);return a}
+  function colLine(c){var a=[];for(var r=0;r<N;r++)a.push(sol[r*N+c]);return a}
+  root.innerHTML='<div class="gw"><div class="gbar"><span>املأ المربعات حسب الأرقام</span><button class="gbtn" id="ngNew">لغز تاني</button></div>'+
+    '<div id="ngWrap" style="display:inline-block;direction:ltr"></div><div class="gmsg" id="ngMsg"></div>'+
+    '<div class="muted" style="text-align:center;margin-top:6px">دوسة: ملوّن — دوسة تانية: × — دوسة تالتة: فاضي</div></div>';
+  var wrap=root.querySelector('#ngWrap'),msg=root.querySelector('#ngMsg');
+  function paint(){
+    var S=30;
+    var ch='<table style="border-collapse:collapse;direction:ltr;margin:0 auto">';
+    ch+='<tr><td style="width:'+S+'px;height:24px"></td>';
+    for(var c=0;c<N;c++){
+      var cc=clues(colLine(c));
+      ch+='<td style="width:'+S+'px;height:24px;text-align:center;vertical-align:bottom;font-size:10.5px;font-weight:900;color:var(--accent);white-space:nowrap">'+cc.map(function(n){return ad(n)}).join(' ')+'</td>';
+    }
+    ch+='</tr>';
+    for(var r=0;r<N;r++){
+      var rc=clues(rowLine(r));
+      ch+='<tr><td style="text-align:right;padding-inline-end:5px;font-size:10.5px;font-weight:900;color:var(--accent);white-space:nowrap">'+rc.map(function(n){return ad(n)}).join(' ')+'</td>';
+      for(var c2=0;c2<N;c2++){
+        var m=marks[r*N+c2];
+        var bg=m===1?'var(--accent)':(m===2?'var(--line2)':'var(--field)');
+        var txt=m===2?'×':'';
+        ch+='<td><div class="ngc" data-i="'+(r*N+c2)+'" style="width:'+S+'px;height:'+S+'px;border:1px solid var(--line);border-radius:5px;background:'+bg+';display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:900;color:var(--muted);cursor:pointer;box-sizing:border-box">'+txt+'</div></td>';
+      }
+      ch+='</tr>';
+    }
+    ch+='</table>';
+    wrap.innerHTML=ch;
+  }
+  wrap.onclick=function(ev){
+    var t=ev.target.closest('.ngc');if(!t||won)return;
+    var i=+t.getAttribute('data-i');
+    marks[i]=(marks[i]+1)%3;
+    paint();
+    var ok=true;
+    for(var k=0;k<N*N;k++){if((marks[k]===1?1:0)!==sol[k]){ok=false;break}}
+    if(ok){won=true;msg.textContent='حلّيتها! 🎉'}
+  };
+  root.querySelector('#ngNew').onclick=function(){makePuzzle();msg.textContent='';paint()};
+  makePuzzle();paint();
+ }
+};
+
 window.ROZ_GAMES=[
  { id:'mixlab', name:'مختبر الألوان', soon:true, icon:'<path d="M9 3h6M10 3v4l-4 9a3 3 0 0 0 2.8 4h6.4A3 3 0 0 0 18 16l-4-9V3"/>' },
  { id:'treasure', name:'الكنز المفقود', soon:true, icon:'<path d="M4 10h16v9H4z"/><path d="M4 10l2-4h12l2 4M12 10v9"/>' },
@@ -434,7 +502,7 @@ window.ROZ_GAMES=[
  sudoku,
  secret,
  { id:'cross', name:'كلمات متقاطعة', soon:true, icon:'<path d="M4 6h16M4 12h16M4 18h10"/>' },
- { id:'nonogram', name:'نونوغرام', soon:true, icon:'<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 8h4v4H8zM14 12h4v4h-4z"/>' },
+ nonogram,
  { id:'onlyroad', name:'الطريق الوحيد', soon:true, icon:'<path d="M12 3v18M8 6l4-3 4 3M8 18l4 3 4-3"/>' },
  flow,
  { id:'diff', name:'الفرق بين صورتين', soon:true, icon:'<circle cx="11" cy="11" r="6"/><path d="M15.5 15.5L21 21"/>' },
