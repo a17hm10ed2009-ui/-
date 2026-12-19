@@ -141,6 +141,15 @@ function stBind(){
   paint();
 }
 
+var SRC={
+ 'المتنبي':'ديوان المتنبي',
+ 'الإمام الشافعي':'ديوان الإمام الشافعي',
+ 'أحمد شوقي':'ديوان الشوقيات',
+ 'حافظ إبراهيم':'ديوان حافظ إبراهيم',
+ 'عنترة بن شداد':'معلقة عنترة',
+ 'أبو القاسم الشابي':'ديوان أغاني الحياة',
+ 'ابن خلدون':'المقدمة، الفصل ٤٣'
+};
 var POEMS=[
  {p:'المتنبي',b:'على قدرِ أهلِ العزمِ تأتي العزائمُ\nوتأتي على قدرِ الكرامِ المكارمُ'},
  {p:'المتنبي',b:'الخيلُ والليلُ والبيداءُ تعرفُني\nوالسيفُ والرمحُ والقرطاسُ والقلمُ'},
@@ -165,6 +174,7 @@ function poBind(){
   function paint(){
     B.innerHTML=POEMS[i].b.split('\n').map(function(l){return '<div>'+l+'</div>'}).join('');
     P.textContent=POEMS[i].p;
+    var ps=document.getElementById('poS'); if(ps)ps.textContent=SRC[POEMS[i].p]?('المصدر: '+SRC[POEMS[i].p]):'';
     C.textContent=ad2(i+1)+' من '+ad2(POEMS.length);
   }
   document.getElementById('poNext').onclick=function(){i=(i+1)%POEMS.length;paint()};
@@ -294,7 +304,8 @@ function qoBind(){
   var T=document.getElementById('qoT'),A=document.getElementById('qoA'),C=document.getElementById('qoC');
   if(!T)return;
   var i=Math.floor(Math.random()*QUOTES.length);
-  function paint(){T.textContent=QUOTES[i][1];A.textContent=QUOTES[i][0];C.textContent=ad2(i+1)+' من '+ad2(QUOTES.length)}
+  function paint(){T.textContent=QUOTES[i][1];A.textContent=QUOTES[i][0];C.textContent=ad2(i+1)+' من '+ad2(QUOTES.length);
+    var qs=document.getElementById('qoS'); if(qs)qs.textContent=SRC[QUOTES[i][0]]?('المصدر: '+SRC[QUOTES[i][0]]):''}
   document.getElementById('qoNext').onclick=function(){i=(i+1)%QUOTES.length;paint()};
   document.getElementById('qoCopy').onclick=function(){qoCopy(QUOTES[i][1])};
   paint();
@@ -505,6 +516,7 @@ window.ROZ_TOOLS=[
         '<div style="background:var(--field);border:1px solid var(--line);border-radius:12px;padding:18px 12px;margin-top:10px;text-align:center">'+
           '<div id="poB" style="font-size:16px;font-weight:800;line-height:2.2"></div>'+
           '<div id="poP" style="font-size:12.5px;font-weight:900;color:var(--gold2);margin-top:10px"></div>'+
+          '<div id="poS" style="font-size:11px;font-weight:700;color:var(--muted);margin-top:4px"></div>'+
         '</div>'+
         '<div style="display:flex;gap:8px;margin-top:10px">'+
           '<button class="btn" id="poCopy" style="flex:1">انسخ</button>'+
@@ -592,6 +604,7 @@ window.ROZ_TOOLS=[
         '<div style="background:var(--field);border:1px solid var(--line);border-radius:12px;padding:18px 12px;margin-top:10px;text-align:center">'+
           '<div id="qoT" style="font-size:16px;font-weight:800;line-height:2.1"></div>'+
           '<div id="qoA" style="font-size:12.5px;font-weight:900;color:var(--gold2);margin-top:10px"></div>'+
+          '<div id="qoS" style="font-size:11px;font-weight:700;color:var(--muted);margin-top:4px"></div>'+
         '</div>'+
         '<div style="display:flex;gap:8px;margin-top:10px">'+
           '<button class="btn" id="qoCopy" style="flex:1">انسخ</button>'+
