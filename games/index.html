@@ -3491,6 +3491,9 @@ function onStartRound(){
   s.spy=Math.floor(Math.random()*s.players.length);
   s.word=ON_WORDS[Math.floor(Math.random()*ON_WORDS.length)];
   s.votes={};s.phase='card';s.round=(s.round||0)+1;
+  var me=NET.id(),j;
+  ON.role=null;
+  for(j=0;j<s.players.length;j++)if(s.players[j].id===me)ON.role={t:'card',spy:j===s.spy,word:j===s.spy?'':s.word};
   onBroadcast();
   dealCards(s);
 }
@@ -14953,7 +14956,7 @@ window.addEventListener('load',function(){try{
 
 <script>
 (function(){
-  window.__BUILD='v120';
+  window.__BUILD='v121';
 (function(){try{
   if(!navigator.onLine)return;
   var last=0;try{last=parseInt(localStorage.getItem('gameya.warm')||'0',10)||0}catch(e){}
