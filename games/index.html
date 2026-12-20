@@ -9675,14 +9675,14 @@ window.__KW_THEMES=[{"id": "school", "name": "مدرسة", "scene": "<svg viewBo
       const end=Math.min(all.length,start+CH);
       wrap.appendChild(h('div','mini','المراحل '+ad2(start+1)+'–'+ad2(end)));
       const box=h('div','kwmap');
-      box.style.cssText='display:grid;grid-template-columns:repeat(5,1fr);gap:8px;padding:4px';
+      box.style.cssText='display:grid;grid-template-columns:repeat(5,1fr);gap:8px;padding:4px;max-height:none;overflow:visible';
       for(let i=start;i<end;i++){
         const L=all[i];
         const b=h('button',null,ad2(i+1));
         const got=(p['L'+i]||[]);
         if(got.length===L.w.length)b.classList.add('done');
         if(i===Math.min(all.length-1,(p.max||0)))b.classList.add('cur');
-        if(i>(p.max||0))b.classList.add('lock');
+        if(i>(p.max||0)){b.classList.add('lock');b.style.opacity='.35'}
         b.onclick=function(){
           if(i>(p.max||0)){kwToast('كمّل اللي قبله الأول');return}
           ENDNOTE=false;setIdx(i);st={sel:null,typed:'',dead:[]};paint();
@@ -15020,7 +15020,7 @@ window.addEventListener('load',function(){try{
 
 <script>
 (function(){
-  window.__BUILD='v128';
+  window.__BUILD='v129';
 (function(){try{
   if(!navigator.onLine)return;
   var last=0;try{last=parseInt(localStorage.getItem('gameya.warm')||'0',10)||0}catch(e){}
