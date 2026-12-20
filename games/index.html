@@ -541,6 +541,19 @@ html[data-theme="heat"]{--tqboard:#2a1206}
 html[data-theme="ocean"]{--tqboard:#071c24}
 html[data-theme="sunset"]{--tqboard:#24101f}
 html[data-theme="mono"]{--tqboard:#17181c}
+
+/* ---- batch 1: one look across the catalogue ---- */
+:root{--bg:#0b1220;--bg2:#101a27;--card:#101a27;--line:#223247;--text:#e8eef7;--muted:#94a3b8;--accent:#22d3a6;--accent2:#fbbf24;--r-lg:18px;--r-md:14px;--r-sm:12px}
+body{background:radial-gradient(900px 520px at 82% -8%,rgba(34,211,166,.10),transparent 60%),radial-gradient(1100px 700px at 10% -10%,rgba(251,191,36,.07),transparent 62%),linear-gradient(180deg,#0e1622 0%,#0b1220 55%,#080e17 100%) fixed}
+.btn{min-height:50px;border-radius:14px;font-size:15px;font-weight:800}
+.stage{border-radius:18px;padding:18px 14px;border-color:#223247;background:linear-gradient(160deg,#131d2b,#0d1520)}
+.card{border-radius:16px}
+.hdr{padding:8px 0 10px}
+#partyTitle{font-size:18px;font-weight:900;letter-spacing:0}
+.pbody{display:flex;flex-direction:column;gap:10px}
+.pbody>*{max-width:100%}
+.stage .who{font-size:27px}
+.stage .em{font-size:48px}
 </style>
 <script>
 (function(){try{var L=JSON.parse(localStorage.getItem('gameya.look')||'{}')||{};var h=document.documentElement;
@@ -939,7 +952,7 @@ function makeSetup(countEl,namesEl,state){
     }
   }
   btns.forEach(b=>b.onclick=function(){sfx.tap();state.n=+b.getAttribute('data-n');paint()});
-  return {paint:paint,names:function(){return state.inputs.map((inp,i)=>{const v=(inp.value||'').trim();return v||('لاعب '+(i+1))})}};
+  return {paint:paint,names:function(){return state.inputs.map((inp,i)=>{const v=(inp.value||'').trim();return v||('لاعب '+ad(i+1))})}};
 }
 function scoreRows(names,scores,winIdx,unit){
   return names.map((p,i)=>({name:p,score:scores[i]+(unit||''),win:winIdx.indexOf(i)>-1}));
@@ -4909,7 +4922,7 @@ function sumoRun(names,cfg){
     const cv=arenaCanvas(),ctx=cv.getContext('2d'),W=340,H=340,CX=170,CY=170,RR=140,PR=20;
     const P=[];
     for(let i=0;i<n;i++){const a=(i/n)*Math.PI*2+Math.PI/2*(i%2?1:1);const x=CX+Math.cos(a+Math.PI/4)*80,y=CY+Math.sin(a+Math.PI/4)*80;P.push({x:x,y:y,vx:0,vy:0,face:Math.atan2(CY-y,CX-x),alive:true,cd:0,fall:0})}
-    const dr=compPads(n,names.map(function(x){return x+' 💨'}),function(i){const p=P[i];if(!p.alive||p.cd>0||state!=='play')return;p.vx+=Math.cos(p.face)*8.5;p.vy+=Math.sin(p.face)*8.5;p.cd=26;G.sfx.tap();vib(10)});
+    const dr=compPads(n,names.map(function(x){return x}),function(i){const p=P[i];if(!p.alive||p.cd>0||state!=='play')return;p.vx+=Math.cos(p.face)*8.5;p.vy+=Math.sin(p.face)*8.5;p.cd=26;G.sfx.tap();vib(10)});
     let state='count',cnt=3,raf=0;
     function step(){
       P.forEach(function(p,i){
@@ -15118,7 +15131,7 @@ window.addEventListener('load',function(){try{
 
 <script>
 (function(){
-  window.__BUILD='v130';
+  window.__BUILD='v131';
 (function(){try{
   if(!navigator.onLine)return;
   var last=0;try{last=parseInt(localStorage.getItem('gameya.warm')||'0',10)||0}catch(e){}
