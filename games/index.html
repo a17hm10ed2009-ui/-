@@ -9675,12 +9675,13 @@ window.__KW_THEMES=[{"id": "school", "name": "مدرسة", "scene": "<svg viewBo
       const end=Math.min(all.length,start+CH);
       wrap.appendChild(h('div','mini','المراحل '+ad2(start+1)+'–'+ad2(end)));
       const box=h('div','kwmap');
+      box.style.cssText='display:grid;grid-template-columns:repeat(5,1fr);gap:8px;padding:4px';
       for(let i=start;i<end;i++){
         const L=all[i];
         const b=h('button',null,ad2(i+1));
         const got=(p['L'+i]||[]);
         if(got.length===L.w.length)b.classList.add('done');
-        if(i===idx())b.classList.add('cur');
+        if(i===Math.min(all.length-1,(p.max||0)))b.classList.add('cur');
         if(i>(p.max||0))b.classList.add('lock');
         b.onclick=function(){
           if(i>(p.max||0)){kwToast('كمّل اللي قبله الأول');return}
@@ -15019,7 +15020,7 @@ window.addEventListener('load',function(){try{
 
 <script>
 (function(){
-  window.__BUILD='v127';
+  window.__BUILD='v128';
 (function(){try{
   if(!navigator.onLine)return;
   var last=0;try{last=parseInt(localStorage.getItem('gameya.warm')||'0',10)||0}catch(e){}
