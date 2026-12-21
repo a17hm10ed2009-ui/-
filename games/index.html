@@ -13344,10 +13344,10 @@ G.dicepokerLocal=function(names){
     w.appendChild(b1Turn('بوكر الزهر — جولة '+ad(round)+' من ١٠'));
     w.appendChild(b1Bar('مجموعك: '+ad(score)+' · رميات: '+ad(rolls)+' من ٣'));
     if(msg)w.appendChild(b1Bar(msg));
-    var g=b1Grid(3,'gap:10px;direction:ltr;max-width:260px');
+    var g=b1Grid(5,'gap:8px;direction:ltr;max-width:100%');
     for(var i=0;i<dice.length;i++)(function(i){
       var isK=keep.indexOf(i)>=0;
-      g.appendChild(b1Cell(ad(dice[i]),'font-size:30px;background:'+(isK?'rgba(34,211,166,.3)':'rgba(255,255,255,.06)')+';border-color:'+(isK?'#22d3a6':'rgba(255,255,255,.16)'),
+      g.appendChild(b1Cell(ad(dice[i]),'font-size:38px;font-weight:900;min-height:92px;border-radius:16px;padding:0;background:'+(isK?'rgba(34,211,166,.3)':'rgba(255,255,255,.06)')+';border-color:'+(isK?'#22d3a6':'rgba(255,255,255,.16)'),
         function(){if(ph!=='play')return;var k=keep.indexOf(i);if(k>=0)keep.splice(k,1);else keep.push(i);paint()}));
     })(i);
     w.appendChild(g);
@@ -15135,7 +15135,7 @@ window.addEventListener('load',function(){try{
 
 <script>
 (function(){
-  window.__BUILD='v141';
+  window.__BUILD='v143';
 (function(){try{
   if(!navigator.onLine)return;
   var last=0;try{last=parseInt(localStorage.getItem('gameya.warm')||'0',10)||0}catch(e){}
