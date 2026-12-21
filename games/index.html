@@ -2119,7 +2119,7 @@ function bombRun(names,cfg){
   function boom(i){
     stop();strikes[i]++;vib([300,100,300]);G.sfx.bad();
     const over=strikes[i]>=3;
-    const st=stage('boom',[h('div','em','💥'),h('div','who','بوم! '+names[i]),h('div','hint',over?'خسر آخر قلب!':'خسر قلب. باقي له '+ad(3-strikes[i])+'.')]);
+    const st=stage('boom',[h('div','who','بوم! '+names[i]),h('div','hint',over?'خسر آخر قلب!':'خسر قلب. باقي له '+ad(3-strikes[i])+'.')]);
     if(over)return finish(names,strikes,{low:1,unit:'',again:function(){bombRun(names,cfg)},sub:'اللي معاه قلوب أكتر هو الأحسن'});
     show(st,board(names,strikes,{low:1,unit:''}),btn('جولة تانية','primary wide big',start));
   }
@@ -4545,22 +4545,22 @@ function typeEnRun(names,cfg){
 const twNext=bag(D.twist);
 function twistRun(names,cfg){
   S.scores=names.map(function(){return 0});
-  ttl.textContent='👅 اتحداك تقول';
+  ttl.textContent='اتحداك تقول';
   const turns=[];for(let r=0;r<cfg.rounds;r++)names.forEach(function(n,i){turns.push(i)});
   turn(0);
   function turn(k){
     if(k>=turns.length)return finish(names,S.scores,{again:function(){twistRun(names,cfg)},winLabel:'لسانه أسرع: '});
     const p=turns[k];
-    show(passStage(names[p],'هتقول الجملة ٣ مرات ورا بعض بسرعة من غير غلطة.','👅'),board(names,S.scores),btn('ابدأ','primary wide big',function(){play(k,p)}));
+    show(passStage(names[p],'هتقول الجملة ٣ مرات ورا بعض بسرعة من غير غلطة.'),board(names,S.scores),btn('ابدأ','primary wide big',function(){play(k,p)}));
   }
   function play(k,p){
     const t=twNext();const tb=timerBox(cfg.sec);
     show(tb.node,stage('hot',[h('div','hint','قول ٣ مرات ورا بعض:'),h('div','word',t)]),btn('خلصت — الجماعة تحكم','primary wide big',function(){judge(k,p)}));
-    body.querySelector('.word').style.fontSize='28px';
+    (function(){var w=body.querySelector('.word');if(w)w.style.fontSize='30px'})();
     countdown(cfg.sec,tb,function(){vib([200,80,200]);judge(k,p)});
   }
   function judge(k,p){
-    show(stage('',[h('div','em','⚖️'),h('div','who','قالها صح من غير غلطة؟'),h('div','hint',names[p])]),kids(h('div','two'),[btn('✓ صح (+1)','good big',function(){S.scores[p]++;G.sfx.good();turn(k+1)}),btn('✗ لسانه اتلف','dang big',function(){G.sfx.bad();turn(k+1)})]));
+    show(stage('',[h('div','who','قالها صح من غير غلطة؟'),h('div','hint',names[p])]),kids(h('div','two'),[btn('✓ صح (+١)','good big',function(){S.scores[p]++;G.sfx.good();turn(k+1)}),btn('✗ لسانه اتلف','dang big',function(){G.sfx.bad();turn(k+1)})]));
   }
 }
 
@@ -15208,7 +15208,7 @@ window.addEventListener('load',function(){try{
 
 <script>
 (function(){
-  window.__BUILD='v156';
+  window.__BUILD='v157';
 (function(){try{
   if(!navigator.onLine)return;
   var last=0;try{last=parseInt(localStorage.getItem('gameya.warm')||'0',10)||0}catch(e){}
