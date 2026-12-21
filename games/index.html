@@ -4312,15 +4312,15 @@ D.typeEn=['The quick brown fox jumps over the lazy dog','Practice makes perfect'
 
 /* ---- حجر طوب ---- */
 function breakoutRun(){
-  ttl.textContent='🧱 حجر طوب';
+  ttl.textContent='حجر طوب';
   const W=320,H=480,BK='games.best.breakout';let best=G.store.get(BK,0);
-  const cv=h('canvas');cv.width=W;cv.height=H;cv.style.cssText='width:100%;max-width:100%;display:block;margin:4px 0 6px;border-radius:16px;border:3px solid rgba(34,211,166,.35);box-shadow:0 14px 34px -18px #000;touch-action:none;background:linear-gradient(#0f1f2e,#14122b)';
+  const cv=h('canvas');cv.width=W;cv.height=H;cv.style.cssText='width:auto;height:min(72vh,620px);max-width:100%;display:block;margin:4px auto 6px;border-radius:16px;border:3px solid rgba(34,211,166,.35);box-shadow:0 14px 34px -18px #000;touch-action:none;background:linear-gradient(#0f1f2e,#14122b)';
   const ctx=cv.getContext('2d');
   const hu=h('div','hud'),sp=h('div','pill',''),lp=h('div','pill',''),bp=h('div','pill','');hu.appendChild(sp);hu.appendChild(lp);hu.appendChild(bp);
   const ROWC=['#f87171','#fb923c','#fbbf24','#4ade80','#38bdf8','#a78bfa'];
   let px,ball,bricks,score,lives,level,state,raf=0;
   function build(){bricks=[];for(let r=0;r<6;r++)for(let c=0;c<8;c++)bricks.push({x:8+c*38,y:50+r*20,w:34,h:16,r:r,alive:true})}
-  function upd(){sp.textContent='النقاط: '+ad(score);lp.textContent='❤️'.repeat(lives)+'🖤'.repeat(Math.max(0,3-lives));bp.textContent='الأفضل: '+ad(best)}
+  function upd(){sp.textContent='النقاط: '+ad(score);lp.textContent='القلوب: '+ad(lives)+' من ٣';bp.textContent='الأفضل: '+ad(best)}
   function serve(){ball={x:px,y:H-50,vx:(Math.random()<.5?-1:1)*2.2,vy:-(4+level*.4)};state='ready'}
   function reset(){px=W/2;score=0;lives=3;level=1;build();serve();upd()}
   function pos(e){const r=cv.getBoundingClientRect();px=Math.max(36,Math.min(W-36,(e.clientX-r.left)/r.width*W))}
@@ -4352,7 +4352,7 @@ function breakoutRun(){
     bricks.forEach(function(b){if(b.alive){ctx.fillStyle=ROWC[b.r];ctx.fillRect(b.x,b.y,b.w,b.h);ctx.fillStyle='rgba(255,255,255,.22)';ctx.fillRect(b.x,b.y,b.w,4)}});
     ctx.fillStyle='#22d3ee';ctx.fillRect(px-40,H-30,80,10);
     ctx.beginPath();ctx.arc(ball.x,ball.y,6,0,7);ctx.fillStyle='#fff';ctx.shadowColor='#fff';ctx.shadowBlur=8;ctx.fill();ctx.shadowBlur=0;
-    if(state!=='play'){ctx.fillStyle='rgba(0,0,0,.5)';ctx.fillRect(0,H/2-40,W,80);ctx.fillStyle='#fff';ctx.font='bold 21px sans-serif';ctx.textAlign='center';ctx.fillText(state==='ready'?'اسحب المضرب ودوس للبدء':'خلصت! دوس تاني',W/2,H/2+7)}
+    if(state!=='play'){ctx.fillStyle='rgba(0,0,0,.6)';ctx.fillRect(0,H*0.56,W,72);ctx.fillStyle='#fff';ctx.font='bold 20px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(state==='ready'?'اسحب المضرب ودوس للبدء':'خلصت! دوس تاني',W/2,H*0.56+36)}
   }
   reset();show(hu,cv,h('div','mini','اسحب المضرب يمين وشمال وفرقع كل الطوب.'));
   S.cleanup=function(){cancelAnimationFrame(raf)};raf=requestAnimationFrame(loop);
@@ -15133,7 +15133,7 @@ window.addEventListener('load',function(){try{
 
 <script>
 (function(){
-  window.__BUILD='v137';
+  window.__BUILD='v138';
 (function(){try{
   if(!navigator.onLine)return;
   var last=0;try{last=parseInt(localStorage.getItem('gameya.warm')||'0',10)||0}catch(e){}
