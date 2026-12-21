@@ -2095,16 +2095,16 @@ const bombNext=bag(D.bomb);
 function bombRun(names,cfg){
   const FZ={q:[8,22],n:[15,40],l:[25,60]}[cfg.fuse];
   const strikes=names.map(function(){return 0});
-  ttl.textContent='💣 القنبلة';
+  ttl.textContent='القنبلة';
   function start(){
     let holder=randIdx(names.length);
     const who=h('div','who',names[holder]),pr=h('div','word',bombNext());
-    pr.style.fontSize='30px';
+    pr.style.fontSize='34px';
     const st=stage('hot',[h('div','em','💣'),h('div','hint','القنبلة مع'),who,h('div','hint','جاوب بسرعة وارميها للي بعدك:'),pr]);
-    st.appendChild(h('div','lives','❤️'.repeat(3)));
-    function lives(){const l=st.querySelector('.lives');l.textContent=names.map(function(n,i){return ''}).join('')+'❤️'.repeat(Math.max(0,3-strikes[holder]))+'🖤'.repeat(Math.min(3,strikes[holder]))}
+    st.appendChild(h('div','lives','القلوب: ٣ من ٣'));
+    function lives(){const l=st.querySelector('.lives');l.textContent='القلوب: '+ad(Math.max(0,3-strikes[holder]))+' من ٣'}
     lives();
-    show(st,btn('قولتها! مرّر ➡️','primary wide big',function(){
+    show(st,btn('قولتها! مرّر','primary wide big',function(){
       holder=(holder+1)%names.length;who.textContent=names[holder];pr.textContent=bombNext();lives();G.sfx.good();vib(25);
       st.style.animation='none';void st.offsetWidth;st.style.animation='';
     }),h('div','mini','اللي القنبلة تنفجر وهي معاه يخسر قلب. ٣ قلوب وتطلع بره.'));
@@ -2115,9 +2115,9 @@ function bombRun(names,cfg){
   function boom(i){
     stop();strikes[i]++;vib([300,100,300]);G.sfx.bad();
     const over=strikes[i]>=3;
-    const st=stage('boom',[h('div','em','💥'),h('div','who','بوم! '+names[i]),h('div','hint',over?'خسر آخر قلب!':'خسر قلب. باقي له '+(3-strikes[i])+'.')]);
-    if(over)return finish(names,strikes,{low:1,unit:' 💔',again:function(){bombRun(names,cfg)},sub:'اللي معاه قلوب أكتر هو الأحسن'});
-    show(st,board(names,strikes,{low:1,unit:' 💔'}),btn('جولة تانية','primary wide big',start));
+    const st=stage('boom',[h('div','em','💥'),h('div','who','بوم! '+names[i]),h('div','hint',over?'خسر آخر قلب!':'خسر قلب. باقي له '+ad(3-strikes[i])+'.')]);
+    if(over)return finish(names,strikes,{low:1,unit:'',again:function(){bombRun(names,cfg)},sub:'اللي معاه قلوب أكتر هو الأحسن'});
+    show(st,board(names,strikes,{low:1,unit:''}),btn('جولة تانية','primary wide big',start));
   }
   show(stage('hot',[h('div','em','💣'),h('div','who','القنبلة'),h('div','hint','كل واحد يجاوب السؤال اللي على الشاشة بسرعة ويرمي الموبايل للي بعده. القنبلة هتنفجر في وقت عشوائي!')]),
     btn('ولّع الفتيل','primary wide big',start));
@@ -15142,7 +15142,7 @@ window.addEventListener('load',function(){try{
 
 <script>
 (function(){
-  window.__BUILD='v148';
+  window.__BUILD='v149';
 (function(){try{
   if(!navigator.onLine)return;
   var last=0;try{last=parseInt(localStorage.getItem('gameya.warm')||'0',10)||0}catch(e){}
