@@ -1980,16 +1980,17 @@ function charRun(names,cfg){
   const turns=[];for(let r=0;r<cfg.rounds;r++)names.forEach(function(n,i){turns.push(i)});
   const pool=cfg.cat==='مختلط'?[].concat.apply([],Object.keys(D.charades).map(function(k){return D.charades[k]})):D.charades[cfg.cat];
   chBags[cfg.cat]=chBags[cfg.cat]||bag(pool);const next=chBags[cfg.cat];
-  ttl.textContent='🎭 بدون كلام';
+  ttl.textContent='بدون كلام';
   turn(0);
   function turn(k){
     if(k>=turns.length)return finish(names,S.scores,{again:function(){charRun(names,cfg)}});
     const p=turns[k];
-    show(passStage(names[p],'إنت اللي هتمثل. ممنوع الكلام والأصوات! الباقي يخمّنوا.','🎭'),board(names,S.scores),
+    show(passStage(names[p],'إنت اللي هتمثل. ممنوع الكلام والأصوات! الباقي يخمّنوا.'),board(names,S.scores),
       btn('أنا '+names[p]+' — اكشف العبارة','primary wide big',function(){reveal(k,p,next(),1)}));
   }
   function reveal(k,p,phrase,skips){
     const st=stage('ok',[h('div','hint','مثّل:'),h('div','word',phrase)]);
+    st.style.minHeight='38vh';st.style.display='flex';st.style.flexDirection='column';st.style.justifyContent='center';st.style.alignItems='center';
     const row=h('div','stack');
     kids(row,[btn('ابدأ التمثيل (الوقت يبدأ)','primary wide big',function(){play(k,p,phrase)})]);
     if(skips>0)row.appendChild(btn('غيّر العبارة (مرة واحدة)','warn wide',function(){reveal(k,p,next(),0)}));
@@ -2002,17 +2003,18 @@ function charRun(names,cfg){
     countdown(cfg.sec,tb,function(){vib([150,60,150]);timeUp(k,phrase)});
   }
   function timeUp(k,phrase){
-    show(stage('bad',[h('div','em','⏱️'),h('div','who','الوقت خلص'),h('div','hint','العبارة كانت:'),h('div','word',phrase)]),board(names,S.scores),
+    show(stage('bad',[h('div','who','الوقت خلص'),h('div','hint','العبارة كانت:'),h('div','word',phrase)]),board(names,S.scores),
       btn(k+1<turns.length?'الدور اللي بعده':'النتيجة النهائية','primary wide big',function(){turn(k+1)}));
   }
   function guesser(k,p,phrase){
     const list=h('div','plist');
     names.forEach(function(n,i){if(i!==p)list.appendChild(btn(n,'big',function(){
       S.scores[p]++;S.scores[i]++;G.sfx.win();
-      show(stage('ok',[h('div','em','🎉'),h('div','who',n+' عرفها!'),h('div','hint','نقطة لـ'+names[p]+' ونقطة لـ'+n+'.'),h('div','word',phrase)]),board(names,S.scores),
+      show(stage('ok',[h('div','who',n+' عرفها!'),h('div','hint','نقطة لـ'+names[p]+' ونقطة لـ'+n+'.'),h('div','word',phrase)]),board(names,S.scores),
         btn(k+1<turns.length?'الدور اللي بعده':'النتيجة النهائية','primary wide big',function(){turn(k+1)}));
     }))});
-    show(stage('',[h('div','em','🙋'),h('div','who','مين عرفها؟')]),list);
+    [].slice.call(list.children).forEach(function(b){b.style.justifyContent='center'});
+    show(stage('',[h('div','who','مين عرفها؟')]),list);
   }
 }
 
@@ -15146,7 +15148,7 @@ window.addEventListener('load',function(){try{
 
 <script>
 (function(){
-  window.__BUILD='v152';
+  window.__BUILD='v153';
 (function(){try{
   if(!navigator.onLine)return;
   var last=0;try{last=parseInt(localStorage.getItem('gameya.warm')||'0',10)||0}catch(e){}
