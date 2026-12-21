@@ -1793,12 +1793,12 @@ function spyRun(names,cfg){
     spyBags[cat]=spyBags[cat]||bag(D.spy[cat]);
     const word=spyBags[cat]();
     const spy=randIdx(names.length);
-    ttl.textContent='🕵️ الجاسوس — جولة '+round;
+    ttl.textContent='الجاسوس — جولة '+ad(round);
     reveal(0);
     function reveal(i){
       const st=passStage(names[i],'اتأكد إن محدش شايف الشاشة غيرك، وبعدين دوس.','🕵️');
       show(st,btn('أنا '+names[i]+' — اكشف دوري','primary wide big',function(){role(i)}));
-      st.appendChild(h('div','tag','لاعب '+(i+1)+' من '+names.length));
+      st.appendChild(h('div','tag','لاعب '+ad(i+1)+' من '+ad(names.length)));
     }
     function role(i){
       const isSpy=i===spy;
@@ -1845,11 +1845,11 @@ function spyRun(names,cfg){
         else if(caught)g=1;
         S.scores[i]+=g;gain.push(g);
       });
-      const st=stage('',[h('div','em','📊'),h('div','who','النتيجة بعد الجولة '+round),
+      const st=stage('',[h('div','em','📊'),h('div','who','النتيجة بعد الجولة '+ad(round)),
         h('div','hint',caught?(guess?'اتمسك بس خمّن الكلمة (+٢ للجاسوس، +١ للباقي).':'الجماعة كسبت (+١ لكل واحد).'):'الجاسوس نجا (+٣ له).')]);
       show(st,board(names,S.scores),kids(h('div','stack'),[
         btn('جولة جديدة','primary wide big',newRound),
-        btn('إنهاء وإعلان الفايز','wide',function(){finish(names,S.scores,{again:function(){spyRun(names,cfg)},sub:'بعد '+round+' جولة'})})]));
+        btn('إنهاء وإعلان الفايز','wide',function(){finish(names,S.scores,{again:function(){spyRun(names,cfg)},sub:'بعد '+ad(round)+' جولة'})})]));
     }
   }
   newRound();
@@ -15135,7 +15135,7 @@ window.addEventListener('load',function(){try{
 
 <script>
 (function(){
-  window.__BUILD='v143';
+  window.__BUILD='v144';
 (function(){try{
   if(!navigator.onLine)return;
   var last=0;try{last=parseInt(localStorage.getItem('gameya.warm')||'0',10)||0}catch(e){}
