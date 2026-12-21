@@ -3479,6 +3479,11 @@ function onMsg(m){
   }
 }
 function onAct(m){
+  if(m.a==='tap'&&ON.def.id==='fastonline'&&ON.state.phase==='wait'){
+    ON.state.taps=ON.state.taps||{};ON.state.taps[m.id]=m.ms;
+    if(Object.keys(ON.state.taps).length>=ON.state.players.length){ON.state.phase='fastres';if(ON.fbT){clearTimeout(ON.fbT);ON.fbT=null}}
+    onBroadcast();return;
+  }
   if(m.a==='vote'&&(ON.state.phase==='vote'||ON.state.phase==='prompt')){
     ON.state.votes=ON.state.votes||{};
     ON.state.votes[m.id]=m.i;
@@ -3517,6 +3522,16 @@ function onPriv(m){
 function onStartRound(){
   if(!ON.host)return;
   var s=ON.state;
+  if(ON.def.id==='fastonline'){
+    s.taps={};s.round=(s.round||0)+1;s.phase='wait';s.delay=2000+Math.floor(Math.random()*3000);
+    onBroadcast();
+    if(ON.fbT){clearTimeout(ON.fbT);ON.fbT=null}
+    ON.fbT=setTimeout(function(){
+      if(!ON.state||ON.state.phase!=='wait')return;
+      ON.state.phase='fastres';onBroadcast();
+    },(s.delay||2000)+7000);
+    return;
+  }
   if(ON.def.id==='whoclose'){
     s.votes={};s.round=(s.round||0)+1;
     s.prompt=ON_PROMPTS[Math.floor(Math.random()*ON_PROMPTS.length)];
@@ -3635,6 +3650,46 @@ function onDraw(){
     show.apply(null,rb);
     return;
   }
+  if(ON.def.id==='fastonline'&&s.phase==='wait'){
+    var wb2=h('div','');
+    wb2.style.cssText='display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:34vh;gap:10px;border-radius:18px;transition:background .15s';
+    var big=h('div','who','استنى…');big.style.fontSize='34px';
+    var sub=h('div','hint','متضغطش قبل ما يبقى أخضر');
+    kids(wb2,[big,sub]);
+    var tapped=false,goT=0;
+    var tapBtn=btn('دوس!','primary wide big',function(){
+      if(tapped)return;tapped=true;
+      var ms=goT?Math.round(performance.now()-goT):-1;
+      if(ON.host)onAct({a:'tap',id:NET.id(),ms:ms});else NET.send({t:'act',a:'tap',id:NET.id(),ms:ms});
+      big.textContent=ms<0?'سبقت الوقت':'وقتك: '+ad(ms)+' مللي';
+      sub.textContent='مستنيين الباقي…';
+      tapBtn.classList.remove('primary');
+    });
+    show(onHdr('من الأسرع — جولة '+ad(s.round||1),'لما يبقى أخضر دوس بأسرع ما تقدر'),stage('',[wb2]),tapBtn);
+    var now=Date.now();
+    if(!ON.gA||ON.gA.r!==s.round)ON.gA={r:s.round,at:now+Math.max(400,s.delay||2000)};
+    ON.timer=setTimeout(function(){
+      goT=performance.now();
+      big.textContent='دوس دلوقتي!';
+      sub.textContent='';
+      wb2.style.background='#16a34a';
+    },Math.max(200,ON.gA.at-Date.now()));
+    return;
+  }
+  if(ON.def.id==='fastonline'&&s.phase==='fastres'){
+    var tp=s.taps||{},arr=[];
+    for(i=0;i<s.players.length;i++)arr.push({n:s.players[i].name,ms:(tp[s.players[i].id]==null?null:tp[s.players[i].id])});
+    arr.sort(function(x,y){var A=x.ms==null?1e9:(x.ms<0?1e8:x.ms),B=y.ms==null?1e9:(y.ms<0?1e8:y.ms);return A-B});
+    var vals=arr.map(function(x){return x.ms==null?'—':(x.ms<0?'سبق الوقت':ad(x.ms)+' مللي')});
+    var wname=(arr[0]&&arr[0].ms!=null&&arr[0].ms>=0)?arr[0].n:null;
+    var fb2=[onHdr('النتيجة','مين كان الأسرع؟'),stage('ok',[h('div','who',wname?('الأسرع: '+wname):'محدش دوس في الوقت')]),onPlayerRows(arr.map(function(x){return x.n}),vals)];
+    if(ON.host)fb2.push(btn('جولة تانية','primary wide big',function(){onStartRound()}));
+    else fb2.push(onNote('مستنيين اللي عمل الغرفة يبدأ جولة تانية'));
+    fb2.push(btn('اطلع من الغرفة','ghost wide',function(){
+      NET.send({t:'bye',id:NET.id()});onStopTimer();if(ON.fbT){clearTimeout(ON.fbT);ON.fbT=null}if(ON.hb){clearInterval(ON.hb);ON.hb=null}NET.leave();goHome()}));
+    show.apply(null,fb2);
+    return;
+  }
   show(onHdr('الغرفة '+ON.room,'بنجهّز…'));
 }
 function onVoteBtn(name,idx){
@@ -3653,6 +3708,10 @@ GAMES.push({id:'spyonline',em:'🕵️',title:'الجاسوس أونلاين',de
   rules:'كل لاعب بيدخل بكود الغرفة من تلفونه. واحد فيكم بياخد كارت من غير كلمة وهو الجاسوس، والباقي بيعرفوا الكلمة. بتتكلموا وتخمنوا مين الجاسوس، وكل واحد بيصوّت من تلفونه، والنتيجة بتظهر على الكل.'});
 
 try{COLORS_EXTRA.spyonline=['#a78bfa','#6d28d9','#fff'];COLORS_EXTRA.whoclose=['#f472b6','#9d174d','#fff']}catch(e){}
+GAMES.push({id:'fastonline',em:'🚦',title:'من الأسرع أونلاين',desc:'كل واحد من تلفونه، ولما يبقى أخضر دوس بأسرع ما تقدر',min:1,max:1,sect:'party',badge:'أونلاين',c:['#34d399','#047857'],
+  run:function(){onEnter(GAMES.filter(function(g){return g.id==='fastonline'})[0])},
+  rules:'كل لاعب بيدخل بكود الغرفة من تلفونه. جولة واحدة تبدأ على كل التلفونات في نفس الوقت، والشاشة تبقى خضرا بعد ثانيتين لخمسة، وأسرع واحد يدوس هو اللي يكسب الجولة. اللي يدوس قبل الأخضر يتحسب سبق الوقت.'});
+try{COLORS_EXTRA.fastonline=['#34d399','#047857','#052e16']}catch(e){}
 /* deep link: ?r=CODE opens the online room directly */
 (function(){try{
   var q=new URLSearchParams(location.search),r=q.get('r');
@@ -15149,7 +15208,7 @@ window.addEventListener('load',function(){try{
 
 <script>
 (function(){
-  window.__BUILD='v155';
+  window.__BUILD='v156';
 (function(){try{
   if(!navigator.onLine)return;
   var last=0;try{last=parseInt(localStorage.getItem('gameya.warm')||'0',10)||0}catch(e){}
