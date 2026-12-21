@@ -2127,7 +2127,7 @@ function bombRun(names,cfg){
 const mfNext=bag(D.mf);
 function mfRun(names,cfg){
   S.scores=names.map(function(){return 0});
-  ttl.textContent='👀 مين فينا؟';
+  ttl.textContent='مين فينا؟';
   function round(r){
     if(r>cfg.rounds)return finish(names,S.scores,{again:function(){mfRun(names,cfg)},winLabel:'أكتر واحد خد ألقاب: ',sub:'اللقب بيتوزع بتصويت الأصحاب'});
     const q=mfNext();const votes=names.map(function(){return 0});vote(0);
@@ -2135,15 +2135,17 @@ function mfRun(names,cfg){
       if(v>=names.length)return res();
       const list=h('div','plist');
       names.forEach(function(n,i){if(i!==v)list.appendChild(btn(n,'big',function(){votes[i]++;vote(v+1)}))});
-      show(stage('',[h('div','hint','السؤال '+r+' من '+cfg.rounds+' · التصويت دلوقتي: '+names[v]),h('div','tag','مين فينا…'),h('div','word',q)]),list);
-      body.querySelector('.word').style.fontSize='28px';
+      const stv=stage('',[h('div','hint','السؤال '+ad(r)+' من '+ad(cfg.rounds)),h('div','tag','مين فينا…'),h('div','word',q),h('div','hint','التصويت دلوقتي: '+names[v])]);
+      stv.querySelector('.word').style.fontSize='30px';
+      [].slice.call(list.children).forEach(function(b){b.style.textAlign='center';b.style.justifyContent='center'});
+      show(stv,list);
     }
     function res(){
       const mx=Math.max.apply(null,votes);const win=[];
       names.forEach(function(n,i){if(votes[i]===mx&&mx>0){win.push(n);S.scores[i]++}});
-      const st=stage('ok',[h('div','em','🏅'),h('div','hint',q),h('div','who',win.join(' و ')||'—'),h('div','hint','خد/ت اللقب بـ'+mx+' صوت')]);
+      const st=stage('ok',[h('div','hint',q),h('div','who',win.join(' و ')||'—'),h('div','hint','خد/ت اللقب بـ'+ad(mx)+' صوت')]);
       const t=names.map(function(n,i){return [n,votes[i]]}).sort(function(a,b){return b[1]-a[1]});
-      const ul=h('ul','kl');t.forEach(function(x){ul.appendChild(h('li',null,x[0]+': '+x[1]+' صوت'))});
+      const ul=h('ul','kl');t.forEach(function(x){ul.appendChild(h('li',null,x[0]+': '+ad(x[1])+' صوت'))});
       show(st,ul,kids(h('div'),[]),btn(r<cfg.rounds?'السؤال اللي بعده':'النتيجة النهائية','primary wide big',function(){round(r+1)}));
       body.lastChild.style.marginTop='12px';G.sfx.good();
     }
@@ -15142,7 +15144,7 @@ window.addEventListener('load',function(){try{
 
 <script>
 (function(){
-  window.__BUILD='v149';
+  window.__BUILD='v150';
 (function(){try{
   if(!navigator.onLine)return;
   var last=0;try{last=parseInt(localStorage.getItem('gameya.warm')||'0',10)||0}catch(e){}
