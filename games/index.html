@@ -4009,18 +4009,18 @@ function pongRun(names0,cfg){
 
 /* ---- سباق الأصابع ---- */
 function tugRun(names0,cfg){
-  const names=[names0[0]||'لاعب 1',names0[1]||'لاعب 2'];ttl.textContent='👆 سباق الأصابع';
+  const names=[names0[0]||('لاعب '+ad(1)),names0[1]||('لاعب '+ad(2))];ttl.textContent='سباق الأصابع';
   duoSeries(names,cfg.rounds,function(first,r,done){
     let pos=0,live=false;const LIM=26;
     const mk=function(p){const b=h('button','',names[p]+' — دوس دوس!');b.style.cssText='min-height:140px;width:100%;border-radius:24px;border:0;background:linear-gradient(160deg,'+(p?'#22d3ee,#0e7490':'#f472b6,#be185d')+');color:#fff;font:inherit;font-weight:900;font-size:22px;touch-action:manipulation;cursor:pointer';
       b.onpointerdown=function(e){e.preventDefault();tap(p)};return b};
     const top=mk(1);top.style.transform='rotate(180deg)';const bot=mk(0);
-    const arena=h('div');arena.style.cssText='position:relative;height:130px;margin:10px 0;border-radius:18px;background:#0f1720;border:1px solid var(--line);overflow:hidden';
+    const arena=h('div');arena.style.cssText='position:relative;height:172px;margin:10px 0;border-radius:18px;background:linear-gradient(#0d1622,#0a111a);border:1px solid #223247;overflow:hidden';
     const lineT=h('div');lineT.style.cssText='position:absolute;left:0;right:0;top:0;height:6px;background:#22d3ee';
     const lineB=h('div');lineB.style.cssText='position:absolute;left:0;right:0;bottom:0;height:6px;background:#f472b6';
-    const rope=h('div');rope.style.cssText='position:absolute;left:50%;top:6px;bottom:6px;width:4px;margin-left:-2px;background:#475569;border-radius:4px';
-    const mkr=h('div');mkr.style.cssText='position:absolute;left:50%;width:46px;height:30px;margin-left:-23px;border-radius:10px;background:#fff;box-shadow:0 0 14px #fff;top:50%;margin-top:-15px;transition:top .06s;display:grid;place-items:center;font-weight:900;color:#0f1720';
-    mkr.textContent='🚩';
+    const rope=h('div');rope.style.cssText='position:absolute;left:50%;top:6px;bottom:6px;width:6px;margin-left:-3px;background:#64748b;border-radius:4px';
+    const mkr=h('div');mkr.style.cssText='position:absolute;left:50%;width:54px;height:36px;margin-left:-27px;border-radius:12px;background:#fff;box-shadow:0 0 18px rgba(255,255,255,.85),0 4px 12px -4px #000;top:50%;margin-top:-18px;transition:top .06s;display:grid;place-items:center;font-weight:900;color:#0f1720';
+    mkr.textContent='';
     const cd=h('div','who','استعد…');cd.style.cssText='position:absolute;inset:0;display:grid;place-items:center;font-size:30px;pointer-events:none;text-shadow:0 2px 8px #000';
     kids(arena,[lineT,lineB,rope,mkr,cd]);
     function tap(p){
@@ -15133,7 +15133,7 @@ window.addEventListener('load',function(){try{
 
 <script>
 (function(){
-  window.__BUILD='v138';
+  window.__BUILD='v139';
 (function(){try{
   if(!navigator.onLine)return;
   var last=0;try{last=parseInt(localStorage.getItem('gameya.warm')||'0',10)||0}catch(e){}
