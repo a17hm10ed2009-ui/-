@@ -5021,7 +5021,7 @@ function curveRun(names,cfg){
     const occ=new Int16Array(W*H);const SP=1.9;let frame=0,state='count',cnt=3,raf=0;
     const starts=[[60,H-60,-Math.PI/2],[W-60,60,Math.PI/2],[60,60,0],[W-60,H-60,Math.PI]];
     const S2=[];for(let i=0;i<n;i++){const s=starts[i];S2.push({x:s[0],y:s[1],a:s[2]+(Math.random()-.5)*.4,turn:false,alive:true,lx:s[0],ly:s[1],gap:0})}
-    const dr=compPads(n,names.map(function(x){return x+' · لف'}),function(i){S2[i].turn=true},function(i){S2[i].turn=false});
+    const dr=compPads(n,names.map(function(x){return x}),function(i){S2[i].turn=true},function(i){S2[i].turn=false});
     drawBg(ctx,W,H,'#0f172a','#1e293b');
     function stamp(x,y,id){const r2=2;for(let dx=-r2;dx<=r2;dx++)for(let dy=-r2;dy<=r2;dy++){const px=Math.round(x)+dx,py=Math.round(y)+dy;if(px>=0&&px<W&&py>=0&&py<H)occ[py*W+px]=(id+1)*1000+0,occ[py*W+px]=id+1;}
     }
@@ -5051,7 +5051,7 @@ function curveRun(names,cfg){
     function head(){} 
     const over=h('canvas');over.width=W;over.height=H;over.style.cssText='position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;border-radius:24px';
     const octx=over.getContext('2d');
-    const wrap=h('div');wrap.style.cssText='position:relative;max-width:340px;margin:0 auto';cv.style.margin='0';wrap.appendChild(cv);wrap.appendChild(over);
+    const wrap=h('div');wrap.style.cssText='position:relative;max-width:100%;margin:0';cv.style.margin='0';wrap.appendChild(cv);wrap.appendChild(over);
     function draw(){
       octx.clearRect(0,0,W,H);
       S2.forEach(function(s,i){if(s.alive){octx.beginPath();octx.arc(s.x,s.y,5.5,0,7);octx.fillStyle='#fff';octx.fill();octx.lineWidth=2.5;octx.strokeStyle=PCOL[i];octx.stroke()}});
@@ -15132,7 +15132,7 @@ window.addEventListener('load',function(){try{
 
 <script>
 (function(){
-  window.__BUILD='v133';
+  window.__BUILD='v134';
 (function(){try{
   if(!navigator.onLine)return;
   var last=0;try{last=parseInt(localStorage.getItem('gameya.warm')||'0',10)||0}catch(e){}
