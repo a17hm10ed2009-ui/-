@@ -2044,21 +2044,24 @@ const threeNext=bag(D.three);
 function threeRun(names,cfg){
   S.scores=names.map(function(){return 0});
   const turns=[];for(let r=0;r<cfg.rounds;r++)names.forEach(function(n,i){turns.push(i)});
-  ttl.textContent='⚡ ٣ في ٥ ثواني';
+  ttl.textContent='٣ في ٥ ثواني';
   turn(0);
   function turn(k){
     if(k>=turns.length)return finish(names,S.scores,{again:function(){threeRun(names,cfg)}});
     const p=turns[k];
-    show(passStage(names[p],'هتشوف فئة وتقول ٣ حاجات منها في ٥ ثواني بس. الباقي يحكموا.','⚡'),board(names,S.scores),
+    show(passStage(names[p],'هتشوف فئة وتقول ٣ حاجات منها في ٥ ثواني بس. الباقي يحكموا.'),board(names,S.scores),
       btn('ابدأ','primary wide big',function(){play(k,p)}));
   }
   function play(k,p){
     const q=threeNext();const tb=timerBox(5);
-    show(tb.node,stage('hot',[h('div','hint','اذكر ٣ من:'),h('div','word',q)]),btn('خلصت','primary wide big',function(){judge(k,p,q)}));
+    const st3=stage('hot',[h('div','hint','اذكر ٣ من:'),h('div','word',q)]);
+    st3.style.minHeight='46vh';st3.style.display='flex';st3.style.flexDirection='column';st3.style.justifyContent='center';st3.style.alignItems='center';
+    st3.querySelector('.word').style.fontSize='46px';
+    show(tb.node,st3,btn('خلصت','primary wide big',function(){judge(k,p,q)}));
     countdown(5,tb,function(){vib(200);judge(k,p,q)});
   }
   function judge(k,p,q){
-    show(stage('',[h('div','em','⚖️'),h('div','who','قال ٣ صح؟'),h('div','hint',names[p]+' — '+q)]),kids(h('div','two'),[
+    show(stage('',[h('div','who','قال ٣ صح؟'),h('div','hint',names[p]+' — '+q)]),kids(h('div','two'),[
       btn('✓ أيوه','good big',function(){S.scores[p]++;G.sfx.good();turn(k+1)}),
       btn('✗ لأ','dang big',function(){G.sfx.bad();turn(k+1)})]));
   }
@@ -15138,7 +15141,7 @@ window.addEventListener('load',function(){try{
 
 <script>
 (function(){
-  window.__BUILD='v146';
+  window.__BUILD='v147';
 (function(){try{
   if(!navigator.onLine)return;
   var last=0;try{last=parseInt(localStorage.getItem('gameya.warm')||'0',10)||0}catch(e){}
