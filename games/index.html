@@ -1938,7 +1938,7 @@ function tabooRun(names,cfg){
 const wyrNext=bag(D.wyr);
 function wyrRun(names,cfg){
   S.scores=names.map(function(){return 0});
-  ttl.textContent='🤷 لو خيّروك';
+  ttl.textContent='لو خيّروك';
   function round(r){
     if(r>cfg.rounds)return finish(names,S.scores,{again:function(){wyrRun(names,cfg)},winLabel:'أكتر واحد مختلف: ',sub:'الأقلية بتاخد نقطة'});
     let q=wyrNext();if(Math.random()<.5)q=[q[1],q[0]];
@@ -1946,9 +1946,10 @@ function wyrRun(names,cfg){
     vote(0);
     function vote(v){
       if(v>=names.length)return res();
-      const head=stage('',[h('div','hint','السؤال '+r+' من '+cfg.rounds),h('div','who',names[v]),h('div','hint','اختار لوحدك والباقي مايشوفش. لو خيروك:')]);
+      const head=stage('',[h('div','hint','السؤال '+ad(r)+' من '+ad(cfg.rounds)),h('div','who',names[v]),h('div','hint','اختار لوحدك والباقي مايشوفش. لو خيروك:')]);
       const o=h('div','vs');
       const a=h('button','opt a',q[0]),b=h('button','opt b',q[1]);
+      a.style.minHeight='118px';a.style.fontSize='20px';b.style.minHeight='118px';b.style.fontSize='20px';
       a.onclick=function(){G.sfx.tap();picks[v]=0;vote(v+1)};b.onclick=function(){G.sfx.tap();picks[v]=1;vote(v+1)};
       kids(o,[a,h('div','or','أو'),b]);
       show(head,o);
@@ -1957,14 +1958,14 @@ function wyrRun(names,cfg){
       const A=[],B=[];picks.forEach(function(p,i){(p?B:A).push(names[i])});
       const total=names.length;
       const sp=h('div','split');
-      const da=h('div','a',A.length?Math.round(A.length/total*100)+'%':''),db=h('div','b',B.length?Math.round(B.length/total*100)+'%':'');
+      const da=h('div','a',A.length?ad(Math.round(A.length/total*100))+'%':''),db=h('div','b',B.length?ad(Math.round(B.length/total*100))+'%':'');
       da.style.flex=String(A.length);db.style.flex=String(B.length);kids(sp,[da,db]);
       let note;
       if(A.length===B.length||!A.length||!B.length){note=A.length&&B.length?'تعادل، محدش خد نقطة.':'إجماع! محدش مختلف.'}
       else{const mi=A.length<B.length?A:B;mi.forEach(function(n){S.scores[names.indexOf(n)]++});note='الأقلية خدت نقطة: '+mi.join('، ')}
       const w2=h('div','who2');
       kids(w2,[kids(h('div'),[h('b',null,q[0]),h('span',null,A.join('، ')||'—')]),kids(h('div'),[h('b',null,q[1]),h('span',null,B.join('، ')||'—')])]);
-      show(stage('',[h('div','em','📊'),h('div','hint','نتيجة الجماعة'),sp,w2,h('div','tag',note)]),board(names,S.scores),
+      show(stage('',[h('div','hint','نتيجة الجماعة'),sp,w2,h('div','tag',note)]),board(names,S.scores),
         btn(r<cfg.rounds?'السؤال اللي بعده':'النتيجة النهائية','primary wide big',function(){round(r+1)}));
       G.sfx.good();
     }
@@ -15145,7 +15146,7 @@ window.addEventListener('load',function(){try{
 
 <script>
 (function(){
-  window.__BUILD='v151';
+  window.__BUILD='v152';
 (function(){try{
   if(!navigator.onLine)return;
   var last=0;try{last=parseInt(localStorage.getItem('gameya.warm')||'0',10)||0}catch(e){}
