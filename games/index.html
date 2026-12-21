@@ -1352,7 +1352,8 @@ document.addEventListener('keydown',function(e){
 
 /* ================= SNAKE ================= */
 const SN={cols:20,rows:20,body:[],dir:{x:1,y:0},next:{x:1,y:0},food:{x:5,y:5},score:0,speed:160,running:false,dead:false,raf:0,last:0,acc:0,ctx:null};
-function snakeBestText(){const s=store.get(K.snake,0);return s?('أعلى: '+ad(s)):'لسه مفيش رقم'}
+const adn=function(n){return String(n).replace(/\d/g,function(d){return '٠١٢٣٤٥٦٧٨٩'[d]})};
+function snakeBestText(){const s=store.get(K.snake,0);return s?('أعلى: '+adn(s)):'لسه مفيش رقم'}
 function snState(t){$('#snakeState').textContent=t}
 function snakeSetupCanvas(){
   const c=$('#snake'), dpr=Math.min(window.devicePixelRatio||1,2);
@@ -1374,7 +1375,7 @@ function snakeReset(){
   SN.dir={x:1,y:0}; SN.next={x:1,y:0};
   SN.score=0; SN.speed=160; SN.acc=0; SN.dead=false; SN.running=false; SN.last=0;
   snakeFood();
-  $('#snakeScore').textContent=ad(0);
+  $('#snakeScore').textContent=adn(0);
   snState('جاهز');
   drawSnake();
 }
@@ -1417,7 +1418,7 @@ function snStep(){
   for(let i=0;i<lim;i++){ if(SN.body[i].x===head.x&&SN.body[i].y===head.y){ snOver(); return; } }
   SN.body.unshift(head);
   if(grow){
-    SN.score++; $('#snakeScore').textContent=ad(SN.score);
+    SN.score++; $('#snakeScore').textContent=adn(SN.score);
     SN.speed=Math.max(72,SN.speed-3); snakeFood(); sfx.good();
   }else{ SN.body.pop(); }
 }
@@ -15131,7 +15132,7 @@ window.addEventListener('load',function(){try{
 
 <script>
 (function(){
-  window.__BUILD='v132';
+  window.__BUILD='v133';
 (function(){try{
   if(!navigator.onLine)return;
   var last=0;try{last=parseInt(localStorage.getItem('gameya.warm')||'0',10)||0}catch(e){}
