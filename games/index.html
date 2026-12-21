@@ -1905,7 +1905,7 @@ function tabooRun(names,cfg){
   const ts=[0,0];const turns=[];
   const per=Math.max(A.length,B.length)*cfg.rounds;
   for(let j=0;j<per;j++){turns.push([0,A[j%A.length]]);turns.push([1,B[j%B.length]])}
-  ttl.textContent='🚫 الكلمة الممنوعة';
+  ttl.textContent='الكلمة الممنوعة';
   function boardT(){return board(tn,ts)}
   function turn(k){
     if(k>=turns.length)return finish(tn,ts,{again:function(){tabooRun(names,cfg)},sub:'كل لاعب وصف '+cfg.rounds+' مرة'});
@@ -1915,21 +1915,22 @@ function tabooRun(names,cfg){
   }
   function play(k,t,p){
     const tb=timerBox(cfg.sec);let sc=0,card=tabooNext();
-    const w=h('div','word',''),tg=h('div','taboo'),cnt=h('div','tag','نقاط الدور: 0');
+    const w=h('div','word',''),tg=h('div','taboo'),cnt=h('div','tag','نقاط الدور: '+ad(0));
+    w.style.fontSize='44px';
     const st=stage('',[h('div','hint','وصّف الكلمة دي من غير الكلمات الحمرا'),w,tg,cnt]);
-    function paint(){w.textContent=card[0];tg.innerHTML='';card[1].forEach(function(x){tg.appendChild(h('span',null,'🚫 '+x))});cnt.textContent='نقاط الدور: '+sc}
+    function paint(){w.textContent=card[0];tg.innerHTML='';card[1].forEach(function(x){tg.appendChild(h('span',null,x))});cnt.textContent='نقاط الدور: '+ad(sc)}
     paint();
     function nxt(){card=tabooNext();paint()}
     show(tb.node,st,kids(h('div','stack'),[
-      kids(h('div','two'),[btn('✓ خمّنوها','good big',function(){sc++;G.sfx.good();vib(30);nxt()}),btn('🚫 ممنوعة!','dang big',function(){sc--;G.sfx.bad();vib(80);nxt()})]),
-      btn('⏭ تخطي','warn wide',function(){nxt()})]));
+      kids(h('div','two'),[btn('✓ خمّنوها','good big',function(){sc++;G.sfx.good();vib(30);nxt()}),btn('ممنوعة!','dang big',function(){sc--;G.sfx.bad();vib(80);nxt()})]),
+      btn('تخطي','warn wide',function(){nxt()})]));
     countdown(cfg.sec,tb,function(){vib([150,60,150]);ts[t]+=sc;done(k,t,p,sc)});
   }
   function done(k,t,p,sc){
-    show(stage(sc>=0?'ok':'bad',[h('div','em','⏱️'),h('div','who',names[p]+': '+(sc>0?'+':'')+sc+' نقطة'),h('div','hint','اتضافت لفريق '+(t?'٢':'١'))]),boardT(),
+    show(stage(sc>=0?'ok':'bad',[h('div','who',names[p]+': '+(sc>0?'+':'')+ad(sc)+' نقطة'),h('div','hint','اتضافت لفريق '+(t?'٢':'١'))]),boardT(),
       btn(k+1<turns.length?'الدور اللي بعده':'النتيجة النهائية','primary wide big',function(){turn(k+1)}));
   }
-  show(stage('',[h('div','em','🚫'),h('div','who','الفرق'),kids(h('div','teams'),[kids(h('div'),[h('b',null,'فريق ١'),h('span',null,A.map(function(i){return names[i]}).join('، '))]),kids(h('div'),[h('b',null,'فريق ٢'),h('span',null,B.map(function(i){return names[i]}).join('، '))])]),h('div','hint','الفرق متقسمة بالترتيب. اقعدوا الفريقين وش في وش.')]),
+  show(stage('',[h('div','who','الفرق'),kids(h('div','teams'),[kids(h('div'),[h('b',null,'فريق ١'),h('span',null,A.map(function(i){return names[i]}).join('، '))]),kids(h('div'),[h('b',null,'فريق ٢'),h('span',null,B.map(function(i){return names[i]}).join('، '))])]),h('div','hint','الفرق متقسمة بالترتيب. اقعدوا الفريقين وش في وش.')]),
     btn('ابدأ','primary wide big',function(){turn(0)}));
 }
 
@@ -15137,7 +15138,7 @@ window.addEventListener('load',function(){try{
 
 <script>
 (function(){
-  window.__BUILD='v145';
+  window.__BUILD='v146';
 (function(){try{
   if(!navigator.onLine)return;
   var last=0;try{last=parseInt(localStorage.getItem('gameya.warm')||'0',10)||0}catch(e){}
