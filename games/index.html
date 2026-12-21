@@ -2265,7 +2265,7 @@ function hud(names,turnIdx,extra){
 
 /* ---- كلمة السر ---- */
 function codeRun(names,cfg){
-  ttl.textContent='🗝️ كلمة السر';
+  ttl.textContent='كلمة السر';
   const T=[[],[]];names.forEach(function(n,i){T[i%2].push(i)});
   const tn=['الفريق الأحمر','الفريق الأزرق'];
   const words=G.shuffle(D.code.slice()).slice(0,25);
@@ -2303,21 +2303,22 @@ function codeRun(names,cfg){
   function board2(){
     const top=h('div','hud');
     top.appendChild(h('div','pill turn','دور '+tn[turn]));
-    const p0=h('div','pill','🟥 '+left[0]),p1=h('div','pill','🟦 '+left[1]);
+    const p0=h('div','pill','الأحمر: '+ad(left[0])),p1=h('div','pill','الأزرق: '+ad(left[1]));
     top.appendChild(p0);top.appendChild(p1);
-    const g=h('div','mem');g.style.gridTemplateColumns='repeat(5,1fr)';g.style.gap='5px';
+    const g=h('div','mem');g.style.gridTemplateColumns='repeat(5,1fr)';g.style.gap='6px';
     function cells(){
       g.innerHTML='';
       words.forEach(function(w,i){
         const c=h('button','kc'+(rev[i]?' done':''),w);
         if(rev[i]){c.style.background=COL[key[i]];c.textContent=w;c.disabled=true}
         else c.onclick=function(){pick(i)};
+        c.style.fontSize='15px';c.style.minHeight='66px';
         g.appendChild(c);
       });
     }
     function pick(i){
       rev[i]=true;const kk=key[i];guesses++;
-      if(kk===3){G.sfx.bad();vib(200);return end(1-turn,'كرت الجاسوس ☠️! '+tn[turn]+' خسر.')}
+      if(kk===3){G.sfx.bad();vib(200);return end(1-turn,'كرت الجاسوس! '+tn[turn]+' خسر.')}
       if(kk<2)left[kk]--;
       if(left[0]===0)return end(0,'الأحمر لقى كل كلماته!');
       if(left[1]===0)return end(1,'الأزرق لقى كل كلماته!');
@@ -2325,7 +2326,7 @@ function codeRun(names,cfg){
       refresh();
     }
     function refresh(){
-      top.innerHTML='';top.appendChild(h('div','pill turn','دور '+tn[turn]));top.appendChild(h('div','pill','🟥 '+left[0]));top.appendChild(h('div','pill','🟦 '+left[1]));cells();
+      top.innerHTML='';top.appendChild(h('div','pill turn','دور '+tn[turn]));top.appendChild(h('div','pill','الأحمر: '+ad(left[0])));top.appendChild(h('div','pill','الأزرق: '+ad(left[1])));cells();
     }
     function toast2(m){const t=$('#toast');t.textContent=m;t.classList.add('show');setTimeout(function(){t.classList.remove('show')},1600)}
     cells();
@@ -15144,7 +15145,7 @@ window.addEventListener('load',function(){try{
 
 <script>
 (function(){
-  window.__BUILD='v150';
+  window.__BUILD='v151';
 (function(){try{
   if(!navigator.onLine)return;
   var last=0;try{last=parseInt(localStorage.getItem('gameya.warm')||'0',10)||0}catch(e){}
