@@ -4509,15 +4509,15 @@ function twistRun(names,cfg){
 const stNext=bag(D.storyWords),ssNext=bag(D.storyStart);
 function storyRun(names,cfg){
   S.scores=names.map(function(){return 0});
-  ttl.textContent='📖 حكاية بالتتابع';
+  ttl.textContent='حكاية بالتتابع';
   const turns=[];for(let r=0;r<cfg.rounds;r++)names.forEach(function(n,i){turns.push(i)});
   const start=ssNext();
-  show(stage('',[h('div','em','📖'),h('div','hint','بداية الحكاية:'),h('div','word',start),h('div','hint','كل لاعب بالدور يكمّل الحكاية بجملة أو اتنين لازم يدخل فيهم الكلمة اللي بتظهر له. الباقي يضحكوا ويحكموا!')]),btn('نبدأ','primary wide big',function(){turn(0)}));
-  body.querySelector('.word').style.fontSize='24px';
+  show(stage('',[h('div','hint','بداية الحكاية:'),h('div','word',start),h('div','hint','كل لاعب بالدور يكمّل الحكاية بجملة أو اتنين لازم يدخل فيهم الكلمة اللي بتظهر له. الباقي يضحكوا ويحكموا!')]),btn('نبدأ','primary wide big',function(){turn(0)}));
+  (function(){var c=body.querySelector('.stage')||body.querySelector('.card');if(c){c.style.minHeight='42vh';c.style.display='flex';c.style.flexDirection='column';c.style.justifyContent='center';c.style.alignItems='center'}var w=body.querySelector('.word');if(w)w.style.fontSize='30px'})();
   function turn(k){
     if(k>=turns.length)return finish(names,S.scores,{again:function(){storyRun(names,cfg)},winLabel:'أحسن راوي: ',sub:'الجماعة بتدي نقطة للجملة الأحلى'});
     const p=turns[k];
-    show(passStage(names[p],'كمّل الحكاية بكلمة بتشوفها دلوقتي.','📖'),board(names,S.scores),btn('اكشف الكلمة','primary wide big',function(){play(k,p)}));
+    show(passStage(names[p],'كمّل الحكاية بكلمة بتشوفها دلوقتي.'),board(names,S.scores),btn('اكشف الكلمة','primary wide big',function(){play(k,p)}));
   }
   function play(k,p){
     const w=stNext();const tb=timerBox(cfg.sec);
@@ -4525,7 +4525,7 @@ function storyRun(names,cfg){
     countdown(cfg.sec,tb,function(){vib([200,80,200]);judge(k,p)});
   }
   function judge(k,p){
-    show(stage('',[h('div','em','⭐'),h('div','who','حلوة الجملة؟'),h('div','hint','الجماعة تقرر: '+names[p])]),kids(h('div','two'),[btn('⭐ حلوة (+1)','good big',function(){S.scores[p]++;G.sfx.good();turn(k+1)}),btn('عادي','big',function(){turn(k+1)})]));
+    show(stage('',[h('div','who','حلوة الجملة؟'),h('div','hint','الجماعة تقرر: '+names[p])]),kids(h('div','two'),[btn('حلوة (+١)','good big',function(){S.scores[p]++;G.sfx.good();turn(k+1)}),btn('عادي','big',function(){turn(k+1)})]));
   }
 }
 
@@ -15149,7 +15149,7 @@ window.addEventListener('load',function(){try{
 
 <script>
 (function(){
-  window.__BUILD='v154';
+  window.__BUILD='v155';
 (function(){try{
   if(!navigator.onLine)return;
   var last=0;try{last=parseInt(localStorage.getItem('gameya.warm')||'0',10)||0}catch(e){}
