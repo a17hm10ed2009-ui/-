@@ -2022,19 +2022,20 @@ function charRun(names,cfg){
 const tfNext=bag(D.tf);
 function tfRun(names,cfg){
   S.scores=names.map(function(){return 0});
-  ttl.textContent='🧐 صدّق ولا كدّب';
+  ttl.textContent='صدّق ولا كدّب';
   function round(r){
     if(r>cfg.rounds)return finish(names,S.scores,{again:function(){tfRun(names,cfg)},sub:'نقطة لكل إجابة صح'});
     const q=tfNext();const picks=[];vote(0);
     function vote(v){
       if(v>=names.length)return res();
-      const st=stage('',[h('div','hint','السؤال '+r+' من '+cfg.rounds+' · دور '),h('div','who',names[v]),h('div','word',q[0])]);
-      st.querySelector('.word').style.fontSize='24px';
+      const st=stage('',[h('div','hint','السؤال '+ad(r)+' من '+ad(cfg.rounds)+' · الدور على'),h('div','who',names[v]),h('div','word',q[0])]);
+      st.style.minHeight='42vh';st.style.display='flex';st.style.flexDirection='column';st.style.justifyContent='center';st.style.alignItems='center';
+      st.querySelector('.word').style.fontSize='30px';
       show(st,kids(h('div','two'),[btn('✓ صح','good big',function(){picks[v]=1;vote(v+1)}),btn('✗ غلط','dang big',function(){picks[v]=0;vote(v+1)})]));
     }
     function res(){
       const ok=[];names.forEach(function(n,i){if(picks[i]===q[1]){S.scores[i]++;ok.push(n)}});
-      show(stage(q[1]?'ok':'bad',[h('div','em',q[1]?'✅':'❌'),h('div','who','الإجابة: '+(q[1]?'صح':'غلط')),h('div','hint',q[2]),h('div','tag',ok.length?'جاوب صح: '+ok.join('، '):'ولا واحد جاوب صح!')]),board(names,S.scores),
+      show(stage(q[1]?'ok':'bad',[h('div','who','الإجابة: '+(q[1]?'صح':'غلط')),h('div','hint',q[2]),h('div','tag',ok.length?'جاوب صح: '+ok.join('، '):'ولا واحد جاوب صح!')]),board(names,S.scores),
         btn(r<cfg.rounds?'السؤال اللي بعده':'النتيجة النهائية','primary wide big',function(){round(r+1)}));
       if(ok.length)G.sfx.good();else G.sfx.bad();
     }
@@ -15148,7 +15149,7 @@ window.addEventListener('load',function(){try{
 
 <script>
 (function(){
-  window.__BUILD='v153';
+  window.__BUILD='v154';
 (function(){try{
   if(!navigator.onLine)return;
   var last=0;try{last=parseInt(localStorage.getItem('gameya.warm')||'0',10)||0}catch(e){}
