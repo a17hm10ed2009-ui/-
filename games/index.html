@@ -4208,7 +4208,7 @@ function numMemRun(){
 function flappyRun(){
   ttl.textContent='الطيّار';
   const W=320,H=480,BK='games.best.flappy';let best=G.store.get(BK,0);
-  const cv=h('canvas');cv.width=W;cv.height=H;cv.style.cssText='width:auto;height:min(62vh,540px);max-width:100%;display:block;margin:4px auto 6px;border-radius:16px;border:3px solid rgba(34,211,166,.35);box-shadow:0 14px 34px -18px #000;touch-action:none;background:linear-gradient(#0f2a3f,#16384f)';
+  const cv=h('canvas');cv.width=W;cv.height=H;cv.style.cssText='width:auto;height:min(72vh,620px);max-width:100%;display:block;margin:4px auto 6px;border-radius:16px;border:3px solid rgba(34,211,166,.35);box-shadow:0 14px 34px -18px #000;touch-action:none;background:linear-gradient(#0f2a3f,#16384f)';
   const ctx=cv.getContext('2d');
   let bird,pipes,score,state,raf=0,fr=0;
   const hudp=h('div','hud'),sp=h('div','pill',''),bp=h('div','pill','');hudp.appendChild(sp);hudp.appendChild(bp);
@@ -15133,7 +15133,7 @@ window.addEventListener('load',function(){try{
 
 <script>
 (function(){
-  window.__BUILD='v136';
+  window.__BUILD='v137';
 (function(){try{
   if(!navigator.onLine)return;
   var last=0;try{last=parseInt(localStorage.getItem('gameya.warm')||'0',10)||0}catch(e){}
