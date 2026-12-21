@@ -111,7 +111,7 @@ body{
 .pnames input:focus{border-color:var(--accent)}
 
 .hud{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px;min-height:34px}
-.pill{display:inline-flex;align-items:center;gap:7px;padding:8px 13px;border-radius:999px;background:#12202a;border:1px solid var(--line);font-weight:800;font-size:13.5px}
+.pill{display:inline-flex;align-items:center;gap:7px;padding:9px 16px;border-radius:999px;background:#12202a;border:1px solid var(--line);font-weight:900;font-size:15px}
 .pill.turn{background:#1b2f27;border-color:#1f7a5f;color:#7ef0c4}
 .pill b{color:var(--accent)}
 
@@ -4206,9 +4206,9 @@ function numMemRun(){
 
 /* ---- فلابي ---- */
 function flappyRun(){
-  ttl.textContent='🐦 الطيّار';
+  ttl.textContent='الطيّار';
   const W=320,H=480,BK='games.best.flappy';let best=G.store.get(BK,0);
-  const cv=h('canvas');cv.width=W;cv.height=H;cv.style.cssText='width:100%;max-width:100%;display:block;margin:4px 0 6px;border-radius:16px;border:3px solid rgba(34,211,166,.35);box-shadow:0 14px 34px -18px #000;touch-action:none;background:linear-gradient(#0f2a3f,#16384f)';
+  const cv=h('canvas');cv.width=W;cv.height=H;cv.style.cssText='width:auto;height:min(62vh,540px);max-width:100%;display:block;margin:4px auto 6px;border-radius:16px;border:3px solid rgba(34,211,166,.35);box-shadow:0 14px 34px -18px #000;touch-action:none;background:linear-gradient(#0f2a3f,#16384f)';
   const ctx=cv.getContext('2d');
   let bird,pipes,score,state,raf=0,fr=0;
   const hudp=h('div','hud'),sp=h('div','pill',''),bp=h('div','pill','');hudp.appendChild(sp);hudp.appendChild(bp);
@@ -4240,7 +4240,7 @@ function flappyRun(){
     ctx.fillStyle='#14532d';ctx.fillRect(0,H-12,W,12);
     ctx.save();ctx.translate(80,bird.y);ctx.rotate(Math.max(-.5,Math.min(1,bird.v*.07)));
     ctx.fillStyle='#fbbf24';ctx.beginPath();ctx.arc(0,0,13,0,7);ctx.fill();ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(5,-4,4,0,7);ctx.fill();ctx.fillStyle='#111';ctx.beginPath();ctx.arc(6,-4,2,0,7);ctx.fill();ctx.fillStyle='#f97316';ctx.beginPath();ctx.moveTo(11,0);ctx.lineTo(20,3);ctx.lineTo(11,6);ctx.fill();ctx.restore();
-    if(state!=='play'){ctx.fillStyle='rgba(0,0,0,.5)';ctx.fillRect(0,H/2-50,W,100);ctx.fillStyle='#fff';ctx.font='bold 26px sans-serif';ctx.textAlign='center';ctx.fillText(state==='ready'?'دوس عشان تطير':'اتخبطت! دوس تاني',W/2,H/2+8)}
+    if(state!=='play'){ctx.fillStyle='rgba(0,0,0,.55)';ctx.fillRect(0,34,W,70);ctx.fillStyle='#fff';ctx.font='bold 21px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(state==='ready'?'دوس عشان تطير':'اتخبطت! دوس تاني',W/2,69)}
   }
   reset();show(hudp,cv,h('div','mini','دوس على الشاشة عشان تطير بين المواسير.'));
   document.addEventListener('keydown',key);S.cleanup=function(){cancelAnimationFrame(raf);document.removeEventListener('keydown',key)};
@@ -15133,7 +15133,7 @@ window.addEventListener('load',function(){try{
 
 <script>
 (function(){
-  window.__BUILD='v135';
+  window.__BUILD='v136';
 (function(){try{
   if(!navigator.onLine)return;
   var last=0;try{last=parseInt(localStorage.getItem('gameya.warm')||'0',10)||0}catch(e){}
