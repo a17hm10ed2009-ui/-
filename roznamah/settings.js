@@ -105,7 +105,7 @@ function settingsHTML(){
     var on=(SET.bg===p.bg&&SET.card===p.card&&SET.accent===p.accent);
     ps+='<button data-p="'+p.id+'"'+(on?' class="on"':'')+'><span class="dot" style="background:'+p.bg+';border-color:'+p.accent+'"></span>'+p.name+'</button>';
   });
-  var leads=[5,10,15,20].map(function(n){return '<option value="'+n+'"'+(SET.lead===n?' selected':'')+'>'+ad(n)+' دقيقة</option>'}).join('');
+  var leads=[0,5,10,15,20].map(function(n){return '<option value="'+n+'"'+(SET.lead===n?' selected':'')+'>'+(n?ad(n)+' دقيقة':'في الميعاد بالظبط')+'</option>'}).join('');
   return '<div class="card"><div class="ttl">المدينة</div>'+
     '<button class="btn ghost" id="setCity" style="width:100%">المدينة الحالية: '+window.ROZ.CITY.name+'</button>'+
     '<div class="muted" style="margin-top:8px">كل المواقيت محسوبة على إحداثيات المدينة دي.</div></div>'+
