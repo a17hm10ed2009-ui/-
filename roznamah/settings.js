@@ -113,10 +113,22 @@ function settingsHTML(){
     '<div class="row"><label>تعديل الفجر (دقايق)</label><input id="setFajrOff" inputmode="numeric" value="'+(SET.fajrOff||0)+'"></div>'+
     '<div class="row"><label>تعديل العشاء (دقايق)</label><input id="setIshaOff" inputmode="numeric" value="'+(SET.ishaOff||0)+'"></div>'+
     '<div class="muted">أي تغيير هنا بيحسب مواقيت النهارده فورًا. الأرقام بالسالب معناها تقديم الوقت.</div></div>'+
-   '<div class="card"><div class="ttl">تنبيه قبل الأذان</div>'+
-    '<label class="sw"><input type="checkbox" id="setNotify"'+(SET.notify?' checked':'')+'><span>تشغيل التنبيه</span></label>'+
-    '<div class="row"><label>قبل الأذان بـ</label><select id="setLead">'+leads+'</select></div>'+
-    '<div class="muted">التنبيه بيظهر والتطبيق مفتوح في المتصفح بس. مفيش تنبيه في الخلفية ولا لما التطبيق مقفول — ده محدودية في المتصفح نفسه.</div></div>'+
+   '<div class="card"><div class="ttl">الإشعارات والأذكار</div>'+
+    '<div class="muted" id="ntStatus" style="margin-bottom:8px">—</div>'+
+    '<label class="sw"><input type="checkbox" id="ntOn"><span>تشغيل الإشعارات</span></label>'+
+    '<div id="ntBox">'+
+      '<label class="sw"><input type="checkbox" id="ntPrayer"><span>تنبيه مواقيت الصلاة</span></label>'+
+      '<div class="row"><label>قبل الأذان بـ</label><select id="ntLead">'+leads+'</select></div>'+
+      '<label class="sw"><input type="checkbox" id="ntAdhan"><span>نغمة مع تنبيه الأذان</span></label>'+
+      '<label class="sw"><input type="checkbox" id="ntMorning"><span>تذكير أذكار الصباح (بعد الفجر ٤٥ دقيقة)</span></label>'+
+      '<label class="sw"><input type="checkbox" id="ntEvening"><span>تذكير أذكار المساء (قبل المغرب ٣٠ دقيقة)</span></label>'+
+      '<label class="sw"><input type="checkbox" id="ntAfter"><span>تذكير أذكار بعد كل صلاة</span></label>'+
+      '<button class="btn ghost" id="ntTest" style="width:100%;margin-top:10px">جرّب تنبيه دلوقتي</button>'+
+      '<div class="warn" id="ntWarn">الإشعارات بتوصل والتطبيق مفتوح أو في الخلفية قريب. لو التطبيق مقفول خالص، المتصفح بيوقف المؤقتات، فالتنبيه ممكن يتأخر لحد ما تفتحه تاني — وده قيد المتصفح نفسه مش التطبيق.</div>'+
+    '</div></div>'+
+   '<div class="card"><div class="ttl">تشغيل الإشعارات على الآيفون</div>'+
+    '<div class="muted">١) افتح التطبيق في سفاري.<br>٢) دوس زرار المشاركة تحت.<br>٣) اختار «إضافة إلى الشاشة الرئيسية».<br>٤) افتح التطبيق من الأيقونة الجديدة، وبعدها اسمح بالإشعارات من هنا.</div>'+
+    '<div class="muted" style="margin-top:6px;color:var(--gold2);font-weight:800">على الآيفون الإشعارات بتشتغل للتطبيق المضاف للشاشة الرئيسية بس، ومش بتشتغل من تاب سفاري عادي.</div></div>'+
    '<div class="card"><div class="ttl">الألوان</div>'+
     '<div class="colrow"><label>لون الخلفية</label><input type="color" id="colBg" value="'+(SET.bg||DEF.bg)+'"></div>'+
     '<div class="colrow"><label>لون الكروت</label><input type="color" id="colCard" value="'+(SET.card||DEF.card)+'"></div>'+
@@ -173,17 +185,7 @@ function bindSettings(root){
   var fo=root.querySelector('#setFajrOff'),io=root.querySelector('#setIshaOff');
   function applyOff(){SET.fajrOff=parseInt(fo.value||'0',10)||0;SET.ishaOff=parseInt(io.value||'0',10)||0;save();window.ROZ_recompute()}
   if(fo)fo.onchange=applyOff;if(io)io.onchange=applyOff;
-  var nb=root.querySelector('#setNotify'),ld=root.querySelector('#setLead');
-  if(ld)ld.onchange=function(){SET.lead=+ld.value;save()};
-  if(nb)nb.onchange=function(){
-    if(nb.checked){
-      if(!('Notification' in window)){nb.checked=false;alert('المتصفح ده مش بيدعم التنبيهات.');return}
-      Notification.requestPermission().then(function(p){
-        SET.notify=(p==='granted');nb.checked=SET.notify;save();
-        if(!SET.notify)alert('لازم توافق على التنبيهات من المتصفح عشان تشتغل.');
-      });
-    }else{SET.notify=false;save()}
-  };
+  bindAlerts(root);
 }
 
 /* ---------- تنبيه الأذان (والتطبيق مفتوح) ---------- */
@@ -205,7 +207,35 @@ function notifierTick(){
     }
   });
 }
-setInterval(notifierTick,30000);
+/* التنبيهات بقت في محرك ROZ_ALERT في index.html */
+
+function bindAlerts(root){
+  var A=window.ROZ_ALERT;if(!A)return;
+  var q=function(id){return root.querySelector('#'+id)};
+  var on=q('ntOn'),pr=q('ntPrayer'),ad=q('ntAdhan'),mo=q('ntMorning'),ev=q('ntEvening'),af=q('ntAfter'),ld=q('ntLead'),st=q('ntStatus'),box=q('ntBox');
+  function paint(){
+    var p=A.perm();
+    on.checked=!!A.S.on;
+    pr.checked=!!A.S.prayer;ad.checked=!!A.S.adhan;mo.checked=!!A.S.morning;ev.checked=!!A.S.evening;af.checked=!!A.S.after;
+    ld.value=String(A.S.lead||0);
+    if(st){
+      var txt=p==='granted'?'الإشعارات مسموحة على الجهاز ده.':p==='denied'?'الإشعارات مرفوضة من المتصفح — افتح إعدادات الموقع في المتصفح واسمح بالإشعارات.':p==='unsupported'?'المتصفح ده مش بيدعم الإشعارات.':'لسه ما اخترتش — دوس «تشغيل الإشعارات» ووافق.';
+      st.textContent=txt;
+      st.style.color=(p==='granted')?'var(--accent)':'var(--gold2)';
+    }
+    if(box)box.style.opacity=(A.S.on||p==='granted')?'1':'.55';
+  }
+  on.onchange=function(){
+    if(on.checked){A.ask().then(function(p){paint();if(p!=='granted')alert('لازم توافق على الإشعارات من المتصفح عشان تشتغل.')})}
+    else{A.S.on=false;A.save();paint()}
+  };
+  [[pr,'prayer'],[ad,'adhan'],[mo,'morning'],[ev,'evening'],[af,'after']].forEach(function(x){
+    x[0].onchange=function(){A.S[x[1]]=x[0].checked;A.save()};
+  });
+  ld.onchange=function(){A.S.lead=+ld.value||0;A.save()};
+  var t=q('ntTest');if(t)t.onclick=function(){A.test()};
+  paint();
+}
 window.ROZ_settingsHTML=settingsHTML;
 window.ROZ_bindSettings=bindSettings;
 applyColors();
