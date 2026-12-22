@@ -20,6 +20,13 @@ FILES=[
  ('roznamah/manifest.webmanifest','/workspace/g/roznamah/manifest.webmanifest'),
  ('roznamah/sw.js','/workspace/g/roznamah/sw.js'),
  ('roznamah/chime.mp3','/workspace/g/roznamah/chime.mp3'),
+ ('raqm/index.html','/workspace/g/raqm/index.html'),
+ ('raqm/app.js','/workspace/g/raqm/app.js'),
+ ('raqm/sw.js','/workspace/g/raqm/sw.js'),
+ ('raqm/manifest.webmanifest','/workspace/g/raqm/manifest.webmanifest'),
+ ('raqm/icon-192.png','/workspace/g/raqm/icon-192.png'),
+ ('raqm/icon-512.png','/workspace/g/raqm/icon-512.png'),
+
  ('games/icon-192.png','/workspace/g/icon-192.png'),
  ('games/icon-512.png','/workspace/g/icon-512.png'),
  ('games/icon-maskable-512.png','/workspace/g/icon-maskable-512.png'),
