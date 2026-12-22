@@ -1266,13 +1266,18 @@ window.ROZ_TOOLS=[
   { id:'adhkar', name:'أدعية وأذكار', cat:'islamiyat',
     icon:'<path d="M12 4v3M7 8h10a3 3 0 0 1 0 6H7a3 3 0 0 1 0-6z"/><path d="M8 14v3a4 4 0 0 0 8 0v-3"/>',
     render:function(){
-      return '<div class="card"><div class="ttl">أدعية وأذكار</div>'+
+      return '<div class="card"><div class="ttl">أذكار الصباح والمساء وبعد الصلاة</div>'+
+        '<div class="occrow" id="akTags"><button data-k="morning" class="on">الصباح</button><button data-k="evening">المساء</button><button data-k="after">بعد الصلاة</button></div>'+
+        '<div id="akOut" style="margin-top:10px"></div>'+
+        '<button class="btn" id="akRemind" style="width:100%;margin-top:10px">شغّل التذكير بالأذكار</button>'+
+        '<div class="muted" id="akNote" style="margin-top:8px;font-size:11.5px">التذكير بيوصل في وقته: الصباح بعد الفجر ٤٥ دقيقة، المساء قبل المغرب ٣٠ دقيقة، وبعد كل صلاة ٥ دقايق. بتظبطه من الإعدادات.</div></div>'+
+        '<div class="card"><div class="ttl">أدعية وأذكار</div>'+
         '<div class="muted">أدعية من القرآن الكريم، كل دعاء مكتوب تحت آيته. الأذكار من السنة هتتضاف بعد ما أتأكد من مراجعها.</div>'+
         '<div class="occrow" id="dwTags" style="margin-top:9px"></div></div>'+
         '<div class="card"><div id="dwOut"><div class="muted">بنجهّز النص…</div></div>'+
         '<div class="qfoot">نصوص الأدعية من <a href="https://tanzil.net" target="_blank" rel="noopener">مشروع تنزيل</a> — الرسم العثماني، رواية حفص.</div></div>';
     },
-    bind:function(){ duasBind(); } },
+    bind:function(){ duasBind(); adhkarBind(); } },
   { id:'hadith', name:'الأحاديث النبوية', cat:'islamiyat',
     icon:'<rect x="5" y="4" width="14" height="16" rx="2"/><path d="M9 9h6M9 13h6M9 17h4"/>',
     render:function(){
@@ -2383,4 +2388,56 @@ function stBind(){
       '<div style="font-size:12.5px;line-height:1.8;margin-top:2px">'+p[1]+'</div></div></div>';
   }).join('');
   L.innerHTML=h;
+}
+/* ================= أذكار الصباح والمساء وبعد الصلاة ================= */
+var ADHKAR={
+ morning:[
+  ['آية الكرسي','الله لا إله إلا هو الحي القيوم لا تأخذه سنة ولا نوم، له ما في السماوات وما في الأرض، من ذا الذي يشفع عنده إلا بإذنه، يعلم ما بين أيديهم وما خلفهم، ولا يحيطون بشيء من علمه إلا بما شاء، وسع كرسيه السماوات والأرض، ولا يئوده حفظهما، وهو العلي العظيم.','١'],
+  ['المعوذات','قل هو الله أحد… وقل أعوذ برب الفلق… وقل أعوذ برب الناس…','٣'],
+  ['سبحان الله وبحمده','سبحان الله وبحمده','١٠٠'],
+  ['الاستعاذة بكلمات الله','أعوذ بكلمات الله التامات من شر ما خلق','٣'],
+  ['دعاء الصباح','اللهم بك أصبحنا وبك أمسينا وبك نحيا وبك نموت وإليك النشور','١']
+ ],
+ evening:[
+  ['آية الكرسي','الله لا إله إلا هو الحي القيوم لا تأخذه سنة ولا نوم، له ما في السماوات وما في الأرض، من ذا الذي يشفع عنده إلا بإذنه، يعلم ما بين أيديهم وما خلفهم، ولا يحيطون بشيء من علمه إلا بما شاء، وسع كرسيه السماوات والأرض، ولا يئوده حفظهما، وهو العلي العظيم.','١'],
+  ['المعوذات','قل هو الله أحد… وقل أعوذ برب الفلق… وقل أعوذ برب الناس…','٣'],
+  ['سبحان الله وبحمده','سبحان الله وبحمده','١٠٠'],
+  ['الاستعاذة بكلمات الله','أعوذ بكلمات الله التامات من شر ما خلق','٣'],
+  ['دعاء المساء','اللهم بك أمسينا وبك أصبحنا وبك نحيا وبك نموت وإليك المصير','١']
+ ],
+ after:[
+  ['الاستغفار','أستغفر الله','٣'],
+  ['دعاء السلام','اللهم أنت السلام ومنك السلام، تباركت يا ذا الجلال والإكرام','١'],
+  ['التسبيح','سبحان الله','٣٣'],
+  ['التحميد','الحمد لله','٣٣'],
+  ['التكبير','الله أكبر','٣٤'],
+  ['آية الكرسي','الله لا إله إلا هو الحي القيوم… (آية الكرسي كاملة)','١']
+ ]
+};
+function adhkarBind(){
+  var out=document.getElementById('akOut'),tags=document.getElementById('akTags'),rem=document.getElementById('akRemind');
+  if(!out||!tags)return;
+  var cur='morning';
+  function paint(){
+    var l=ADHKAR[cur]||[];
+    out.innerHTML=l.map(function(a){
+      return '<div class="dua" style="margin-bottom:8px"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px">'+
+        '<div style="font-size:13px;font-weight:900;color:var(--accent)">'+a[0]+'</div>'+
+        '<div style="font-size:11px;font-weight:900;color:var(--gold2);background:var(--tintGold);border-radius:999px;padding:2px 9px">'+a[2]+' مرة</div></div>'+
+        '<div style="font-size:15px;line-height:2;margin-top:6px;text-align:justify">'+a[1]+'</div></div>';
+    }).join('')+'<div class="muted" style="font-size:11px">مختصر الأذكار المشهورة. للتفصيل ارجع لكتاب «حصن المسلم».</div>';
+    [].forEach.call(tags.querySelectorAll('[data-k]'),function(b){b.classList.toggle('on',b.getAttribute('data-k')===cur)});
+  }
+  [].forEach.call(tags.querySelectorAll('[data-k]'),function(b){
+    b.onclick=function(){cur=b.getAttribute('data-k');paint()};
+  });
+  if(rem)rem.onclick=function(){
+    var A=window.ROZ_ALERT;if(!A){return}
+    A.S.morning=true;A.S.evening=true;A.S.after=true;A.save();
+    A.ask().then(function(p){
+      rem.textContent=(p==='granted')?'التذكير اتفعّل':'التذكير محتاج موافقة الإشعارات من المتصفح';
+      setTimeout(function(){rem.textContent='شغّل التذكير بالأذكار'},2600);
+    });
+  };
+  paint();
 }
