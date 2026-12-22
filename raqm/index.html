@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>الرقم — معلومات من رقم الفون</title>
+<meta name="theme-color" content="#157f6f">
+<meta name="description" content="اكتب أي رقم فون وتعرف البلد والمشغّل ونوع الخط والتوقيت المحلي، مع سجل وملاحظات على جهازك.">
+<link rel="manifest" href="./manifest.webmanifest">
+<style>
+:root{
+  --bg:#eaf4f7;--bg2:#f6f3e9;--card:#fffdf7;--field:#fdfaf0;--line:#dcebe5;--line2:#eaf3ef;
+  --text:#123833;--ink2:#3f5f5a;--muted:#5f7f79;--accent:#157f6f;--accentD:#0f6b5e;
+  --gold:#c99a35;--gold2:#8a6516;--onGold:#3a2a05;--tint:#eaf6f1;--tintGold:#fdf3d9;
+  --danger:#b3402f;--r:18px;--r2:22px;--r3:26px;
+  --sh1:0 1px 2px rgba(16,45,40,.06), 0 8px 20px -14px rgba(16,45,40,.35);
+  --sh2:0 1px 2px rgba(16,45,40,.05), 0 18px 40px -28px rgba(16,45,40,.45);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;color:var(--text);font-family:"Noto Naskh Arabic","Segoe UI",Tahoma,system-ui,-apple-system,sans-serif;
+  background:radial-gradient(1200px 600px at 50% -10%, #fff 0%, rgba(255,255,255,0) 60%),
+   linear-gradient(180deg,var(--bg) 0%,var(--bg2) 60%,#fbf8ef 100%) fixed;
+  padding:14px 14px calc(24px + env(safe-area-inset-bottom));max-width:560px;margin:0 auto}
+h1{font-size:22px;margin:6px 2px 2px;letter-spacing:.2px}
+.sub{color:var(--muted);font-size:12.5px;font-weight:800;margin:0 2px 14px}
+.card{background:var(--card);border:1px solid #e6efe9;border-radius:var(--r2);padding:15px;margin-bottom:12px;box-shadow:var(--sh1)}
+.ttl{font-size:15px;font-weight:900;color:var(--accent);margin-bottom:10px;display:flex;align-items:center;gap:6px}
+.ttl::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--line),transparent)}
+input,select,textarea{font-family:inherit}
+#num{width:100%;padding:15px 14px;border-radius:16px;border:1px solid var(--line);background:#fff;
+  font-size:20px;font-weight:900;letter-spacing:.6px;text-align:center;color:var(--text);direction:ltr}
+#num:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 4px rgba(21,127,111,.12)}
+.hintline{font-size:11.5px;color:var(--muted);font-weight:800;margin-top:8px;text-align:center}
+.btn{border:1px solid #e0bd6d;background:linear-gradient(180deg,#f6e2b0,#e7c579);color:var(--onGold);
+  border-radius:14px;font-family:inherit;font-size:14px;font-weight:900;padding:12px 16px;cursor:pointer;
+  box-shadow:0 8px 18px -14px rgba(160,120,30,.9),inset 0 1px 0 rgba(255,255,255,.7)}
+.btn:active{transform:translateY(1px)}
+.btn.pri{background:linear-gradient(180deg,#1a9180,#127264);color:#fff;border-color:#0d5f53;
+  box-shadow:0 10px 22px -16px rgba(15,107,94,.9),inset 0 1px 0 rgba(255,255,255,.25)}
+.btn.ghost{background:linear-gradient(180deg,#fff,#f8f6ee);color:var(--text);box-shadow:var(--sh1);border-color:var(--line)}
+.btn.sm{padding:9px 12px;font-size:12.5px;border-radius:12px}
+.row{display:flex;gap:8px}
+.row>*{flex:1}
+.res{border-radius:var(--r2);border:1px solid #e6efe9;background:linear-gradient(180deg,#fff,#fffdf7);padding:15px;box-shadow:var(--sh2);margin-bottom:12px}
+.ok{color:var(--accent)}.bad{color:var(--danger)}
+.chip{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:4px 11px;font-size:11.5px;font-weight:900;
+  background:var(--tint);color:var(--accentD);border:1px solid #d6ece3}
+.chip.gold{background:var(--tintGold);color:var(--gold2);border-color:#efdcb4}
+.chip.bad{background:#fdeceb;color:var(--danger);border-color:#f5cfcb}
+.big{font-size:26px;font-weight:900;direction:ltr;letter-spacing:1px;margin:6px 0 2px}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:7px 10px;font-size:13.5px;margin-top:10px}
+.kv b{font-weight:900;color:var(--muted);font-size:12.5px}
+.kv span{font-weight:800}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.acts a{display:flex;align-items:center;justify-content:center;gap:7px;text-decoration:none;border-radius:14px;padding:12px 8px;
+  font-size:13px;font-weight:900;border:1px solid var(--line);background:linear-gradient(180deg,#fff,#f8f6ee);color:var(--text);box-shadow:var(--sh1)}
+.acts a svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.acts a.wa{color:#128c4a;border-color:#cfe9d9}.acts a.tg{color:#1c7fb0;border-color:#cfe4ee}
+.acts a.tr{color:#b3402f;border-color:#f0d3cf}.acts a.fb{color:#3b5998;border-color:#d5deef}
+.hist{border:1px solid var(--line);border-radius:14px;padding:11px 12px;margin-bottom:8px;background:linear-gradient(180deg,#fff,#fbf9f1)}
+.hrow{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.hnum{font-size:15px;font-weight:900;direction:ltr}
+.hmeta{font-size:11.5px;color:var(--muted);font-weight:800;margin-top:3px}
+.hnote{margin-top:8px;display:flex;gap:6px}
+.hnote input{flex:1;padding:9px 10px;border-radius:11px;border:1px solid var(--line);background:#fff;font-size:13px;font-weight:700}
+.note{background:var(--tintGold);border:1px solid #efdcb4;border-radius:14px;padding:10px 12px;font-size:11.5px;font-weight:800;color:#5a4512;line-height:1.8}
+.foot{text-align:center;font-size:11px;color:var(--muted);margin-top:16px;line-height:1.9}
+.isob{display:inline-block;min-width:30px;padding:2px 6px;border-radius:7px;background:var(--tint);border:1px solid #d6ece3;color:var(--accentD);font-size:11px;font-weight:900;letter-spacing:1px;text-align:center;direction:ltr}
+.empty{text-align:center;color:var(--muted);font-size:12.5px;font-weight:800;padding:14px}
+</style>
+</head>
+<body>
+<h1>الرقم</h1>
+<div class="sub">اكتب أي رقم فون وتشوف البلد والمشغّل ونوع الخط، والسجل والملاحظات بتاعتك محفوظة على جهازك.</div>
+
+<div class="card">
+  <div class="ttl">الرقم</div>
+  <input id="num" inputmode="tel" placeholder="+20 100 123 4567" autocomplete="off" spellcheck="false">
+  <div class="hintline">مصر هي الافتراضي. لو الرقم من بلد تانية اكتبه بعلامة + أو 00.</div>
+  <div class="row" style="margin-top:10px">
+    <button class="btn pri" id="go">دوّر على الرقم</button>
+    <button class="btn ghost" id="clear">مسح</button>
+  </div>
+</div>
+
+<div id="out"></div>
+
+<div class="card">
+  <div class="ttl">السجل</div>
+  <div id="hist"><div class="empty">لسه ما بحثتش عن أي رقم.</div></div>
+  <button class="btn ghost sm" id="wipe" style="width:100%;margin-top:6px">امسح السجل كله</button>
+</div>
+
+<div class="note">
+  البيانات هنا تقديرية حسب بادئة الرقم (كود الدولة وبادئة المشغّل) — مش بيانات رسمية، وممكن تتغير لو الرقم اتنقل لمشغّل تاني.
+  التطبيق مش بيجيب اسم صاحب الرقم ولا أي بيانات شخصية، ومفيش أي مصدر بيوفر ده بشكل قانوني مجاني.
+</div>
+<div class="foot">الرقم — تطبيق بسيط يشتغل من غير إنترنت بعد أول فتح.</div>
+<script src="./app.js"></script>
+</body>
+</html>
