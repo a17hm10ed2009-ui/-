@@ -1427,12 +1427,34 @@ window.ROZ_TOOLS=[
         '<div class="muted" id="nmC" style="text-align:center;margin-top:8px;font-size:12px"></div></div>';
     },
     bind:function(){ nmBind(); } },
-  { id:'dict', name:'القاموس', cat:'thaqafa', soon:true,
-    icon:'<path d="M5 5h6a2 2 0 0 1 2 2v12a2 2 0 0 0-2-2H5z"/><path d="M19 5h-4a2 2 0 0 0-2 2v12a2 2 0 0 1 2-2h4z"/>' },
-  { id:'mobiles', name:'موسوعة الموبايلات', cat:'thaqafa', soon:true,
-    icon:'<rect x="7" y="3" width="10" height="18" rx="2"/><path d="M10.5 18h3"/>' },
-  { id:'stamps', name:'موسوعة الطوابع', cat:'thaqafa', soon:true,
-    icon:'<rect x="4" y="6" width="16" height="12" rx="1"/><path d="M8 6v12M16 6v12"/>' },
+  { id:'dict', name:'القاموس', cat:'thaqafa',
+    icon:'<path d="M5 5h6a2 2 0 0 1 2 2v12a2 2 0 0 0-2-2H5z"/><path d="M19 5h-4a2 2 0 0 0-2 2v12a2 2 0 0 1 2-2h4z"/>',
+    render:function(){
+      return '<div class="card"><div class="ttl">القاموس</div>'+
+        '<div class="muted">معاني الكلمات العربية، اكتب كلمة أو جزء منها.</div>'+
+        '<input id="dcQ" placeholder="اكتب كلمة…" style="margin-top:10px;width:100%;box-sizing:border-box;padding:12px 13px;border:1px solid var(--line);border-radius:12px;font-family:inherit;font-size:15px;font-weight:800;background:#fff;color:var(--text)">'+
+        '<div id="dcL" style="margin-top:10px"></div>'+
+        '<div class="muted" id="dcC" style="text-align:center;margin-top:10px;font-size:12px"></div></div>';
+    },
+    bind:function(){ dcBind(); } },
+  { id:'mobiles', name:'موسوعة الموبايلات', cat:'thaqafa',
+    icon:'<rect x="7" y="3" width="10" height="18" rx="2"/><path d="M10.5 18h3"/>',
+    render:function(){
+      return '<div class="card"><div class="ttl">موسوعة الموبايلات</div>'+
+        '<div class="muted">مواصفات أشهر الموبايلات: الشاشة، المعالج، البطارية، الكاميرا.</div>'+
+        '<input id="mbQ" placeholder="اكتب ماركة أو موديل…" style="margin-top:10px;width:100%;box-sizing:border-box;padding:12px 13px;border:1px solid var(--line);border-radius:12px;font-family:inherit;font-size:15px;font-weight:800;background:#fff;color:var(--text)">'+
+        '<div id="mbL" style="margin-top:10px"></div>'+
+        '<div class="muted" id="mbC" style="text-align:center;margin-top:10px;font-size:12px"></div></div>';
+    },
+    bind:function(){ mbBind(); } },
+  { id:'stamps', name:'موسوعة الطوابع', cat:'thaqafa',
+    icon:'<rect x="4" y="6" width="16" height="12" rx="1"/><path d="M8 6v12M16 6v12"/>',
+    render:function(){
+      return '<div class="card"><div class="ttl">موسوعة الطوابع</div>'+
+        '<div class="muted">طوابع من مصر والعالم العربي: السنة والمناسبة وقيمة الطابع.</div>'+
+        '<div id="stL" style="margin-top:12px"></div></div>';
+    },
+    bind:function(){ stBind(); } },
   { id:'coins', name:'موسوعة العملات', cat:'thaqafa',
     icon:'<circle cx="12" cy="12" r="8"/><path d="M12 8v8M9.5 10h5M9.5 14h5"/>',
     render:function(){
@@ -2147,4 +2169,218 @@ function duasBind(){
   }
   tags();
   quranLoad(function(){V=quranVerses();paint()},function(){out.innerHTML='<div class="muted">مش عارف أحمّل النص. اتأكد من النت وجرّب تاني.</div>'});
+}
+
+/* ================= القاموس ================= */
+var DICT_RAW=[
+'أمل|اسم|الرجاء وتوقّع الخير في المستقبل',
+'أثر|اسم|ما يبقى من الشيء بعد ذهابه',
+'إتقان|اسم|إحكام العمل وإجادته',
+'أناة|اسم|التأنّي وعدم العجلة',
+'بصيرة|اسم|الفهم النافذ ورؤية ما وراء الظاهر',
+'بلاغة|اسم|إيصال المعنى بأحسن صورة',
+'بيان|اسم|الإفصاح عن المعنى ووضوحه',
+'تجربة|اسم|اختبار الشيء لمعرفة حقيقته',
+'تحفّظ|اسم|الاحتراز وعدم الإفصاح',
+'تصوّر|اسم|إدراك صورة الشيء في الذهن',
+'تقوى|اسم|الخشية والالتزام بالطاعة',
+'توكّل|اسم|الاعتماد على الله مع الأخذ بالأسباب',
+'جدوى|اسم|النفع والفائدة من الشيء',
+'جسارة|اسم|الجرأة والإقدام',
+'حكمة|اسم|إحكام الأمر ووضعه في موضعه',
+'حلم|اسم|سعة الصدر وكظم الغيظ',
+'خلق|اسم|الطبع والسجية الباطنة',
+'رأفة|اسم|شدة الرحمة والرفق',
+'رشد|اسم|الاهتداء إلى الصواب',
+'رفق|اسم|اللين واللطف في المعاملة',
+'زهد|اسم|ترك ما لا ينفع والإعراض عن فضول الدنيا',
+'سخاء|اسم|الجود وبذل ما يمكن بذله',
+'سماحة|اسم|سهولة التعامل والتسامح',
+'شكر|اسم|الاعتراف بالفضل والثناء على صاحبه',
+'صبر|اسم|حبس النفس على ما تكره',
+'صواب|اسم|ما وافق الحق والصحيح',
+'ضبط|اسم|إحكام الشيء على وجه لا يختل',
+'طمأنينة|اسم|سكون القلب واستقراره',
+'عزيمة|اسم|صدق الإرادة والتصميم',
+'عفّة|اسم|الامتناع عما لا يحل',
+'علم|اسم|إدراك الشيء على ما هو به',
+'غيرة|اسم|الأنفة على المحارم والحقوق',
+'فراسة|اسم|الفطنة وإدراك الباطن من الظاهر',
+'قناعة|اسم|الرضا بما قسم الله',
+'كرم|اسم|الجود وسخاوة النفس',
+'لباقة|اسم|حسن التصرف في الكلام والتعامل',
+'مروءة|اسم|محاسن الأخلاق وترك ما يشين',
+'مؤانسة|اسم|اللطف في الحديث والمجالسة',
+'نجابة|اسم|شرف الأصل وحسن الطبع',
+'نصيحة|اسم|إرادة الخير للغير ودلالته عليه',
+'هيبة|اسم|الوقار والخوف الممزوج بالاحترام',
+'وقار|اسم|الرزانة والسكينة',
+'يقين|اسم|العلم الذي لا شك فيه',
+'أنابيب|اسم|جمع أُنبوب، مجرى أسطواني للسوائل',
+'أبجدية|اسم|ترتيب الحروف على نسق معلوم',
+'أحجار|اسم|جمع حَجَر، ما صلب من الأرض',
+'إحصاء|اسم|عدّ الأشياء وحصرها بالأرقام',
+'أسطورة|اسم|حكاية قديمة خارجة عن المألوف',
+'إشارة|اسم|علامة تدل على شيء',
+'أصل|اسم|ما يتفرع عنه غيره',
+'أفق|اسم|الحد الذي تبدو عنده السماء ملاقية الأرض',
+'إقليم|اسم|بقعة من الأرض لها خصائص مشتركة',
+'أمثولة|اسم|ما يُقتدى به من القدوة',
+'انتظام|اسم|اتساق الأمر على ترتيب واحد',
+'أهبة|اسم|الاستعداد والتهيؤ',
+'بديهة|اسم|سرعة الفهم وحضور الجواب',
+'برهان|اسم|الدليل الذي يثبت الحق',
+'بليغ|صفة|من يبلغ في التعبير حدّ الإحسان',
+'تأويل|اسم|تفسير الكلام وردّه إلى معناه',
+'تباين|اسم|الاختلاف الظاهر بين شيئين',
+'تجريد|اسم|خلع الصفات وتنزيه المعنى',
+'تحقيق|اسم|إثبات الأمر بالدليل',
+'تدقيق|اسم|فحص الشيء بدقة',
+'تصميم|اسم|عزم الأمر وإحكامه',
+'تعليل|اسم|بيان سبب الشيء',
+'تقريب|اسم|تقدير الأمر تقديرًا قريبًا',
+'تلقائي|صفة|ما يحدث بلا ترتيب مسبق',
+'تمحيص|اسم|الفحص لتمييز الخبيث من الطيب',
+'تناظر|اسم|تشابه جزأين في الصورة',
+'تهذيب|اسم|تنقية الشيء وتحسينه',
+'ثبات|اسم|الاستقرار على حال واحدة',
+'جدال|اسم|الخصومة بالكلام',
+'حجة|اسم|ما يُحتج به لإثبات أمر',
+'حذر|اسم|التيقّظ وتوقّي المكروه',
+'خطاب|اسم|الكلام الموجّه إلى أحد',
+'دلالة|اسم|ما يدل به اللفظ على المعنى',
+'رموز|اسم|جمع رمز، ما يُستدل به على غيره',
+'رويّة|اسم|التفكير والنظر في الأمر',
+'سجيّة|اسم|الخلق والطبع الغالب',
+'شاهد|اسم|ما يُستدل به على وجود شيء',
+'شغف|اسم|شدة التعلّق والولع',
+'صياغة|اسم|وضع الكلام أو الشيء في قالب',
+'طراز|اسم|النمط والهيئة المميزة',
+'عرف|اسم|ما تعارفه الناس في معاملاتهم',
+'عنوان|اسم|ما يُستدل به على مضمون الشيء',
+'غاية|اسم|الهدف الذي يُقصد إليه',
+'فطنة|اسم|سرعة الإدراك والفهم',
+'قاعدة|اسم|أصل يُبنى عليه غيره',
+'قرينة|اسم|علامة تُرشد إلى المعنى',
+'كناية|اسم|التعبير عن المعنى بغير لفظه',
+'لغة|اسم|أصوات يعبّر بها قوم عن أغراضهم',
+'مذهب|اسم|طريق الفكر والاعتقاد',
+'معيار|اسم|ما يُقاس به غيره',
+'مقصد|اسم|الغرض الذي يُتوجّه إليه',
+'منهج|اسم|الطريق المحدد لبلوغ غرض',
+'نقد|اسم|تمييز الجيد من الرديء بالفحص',
+'نظام|اسم|ترتيب الأشياء على حال مؤتلفة'
+];
+var DICT=DICT_RAW.map(function(x){var a=x.split('|');return {w:a[0],t:a[1],m:a[2]}});
+function dcBind(){
+  var q=document.getElementById('dcQ'),L=document.getElementById('dcL'),C=document.getElementById('dcC');
+  if(!q||!L)return;
+  function paint(){
+    var v=(q.value||'').trim();
+    var list=DICT.filter(function(d){return !v||d.w.indexOf(v)===0||d.w.indexOf(v)>0});
+    if(!list.length)list=DICT.filter(function(d){return !v||d.m.indexOf(v)>-1});
+    L.innerHTML=list.slice(0,60).map(function(d){
+      return '<div class="dua" style="margin-bottom:8px"><div style="display:flex;align-items:center;gap:8px"><div style="font-size:19px;font-weight:900;color:var(--accent)">'+d.w+'</div>'+
+        '<div class="tag" style="background:var(--tintGold);color:var(--gold2);border-radius:8px;padding:1px 7px;font-size:10px;font-weight:900">'+d.t+'</div></div>'+
+        '<div style="font-size:14.5px;line-height:1.9;margin-top:4px">'+d.m+'</div></div>';
+    }).join('')||'<div class="muted">مفيش كلمة بالشكل ده.</div>';
+    if(C)C.textContent=list.length?('النتايج: '+window.ROZ.ad(Math.min(list.length,60))+' من '+window.ROZ.ad(list.length)):'';
+  }
+  q.oninput=paint;paint();
+}
+
+/* ================= موسوعة الموبايلات ================= */
+var MOB_RAW=[
+'سامسونج|Galaxy S24 Ultra|٢٠٢٤|٦.٨ بوصة AMOLED|سنابدراجون ٨ الجيل ٣|١٢ جيجا|٥٠٠٠ مللي أمبير|٢٠٠ ميجا',
+'سامسونج|Galaxy S23|٢٠٢٣|٦.١ بوصة AMOLED|سنابدراجون ٨ الجيل ٢|٨ جيجا|٣٩٠٠ مللي أمبير|٥٠ ميجا',
+'سامسونج|Galaxy A54|٢٠٢٣|٦.٤ بوصة AMOLED|إكسينوس ١٣٨٠|٨ جيجا|٥٠٠٠ مللي أمبير|٥٠ ميجا',
+'سامسونج|Galaxy A15|٢٠٢٤|٦.٥ بوصة AMOLED|هيليو G99|٦ جيجا|٥٠٠٠ مللي أمبير|٥٠ ميجا',
+'سامسونج|Galaxy M34|٢٠٢٣|٦.٥ بوصة AMOLED|إكسينوس ١٢٨٠|٦ جيجا|٦٠٠٠ مللي أمبير|٥٠ ميجا',
+'آيفون|iPhone 15 Pro Max|٢٠٢٣|٦.٧ بوصة|A17 Pro|٨ جيجا|٤٤٠٠ مللي أمبير|٤٨ ميجا',
+'آيفون|iPhone 15|٢٠٢٣|٦.١ بوصة|A16 Bionic|٦ جيجا|٣٣٤٩ مللي أمبير|٤٨ ميجا',
+'آيفون|iPhone 14|٢٠٢٢|٦.١ بوصة|A15 Bionic|٦ جيجا|٣٢٧٩ مللي أمبير|١٢ ميجا',
+'آيفون|iPhone 13|٢٠٢١|٦.١ بوصة|A15 Bionic|٤ جيجا|٣٢٤٠ مللي أمبير|١٢ ميجا',
+'آيفون|iPhone SE 2022|٢٠٢٢|٤.٧ بوصة|A15 Bionic|٤ جيجا|٢٠١٨ مللي أمبير|١٢ ميجا',
+'شاومي|Redmi Note 13 Pro|٢٠٢٤|٦.٦٧ بوصة AMOLED|سنابدراجون ٧s الجيل ٢|٨ جيجا|٥١٠٠ مللي أمبير|٢٠٠ ميجا',
+'شاومي|Redmi Note 12|٢٠٢٣|٦.٦٧ بوصة AMOLED|سنابدراجون ٦٨٥|٦ جيجا|٥٠٠٠ مللي أمبير|٥٠ ميجا',
+'شاومي|Redmi 13C|٢٠٢٣|٦.٧٤ بوصة|هيليو G85|٦ جيجا|٥٠٠٠ مللي أمبير|٥٠ ميجا',
+'شاومي|Xiaomi 14|٢٠٢٤|٦.٣٦ بوصة AMOLED|سنابدراجون ٨ الجيل ٣|١٢ جيجا|٤٦١٠ مللي أمبير|٥٠ ميجا',
+'شاومي|POCO X6 Pro|٢٠٢٤|٦.٦٧ بوصة AMOLED|ديمينسيتي ٨٣٠٠|١٢ جيجا|٥٠٠٠ مللي أمبير|٦٤ ميجا',
+'أوبو|Reno 11|٢٠٢٤|٦.٧ بوصة AMOLED|ديمينسيتي ٧٠٥٠|٨ جيجا|٥٠٠٠ مللي أمبير|٥٠ ميجا',
+'أوبو|A78|٢٠٢٣|٦.٤ بوصة AMOLED|ديمينسيتي ٧٠٠|٨ جيجا|٥٠٠٠ مللي أمبير|٥٠ ميجا',
+'أوبو|A18|٢٠٢٤|٦.٥٦ بوصة|هيليو G85|٤ جيجا|٥٠٠٠ مللي أمبير|٥٠ ميجا',
+'فيفو|V29|٢٠٢٣|٦.٧٨ بوصة AMOLED|سنابدراجون ٧٧٨|٨ جيجا|٤٦٠٠ مللي أمبير|٥٠ ميجا',
+'فيفو|Y27|٢٠٢٣|٦.٦٤ بوصة|هيليو G85|٦ جيجا|٥٠٠٠ مللي أمبير|٥٠ ميجا',
+'ريلمي|Realme 11 Pro|٢٠٢٣|٦.٧ بوصة AMOLED|ديمينسيتي ٧٠٥٠|٨ جيجا|٥٠٠٠ مللي أمبير|١٠٠ ميجا',
+'ريلمي|C55|٢٠٢٤|٦.٧٢ بوصة|يونيسوك T612|٦ جيجا|٥٠٠٠ مللي أمبير|٥٠ ميجا',
+'هونر|X9b|٢٠٢٤|٦.٧٨ بوصة AMOLED|سنابدراجون ٦ الجيل ١|٨ جيجا|٥٨٠٠ مللي أمبير|١٠٨ ميجا',
+'هونر|X7b|٢٠٢٤|٦.٨ بوصة|سنابدراجون ٦٨٠|٨ جيجا|٥٣٣٠ مللي أمبير|١٠٨ ميجا',
+'إنفينكس|Note 40|٢٠٢٤|٦.٧٨ بوصة AMOLED|هيليو G99|٨ جيجا|٥٠٠٠ مللي أمبير|١٠٨ ميجا',
+'إنفينكس|Hot 40|٢٠٢٤|٦.٦ بوصة|هيليو G88|٨ جيجا|٥٠٠٠ مللي أمبير|٥٠ ميجا',
+'نوكيا|G42|٢٠٢٣|٦.٥ بوصة|سنابدراجون ٤٨٠|٦ جيجا|٥٠٠٠ مللي أمبير|٥٠ ميجا',
+'موتورولا|Edge 40|٢٠٢٣|٦.٥٥ بوصة OLED|ديمينسيتي ٨٠٢٠|٨ جيجا|٤٤٠٠ مللي أمبير|٥٠ ميجا',
+'جوجل|Pixel 8|٢٠٢٣|٦.٢ بوصة OLED|Tensor G3|٨ جيجا|٤٥٧٥ مللي أمبير|٥٠ ميجا',
+'ون بلس|OnePlus 12|٢٠٢٤|٦.٨٢ بوصة AMOLED|سنابدراجون ٨ الجيل ٣|١٢ جيجا|٥٤٠٠ مللي أمبير|٥٠ ميجا'
+];
+var MOBS=MOB_RAW.map(function(x){var a=x.split('|');return {b:a[0],n:a[1],y:a[2],sc:a[3],ch:a[4],ram:a[5],ba:a[6],cam:a[7]}});
+function mbBind(){
+  var q=document.getElementById('mbQ'),L=document.getElementById('mbL'),C=document.getElementById('mbC');
+  if(!q||!L)return;
+  function paint(){
+    var v=(q.value||'').trim();
+    var list=MOBS.filter(function(d){return !v||(d.b+' '+d.n).indexOf(v)>-1});
+    L.innerHTML=list.map(function(d){
+      return '<div class="dua" style="margin-bottom:9px">'+
+        '<div style="display:flex;align-items:baseline;gap:7px"><div style="font-size:15.5px;font-weight:900;color:var(--accent)">'+d.b+' '+d.n+'</div>'+
+        '<div style="font-size:11.5px;font-weight:900;color:var(--gold2)">'+d.y+'</div></div>'+
+        '<div style="display:grid;grid-template-columns:1fr 1fr;gap:5px 10px;margin-top:8px;font-size:12.5px;font-weight:700">'+
+        '<div>الشاشة: '+d.sc+'</div><div>المعالج: '+d.ch+'</div>'+
+        '<div>الرام: '+d.ram+'</div><div>البطارية: '+d.ba+'</div>'+
+        '<div>الكاميرا: '+d.cam+'</div></div></div>';
+    }).join('')||'<div class="muted">مفيش موديل بالاسم ده.</div>';
+    if(C)C.textContent='النتايج: '+window.ROZ.ad(list.length);
+  }
+  q.oninput=paint;paint();
+}
+
+/* ================= موسوعة الطوابع ================= */
+var STAMP_RAW=[
+'Penny Black|بريطانيا|١٨٤٠|أول طابع بريد لاصق في العالم، عليه صورة الملكة فيكتوريا',
+'Two Penny Blue|بريطانيا|١٨٤٠|صدر بعد الأول بشهرين تقريبًا، وقيمته بنسين',
+'Penny Red|بريطانيا|١٨٤١|بديل البيني بلاك، وطُبع منه ملايين النسخ',
+'Inverted Jenny|الولايات المتحدة|١٩١٨|طابع طارت طائرته مقلوبة بالغلط، ومن أشهر أخطاء الطباعة',
+'Blue Mauritius|موريشيوس|١٨٤٧|من أندر طوابع العالم، طُبع منه عدد صغير جدًا',
+'Treskilling Yellow|السويد|١٨٥٥|طُبع بلون أصفر بالغلط بدل الأخضر، فبقى من أندر الطوابع',
+'British Guiana 1c|غيانا البريطانية|١٨٥٦|طابع نادر جدًا، بيتباع بملايين الدولارات',
+'أول طابع مصري|مصر|١٨٦٦|أول إصدار بريدي مصري بعد إنشاء البريد المصري'
+];
+var STAMPS=STAMP_RAW.map(function(x){var a=x.split('|');return {n:a[0],c:a[1],y:a[2],d:a[3]}});
+var PHILA=[
+['الفيلاتيليا','علم جمع الطوابع ودراستها'],
+['الثقب','الفجوات بين الطوابع في الورقة، وبتفرق في التقييم'],
+['الكنسل','الختم البريدي اللي بيتحط على الطابع ويلغيه'],
+['المينت','الطابع اللي لسه بحالته الأصلية من غير ختم'],
+['الخطأ','طابع فيه غلطة طباعة أو لون، وبيبقى أغلى من العادي'],
+['السلسلة','مجموعة طوابع صادرة في مناسبة واحدة'],
+['البلوك','أربع طوابع أو أكتر لسه متوصلين ببعض'],
+['الكارتون','علبة العرض اللي بيتحفظ فيها الطابع']
+];
+function stBind(){
+  var L=document.getElementById('stL');
+  if(!L)return;
+  var h='<div style="font-size:13px;font-weight:900;color:var(--muted);margin-bottom:8px">أشهر طوابع العالم</div>';
+  h+=STAMPS.map(function(d){
+    return '<div style="display:flex;gap:11px;align-items:stretch;margin-bottom:10px">'+
+      '<div style="flex:0 0 78px;border:2px dashed #c9d9d2;border-radius:8px;background:linear-gradient(180deg,#fffdf3,#f4efdd);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:6px 4px">'+
+        '<div style="font-size:9.5px;font-weight:900;color:var(--accent);text-align:center;line-height:1.2">'+d.c+'</div>'+
+        '<div style="font-size:16px;font-weight:900;color:var(--gold2)">'+d.y+'</div></div>'+
+      '<div style="flex:1"><div style="font-size:14.5px;font-weight:900">'+d.n+'</div>'+
+        '<div style="font-size:12.5px;line-height:1.85;margin-top:3px;color:var(--ink2,#3f5f5a)">'+d.d+'</div></div></div>';
+  }).join('');
+  h+='<div style="font-size:13px;font-weight:900;color:var(--muted);margin:14px 0 8px">مصطلحات جامع الطوابع</div>';
+  h+=PHILA.map(function(p){
+    return '<div class="ncell" style="margin-bottom:7px;align-items:flex-start"><div style="flex:1"><div style="font-size:13.5px;font-weight:900;color:var(--accent)">'+p[0]+'</div>'+
+      '<div style="font-size:12.5px;line-height:1.8;margin-top:2px">'+p[1]+'</div></div></div>';
+  }).join('');
+  L.innerHTML=h;
 }
