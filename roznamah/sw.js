@@ -1,4 +1,4 @@
-const CACHE='roznamah-v13';
+const CACHE='roznamah-v14';
 const SHELL=['./','./index.html','./tools.js','./games.js','./settings.js','./cards.js','./gif.js','./duas.js','./names99.js','./manifest.webmanifest'];
 self.addEventListener('install',e=>{
   e.waitUntil(caches.open(CACHE).then(c=>Promise.all(SHELL.map(u=>c.add(new Request(u,{cache:'reload'})).catch(()=>{})))).then(()=>self.skipWaiting()));
