@@ -11,7 +11,7 @@
 <meta property="og:title" content="روزنمكس — مواقيت الصلاة والتقويم الهجري">
 <meta property="og:description" content="مواقيت الصلاة في مصر على طريقة الهيئة المصرية العامة للمساحة، التاريخ الهجري والميلادي، القبلة، التسبيح والزكاة.">
 <meta property="og:url" content="https://a17hm10ed2009-ui.github.io/-/roznamah/">
-<meta name="build" content="164">
+<meta name="build" content="165">
 <meta name="apple-mobile-web-app-title" content="روزنمكس">
 <meta name="application-name" content="روزنمكس">
 <link rel="manifest" href="./manifest.webmanifest">
@@ -118,7 +118,7 @@ body{margin:0;overflow-x:hidden;background:linear-gradient(180deg,var(--bg) 0%,v
 .opt .onote{font-size:11px;color:var(--muted);font-weight:700}
 .sw{display:flex;align-items:center;gap:9px;font-size:13px;font-weight:800;margin-bottom:8px}
 .sw input{width:20px;height:20px;accent-color:var(--accent)}
-.row select{background:var(--field);border:1px solid var(--line);border-radius:10px;color:var(--text);font-family:inherit;font-size:13.5px;font-weight:900;padding:9px 10px}
+.row select{background:var(--field);border:1px solid var(--line);border-radius:10px;color:var(--text);font-family:inherit;font-size:13.5px;font-weight:900;padding:9px 10px;min-width:118px;flex:0 0 auto}
 
 .colrow{display:flex;align-items:center;gap:8px;margin:8px 0}
 .colrow label{flex:1;font-size:12.5px;font-weight:800;color:var(--muted)}
@@ -678,6 +678,75 @@ var _sb=document.getElementById('setBtn');if(_sb)_sb.onclick=function(){state.to
 renderBar();bindCity();renderHeader();renderView();
 setInterval(tick,1000);
 if('serviceWorker' in navigator){try{navigator.serviceWorker.register('./sw.js')}catch(e){}}
+})();
+</script>
+
+<script>
+/* ================= محرك التنبيهات (صلاة + أذكار) ================= */
+(function(){
+"use strict";
+var K='roznamah.alert';
+var DEF={on:false,prayer:true,adhan:true,morning:true,evening:true,after:true,lead:0};
+function load(){try{var v=JSON.parse(localStorage.getItem(K)||'null');if(v){var o={};for(var k in DEF)o[k]=(v[k]!==undefined?v[k]:DEF[k]);return o}}catch(e){}var d={};for(var k in DEF)d[k]=DEF[k];return d}
+var S=load();
+function save(){try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}}
+function perm(){return ('Notification' in window)?Notification.permission:'unsupported'}
+function ask(){
+  if(!('Notification' in window))return Promise.resolve('unsupported');
+  if(Notification.permission==='granted'){S.on=true;save();return Promise.resolve('granted')}
+  return Notification.requestPermission().then(function(p){S.on=(p==='granted');save();return p}).catch(function(){return 'denied'});
+}
+var au=null;
+function chime(){try{if(!au)au=new Audio('./chime.mp3');au.currentTime=0;var q=au.play();if(q&&q.catch)q.catch(function(){})}catch(e){}}
+function show(title,body,tag,sound){
+  var o={body:body,tag:tag,renotify:true,icon:'./icon-192.png',badge:'./icon-192.png',lang:'ar',dir:'rtl',data:{url:'./'}};
+  var sw=navigator.serviceWorker&&navigator.serviceWorker.controller;
+  if(sw){try{navigator.serviceWorker.controller.postMessage({type:'notif',title:title,opts:o})}catch(e){}}
+  else if(perm()==='granted'){try{new Notification(title,o)}catch(e){}}
+  if(sound)chime();
+}
+function key(d){return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
+function firedGet(){try{return JSON.parse(localStorage.getItem('roznamah.fired')||'{}')}catch(e){return {}}}
+function firedSet(o){try{localStorage.setItem('roznamah.fired',JSON.stringify(o))}catch(e){}}
+var PNAME={fajr:'الفجر',dhuhr:'الظهر',asr:'العصر',maghrib:'المغرب',isha:'العشاء'};
+function events(){
+  var t=window.ROZ_times?window.ROZ_times():null;if(!t)return [];
+  var out=[],d=key(new Date()),lead=+S.lead||0;
+  ['fajr','dhuhr','asr','maghrib','isha'].forEach(function(k){
+    if(!S.prayer)return;
+    var at=Math.round(t[k]);
+    out.push({id:d+'-p-'+k,at:Math.max(0,at-lead),title:'روزنمكس — '+(lead?('قرب '+PNAME[k]):('وقت '+PNAME[k])),
+      body:lead?('باقي '+window.ROZ.ad(lead)+' دقيقة على أذان '+PNAME[k]):('حان الآن وقت أذان '+PNAME[k]),sound:S.adhan&&!lead});
+    if(S.after)out.push({id:d+'-a-'+k,at:at+5,title:'أذكار بعد الصلاة',body:'ما تنساش أذكار بعد صلاة '+PNAME[k]+' — التسبيح والاستغفار',sound:false});
+  });
+  if(S.morning)out.push({id:d+'-m',at:Math.round(t.fajr)+45,title:'أذكار الصباح',body:'ابدأ يومك بأذكار الصباح',sound:false});
+  if(S.evening)out.push({id:d+'-e',at:Math.max(0,Math.round(t.maghrib)-30),title:'أذكار المساء',body:'وقت أذكار المساء',sound:false});
+  return out;
+}
+var ticking=false;
+function tick(){
+  if(ticking)return;ticking=true;
+  try{
+    if(!S.on||perm()!=='granted')return;
+    var now=new Date(),m=now.getHours()*60+now.getMinutes(),f=firedGet(),ch=false;
+    events().forEach(function(e){
+      if(f[e.id])return;
+      if(m>=e.at&&m<=e.at+2){f[e.id]=1;ch=true;show(e.title,e.body,e.id,e.sound)}
+    });
+    if(ch){
+      var cut=key(new Date());
+      for(var k in f){if(k.indexOf(cut)<0)delete f[k]}
+      firedSet(f);
+    }
+  }catch(err){}finally{ticking=false}
+}
+setInterval(tick,20000);
+document.addEventListener('visibilitychange',function(){if(!document.hidden)tick()});
+setTimeout(tick,4000);
+window.ROZ_ALERT={S:S,save:save,ask:ask,perm:perm,test:function(){
+  show('روزنمكس — تجربة تنبيه','لو شفت الرسالة دي يبقى التنبيهات شغالة على جهازك',('t-'+Date.now()),true);
+  return 'sent';
+},tick:tick,chime:chime};
 })();
 </script>
 </body>
