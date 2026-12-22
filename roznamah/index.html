@@ -11,7 +11,7 @@
 <meta property="og:title" content="روزنمكس — مواقيت الصلاة والتقويم الهجري">
 <meta property="og:description" content="مواقيت الصلاة في مصر على طريقة الهيئة المصرية العامة للمساحة، التاريخ الهجري والميلادي، القبلة، التسبيح والزكاة.">
 <meta property="og:url" content="https://a17hm10ed2009-ui.github.io/-/roznamah/">
-<meta name="build" content="163">
+<meta name="build" content="164">
 <meta name="apple-mobile-web-app-title" content="روزنمكس">
 <meta name="application-name" content="روزنمكس">
 <link rel="manifest" href="./manifest.webmanifest">
@@ -192,6 +192,105 @@ body{margin:0;overflow-x:hidden;background:linear-gradient(180deg,var(--bg) 0%,v
 .ncell{display:flex;align-items:center;gap:7px;border:1px solid var(--line);background:var(--field);border-radius:11px;padding:8px 9px}
 .ncell .nn{width:20px;flex:0 0 20px;font-size:10px;font-weight:900;color:var(--muted);text-align:center}
 .ncell .nt{font-size:15px;font-weight:800;color:var(--text)}
+
+/* ================= تحسين الشكل (طبقة فوق التنسيق الأساسي) ================= */
+:root{
+  --r:18px; --r2:22px; --r3:26px;
+  --sh1:0 1px 2px rgba(16,45,40,.06), 0 8px 20px -14px rgba(16,45,40,.35);
+  --sh2:0 1px 2px rgba(16,45,40,.05), 0 18px 40px -28px rgba(16,45,40,.45);
+  --ink:#123833; --ink2:#3f5f5a; --line:#dcebe5; --line2:#eaf3ef;
+  --tealD:#0f6b5e;
+}
+body{font-family:"Noto Naskh Arabic","Segoe UI",Tahoma,system-ui,-apple-system,sans-serif;
+  font-feature-settings:"kern" 1;letter-spacing:0;background:
+   radial-gradient(1200px 600px at 50% -10%, #ffffff 0%, rgba(255,255,255,0) 60%),
+   linear-gradient(180deg,#eaf4f7 0%,#f6f3e9 60%,#fbf8ef 100%) fixed}
+.app{padding:14px 14px calc(96px + env(safe-area-inset-bottom))}
+
+/* --- الهيدر --- */
+.hero{border-radius:var(--r3);padding:14px 15px 15px;box-shadow:var(--sh2);border-color:#e6efe9}
+.brand{font-size:13px;letter-spacing:.6px;opacity:.95}
+.citychip{border-radius:14px;padding:7px 12px;font-size:12.5px;box-shadow:0 1px 0 #fff inset}
+.hijriWrap{margin:14px 0 6px}
+.hijri{font-size:26px;line-height:1.3;letter-spacing:.2px}
+.greg{font-size:12.5px;opacity:.9}
+.orn{letter-spacing:9px;opacity:.75}
+.prow{margin-top:14px;border-radius:18px;padding:9px 4px;background:linear-gradient(180deg,#fff,#f8f6ec);
+  box-shadow:inset 0 1px 0 #fff,0 1px 0 rgba(16,45,40,.04)}
+.pcell{padding:6px 0;border-radius:12px;transition:background .15s}
+.pcell .pn{font-size:10.5px;opacity:.85;margin-bottom:2px}
+.pcell .pt{font-size:13.5px;letter-spacing:.2px}
+.pcell.now{background:linear-gradient(180deg,#0f7a6a,#0f6b5e);box-shadow:0 6px 14px -10px rgba(15,107,94,.9)}
+.pcell.now .pt,.pcell.now .pn{color:#fff}
+.pcell.now .pt{font-size:14.5px}
+.countline{margin-top:12px;font-size:12.5px;gap:8px}
+.countline .t{font-size:14.5px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:3px 10px;box-shadow:0 1px 0 #fff inset}
+
+/* --- عناوين الأقسام --- */
+.sec{font-size:13.5px;letter-spacing:.2px;margin:6px 2px 10px}
+.sec::after{background:linear-gradient(90deg,var(--line),transparent)}
+
+/* --- الكروت --- */
+.card{border-radius:var(--r2);padding:15px;box-shadow:var(--sh1);border-color:#e6efe9;background:linear-gradient(180deg,#fffdf7,#fffdf7)}
+.ttl{font-size:15px;margin-bottom:11px}
+
+/* --- شبكة الألعاب والأدوات --- */
+.grid{gap:10px;margin-bottom:16px}
+.gi{border-radius:var(--r);padding:14px 6px 11px;gap:9px;box-shadow:var(--sh1);border-color:#e6efe9}
+.gi:active{transform:scale(.975)}
+.gi .tile{width:50px;height:50px;border-radius:16px;background:linear-gradient(180deg,#f2fbf7,#e8f4ee);
+  border-color:#dcece5;box-shadow:0 6px 12px -10px rgba(15,107,94,.8),inset 0 1px 0 #fff}
+.gi .tile svg{width:26px;height:26px;stroke-width:1.7}
+.gi .nm{font-size:12px;line-height:1.4;min-height:2.8em}
+.gi .tag{border-radius:8px;padding:2px 6px;font-size:9px;top:7px;left:7px}
+
+/* --- الشريط السفلي --- */
+.bar{padding:8px 6px calc(8px + env(safe-area-inset-bottom));background:rgba(255,253,247,.94);
+  backdrop-filter:saturate(140%) blur(10px);box-shadow:0 -10px 30px -24px rgba(16,45,40,.7)}
+.bt{font-size:11px;gap:4px;padding:4px 2px 3px;border-radius:14px;transition:color .15s,background .15s}
+.bt .ic{width:24px;height:24px}
+.bt.on{background:linear-gradient(180deg,#eaf6f1,#e2f1ea);color:var(--tealD)}
+.bt.on::before{display:none}
+
+/* --- التقويم --- */
+.calhead .t{font-size:15px}
+.cal{gap:6px}
+.cal .dow{font-size:11px;padding:4px 0;opacity:.85}
+.day{border-radius:13px;background:linear-gradient(180deg,#fff,#fbf9f0);border-color:#e7f0ea;box-shadow:0 1px 0 #fff inset}
+.day .g{font-size:13px}
+.day .h{font-size:10.5px;opacity:.75}
+.day.today{border-color:#e2b455;background:linear-gradient(180deg,#f7dc9f,#e9c274);box-shadow:0 8px 16px -12px rgba(201,154,53,.9)}
+.day.today .g,.day.today .h{color:#3a2a05}
+
+/* --- أزرار --- */
+.btn{border-radius:14px;padding:12px 18px;font-size:14px;border-color:#e0bd6d;
+  background:linear-gradient(180deg,#f6e2b0,#e7c579);box-shadow:0 8px 18px -14px rgba(160,120,30,.9),inset 0 1px 0 rgba(255,255,255,.7)}
+.btn:active{transform:translateY(1px)}
+.btn.ghost{background:linear-gradient(180deg,#fff,#f8f6ee);box-shadow:var(--sh1)}
+.back,.back2{border-radius:13px;padding:8px 13px}
+
+/* --- رأس الأداة --- */
+.toolhead{margin-bottom:12px;gap:10px}
+.toolhead .tt{font-size:16px}
+.toolhead .back{background:linear-gradient(180deg,#fff,#f7f5ec);box-shadow:var(--sh1)}
+
+/* --- صفوف وقوائم --- */
+.qrow{border-radius:14px;padding:11px 12px;box-shadow:0 1px 0 #fff inset;background:linear-gradient(180deg,#fff,#fbf9f1)}
+.qrow .qn{border-radius:11px;width:32px;height:32px;flex-basis:32px;font-size:12.5px}
+.opt{border-radius:14px;padding:12px 13px;background:linear-gradient(180deg,#fff,#fbf9f1)}
+.opt.on{background:linear-gradient(180deg,#fdf6e2,#f8ecd0)}
+.dua{border-radius:15px;padding:13px 14px;background:linear-gradient(180deg,#fff,#fbf9f1)}
+.row input,.row select,.cfld input,.cfld textarea,.colrow input[type=color]{border-radius:12px;background:#fff}
+.sheet .in{border-radius:26px 26px 0 0;box-shadow:0 -20px 60px -30px rgba(16,45,40,.8)}
+.sheet h3{font-size:16px}
+.citylist button{border-radius:13px;padding:12px 9px}
+.ncell{border-radius:13px;background:linear-gradient(180deg,#fff,#fbf9f1)}
+.warn{border-radius:14px}
+
+/* --- شاشات المحتوى --- */
+.ayahs{font-size:28px;line-height:2.15}
+.dua .dtext,.dtext{line-height:2.05}
+.qrtext{line-height:2}
 </style>
 </head>
 <body>
