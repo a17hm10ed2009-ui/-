@@ -1,7 +1,11 @@
 User-agent: *
 Allow: /
-# Root app جمعيتنا is intentionally not indexed: it carries <meta name="robots" content="noindex">
-# and is deliberately absent from sitemap.xml. It is not blocked here, so crawlers can still read
-# that noindex tag and drop it from results. The games app under /games/ stays fully crawlable.
+
+# التطبيقات المفهرسة:
+#   https://a17hm10ed2009-ui.github.io/-/games/    Play Games — ألعاب
+#   https://a17hm10ed2009-ui.github.io/-/roznamah/ روزنمكس — مواقيت الصلاة والتقويم
+#   https://a17hm10ed2009-ui.github.io/-/raqm/     الرقم — معلومات من رقم الفون
+# تطبيق الجذر (جمعيتنا) مقصود إنه مش بيتفهرس: فيه <meta name="robots" content="noindex">
+# ومش موجود في sitemap.xml، ومش محجوب هنا عشان الزاحف يقدر يقرا وسم الـ noindex.
 
 Sitemap: https://a17hm10ed2009-ui.github.io/-/sitemap.xml
