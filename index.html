@@ -53,6 +53,15 @@ label{display:block;font-size:13px;color:var(--mut);margin:8px 0 4px}
 .big{font-size:20px;font-weight:700}
 .x{background:none;border:0;color:var(--bad);cursor:pointer;font-size:18px}
 #toast{display:none;position:fixed;bottom:calc(20px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);background:var(--tx);color:var(--bg);padding:10px 16px;border-radius:20px;font-size:14px;z-index:9}
+
+.sheet{position:fixed;inset:0;background:rgba(20,40,35,.45);z-index:90;display:flex;align-items:flex-end;justify-content:center;padding:0}
+.sh{width:100%;max-width:560px;background:var(--card);border-radius:20px 20px 0 0;padding:16px 16px calc(20px + env(safe-area-inset-bottom));max-height:88vh;overflow:auto;box-shadow:0 -20px 50px -30px rgba(0,0,0,.5)}
+.sh h2{font-size:16px;margin:0 0 10px}
+.sh label{display:block;font-size:12.5px;color:var(--mut);margin:10px 0 4px}
+.sh select,.sh input{width:100%;padding:12px;border:1px solid var(--bd);border-radius:10px;background:var(--card);color:var(--tx);font:inherit;font-size:15px}
+.sh .g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.sh .card{border:1px solid var(--bd);border-radius:14px;padding:12px}
+.sh .card h2{font-size:14px;color:var(--ac);margin-bottom:6px}
 </style>
 </head>
 <body>
@@ -236,6 +245,9 @@ function syncRound(){
  S.R=R;
  }catch(e){try{console.warn("syncRound",e)}catch(_){}}
 }
+let SHEET=null;
+function openSheet(k){SHEET=k;render()}
+function closeSheet(){SHEET=null;render()}
 function render(){
  if(!S){
   if(PEND){$("#app").innerHTML=pendingView();return}
@@ -247,62 +259,74 @@ function render(){
  const rows=S.names.map((n,m)=>({n,m,...stat(R,m)})).filter(x=>J[x.m]<=R);
  const tot=S.amount*rows.length;
  const col=rows.reduce((a,x)=>a+Math.min(x.paid,S.amount),0);
- const over=new Date()>dueOf(R);
- const all=S.pays.filter(x=>x.r===R).sort((a,b)=>b.t-a.t);
- $("#app").innerHTML=`<div class="row"><h1>🤝 جمعيتنا</h1><button class="btn s g" onclick="resetAsk()">جمعية جديدة</button></div>
+ const pct=tot?Math.min(100,col/tot*100):0;
+ const closed=!!(S.closed&&S.closed[R]);
+ const html=`
+ <div class="row" style="align-items:center"><h1>🤝 جمعيتنا</h1><button class="btn s g" style="width:auto;margin:0" onclick="openSheet('more')">☰ المزيد</button></div>
  ${RESETQ?`<div class="card" style="border-color:var(--bad)">
   <b style="color:var(--bad)">متأكد إنك تمسح الجمعية الحالية؟</b>
-  <div class="mut" style="margin-top:6px">${S.names.length} أشخاص و${S.pays.length} دفعة هيتشالوا من التطبيق. بنحفظ نسخة احتياطية تلقائيًا قبل المسح، وتقدر تنزّل نسخة على جهازك الأول.</div>
-  <div class="g2" style="margin-top:10px"><button class="btn s" style="width:100%;margin:0;background:var(--bad);color:#fff" onclick="resetAll()">امسح وابدأ جديدة</button><button class="btn s g" style="width:100%;margin:0" onclick="RESETQ=false;render()">إلغاء</button></div>
-  <button class="btn s g" style="width:100%;margin-top:8px" onclick="exportJSON()">⬇️ نزّل نسخة الأول</button></div>`:""}
- <div class="card" style="padding:12px">
-  <div class="row" style="align-items:center"><div><b>نسخة احتياطية</b><div class="mut" style="font-size:11.5px">نزّل ملف بكل بياناتك، وارجعه في أي وقت.</div></div>
-  <button class="btn s" style="width:auto;margin:0" onclick="exportJSON()">⬇️ تصدير</button>
-  <label class="btn s g filelbl" style="width:auto;margin:0">⬆️ استيراد<input type="file" accept=".json,application/json" style="display:none" onchange="importJSON(event)"></label></div>
-  ${(Date.now()-lastExport()>3*864e5)?'<div class="mut" style="margin-top:8px;color:var(--bad);font-weight:800">عدّى ٣ أيام من غير ما تنزّل نسخة — اضغط «تصدير» دلوقتي.</div>':''}
-  ${snapsHTML()}</div>
- <div class="tabs">${S.names.map((n,i)=>`<button class="tab ${i===R?"on":""}" onclick="R=${i};S.R=${i};save();ADV=null;render()">${ord[i]}${(S.closed&&S.closed[i])?" ✓":""}<br><small>${esc(n)}</small></button>`).join("")}</div>
+  <div class="mut" style="margin-top:6px">${S.names.length} أشخاص و${S.pays.length} دفعة هيتشالوا. بنحفظ نسخة قبل المسح.</div>
+  <div class="g2" style="margin-top:10px"><button class="btn s" style="width:100%;margin:0;background:var(--bad);color:#fff" onclick="resetAll()">امسح وابدأ جديدة</button><button class="btn s g" style="width:100%;margin:0" onclick="RESETQ=false;render()">إلغاء</button></div></div>`:""}
  ${S.lastClose?`<div class="card" style="border-color:var(--ac);background:var(--acs)">
- <div class="row" style="align-items:flex-start"><div><b style="color:var(--ac)">✅ الدور ${ord[S.lastClose.r]} خلص واتحصّل</b>
- <div class="mut" style="margin-top:4px">اتحصّل ${fmtAmt(S.lastClose.col)} جنيه لـ ${esc(S.lastClose.name)}${S.lastClose.next?" — وانتقل تلقائيًا للدور "+ord[S.lastClose.r+1]+": "+esc(S.lastClose.next):" — وده آخر دور في الجمعية"}.</div></div>
- <button class="x" title="إخفاء" onclick="S.lastClose=null;save();render()">✕</button></div></div>`:""}
- <div class="card"><div class="mut">الدور ${ord[R]} — يستلم:</div>
- <div class="big">${esc(S.names[R])}</div>
- <div class="mut">يوم الاستلام: ${fd(dueOf(R))}</div>
- <div class="g2" style="margin-top:10px"><div><div class="mut">اتجمع</div><div class="big">${col} / ${tot}</div></div><div><div class="mut">المتبقي</div><div class="big" style="color:${tot-col?"var(--bad)":"var(--ac)"}">${tot-col}</div></div></div>
- <div class="bar"><i style="width:${col/tot*100}%"></i></div>
- ${(S.closed&&S.closed[R])?'<p><span class="tag">✅ الدور ده اتحصّل بالكامل</span></p>':col>=tot?'<p><span class="tag">✅ المبلغ اكتمل — الدور بيتقفل لوحده</span></p>':over?'<p><span class="tag b">⚠️ فات ميعاد الجمعة وفيه متبقي</span></p>':""}</div>
- <div class="card"><h2>جدول الاستلام</h2>
- <div class="mut" style="margin-bottom:6px">كل جمعة واحد بيستلم، والحالة بتتحدّث لوحدها.</div>
- ${turns().map(t=>`<div class="m row"><div><b>${ord[t.i]} — ${esc(t.n)}</b><div class="mut">${fd(t.date)}</div></div><div style="text-align:left"><div class="money big">${fmtAmt(t.amount)}</div>${t.i===R?'<span class="tag">الدور الحالي</span>':(S.closed&&S.closed[t.i])?'<span class="tag done">خلص واتحصّل ✓</span>':t.i<R?'<span class="tag done">خلص ✓</span>':`<span class="tag next">بعد ${t.i-R} ${t.i-R===1?"جمعة":t.i-R===2?"جمعتين":"جمع"}</span>`}</div></div>`).join("")}</div>
- <div class="card"><h2>الأفراد والمدفوعات</h2>
- ${rows.map(x=>`<div class="m"><div class="row"><b>${esc(x.n)}</b>${x.left?`<span class="tag b">متبقي ${x.left}</span>`:'<span class="tag">دفع كامل ✓</span>'}</div>
- <div class="mut">دفع ${x.paid} من ${S.amount}</div><div class="bar"><i style="width:${Math.min(100,x.paid/S.amount*100)}%"></i></div></div>`).join("")}</div>
- <div class="card"><h2>تسجيل دفعة</h2>
- <label>مين دفع؟</label><select id="pm">${rows.map(x=>`<option value="${x.m}">${esc(x.n)}</option>`).join("")}</select>
- <label>المبلغ</label><input id="pa" type="number" placeholder="مثلاً ${S.amount}">
- <label>اليوم والساعة</label><input id="pt" type="datetime-local" value="${nowLocal()}">
- <button class="btn" onclick="pay()">حفظ الدفعة</button></div>
- <div class="card"><h2>تعديل بيانات الجمعية</h2>
- <div class="g2"><div><label>المبلغ على كل شخص</label><input id="sa" type="number" value="${S.amount}"></div><div><label>تاريخ أول جمعة</label><input id="ss" type="date" value="${S.start}"></div></div>
- <button class="btn" onclick="saveS()">حفظ التعديل</button></div>
- <div class="card"><h2>الأشخاص — ترتيب الدور والحذف</h2>
- ${S.names.map((n,i)=>`<div class="m">${ED&&ED.k==="n"&&ED.i===i?`<div class="row"><input id="en" value="${esc(n)}"><button class="btn s" onclick="saveN(${i})">حفظ</button><button class="btn s g" onclick="ED=null;render()">إلغاء</button></div>`:`<div class="row"><b>${esc(n)} <button class="x" style="font-size:14px" onclick="ED={k:'n',i:${i}};render()">✏️</button></b><span><button class="x" style="font-size:14px;color:var(--bad)" title="حذف" onclick="delM(${i})">🗑 حذف</button><select style="width:auto" onchange="mv(${i},+this.value-1)">${S.names.map((_,k)=>`<option value="${k+1}" ${k===i?"selected":""}>${k+1}</option>`).join("")}</select></span></div>`}${ED&&ED.k==="del"&&ED.i===i?`<div class="mut" style="margin-top:8px">هتحذف «${esc(n)}» من الجمعية خالص، ومش هينفع ترجع.</div><div class="g2" style="margin-top:8px"><button class="btn s" style="width:100%;margin:0;background:var(--bad);color:#fff" onclick="doDelM(${i})">حذف</button><button class="btn s g" style="width:100%;margin:0" onclick="ED=null;render()">إلغاء</button></div>`:""}</div>`).join("")}</div>
- ${S.names.length<10?`<div class="card"><h2>إضافة شخص جديد</h2>
- <label>الاسم</label><input id="an" placeholder="الاسم">
- <label>يبدأ يدفع من دور</label><select id="aj">${S.names.map((n,i)=>`<option value="${i}" ${i===R?"selected":""}>${ord[i]} — ${esc(n)}</option>`).join("")}</select>
- <div class="mut">ترتيب استلامه بيبقى بعد آخر شخص.</div>
- <button class="btn" onclick="addP()">➕ إضافة الشخص</button></div>`:""}
- <div class="card"><h2>نسخة احتياطية والتقويم</h2>
- <div class="mut">نزّل بياناتك كملف، وارجعها في أي وقت أو على أي موبايل.</div>
- <div class="g2" style="margin-top:8px"><button class="btn s" style="width:100%;margin:0" onclick="exportJSON()">⬇️ تنزيل نسخة</button><label class="btn s filelbl" style="width:100%;margin:0">⬆️ استرجاع<input type="file" accept=".json,application/json" style="display:none" onchange="importJSON(event)"></label></div>
- <button class="btn s g" style="width:100%;margin-top:8px" onclick="exportICS()">📅 تصدير التقويم (.ics)</button>
- <button class="btn s g" style="width:100%;margin-top:8px" onclick="restoreBak()">↩️ استرجاع آخر نسخة محفوظة تلقائيًا</button>
- <div class="mut" style="margin-top:8px">التطبيق بيحفظ نسخة من بياناتك قبل أي تعديل، والزرار ده بيرجّعها لو حصل حاجة.</div>
- <div class="mut" style="margin-top:8px">التقويم فيه حدث استلام لكل جمعة، وحدث دفع في نفس اليوم بالمطلوب من كل فرد.</div>
- ${PEND?`<div class="m" style="border-top:1px solid var(--bd);margin-top:10px"><b>استرجاع نسخة (${PEND.names.length} أشخاص)</b><div class="mut">هتستبدل بياناتك الحالية: ${esc(PEND.names.join("، "))}</div><div class="g2" style="margin-top:8px"><button class="btn s" style="width:100%;margin:0" onclick="applyImport()">تأكيد الاسترجاع</button><button class="btn s g" style="width:100%;margin:0" onclick="PEND=null;render()">إلغاء</button></div></div>`:""}</div>
- <div class="card"><h2>سجل الدفعات</h2>
- ${all.length?all.map(x=>ED&&ED.k==="p"&&ED.id===x.id?`<div class="m"><label>الشخص</label><select id="ep">${S.names.map((n,i)=>`<option value="${i}" ${i===x.m?"selected":""}>${esc(n)}</option>`).join("")}</select><label>المبلغ</label><input id="ea" type="number" value="${x.a}"><label>اليوم والساعة</label><input id="et" type="datetime-local" value="${loc(x.t)}"><div class="g2"><button class="btn" onclick="saveP(${x.id})">حفظ</button><button class="btn g" onclick="ED=null;render()">إلغاء</button></div></div>`:`<div class="m row"><div><b>${esc(S.names[x.m])}</b> — ${x.a} جنيه<div class="mut">${fd(x.t)} • ${ft(x.t)}</div></div><span><button class="x" onclick="ED={k:'p',id:${x.id}};render()">✏️</button><button class="x" onclick="del(${x.id})">🗑</button></span></div>`).join(""):'<div class="mut">مفيش دفعات لسه</div>'}</div>`}
+  <div class="row" style="align-items:flex-start"><div><b style="color:var(--ac)">✅ الدور ${ord[S.lastClose.r]} خلص واتحصّل</b>
+  <div class="mut" style="margin-top:4px">اتحصّل ${fmtAmt(S.lastClose.col)} جنيه لـ ${esc(S.lastClose.name)}${S.lastClose.next?" — وانتقل للدور "+ord[S.lastClose.r+1]+": "+esc(S.lastClose.next):" — وده آخر دور"}</div></div>
+  <button class="x" title="إخفاء" onclick="S.lastClose=null;save();render()">✕</button></div></div>`:""}
+ <div class="card">
+  <div class="mut">الدور الحالي — بيستلم</div>
+  <div class="big" style="margin-top:2px">${esc(S.names[R])}</div>
+  <div class="mut" style="margin-top:4px">${fd(dueOf(R))}</div>
+  <div class="g2" style="margin-top:12px"><div><div class="mut">اتجمع</div><div class="big">${fmtAmt(col)} / ${fmtAmt(tot)}</div></div><div><div class="mut">المتبقي</div><div class="big" style="color:${tot-col?"var(--bad)":"var(--ac)"}">${fmtAmt(tot-col)}</div></div></div>
+  <div class="bar" style="margin-top:10px"><i style="width:${pct}%"></i></div>
+  ${closed?'<p><span class="tag">✅ الدور ده اتحصّل بالكامل</span></p>':""}
+ </div>
+ <button class="btn" style="width:100%;font-size:17px;padding:16px" onclick="openSheet('pay')">➕ سجّل دفعة</button>
+ <div class="card"><h2>الأسماء</h2>
+  ${rows.map(x=>`<div class="m row" style="align-items:center"><b>${esc(x.n)}</b><span class="${x.left?'tag b':'tag'}">${x.left?("لسه "+fmtAmt(x.left)):"دفع ✓"}</span></div>`).join("")}
+ </div>
+ ${SHEET==='pay'?paySheet(rows):""}
+ ${SHEET==='more'?moreSheet(rows):""}
+ `;
+ $("#app").innerHTML=html;
+}
+function paySheet(rows){
+ const def=rows.filter(x=>x.left>0)[0]||rows[0];
+ return `<div class="sheet" onclick="if(event.target===this)closeSheet()"><div class="sh">
+  <div class="row" style="align-items:center"><h2 style="flex:1">سجّل دفعة</h2><button class="x" onclick="closeSheet()">✕</button></div>
+  <label>مين دفع؟</label><select id="pm">${rows.map(x=>`<option value="${x.m}" ${x.m===def.m?"selected":""}>${esc(x.n)}</option>`).join("")}</select>
+  <label>المبلغ (جنيه)</label><input id="pa" type="number" value="${S.amount}" inputmode="numeric">
+  <label>التاريخ</label><input id="pt" type="datetime-local" value="${nowLocal()}">
+  <button class="btn" style="width:100%;margin-top:12px" onclick="pay()">تأكيد الدفعة</button>
+  <button class="btn g" style="width:100%;margin-top:8px" onclick="closeSheet()">إلغاء</button>
+ </div></div>`;
+}
+function moreSheet(rows){
+ const all=S.pays.filter(x=>x.r===R).sort((a,b)=>b.t-a.t);
+ const d=new Date();
+ return `<div class="sheet" onclick="if(event.target===this)closeSheet()"><div class="sh">
+  <div class="row" style="align-items:center"><h2 style="flex:1">المزيد</h2><button class="x" onclick="closeSheet()">✕</button></div>
+  <div class="card" style="box-shadow:none;margin:0 0 10px"><h2>نسخة احتياطية</h2>
+   <div class="mut">التطبيق بيحفظ نسخ تلقائيًا. تقدر كمان تنزّل ملف على جهازك.</div>
+   <div class="g2" style="margin-top:8px"><button class="btn s" style="margin:0" onclick="exportJSON()">⬇️ تصدير</button>
+   <label class="btn s g filelbl" style="margin:0">⬆️ استيراد<input type="file" accept=".json,application/json" style="display:none" onchange="importJSON(event)"></label></div>
+   ${(Date.now()-lastExport()>3*864e5)?'<div class="mut" style="margin-top:8px;color:var(--bad);font-weight:800">عدّى ٣ أيام من غير تصدير — نزّل نسخة دلوقتي.</div>':""}
+   ${snapsHTML()}</div>
+  <div class="card" style="box-shadow:none;margin:0 0 10px"><h2>الأفراد والمدفوعات</h2>
+   ${rows.map(x=>`<div class="m"><div class="row"><b>${esc(x.n)}</b>${x.left?`<span class="tag b">متبقي ${fmtAmt(x.left)}</span>`:'<span class="tag">دفع كامل ✓</span>'}</div>
+   <div class="mut">دفع ${fmtAmt(x.paid)} من ${fmtAmt(S.amount)}</div></div>`).join("")}
+   ${all.length?`<div class="mut" style="margin-top:10px;font-weight:800">دفعات الدور الحالي</div>`+all.map(x=>`<div class="m row"><div><b>${esc(S.names[x.m])}</b> — ${fmtAmt(x.a)} جنيه<div class="mut">${fd(x.t)} • ${ft(x.t)}</div></div><button class="x" onclick="del(${x.id})">🗑</button></div>`).join(""):""}</div>
+  <div class="card" style="box-shadow:none;margin:0 0 10px"><h2>إعدادات الجمعية</h2>
+   <div class="g2"><div><label>المبلغ على كل شخص</label><input id="sa" type="number" value="${S.amount}"></div><div><label>تاريخ أول جمعة</label><input id="ss" type="date" value="${S.start}"></div></div>
+   <button class="btn" style="width:100%;margin-top:8px" onclick="saveS()">حفظ التعديل</button></div>
+  <div class="card" style="box-shadow:none;margin:0 0 10px"><h2>الأشخاص</h2>
+   ${S.names.map((n,i)=>`<div class="m"><div class="row"><b>${esc(n)} <button class="x" style="font-size:14px" onclick="ED={k:'n',i:${i}};render()">✏️</button></b><span><button class="x" style="font-size:14px;color:var(--bad)" onclick="delM(${i})">🗑</button><select style="width:auto" onchange="mv(${i},+this.value-1)">${S.names.map((_,k)=>`<option value="${k+1}" ${k===i?"selected":""}>${k+1}</option>`).join("")}</select></span></div>
+   ${ED&&ED.k==="n"&&ED.i===i?`<div class="row" style="margin-top:6px"><input id="en" value="${esc(n)}"><button class="btn s" onclick="saveN(${i})">حفظ</button></div>`:""}
+   ${ED&&ED.k==="del"&&ED.i===i?`<div class="mut" style="margin-top:6px">هتحذف «${esc(n)}» خالص.</div><div class="g2" style="margin-top:6px"><button class="btn s" style="background:var(--bad);color:#fff;margin:0" onclick="doDelM(${i})">حذف</button><button class="btn s g" style="margin:0" onclick="ED=null;render()">إلغاء</button></div>`:""}</div>`).join("")}
+   ${S.names.length<10?`<label style="margin-top:8px">إضافة شخص</label><input id="an" placeholder="الاسم"><select id="aj" style="margin-top:6px">${S.names.map((n,i)=>`<option value="${i}" ${i===R?"selected":""}>${ord[i]} — ${esc(n)}</option>`).join("")}</select><button class="btn" style="width:100%;margin-top:8px" onclick="addP()">➕ إضافة</button>`:""}</div>
+  <button class="btn s g" style="width:100%" onclick="exportICS()">📅 تصدير التقويم</button>
+  <button class="btn s g" style="width:100%;margin-top:8px;color:var(--bad)" onclick="resetAsk()">جمعية جديدة</button>
+  <button class="btn g" style="width:100%;margin-top:8px" onclick="closeSheet()">إغلاق</button>
+ </div></div>`;
+}
 function nowLocal(){const d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,16)}
 function pay(){
  const m=+$("#pm").value,a=+$("#pa").value,t=new Date($("#pt").value).getTime();
