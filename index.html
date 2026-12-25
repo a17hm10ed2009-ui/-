@@ -114,6 +114,17 @@ function pickSaved(i){
   S=v;R=(typeof S.R==="number"?S.R:0);ADV=null;render();msg("تم استرجاع الجمعية ✓");
  });
 }
+function pendingView(){
+ const d=PEND;
+ const rows=(d.pays||[]).length;
+ return `<div class="row"><h1>🤝 جمعيتنا</h1></div>
+ <div class="card" style="border-color:var(--ac)">
+ <h2>استرجاع نسخة</h2>
+ <div class="mut">الملف فيه: ${d.names.length} أشخاص، ${rows} دفعة، المبلغ ${d.amount} جنيه، بداية ${d.start}.</div>
+ <div class="mut" style="margin-top:8px">الأسماء: ${esc(d.names.join("، "))}</div>
+ <div class="mut" style="margin-top:8px">هتستبدل أي بيانات موجودة. مش هيتم حفظ أي حاجة قبل ما تأكد.</div>
+ <div class="g2" style="margin-top:10px"><button class="btn" style="margin:0" onclick="applyImport()">تأكيد الاسترجاع</button><button class="btn g" style="margin:0" onclick="PEND=null;render()">إلغاء</button></div></div>`;
+}
 function recoveryView(){
  REC=scanSaved();
  const rows=REC.map((c,i)=>`<div class="card"><div class="row"><div><b>${esc(c.names.join("، "))}</b>
@@ -137,7 +148,10 @@ function setup(){
  ${SN<10?'<button class="btn s" style="margin-top:10px" onclick="addSetup()">➕ إضافة شخص</button>':""}
  <label>المبلغ على كل شخص (جنيه)</label><input id="amt" type="number" value="200">
  <label>تاريخ أول جمعة (استلام الشخص الأول)</label><input id="st" type="date" value="${nextFri()}">
- <button class="btn" onclick="start()">ابدأ الجمعية</button></div>`}
+ <button class="btn" onclick="start()">ابدأ الجمعية</button></div>
+ <div class="card"><h2>عندك نسخة احتياطية؟</h2>
+ <div class="mut">لو نزّلت ملف نسخة قبل كده، ارفعه هنا وهترجع كل بياناتك زي ما كانت.</div>
+ <label class="btn g filelbl" style="width:100%;margin-top:10px">⬆️ استيراد نسخة من ملف<input type="file" accept=".json,application/json" style="display:none" onchange="importJSON(event)"></label></div>`}
 function start(){
  const names=Array.from({length:SN},(_,i)=>$("#n"+i).value.trim());
  try{const raw=localStorage.getItem(KEY);if(raw&&raw!=="null"&&!localStorage.getItem(BAK))localStorage.setItem(BAK,raw)}catch(e){}
@@ -181,7 +195,11 @@ function syncRound(){
  }catch(e){try{console.warn("syncRound",e)}catch(_){}}
 }
 function render(){
- if(!S){REC=scanSaved();if(REC.length)return recoveryView();return setup();}
+ if(!S){
+  if(PEND){$("#app").innerHTML=pendingView();return}
+  REC=scanSaved();if(REC.length){$("#app").innerHTML=recoveryView();return}
+  return setup();
+ }
  syncRound();
  const J=S.join||S.names.map(()=>0);
  const rows=S.names.map((n,m)=>({n,m,...stat(R,m)})).filter(x=>J[x.m]<=R);
@@ -304,7 +322,7 @@ function restoreBak(){
  if(!B||!B.names||!B.names.length)return msg("النسخة المحفوظة مش سليمة");
  ask("bak",()=>{try{localStorage.setItem(KEY,raw)}catch(e){}S=B;R=(typeof S.R==="number"?S.R:0);ADV=null;render();msg("تم استرجاع النسخة المحفوظة ✓")});
 }
-function applyImport(){if(!PEND)return;S=PEND;PEND=null;R=0;save();render();msg("تم استرجاع البيانات ✓")}
+function applyImport(){if(!PEND)return;S=PEND;PEND=null;RESETQ=false;R=(typeof S.R==="number"&&S.R>=0&&S.R<S.names.length)?S.R:0;save();render();msg("تم استرجاع البيانات ✓")}
 function icsEsc(t){return String(t).replace(/\\/g,"\\\\").replace(/;/g,"\\;").replace(/,/g,"\\,").replace(/\r?\n/g,"\\n")}
 function icsFold(l){const enc=new TextEncoder();const out=[];let cur="";for(const ch of l){if(enc.encode(cur+ch).length>73){out.push(cur);cur=" "+ch}else cur+=ch}out.push(cur);return out.join("\r\n")}
 function exportICS(){
