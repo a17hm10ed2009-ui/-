@@ -59,11 +59,21 @@ label{display:block;font-size:13px;color:var(--mut);margin:8px 0 4px}
 <div class="w" id="app"></div>
 <div id="toast"></div>
 <script>
-const KEY="gameya_v1";
+const KEY="gameya_v1",BAK="gameya_v1_bak";
+let ALLOW_EMPTY=false,BAKED=false;
 let S=null,R=0;
 let ADV=null;
 try{S=JSON.parse(localStorage.getItem(KEY)||"null")}catch(e){}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+function backupOnce(){
+ if(BAKED)return;BAKED=true;
+ try{const raw=localStorage.getItem(KEY);if(raw&&raw!=="null"&&!localStorage.getItem(BAK))localStorage.setItem(BAK,raw)}catch(e){}
+}
+const save=()=>{try{
+ if(!S&&!ALLOW_EMPTY)return;
+ if(S&&S.names&&S.names.length)backupOnce();
+ localStorage.setItem(KEY,JSON.stringify(S));
+}catch(e){}};
+try{const _raw=localStorage.getItem(KEY);if(_raw&&_raw!=="null"&&!localStorage.getItem(BAK))localStorage.setItem(BAK,_raw)}catch(e){}
 const L="ar-EG-u-nu-latn";
 const fd=d=>new Date(d).toLocaleDateString(L,{weekday:"long",day:"numeric",month:"long",year:"numeric"});
 const ft=d=>new Date(d).toLocaleTimeString(L,{hour:"numeric",minute:"2-digit"});
@@ -103,8 +113,17 @@ function roundTot(r){
  return {tot:tot,col:col,rows:rows.length};
 }
 function syncRound(){
- if(!S.closed)S.closed={};
- if(typeof S.R==="number"&&S.R>=0&&S.R<S.names.length&&!ADV)R=S.R;
+ try{
+ if(!S||!S.names||!S.names.length)return;
+ if(!S.closed||typeof S.closed!=="object")S.closed={};
+ if(!Array.isArray(S.pays))S.pays=[];
+ if(typeof S.amount!=="number")S.amount=+S.amount||0;
+ if(!Array.isArray(S.join))S.join=S.names.map(()=>0);
+ if(typeof S.R!=="number"||S.R<0||S.R>=S.names.length){
+   let k=0;while(k<S.names.length-1&&S.closed[k])k++;
+   S.R=k;
+ }
+ R=S.R;
  const t=roundTot(R);
  if(t.tot>0&&t.col>=t.tot&&!S.closed[R]){
    S.closed[R]={at:Date.now(),col:t.col,name:S.names[R]};
@@ -118,6 +137,7 @@ function syncRound(){
    delete S.closed[R];S.lastClose=null;save();
  }
  S.R=R;
+ }catch(e){try{console.warn("syncRound",e)}catch(_){}}
 }
 function render(){
  if(!S)return setup();
@@ -165,6 +185,8 @@ function render(){
  <div class="mut">نزّل بياناتك كملف، وارجعها في أي وقت أو على أي موبايل.</div>
  <div class="g2" style="margin-top:8px"><button class="btn s" style="width:100%;margin:0" onclick="exportJSON()">⬇️ تنزيل نسخة</button><label class="btn s filelbl" style="width:100%;margin:0">⬆️ استرجاع<input type="file" accept=".json,application/json" style="display:none" onchange="importJSON(event)"></label></div>
  <button class="btn s g" style="width:100%;margin-top:8px" onclick="exportICS()">📅 تصدير التقويم (.ics)</button>
+ <button class="btn s g" style="width:100%;margin-top:8px" onclick="restoreBak()">↩️ استرجاع آخر نسخة محفوظة تلقائيًا</button>
+ <div class="mut" style="margin-top:8px">التطبيق بيحفظ نسخة من بياناتك قبل أي تعديل، والزرار ده بيرجّعها لو حصل حاجة.</div>
  <div class="mut" style="margin-top:8px">التقويم فيه حدث استلام لكل جمعة، وحدث دفع في نفس اليوم بالمطلوب من كل فرد.</div>
  ${PEND?`<div class="m" style="border-top:1px solid var(--bd);margin-top:10px"><b>استرجاع نسخة (${PEND.names.length} أشخاص)</b><div class="mut">هتستبدل بياناتك الحالية: ${esc(PEND.names.join("، "))}</div><div class="g2" style="margin-top:8px"><button class="btn s" style="width:100%;margin:0" onclick="applyImport()">تأكيد الاسترجاع</button><button class="btn s g" style="width:100%;margin:0" onclick="PEND=null;render()">إلغاء</button></div></div>`:""}</div>
  <div class="card"><h2>سجل الدفعات</h2>
@@ -201,7 +223,7 @@ function saveP(id){const p=S.pays.find(x=>x.id===id);const a=+$("#ea").value,t=n
 function saveS(){const a=+$("#sa").value,s=$("#ss").value;if(!a||!s)return msg("اكمل البيانات");S.amount=a;S.start=s;save();render();msg("تم الحفظ")}
 function mv(i,j){if(i===j)return;const n=S.names.length,J=S.join||S.names.map(()=>0);const idx=[...Array(n).keys()];idx.splice(j,0,idx.splice(i,1)[0]);const map={};idx.forEach((o,nw)=>map[o]=nw);S.names=idx.map(o=>S.names[o]);S.join=idx.map((o,nw)=>Math.min(J[o],nw));S.pays.forEach(p=>p.m=map[p.m]);save();render();msg("تم تغيير الترتيب")}
 function addP(){const n=$("#an").value.trim();if(!n)return msg("اكتب الاسم");if(S.names.length>=10)return msg("الحد الأقصى ١٠ أشخاص");if(!S.join)S.join=S.names.map(()=>0);S.names.push(n);S.join.push(+$("#aj").value);save();render();msg("تمت الإضافة")}
-function resetAll(){ask("r",()=>{S=null;SN=5;SV=[];save();render()})}
+function resetAll(){ask("r",()=>{try{const raw=localStorage.getItem(KEY);if(raw&&raw!=="null")localStorage.setItem(BAK,raw)}catch(e){}ALLOW_EMPTY=true;S=null;SN=5;SV=[];save();ALLOW_EMPTY=false;render()})}
 let PEND=null;
 function dl(name,text,type){
  const b=new Blob([text],{type:type||"application/octet-stream"});const u=URL.createObjectURL(b);
@@ -224,6 +246,13 @@ function importJSON(ev){
   d.pays=d.pays.filter(p=>p&&typeof p.a==="number"&&typeof p.m==="number"&&p.m>=0&&p.m<d.names.length);
   PEND=d;ev.target.value="";render();msg("راجع الاسترجاع تحت")};
  rd.readAsText(f)}
+function restoreBak(){
+ let raw=null;try{raw=localStorage.getItem(BAK)}catch(e){}
+ if(!raw||raw==="null")return msg("مفيش نسخة محفوظة");
+ let B=null;try{B=JSON.parse(raw)}catch(e){}
+ if(!B||!B.names||!B.names.length)return msg("النسخة المحفوظة مش سليمة");
+ ask("bak",()=>{try{localStorage.setItem(KEY,raw)}catch(e){}S=B;R=(typeof S.R==="number"?S.R:0);ADV=null;render();msg("تم استرجاع النسخة المحفوظة ✓")});
+}
 function applyImport(){if(!PEND)return;S=PEND;PEND=null;R=0;save();render();msg("تم استرجاع البيانات ✓")}
 function icsEsc(t){return String(t).replace(/\\/g,"\\\\").replace(/;/g,"\\;").replace(/,/g,"\\,").replace(/\r?\n/g,"\\n")}
 function icsFold(l){const enc=new TextEncoder();const out=[];let cur="";for(const ch of l){if(enc.encode(cur+ch).length>73){out.push(cur);cur=" "+ch}else cur+=ch}out.push(cur);return out.join("\r\n")}
