@@ -122,6 +122,20 @@ function snapsHTML(){
    <button class="btn s g" style="width:auto;margin:0" onclick="restoreSnap(${i})">استرجع دي</button></div>`;
   }).join("");
 }
+function idbGet(key){return idbOpen().then(function(db){return new Promise(function(res){try{const tx=db.transaction(IDB_STORE,"readonly");const q=tx.objectStore(IDB_STORE).get(key);q.onsuccess=function(){res(q.result||null)};q.onerror=function(){res(null)}}catch(e){res(null)}})})}
+function idbPut(key,val){return idbOpen().then(function(db){try{const tx=db.transaction(IDB_STORE,"readwrite");tx.objectStore(IDB_STORE).put(val,key)}catch(e){}}).catch(function(){})}
+function weeklyCheck(){
+ return idbGet("weekly").then(function(list){
+  list=Array.isArray(list)?list:[];
+  const last=list.length?list[list.length-1].at:0;
+  if(S&&S.names&&S.names.length&&(Date.now()-last>7*864e5)){
+   list.push({at:Date.now(),label:"نسخة الأسبوع",data:JSON.parse(JSON.stringify(S))});
+   while(list.length>8)list.shift();
+   return idbPut("weekly",list).then(function(){WEEKLY_DUE=true;return true});
+  }
+  return false;
+ }).catch(function(){return false});
+}
 function lastExport(){try{return +localStorage.getItem(EXPKEY)||0}catch(e){return 0}}
 const L="ar-EG-u-nu-latn";
 const fd=d=>new Date(d).toLocaleDateString(L,{weekday:"long",day:"numeric",month:"long",year:"numeric"});
@@ -138,7 +152,7 @@ function dueOf(r){const d=new Date(S.start+"T23:59:00");d.setDate(d.getDate()+7*
 function fmtAmt(n){return (Math.round(n*100)/100).toLocaleString("en-US")}
 function payersAt(r){const J=S.join||S.names.map(()=>0);return S.names.map((n,m)=>({n,m})).filter(x=>J[x.m]<=r)}
 function turns(){return S.names.map((n,i)=>({i,n,date:dueOf(i),amount:S.amount*payersAt(i).length}))}
-let SN=5,SV=[],REC=[],RESETQ=false;
+let SN=5,SV=[],REC=[],RESETQ=false,WEEKLY_DUE=false;
 function looksLikeS(o){return !!o&&typeof o==="object"&&Array.isArray(o.names)&&o.names.length>0&&Array.isArray(o.pays)}
 function scanSaved(){
  const out=[];
@@ -267,16 +281,14 @@ function render(){
   <b style="color:var(--bad)">متأكد إنك تمسح الجمعية الحالية؟</b>
   <div class="mut" style="margin-top:6px">${S.names.length} أشخاص و${S.pays.length} دفعة هيتشالوا. بنحفظ نسخة قبل المسح.</div>
   <div class="g2" style="margin-top:10px"><button class="btn s" style="width:100%;margin:0;background:var(--bad);color:#fff" onclick="resetAll()">امسح وابدأ جديدة</button><button class="btn s g" style="width:100%;margin:0" onclick="RESETQ=false;render()">إلغاء</button></div></div>`:""}
- ${S.lastClose?`<div class="card" style="border-color:var(--ac);background:var(--acs)">
-  <div class="row" style="align-items:flex-start"><div><b style="color:var(--ac)">✅ الدور ${ord[S.lastClose.r]} خلص واتحصّل</b>
-  <div class="mut" style="margin-top:4px">اتحصّل ${fmtAmt(S.lastClose.col)} جنيه لـ ${esc(S.lastClose.name)}${S.lastClose.next?" — وانتقل للدور "+ord[S.lastClose.r+1]+": "+esc(S.lastClose.next):" — وده آخر دور"}</div></div>
-  <button class="x" title="إخفاء" onclick="S.lastClose=null;save();render()">✕</button></div></div>`:""}
+
  <div class="card">
   <div class="mut">الدور الحالي — بيستلم</div>
   <div class="big" style="margin-top:2px">${esc(S.names[R])}</div>
   <div class="mut" style="margin-top:4px">${fd(dueOf(R))}</div>
   <div class="g2" style="margin-top:12px"><div><div class="mut">اتجمع</div><div class="big">${fmtAmt(col)} / ${fmtAmt(tot)}</div></div><div><div class="mut">المتبقي</div><div class="big" style="color:${tot-col?"var(--bad)":"var(--ac)"}">${fmtAmt(tot-col)}</div></div></div>
   <div class="bar" style="margin-top:10px"><i style="width:${pct}%"></i></div>
+  ${S.lastClose?'<div class="mut" style="margin-top:10px;color:var(--ac);font-weight:800">✅ الدور '+ord[S.lastClose.r]+' ('+esc(S.lastClose.name)+') خلص واتحصّل '+fmtAmt(S.lastClose.col)+' جنيه</div>':""}
   ${closed?'<p><span class="tag">✅ الدور ده اتحصّل بالكامل</span></p>':""}
  </div>
  <button class="btn" style="width:100%;font-size:17px;padding:16px" onclick="openSheet('pay')">➕ سجّل دفعة</button>
@@ -287,6 +299,17 @@ function render(){
  ${SHEET==='more'?moreSheet(rows):""}
  `;
  $("#app").innerHTML=html;
+}
+function noticeBar(){
+ const since=Date.now()-lastExport();
+ const weekly=WEEKLY_DUE||since>7*864e5;
+ const three=since>3*864e5;
+ if(!weekly&&!three)return "";
+ return `<div class="card" style="padding:10px 12px;border-color:var(--gold);background:var(--tints, #fdf3d9)">
+  <div class="row" style="align-items:center"><div style="flex:1"><b style="font-size:12.5px">${weekly?"عدّى أسبوع — نزّل نسخة":"عدّى ٣ أيام من غير تصدير"}</b>
+  <div class="mut" style="font-size:11px;margin-top:2px">ملف واحد فيه كل البيانات وكل العمليات.</div></div>
+  <button class="btn s" style="width:auto;margin:0" onclick="exportJSON()">⬇️ نزّل</button>
+  <button class="x" onclick="WEEKLY_DUE=false;try{localStorage.setItem(EXPKEY,String(Date.now()-3*864e5))}catch(e){};render()">✕</button></div></div>`;
 }
 function paySheet(rows){
  const def=rows.filter(x=>x.left>0)[0]||rows[0];
@@ -304,6 +327,7 @@ function moreSheet(rows){
  const d=new Date();
  return `<div class="sheet" onclick="if(event.target===this)closeSheet()"><div class="sh">
   <div class="row" style="align-items:center"><h2 style="flex:1">المزيد</h2><button class="x" onclick="closeSheet()">✕</button></div>
+  ${noticeBar()}
   <div class="card" style="box-shadow:none;margin:0 0 10px"><h2>نسخة احتياطية</h2>
    <div class="mut">التطبيق بيحفظ نسخ تلقائيًا. تقدر كمان تنزّل ملف على جهازك.</div>
    <div class="g2" style="margin-top:8px"><button class="btn s" style="margin:0" onclick="exportJSON()">⬇️ تصدير</button>
@@ -368,8 +392,9 @@ function dl(name,text,type){
  const a=document.createElement("a");a.href=u;a.download=name;document.body.appendChild(a);a.click();
  setTimeout(()=>{URL.revokeObjectURL(u);a.remove()},1500)}
 function exportJSON(){
- const pack={app:"gameya",v:1,savedAt:new Date().toISOString(),data:S};
- try{localStorage.setItem(EXPKEY,String(Date.now()))}catch(e){};dl("gameya-backup-"+localISO(new Date())+".json",JSON.stringify(pack,null,2),"application/json");msg("نزلت النسخة ✓")}
+ let ops=[];try{ops=JSON.parse(localStorage.getItem(LOGKEY)||"[]")}catch(e){}
+ const pack={app:"gameya",v:1,savedAt:new Date().toISOString(),data:S,ops:ops};
+ try{localStorage.setItem(EXPKEY,String(Date.now()))}catch(e){};WEEKLY_DUE=false;dl("gameya-backup-"+localISO(new Date())+".json",JSON.stringify(pack,null,2),"application/json");msg("نزلت النسخة ✓")}
 function importJSON(ev){
  const f=ev.target.files&&ev.target.files[0];if(!f)return;
  const rd=new FileReader();
@@ -415,6 +440,7 @@ function exportICS(){
  dl("gameya-calendar.ics",L2.join("\r\n")+"\r\n","text/calendar;charset=utf-8");msg("نزل ملف التقويم ✓")}
 render();
 if(S){try{save()}catch(e){}}
+if(S){weeklyCheck().then(function(made){if(made){try{logOp("weekly_snapshot")}catch(e){};render()}})}
 if(!S){
  idbLoad().then(function(d){
   if(S)return;
