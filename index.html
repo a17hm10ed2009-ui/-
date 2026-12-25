@@ -70,10 +70,50 @@ function backupOnce(){
 }
 const save=()=>{try{
  if(!S&&!ALLOW_EMPTY)return;
- if(S&&S.names&&S.names.length)backupOnce();
+ if(S&&S.names&&S.names.length){backupOnce();idbSave(S)}
  localStorage.setItem(KEY,JSON.stringify(S));
 }catch(e){}};
 try{const _raw=localStorage.getItem(KEY);if(_raw&&_raw!=="null"&&!localStorage.getItem(BAK))localStorage.setItem(BAK,_raw)}catch(e){}
+const LOGKEY="gameya_log_v1",SNAPKEY="gameya_snaps_v1",EXPKEY="gameya_last_export",IDB_NAME="gameya",IDB_STORE="kv";
+function snaps(){try{return JSON.parse(localStorage.getItem(SNAPKEY)||"[]")}catch(e){return []}}
+function snapshot(reason){
+ if(!S||!S.names||!S.names.length)return;
+ try{
+  const a=snaps();
+  a.unshift({at:Date.now(),reason:reason||"",data:JSON.parse(JSON.stringify(S))});
+  while(a.length>20)a.pop();
+  localStorage.setItem(SNAPKEY,JSON.stringify(a));
+ }catch(e){}
+}
+function logOp(op,extra){
+ try{
+  const a=JSON.parse(localStorage.getItem(LOGKEY)||"[]");
+  a.push(Object.assign({at:Date.now(),op:op},extra||{}));
+  while(a.length>2000)a.shift();
+  localStorage.setItem(LOGKEY,JSON.stringify(a));
+ }catch(e){}
+}
+function idbOpen(){return new Promise(function(res,rej){try{const r=indexedDB.open(IDB_NAME,1);r.onupgradeneeded=function(){if(!r.result.objectStoreNames.contains(IDB_STORE))r.result.createObjectStore(IDB_STORE)};r.onsuccess=function(){res(r.result)};r.onerror=function(){rej(r.error)}}catch(e){rej(e)}})}
+function idbSave(data){try{idbOpen().then(function(db){const tx=db.transaction(IDB_STORE,"readwrite");tx.objectStore(IDB_STORE).put(JSON.parse(JSON.stringify(data)),"state")}).catch(function(){})}catch(e){}}
+function idbLoad(){return idbOpen().then(function(db){return new Promise(function(res){try{const tx=db.transaction(IDB_STORE,"readonly");const q=tx.objectStore(IDB_STORE).get("state");q.onsuccess=function(){res(q.result||null)};q.onerror=function(){res(null)}}catch(e){res(null)}})}).catch(function(){return null})}
+function restoreSnap(i){
+ const a=snaps();const it=a[i];if(!it||!it.data||!it.data.names)return msg("النسخة دي مش سليمة");
+ ask("sn"+i,()=>{snapshot("قبل استرجاع نسخة");logOp("restore_snap",{at:it.at});S=JSON.parse(JSON.stringify(it.data));R=(typeof S.R==="number"&&S.R>=0&&S.R<S.names.length)?S.R:0;RESETQ=false;save();render();msg("تم استرجاع النسخة ✓")});
+}
+function snapsHTML(){
+ const a=snaps();
+ if(!a.length)return '<div class="mut" style="margin-top:8px">مفيش نسخ محفوظة لسه.</div>';
+ return '<div class="mut" style="margin-top:10px;font-weight:800">آخر '+a.length+' نسخة محفوظة</div>'+
+  a.map((x,i)=>{
+   const d=new Date(x.at);
+   const when=d.toLocaleString("ar-EG",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"});
+   const n=(x.data&&x.data.names)?x.data.names.length:0;
+   const p=(x.data&&x.data.pays)?x.data.pays.length:0;
+   return `<div class="m row" style="align-items:center"><div><b style="font-size:12.5px">${when}</b><div class="mut" style="font-size:11.5px">${n} أشخاص • ${p} دفعة${x.reason?" • "+esc(x.reason):""}</div></div>
+   <button class="btn s g" style="width:auto;margin:0" onclick="restoreSnap(${i})">استرجع دي</button></div>`;
+  }).join("");
+}
+function lastExport(){try{return +localStorage.getItem(EXPKEY)||0}catch(e){return 0}}
 const L="ar-EG-u-nu-latn";
 const fd=d=>new Date(d).toLocaleDateString(L,{weekday:"long",day:"numeric",month:"long",year:"numeric"});
 const ft=d=>new Date(d).toLocaleTimeString(L,{hour:"numeric",minute:"2-digit"});
@@ -151,13 +191,15 @@ function setup(){
  <button class="btn" onclick="start()">ابدأ الجمعية</button></div>
  <div class="card"><h2>عندك نسخة احتياطية؟</h2>
  <div class="mut">لو نزّلت ملف نسخة قبل كده، ارفعه هنا وهترجع كل بياناتك زي ما كانت.</div>
- <label class="btn g filelbl" style="width:100%;margin-top:10px">⬆️ استيراد نسخة من ملف<input type="file" accept=".json,application/json" style="display:none" onchange="importJSON(event)"></label></div>`}
+ <label class="btn g filelbl" style="width:100%;margin-top:10px">⬆️ استيراد نسخة من ملف<input type="file" accept=".json,application/json" style="display:none" onchange="importJSON(event)"></label>
+ ${snapsHTML()}</div>`}
 function start(){
  const names=Array.from({length:SN},(_,i)=>$("#n"+i).value.trim());
  try{const raw=localStorage.getItem(KEY);if(raw&&raw!=="null"&&!localStorage.getItem(BAK))localStorage.setItem(BAK,raw)}catch(e){}
  if(names.some(n=>!n))return msg("اكتب كل الأسماء");
  const amount=+$("#amt").value,st=$("#st").value;
  if(!amount||!st)return msg("اكمل البيانات");
+ snapshot('قبل بدء جمعية جديدة');logOp('start');try{if(!localStorage.getItem(EXPKEY))localStorage.setItem(EXPKEY,String(Date.now()))}catch(e){}
  S={names,join:names.map(()=>0),amount,start:st,pays:[],closed:{},lastClose:null,R:0};R=0;save();render()}
 function stat(r,m){const p=S.pays.filter(x=>x.r===r&&x.m===m);const paid=p.reduce((a,x)=>a+x.a,0);return{p,paid,left:Math.max(0,S.amount-paid)}}
 function roundTot(r){
@@ -216,7 +258,9 @@ function render(){
  <div class="card" style="padding:12px">
   <div class="row" style="align-items:center"><div><b>نسخة احتياطية</b><div class="mut" style="font-size:11.5px">نزّل ملف بكل بياناتك، وارجعه في أي وقت.</div></div>
   <button class="btn s" style="width:auto;margin:0" onclick="exportJSON()">⬇️ تصدير</button>
-  <label class="btn s g filelbl" style="width:auto;margin:0">⬆️ استيراد<input type="file" accept=".json,application/json" style="display:none" onchange="importJSON(event)"></label></div></div>
+  <label class="btn s g filelbl" style="width:auto;margin:0">⬆️ استيراد<input type="file" accept=".json,application/json" style="display:none" onchange="importJSON(event)"></label></div>
+  ${(Date.now()-lastExport()>3*864e5)?'<div class="mut" style="margin-top:8px;color:var(--bad);font-weight:800">عدّى ٣ أيام من غير ما تنزّل نسخة — اضغط «تصدير» دلوقتي.</div>':''}
+  ${snapsHTML()}</div>
  <div class="tabs">${S.names.map((n,i)=>`<button class="tab ${i===R?"on":""}" onclick="R=${i};S.R=${i};save();ADV=null;render()">${ord[i]}${(S.closed&&S.closed[i])?" ✓":""}<br><small>${esc(n)}</small></button>`).join("")}</div>
  ${S.lastClose?`<div class="card" style="border-color:var(--ac);background:var(--acs)">
  <div class="row" style="align-items:flex-start"><div><b style="color:var(--ac)">✅ الدور ${ord[S.lastClose.r]} خلص واتحصّل</b>
@@ -263,8 +307,9 @@ function nowLocal(){const d=new Date();d.setMinutes(d.getMinutes()-d.getTimezone
 function pay(){
  const m=+$("#pm").value,a=+$("#pa").value,t=new Date($("#pt").value).getTime();
  if(!a||a<=0||isNaN(t))return msg("اكتب المبلغ والوقت");
+ snapshot('قبل دفعة جديدة');logOp('pay',{m:m,a:a,r:R});
  S.pays.push({id:Date.now(),r:R,m,a,t});save();render()}
-function del(id){ask("d"+id,()=>{S.pays=S.pays.filter(x=>x.id!==id);save();render()})}
+function del(id){ask("d"+id,()=>{snapshot('قبل حذف دفعة');logOp('del_pay',{id:id});S.pays=S.pays.filter(x=>x.id!==id);save();render()})}
 function delM(i){
  const name=S.names[i]||"";
  if(S.names.length<=1)return msg("لازم يفضل شخص واحد على الأقل في الجمعية");
@@ -286,13 +331,13 @@ function doDelM(i){
  ED=null;save();render();msg("تم حذف «"+name+"»")}
 let ED=null;
 function loc(t){const d=new Date(t);d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,16)}
-function saveN(i){const v=$("#en").value.trim();if(!v)return msg("اكتب الاسم");S.names[i]=v;ED=null;save();render();msg("تم التعديل")}
-function saveP(id){const p=S.pays.find(x=>x.id===id);const a=+$("#ea").value,t=new Date($("#et").value).getTime();if(!a||a<=0||isNaN(t))return msg("اكتب المبلغ والوقت");p.m=+$("#ep").value;p.a=a;p.t=t;ED=null;save();render();msg("تم التعديل")}
-function saveS(){const a=+$("#sa").value,s=$("#ss").value;if(!a||!s)return msg("اكمل البيانات");S.amount=a;S.start=s;save();render();msg("تم الحفظ")}
-function mv(i,j){if(i===j)return;const n=S.names.length,J=S.join||S.names.map(()=>0);const idx=[...Array(n).keys()];idx.splice(j,0,idx.splice(i,1)[0]);const map={};idx.forEach((o,nw)=>map[o]=nw);S.names=idx.map(o=>S.names[o]);S.join=idx.map((o,nw)=>Math.min(J[o],nw));S.pays.forEach(p=>p.m=map[p.m]);save();render();msg("تم تغيير الترتيب")}
-function addP(){const n=$("#an").value.trim();if(!n)return msg("اكتب الاسم");if(S.names.length>=10)return msg("الحد الأقصى ١٠ أشخاص");if(!S.join)S.join=S.names.map(()=>0);S.names.push(n);S.join.push(+$("#aj").value);save();render();msg("تمت الإضافة")}
+function saveN(i){snapshot('قبل تعديل اسم');logOp('rename',{i:i});const v=$("#en").value.trim();if(!v)return msg("اكتب الاسم");S.names[i]=v;ED=null;save();render();msg("تم التعديل")}
+function saveP(id){snapshot('قبل تعديل دفعة');logOp('edit_pay',{id:id});const p=S.pays.find(x=>x.id===id);const a=+$("#ea").value,t=new Date($("#et").value).getTime();if(!a||a<=0||isNaN(t))return msg("اكتب المبلغ والوقت");p.m=+$("#ep").value;p.a=a;p.t=t;ED=null;save();render();msg("تم التعديل")}
+function saveS(){snapshot('قبل تعديل بيانات الجمعية');logOp('edit_settings');const a=+$("#sa").value,s=$("#ss").value;if(!a||!s)return msg("اكمل البيانات");S.amount=a;S.start=s;save();render();msg("تم الحفظ")}
+function mv(i,j){if(i===j)return;snapshot('قبل تغيير الترتيب');logOp('move',{from:i,to:j});const n=S.names.length,J=S.join||S.names.map(()=>0);const idx=[...Array(n).keys()];idx.splice(j,0,idx.splice(i,1)[0]);const map={};idx.forEach((o,nw)=>map[o]=nw);S.names=idx.map(o=>S.names[o]);S.join=idx.map((o,nw)=>Math.min(J[o],nw));S.pays.forEach(p=>p.m=map[p.m]);save();render();msg("تم تغيير الترتيب")}
+function addP(){snapshot('قبل إضافة شخص');logOp('add_member');const n=$("#an").value.trim();if(!n)return msg("اكتب الاسم");if(S.names.length>=10)return msg("الحد الأقصى ١٠ أشخاص");if(!S.join)S.join=S.names.map(()=>0);S.names.push(n);S.join.push(+$("#aj").value);save();render();msg("تمت الإضافة")}
 function resetAsk(){RESETQ=true;render()}
-function resetAll(){RESETQ=false;ask("r",()=>{try{const raw=localStorage.getItem(KEY);if(raw&&raw!=="null")localStorage.setItem(BAK,raw)}catch(e){}ALLOW_EMPTY=true;S=null;SN=5;SV=[];save();ALLOW_EMPTY=false;render()})}
+function resetAll(){RESETQ=false;ask("r",()=>{snapshot('قبل مسح الجمعية');logOp('reset');try{const raw=localStorage.getItem(KEY);if(raw&&raw!=="null")localStorage.setItem(BAK,raw)}catch(e){}ALLOW_EMPTY=true;S=null;SN=5;SV=[];save();ALLOW_EMPTY=false;render()})}
 let PEND=null;
 function dl(name,text,type){
  const b=new Blob([text],{type:type||"application/octet-stream"});const u=URL.createObjectURL(b);
@@ -300,7 +345,7 @@ function dl(name,text,type){
  setTimeout(()=>{URL.revokeObjectURL(u);a.remove()},1500)}
 function exportJSON(){
  const pack={app:"gameya",v:1,savedAt:new Date().toISOString(),data:S};
- dl("gameya-backup-"+localISO(new Date())+".json",JSON.stringify(pack,null,2),"application/json");msg("نزلت النسخة ✓")}
+ try{localStorage.setItem(EXPKEY,String(Date.now()))}catch(e){};dl("gameya-backup-"+localISO(new Date())+".json",JSON.stringify(pack,null,2),"application/json");msg("نزلت النسخة ✓")}
 function importJSON(ev){
  const f=ev.target.files&&ev.target.files[0];if(!f)return;
  const rd=new FileReader();
@@ -322,7 +367,7 @@ function restoreBak(){
  if(!B||!B.names||!B.names.length)return msg("النسخة المحفوظة مش سليمة");
  ask("bak",()=>{try{localStorage.setItem(KEY,raw)}catch(e){}S=B;R=(typeof S.R==="number"?S.R:0);ADV=null;render();msg("تم استرجاع النسخة المحفوظة ✓")});
 }
-function applyImport(){if(!PEND)return;S=PEND;PEND=null;RESETQ=false;R=(typeof S.R==="number"&&S.R>=0&&S.R<S.names.length)?S.R:0;save();render();msg("تم استرجاع البيانات ✓")}
+function applyImport(){if(!PEND)return;snapshot('قبل استيراد نسخة');logOp('import');try{localStorage.setItem(EXPKEY,String(Date.now()))}catch(e){}S=PEND;PEND=null;RESETQ=false;R=(typeof S.R==="number"&&S.R>=0&&S.R<S.names.length)?S.R:0;save();render();msg("تم استرجاع البيانات ✓")}
 function icsEsc(t){return String(t).replace(/\\/g,"\\\\").replace(/;/g,"\\;").replace(/,/g,"\\,").replace(/\r?\n/g,"\\n")}
 function icsFold(l){const enc=new TextEncoder();const out=[];let cur="";for(const ch of l){if(enc.encode(cur+ch).length>73){out.push(cur);cur=" "+ch}else cur+=ch}out.push(cur);return out.join("\r\n")}
 function exportICS(){
@@ -345,6 +390,18 @@ function exportICS(){
  L2.push("END:VCALENDAR");
  dl("gameya-calendar.ics",L2.join("\r\n")+"\r\n","text/calendar;charset=utf-8");msg("نزل ملف التقويم ✓")}
 render();
+if(S){try{save()}catch(e){}}
+if(!S){
+ idbLoad().then(function(d){
+  if(S)return;
+  if(d&&d.names&&d.names.length){
+   S=d;R=(typeof S.R==="number"&&S.R>=0&&S.R<S.names.length)?S.R:0;
+   ALLOW_EMPTY=false;save();render();
+   msg("رجّعنا بياناتك من النسخة المحفوظة على الجهاز");
+   logOp("restore_idb");
+  }
+ });
+}
 </script>
 <script>if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("./sw.js").catch(function(){})})}</script>
 </body>
