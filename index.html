@@ -89,10 +89,50 @@ function dueOf(r){const d=new Date(S.start+"T23:59:00");d.setDate(d.getDate()+7*
 function fmtAmt(n){return (Math.round(n*100)/100).toLocaleString("en-US")}
 function payersAt(r){const J=S.join||S.names.map(()=>0);return S.names.map((n,m)=>({n,m})).filter(x=>J[x.m]<=r)}
 function turns(){return S.names.map((n,i)=>({i,n,date:dueOf(i),amount:S.amount*payersAt(i).length}))}
-let SN=5,SV=[];
+let SN=5,SV=[],REC=[],RESETQ=false;
+function looksLikeS(o){return !!o&&typeof o==="object"&&Array.isArray(o.names)&&o.names.length>0&&Array.isArray(o.pays)}
+function scanSaved(){
+ const out=[];
+ try{
+  for(let i=0;i<localStorage.length;i++){
+   const k=localStorage.key(i);const raw=localStorage.getItem(k);
+   if(!raw||raw==="null"||raw.length<12)continue;
+   let v=null;try{v=JSON.parse(raw)}catch(e){continue}
+   if(!looksLikeS(v))continue;
+   out.push({key:k,names:v.names.slice(),pays:v.pays.length,amount:v.amount,start:v.start,raw:raw});
+  }
+ }catch(e){}
+ out.sort((x,y)=>(y.pays-x.pays)||(y.names.length-x.names.length));
+ return out;
+}
+function pickSaved(i){
+ const c=REC[i];if(!c)return;
+ ask("pk"+i,()=>{
+  try{localStorage.setItem(KEY,c.raw)}catch(e){}
+  let v=null;try{v=JSON.parse(c.raw)}catch(e){}
+  if(!v)return msg("النسخة دي مش سليمة");
+  S=v;R=(typeof S.R==="number"?S.R:0);ADV=null;render();msg("تم استرجاع الجمعية ✓");
+ });
+}
+function recoveryView(){
+ REC=scanSaved();
+ const rows=REC.map((c,i)=>`<div class="card"><div class="row"><div><b>${esc(c.names.join("، "))}</b>
+  <div class="mut" style="margin-top:4px">${c.names.length} أشخاص • ${c.pays} دفعة${c.amount?" • "+c.amount+" جنيه":""}${c.start?" • بداية "+c.start:""}</div>
+  <div class="mut" style="font-size:11px;margin-top:2px">محفوظة في: ${esc(c.key)}</div></div>
+  <button class="btn s" style="width:auto;margin:0" onclick="pickSaved(${i})">استرجع دي</button></div></div>`).join("");
+ return `<div class="row"><h1>🤝 جمعيتنا</h1></div>
+ <div class="card"><h2>استرجاع الجمعية</h2>
+ <div class="mut">مفيش جمعية محمّلة حاليًا على الجهاز، لكن لقينا ${REC.length?REC.length+" نسخة محفوظة":'مفيش أي نسخة'} في ذاكرة المتصفح.</div>
+ ${REC.length?`<div class="mut" style="margin-top:8px">اختار النسخة اللي تفتحها — مش هيتم الكتابة فوق أي حاجة قبل ما تختار.</div>`:`<div class="mut" style="margin-top:8px;color:var(--bad);font-weight:700">مفيش أي نسخة جمعية محفوظة على المتصفح ده خالص. لو البيانات كانت على موبايل تاني أو متصفح تاني، افتح التطبيق من هناك. ولو عندك ملف نسخة احتياطية نزّلته قبل كده، استخدم «استرجاع» تحت.</div>`}
+ </div>${rows}
+ <div class="card"><h2>ابدأ من الأول</h2>
+ <div class="mut">لو مش عايز تسترجع، تقدر تبدأ جمعية جديدة.</div>
+ <button class="btn g" style="margin-top:10px" onclick="S=null;render()">إعداد جمعية جديدة</button></div>`;
+}
+
 function addSetup(){SV=Array.from({length:SN},(_,i)=>$("#n"+i).value);SN++;setup()}
 function setup(){
- $("#app").innerHTML=`<h1>🤝 جمعيتنا</h1><div class="card"><h2>إعداد الجمعية</h2>
+ $("#app").innerHTML=`<h1>🤝 جمعيتنا</h1>${scanSaved().length?'<div class="card" style="border-color:var(--bad)"><b style="color:var(--bad)">فيه بيانات جمعية محفوظة على الجهاز.</b><div class="mut" style="margin-top:6px">لو بدأت جمعية جديدة هنا، البيانات القديمة هتتشال (مع إننا بنحفظ نسخة قبل المسح).</div><button class="btn s g" style="margin-top:8px" onclick="S=null;render()">افتح شاشة الاسترجاع</button></div>':""}<div class="card"><h2>إعداد الجمعية</h2>
  ${Array.from({length:SN},(_,i)=>`<label>اسم الشخص ${ord[i]} (بترتيب الاستلام)</label><input id="n${i}" placeholder="الاسم" value="${esc(SV[i]||"")}">`).join("")}
  ${SN<10?'<button class="btn s" style="margin-top:10px" onclick="addSetup()">➕ إضافة شخص</button>':""}
  <label>المبلغ على كل شخص (جنيه)</label><input id="amt" type="number" value="200">
@@ -100,6 +140,7 @@ function setup(){
  <button class="btn" onclick="start()">ابدأ الجمعية</button></div>`}
 function start(){
  const names=Array.from({length:SN},(_,i)=>$("#n"+i).value.trim());
+ try{const raw=localStorage.getItem(KEY);if(raw&&raw!=="null"&&!localStorage.getItem(BAK))localStorage.setItem(BAK,raw)}catch(e){}
  if(names.some(n=>!n))return msg("اكتب كل الأسماء");
  const amount=+$("#amt").value,st=$("#st").value;
  if(!amount||!st)return msg("اكمل البيانات");
@@ -140,7 +181,7 @@ function syncRound(){
  }catch(e){try{console.warn("syncRound",e)}catch(_){}}
 }
 function render(){
- if(!S)return setup();
+ if(!S){REC=scanSaved();if(REC.length)return recoveryView();return setup();}
  syncRound();
  const J=S.join||S.names.map(()=>0);
  const rows=S.names.map((n,m)=>({n,m,...stat(R,m)})).filter(x=>J[x.m]<=R);
@@ -148,7 +189,16 @@ function render(){
  const col=rows.reduce((a,x)=>a+Math.min(x.paid,S.amount),0);
  const over=new Date()>dueOf(R);
  const all=S.pays.filter(x=>x.r===R).sort((a,b)=>b.t-a.t);
- $("#app").innerHTML=`<div class="row"><h1>🤝 جمعيتنا</h1><button class="btn s g" onclick="resetAll()">جمعية جديدة</button></div>
+ $("#app").innerHTML=`<div class="row"><h1>🤝 جمعيتنا</h1><button class="btn s g" onclick="resetAsk()">جمعية جديدة</button></div>
+ ${RESETQ?`<div class="card" style="border-color:var(--bad)">
+  <b style="color:var(--bad)">متأكد إنك تمسح الجمعية الحالية؟</b>
+  <div class="mut" style="margin-top:6px">${S.names.length} أشخاص و${S.pays.length} دفعة هيتشالوا من التطبيق. بنحفظ نسخة احتياطية تلقائيًا قبل المسح، وتقدر تنزّل نسخة على جهازك الأول.</div>
+  <div class="g2" style="margin-top:10px"><button class="btn s" style="width:100%;margin:0;background:var(--bad);color:#fff" onclick="resetAll()">امسح وابدأ جديدة</button><button class="btn s g" style="width:100%;margin:0" onclick="RESETQ=false;render()">إلغاء</button></div>
+  <button class="btn s g" style="width:100%;margin-top:8px" onclick="exportJSON()">⬇️ نزّل نسخة الأول</button></div>`:""}
+ <div class="card" style="padding:12px">
+  <div class="row" style="align-items:center"><div><b>نسخة احتياطية</b><div class="mut" style="font-size:11.5px">نزّل ملف بكل بياناتك، وارجعه في أي وقت.</div></div>
+  <button class="btn s" style="width:auto;margin:0" onclick="exportJSON()">⬇️ تصدير</button>
+  <label class="btn s g filelbl" style="width:auto;margin:0">⬆️ استيراد<input type="file" accept=".json,application/json" style="display:none" onchange="importJSON(event)"></label></div></div>
  <div class="tabs">${S.names.map((n,i)=>`<button class="tab ${i===R?"on":""}" onclick="R=${i};S.R=${i};save();ADV=null;render()">${ord[i]}${(S.closed&&S.closed[i])?" ✓":""}<br><small>${esc(n)}</small></button>`).join("")}</div>
  ${S.lastClose?`<div class="card" style="border-color:var(--ac);background:var(--acs)">
  <div class="row" style="align-items:flex-start"><div><b style="color:var(--ac)">✅ الدور ${ord[S.lastClose.r]} خلص واتحصّل</b>
@@ -223,7 +273,8 @@ function saveP(id){const p=S.pays.find(x=>x.id===id);const a=+$("#ea").value,t=n
 function saveS(){const a=+$("#sa").value,s=$("#ss").value;if(!a||!s)return msg("اكمل البيانات");S.amount=a;S.start=s;save();render();msg("تم الحفظ")}
 function mv(i,j){if(i===j)return;const n=S.names.length,J=S.join||S.names.map(()=>0);const idx=[...Array(n).keys()];idx.splice(j,0,idx.splice(i,1)[0]);const map={};idx.forEach((o,nw)=>map[o]=nw);S.names=idx.map(o=>S.names[o]);S.join=idx.map((o,nw)=>Math.min(J[o],nw));S.pays.forEach(p=>p.m=map[p.m]);save();render();msg("تم تغيير الترتيب")}
 function addP(){const n=$("#an").value.trim();if(!n)return msg("اكتب الاسم");if(S.names.length>=10)return msg("الحد الأقصى ١٠ أشخاص");if(!S.join)S.join=S.names.map(()=>0);S.names.push(n);S.join.push(+$("#aj").value);save();render();msg("تمت الإضافة")}
-function resetAll(){ask("r",()=>{try{const raw=localStorage.getItem(KEY);if(raw&&raw!=="null")localStorage.setItem(BAK,raw)}catch(e){}ALLOW_EMPTY=true;S=null;SN=5;SV=[];save();ALLOW_EMPTY=false;render()})}
+function resetAsk(){RESETQ=true;render()}
+function resetAll(){RESETQ=false;ask("r",()=>{try{const raw=localStorage.getItem(KEY);if(raw&&raw!=="null")localStorage.setItem(BAK,raw)}catch(e){}ALLOW_EMPTY=true;S=null;SN=5;SV=[];save();ALLOW_EMPTY=false;render()})}
 let PEND=null;
 function dl(name,text,type){
  const b=new Blob([text],{type:type||"application/octet-stream"});const u=URL.createObjectURL(b);
