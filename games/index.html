@@ -9916,9 +9916,9 @@ window.__KW_THEMES=[{"id": "school", "name": "مدرسة", "scene": "<svg viewBo
       }
       wrap.appendChild(sc);
       wrap.appendChild(h('div','kwtheme','الصور بتقولك الكلمات'));
-      if(L.imgs&&L.imgs.length){wrap.appendChild(h('div','kwcredit','صور: ويكيميديا كومنز · المصادر والتراخيص في ATTRIBUTIONS.md'))}
+      if(L.imgs&&L.imgs.length){wrap.appendChild(h('div','kwcredit','الصور من ويكيميديا كومنز'))}
       else if(ph){
-        var cr=(window.__KW_CREDITS||{})[L.tid];wrap.appendChild(h('div','kwcredit','صورة: '+(cr||'ويكيميديا كومنز')+' · المصادر والتراخيص في ATTRIBUTIONS.md'));
+        var cr=(window.__KW_CREDITS||{})[L.tid];wrap.appendChild(h('div','kwcredit','صورة من ويكيميديا كومنز'));
       }
     }
     if(ENDNOTE){
@@ -15277,7 +15277,7 @@ window.addEventListener('load',function(){try{
 
 <script>
 (function(){
-  window.__BUILD='v159';
+  window.__BUILD='v160';
 (function(){try{
   if(!navigator.onLine)return;
   var last=0;try{last=parseInt(localStorage.getItem('gameya.warm')||'0',10)||0}catch(e){}
