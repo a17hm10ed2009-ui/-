@@ -2421,10 +2421,9 @@ function adhkarBind(){
   function paint(){
     var l=ADHKAR[cur]||[];
     out.innerHTML=l.map(function(a){
-      return '<div class="dua" style="margin-bottom:8px"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px">'+
-        '<div style="font-size:13px;font-weight:900;color:var(--accent)">'+a[0]+'</div>'+
-        '<div style="font-size:11px;font-weight:900;color:var(--gold2);background:var(--tintGold);border-radius:999px;padding:2px 9px">'+a[2]+' مرة</div></div>'+
-        '<div style="font-size:15px;line-height:2;margin-top:6px;text-align:justify">'+a[1]+'</div></div>';
+      return '<div class="dhk"><div class="dhk-h"><div class="dhk-t">'+a[0]+'</div>'+
+        '<div class="dhk-c">'+a[2]+'<span>مرة</span></div></div>'+
+        '<div class="dhk-b">'+a[1]+'</div></div>';
     }).join('')+'<div class="muted" style="font-size:11px">مختصر الأذكار المشهورة. للتفصيل ارجع لكتاب «حصن المسلم».</div>';
     [].forEach.call(tags.querySelectorAll('[data-k]'),function(b){b.classList.toggle('on',b.getAttribute('data-k')===cur)});
   }
