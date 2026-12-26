@@ -9803,29 +9803,56 @@ window.__KW_THEMES=[{"id": "school", "name": "مدرسة", "scene": "<svg viewBo
   }
   function mapScreen(){
     const wrap=h('div','kw');
-    wrap.appendChild(h('div','who',MODE==='theme'?'المواضيع':'المستويات'));
+    /* ---- مبدّل النوع: مواضيع (فيها الأقسام والصور) أو المستويات العامة ---- */
+    const modes=h('div','kwmode');
+    const bT=h('button',MODE==='theme'?'on':'','مواضيع');
+    bT.onclick=function(){MODE='theme';mapScreen()};
+    const bG=h('button',MODE==='general'?'on':'','مستويات عامة');
+    bG.onclick=function(){MODE='general';mapScreen()};
+    modes.appendChild(bT);modes.appendChild(bG);
+    wrap.appendChild(modes);
+    if(MODE==='theme'){
+      const ORDER=['معلومات عامة','رياضة','علوم','تاريخ','جغرافيا','حيوانات','شخصيات مشهورة','أمثال وحكم','ألغاز ذكاء','كلمات من الصور'];
+      const cats=[];
+      THEMED.forEach(function(L){if(L.cat&&cats.indexOf(L.cat)<0)cats.push(L.cat)});
+      cats.sort(function(a,b){var ia=ORDER.indexOf(a),ib=ORDER.indexOf(b);return (ia<0?99:ia)-(ib<0?99:ib)});
+      const crow=h('div','kwmode');
+      crow.style.flexWrap='wrap';
+      const allb=h('button',KW_CAT===null?'on':'','الكل');
+      allb.onclick=function(){KW_CAT=null;mapScreen()};
+      crow.appendChild(allb);
+      cats.forEach(function(c){
+        const cb=h('button',KW_CAT===c?'on':'',c);
+        cb.onclick=function(){KW_CAT=c;mapScreen()};
+        crow.appendChild(cb);
+      });
+      wrap.appendChild(crow);
+    }
+    wrap.appendChild(h('div','who',MODE==='theme'?(KW_CAT?('مواضيع · '+KW_CAT):'المواضيع'):'المستويات'));
     const p=store(),all=levels();
+    let idxs=all.map(function(_,i){return i});
+    if(MODE==='theme'&&KW_CAT)idxs=idxs.filter(function(i){return all[i].cat===KW_CAT});
     const cur=Math.min(all.length-1,(p.max||0));
     wrap.appendChild(h('div','mini','خلصت '+ad2(cur)+' مرحلة من '+ad2(all.length)+' — اللي جاي: '+ad2(cur+1)));
     const CH=50;
-    for(let start=0;start<all.length;start+=CH){
-      const end=Math.min(all.length,start+CH);
-      wrap.appendChild(h('div','mini','المراحل '+ad2(start+1)+'–'+ad2(end)));
+    for(let start=0;start<idxs.length;start+=CH){
+      const chunk=idxs.slice(start,start+CH);
+      wrap.appendChild(h('div','mini','المراحل '+ad2(chunk[0]+1)+'–'+ad2(chunk[chunk.length-1]+1)));
       const box=h('div','kwmap');
       box.style.cssText='display:grid;grid-template-columns:repeat(5,1fr);gap:8px;padding:4px;max-height:none;overflow:visible';
-      for(let i=start;i<end;i++){
+      chunk.forEach(function(i){
         const L=all[i];
         const b=h('button',null,ad2(i+1));
         const got=(p['L'+i]||[]);
         if(got.length===L.w.length)b.classList.add('done');
-        if(i===Math.min(all.length-1,(p.max||0)))b.classList.add('cur');
+        if(i===cur)b.classList.add('cur');
         if(i>(p.max||0)){b.classList.add('lock');b.style.opacity='.35'}
         b.onclick=function(){
           if(i>(p.max||0)){kwToast('كمّل اللي قبله الأول');return}
           ENDNOTE=false;setIdx(i);st={sel:null,typed:'',dead:[]};paint();
         };
         box.appendChild(b);
-      }
+      });
       wrap.appendChild(box);
     }
     wrap.appendChild(btn('رجوع','wide',function(){home()}));
@@ -15250,7 +15277,7 @@ window.addEventListener('load',function(){try{
 
 <script>
 (function(){
-  window.__BUILD='v158';
+  window.__BUILD='v159';
 (function(){try{
   if(!navigator.onLine)return;
   var last=0;try{last=parseInt(localStorage.getItem('gameya.warm')||'0',10)||0}catch(e){}
