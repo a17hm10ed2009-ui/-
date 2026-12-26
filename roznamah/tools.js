@@ -5,14 +5,36 @@
    cat: islamiyat | thaqafa | seha | tarfeh | taqwim | adawat
    ============================================================ */
 
-/* ---- تلاوة: نص عثماني + صوت مشاري العفاسي (AlQuran Cloud) ---- */
+/* ---- تلاوة: نص عثماني + مجموعة قراء (AlQuran Cloud + mp3quran) ---- */
+var TILAWA_R=[
+  {id:'alafasy',name:'مشاري العفاسي',src:'ayah',edition:'ar.alafasy'},
+  {id:'refaat',name:'محمد رفعت',src:'surah',base:'https://cdn.mp3quran.net/audio/muhammad-refaat/r1/',
+    surahs:[1,10,11,12,17,18,19,20,48,54,55,56,69,72,73,75,76,77,78,79,81,82,83,85,86,87,88,89,96,98,100]},
+  {id:'husary',name:'محمود خليل الحصري',src:'ayah',edition:'ar.husary'},
+  {id:'minshawi',name:'محمد صديق المنشاوي',src:'ayah',edition:'ar.minshawi'},
+  {id:'abdulbasit',name:'عبد الباسط عبد الصمد',src:'ayah',edition:'ar.abdulbasitmurattal'},
+  {id:'sudais',name:'عبد الرحمن السديس',src:'ayah',edition:'ar.abdurrahmaansudais'},
+  {id:'shaatree',name:'أبو بكر الشاطري',src:'ayah',edition:'ar.shaatree'},
+  {id:'rifai',name:'هاني الرفاعي',src:'ayah',edition:'ar.hanirifai'},
+  {id:'muaiqly',name:'ماهر المعيقلي',src:'ayah',edition:'ar.mahermuaiqly'},
+  {id:'ayyoub',name:'محمد أيوب',src:'ayah',edition:'ar.muhammadayyoub'},
+  {id:'hudhaify',name:'علي الحذيفي',src:'ayah',edition:'ar.hudhaify'}
+];
+function tilawaRec(id){for(var i=0;i<TILAWA_R.length;i++)if(TILAWA_R[i].id===id)return TILAWA_R[i];return TILAWA_R[0]}
+function tilawaPad3(n){var s=String(n);while(s.length<3)s='0'+s;return s}
+
 function tilawaBind(){
   var sel=document.getElementById('tlSurah'),box=document.getElementById('tlAyahs'),
       now=document.getElementById('tlNow'),playB=document.getElementById('tlPlay'),
-      stopB=document.getElementById('tlStop');
+      stopB=document.getElementById('tlStop'),chipBox=document.getElementById('tlReciters'),
+      srcEl=document.getElementById('tlSrc');
   if(!sel||!box)return;
-  var audio=null,cur=-1,playing=false,ayahs=[],suraName='';
-  var KEY='roz.tilawa.surah';
+  var audio=null,cur=-1,playing=false,ayahs=[],suraName='',curSurah=114,allSurahs=[];
+  var KEY='roz.tilawa.surah',RK='roz.tilawa.reciter';
+  var recId='alafasy';
+  try{var rv=localStorage.getItem(RK);if(rv)recId=rv}catch(e){}
+  if(tilawaRec(recId).id!==recId)recId='alafasy';
+  function R(){return tilawaRec(recId)}
   function setNow(t){if(now)now.textContent=t||''}
   function stopAll(){playing=false;if(audio){try{audio.pause()}catch(e){}audio=null}cur=-1;paint()}
   function paint(){
@@ -23,57 +45,100 @@ function tilawaBind(){
       rows[k].style.borderColor=on?'#17966e':'';
     }
   }
+  function drawChips(){
+    if(!chipBox)return;
+    var h='';
+    TILAWA_R.forEach(function(r,i){h+='<button class="dchip'+(r.id===recId?' on':'')+'" data-r="'+i+'">'+r.name+'</button>'});
+    chipBox.innerHTML=h;
+    [].forEach.call(chipBox.children,function(ch,i){
+      ch.onclick=function(){
+        recId=TILAWA_R[i].id;
+        try{localStorage.setItem(RK,recId)}catch(e){}
+        stopAll();drawChips();fillList(allSurahs,true);
+        try{ch.scrollIntoView({block:'nearest',inline:'center'})}catch(e){}
+      };
+    });
+  }
+  function srcLine(){
+    if(!srcEl)return;
+    var r=R(),t;
+    if(r.src==='surah'){
+      t='الشيخ '+r.name+' — المتاح من مصحفه '+ad2(r.surahs.length)+' سورة (مش المصحف الكامل). الصوت من mp3quran.net.';
+    }else{
+      t='الشيخ '+r.name+' — السورة كاملة آية آية. الصوت من cdn.islamic.network عبر AlQuran Cloud.';
+    }
+    srcEl.textContent=t;
+  }
   function playAyah(i){
     if(i<0||i>=ayahs.length){stopAll();setNow('خلصت السورة');return}
     cur=i;paint();
-    var url=ayahs[i].audio;
-    audio=new Audio(url);
-    setNow(suraName+' — آية '+ad2(ayahs[i].n));
+    audio=new Audio(ayahs[i].audio);
+    setNow(R().name+' — '+suraName+' — آية '+ad2(ayahs[i].n));
     audio.onended=function(){if(playing)playAyah(i+1)};
     audio.onerror=function(){setNow('الصوت مش راضي يتحمّل، جرّب تاني');playing=false};
     audio.play().catch(function(){setNow('دوس على الآية نفسها عشان تسمعها');playing=false});
   }
-  function draw(){
+  function playSurah(){
+    stopAll();playing=true;
+    var url=R().base+tilawaPad3(curSurah)+'.mp3';
+    audio=new Audio(url);cur=0;paint();
+    setNow(R().name+' — '+suraName);
+    audio.onerror=function(){setNow('الصوت مش راضي يتحمّل، جرّب تاني');playing=false};
+    audio.play().catch(function(){setNow('دوس «شغّل السورة» تاني عشان تسمعها');playing=false});
+  }
+  function draw(clickable){
     box.innerHTML='';
     ayahs.forEach(function(a,i){
       var d=document.createElement('div');
       d.setAttribute('data-i',i);
-      d.style.cssText='padding:9px 10px;border:1px solid var(--line);border-radius:12px;margin-bottom:7px;cursor:pointer;line-height:2';
+      d.style.cssText='padding:9px 10px;border:1px solid var(--line);border-radius:12px;margin-bottom:7px;line-height:2'+(clickable?';cursor:pointer':'');
       d.innerHTML='<span style="color:var(--gold2);font-weight:900;font-size:12px">'+ad2(a.n)+'</span> '+a.t;
-      d.onclick=function(){playing=false;if(audio){try{audio.pause()}catch(e){}}playAyah(i)};
+      if(clickable)d.onclick=function(){playing=false;if(audio){try{audio.pause()}catch(e){}}playAyah(i)};
       box.appendChild(d);
     });
     paint();
   }
   function load(n){
+    curSurah=+n||curSurah;
+    var r=R();
     box.innerHTML='<div class="muted">بنحمّل السورة…</div>';setNow('');
-    fetch('https://api.alquran.cloud/v1/surah/'+n+'/ar.alafasy').then(function(r){return r.json()}).then(function(j){
+    var url=(r.src==='ayah')
+      ? 'https://api.alquran.cloud/v1/surah/'+n+'/'+r.edition
+      : 'https://api.alquran.cloud/v1/surah/'+n+'/quran-uthmani';
+    fetch(url).then(function(x){return x.json()}).then(function(j){
       if(!j||!j.data||!j.data.ayahs){box.innerHTML='<div class="muted">مش قادرين نجيب السورة دلوقتي، جرّب تاني.</div>';return}
       suraName=j.data.name;
-      ayahs=j.data.ayahs.map(function(a){return {n:a.numberInSurah,t:a.text,audio:a.audio}});
+      ayahs=j.data.ayahs.map(function(a){return {n:a.numberInSurah,t:a.text,audio:a.audio||''}});
       try{localStorage.setItem(KEY,String(n))}catch(e){}
-      draw();
+      draw(r.src==='ayah');
       setNow(suraName+' — '+ad2(ayahs.length)+' آية');
+      srcLine();
     }).catch(function(){box.innerHTML='<div class="muted">مفيش نت؟ التلاوة محتاجة اتصال عشان تحمّل الصوت.</div>'});
   }
-  function fillList(list){
+  function fillList(list,silent){
+    allSurahs=list||allSurahs;
+    var r=R(),list2=allSurahs;
+    if(r.src==='surah')list2=allSurahs.filter(function(s){return r.surahs.indexOf(+s.number)>=0});
     sel.innerHTML='';
-    list.forEach(function(s){
+    list2.forEach(function(s){
       var o=document.createElement('option');
       o.value=s.number;o.textContent=ad2(s.number)+' — '+s.name.replace(/سُورَةُ\s*/,'');
       sel.appendChild(o);
     });
     var last=114;try{last=parseInt(localStorage.getItem(KEY)||'114',10)||114}catch(e){}
+    if(r.src==='surah'&&r.surahs.indexOf(last)<0)last=r.surahs[0];
     if(last<1||last>114)last=114;
+    if(!list2.length){sel.innerHTML='<option value="">مفيش سور متاحة</option>';return}
     sel.value=String(last);
     load(last);
   }
   sel.onchange=function(){stopAll();load(sel.value)};
-  if(playB)playB.onclick=function(){playing=true;playAyah(0)};
+  if(playB)playB.onclick=function(){if(R().src==='surah')playSurah();else{playing=true;playAyah(0)}};
   if(stopB)stopB.onclick=function(){stopAll();setNow('وقفت')};
+  drawChips();srcLine();
   var cached=null;try{cached=JSON.parse(localStorage.getItem('roz.tilawa.list')||'null')}catch(e){}
   if(cached&&cached.length){fillList(cached)}
-  else fetch('https://api.alquran.cloud/v1/surah').then(function(r){return r.json()}).then(function(j){
+  else fetch('https://api.alquran.cloud/v1/surah').then(function(x){return x.json()}).then(function(j){
     var list=(j&&j.data||[]).map(function(s){return {number:s.number,name:s.name}});
     try{localStorage.setItem('roz.tilawa.list',JSON.stringify(list))}catch(e){}
     fillList(list);
@@ -1216,14 +1281,16 @@ window.ROZ_TOOLS=[
     render:function(){
       return '<div class="card">'+
         '<div class="ttl">تلاوة القرآن الكريم</div>'+
-        '<div class="muted">اختار السورة واسمعها بصوت مشاري راشد العفاسي، آية آية. الصوت بيتحمّل من النت.</div>'+
-        '<div style="margin-top:10px"><select id="tlSurah" class="sel" style="width:100%;padding:11px;border-radius:12px;border:1px solid var(--line);background:var(--field);color:var(--text);font-family:inherit;font-size:14px;font-weight:800"></select></div>'+
+        '<div class="muted">اختار الشيخ والسورة. الصوت بيتحمّل من النت.</div>'+
+        '<div class="dhikrchips" id="tlReciters" style="margin-top:10px"></div>'+
+        '<div style="margin-top:4px"><select id="tlSurah" class="sel" style="width:100%;padding:11px;border-radius:12px;border:1px solid var(--line);background:var(--field);color:var(--text);font-family:inherit;font-size:14px;font-weight:800"></select></div>'+
         '<div style="display:flex;gap:8px;margin-top:9px">'+
           '<button class="btn" id="tlPlay" style="flex:1">شغّل السورة</button>'+
           '<button class="btn ghost" id="tlStop" style="width:92px">وقّف</button></div>'+
-        '<div class="muted" id="tlNow" style="margin-top:8px;min-height:18px"></div></div>'+
+        '<div class="muted" id="tlNow" style="margin-top:8px;min-height:18px"></div>'+
+        '<div class="qsrc" id="tlSrc"></div></div>'+
         '<div class="card"><div id="tlAyahs" class="ayahs"><div class="muted">بنحمّل السورة…</div></div>'+
-        '<div class="qfoot">النص العثماني والتلاوة عبر <a href="https://alquran.cloud" target="_blank" rel="noopener">AlQuran Cloud</a> — صوت الشيخ مشاري راشد العفاسي، والصوت بيتحمّل من cdn.islamic.network.</div></div>';
+        '<div class="qfoot">النص العثماني عبر <a href="https://alquran.cloud" target="_blank" rel="noopener">AlQuran Cloud</a>.</div></div>';
     },
     bind:function(){ tilawaBind(); } },
   { id:'quran', name:'القرآن الكريم', cat:'islamiyat',
