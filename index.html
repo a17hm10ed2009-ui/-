@@ -196,7 +196,7 @@ function syncRound(){
     S.closed[R]={at:Date.now(),col:t.col,name:S.names[R]};
     if(R+1<S.names.length){R=R+1;S.R=R;save();msg("✅ الدور "+ord[R-1]+" خلص واتحصّل — الدور بقى لل"+ord[R]+": "+S.names[R])}
     else{save();msg("✅ آخر دور خلص واتحصّل: "+S.names[R])}
-  } else if(S.closed[R]&&t.col<t.tot){delete S.closed[R];save()}
+  }
   let fill=false;
   for(let k=0;k<R;k++){if(!S.closed[k]){const tk=roundTot(k);if(tk.tot>0&&tk.col>=tk.tot){S.closed[k]={at:Date.now(),col:tk.col,name:S.names[k]};fill=true}}}
   if(fill)save();
@@ -210,7 +210,10 @@ function render(){
  const rows=S.names.map((n,m)=>({n,m,...stat(R,m)})).filter(x=>J[x.m]<=R);
  const tot=S.amount*rows.length;
  const col=rows.reduce((a,x)=>a+Math.min(x.paid,S.amount),0);
- const over=new Date()>dueOf(R);
+ const closedNow=!!(S.closed&&S.closed[R]);
+ const curRound=deriveRound();
+ const leftNow=Math.max(0,tot-col);
+ const over=!closedNow && R===curRound && leftNow>0 && new Date()>dueOf(R);
  const all=S.pays.filter(x=>x.r===R).sort((a,b)=>b.t-a.t);
  $("#app").innerHTML=`<div class="row"><h1>🤝 جمعيتنا</h1><button class="btn s g" onclick="openSheet()">☰</button></div>
  <div class="tabs">${S.names.map((n,i)=>`<button class="tab ${i===R?"on":""}" onclick="R=${i};S.R=${i};save();render()">${ord[i]}${(S.closed&&S.closed[i])?" ✓":""}<br><small>${esc(n)}</small></button>`).join("")}</div>
@@ -219,10 +222,10 @@ function render(){
  <div class="mut">يوم الاستلام: ${fd(dueOf(R))}</div>
  <div class="g2" style="margin-top:10px"><div><div class="mut">اتجمع</div><div class="big">${col} / ${tot}</div></div><div><div class="mut">المتبقي</div><div class="big" style="color:${tot-col?"var(--bad)":"var(--ac)"}">${tot-col}</div></div></div>
  <div class="bar"><i style="width:${col/tot*100}%"></i></div>
- ${col>=tot?'<p><span class="tag">✅ المبلغ اكتمل وجاهز للتسليم</span></p>':over?'<p><span class="tag b">⚠️ فات ميعاد الجمعة وفيه متبقي</span></p>':""}</div>
+ ${closedNow?'<p><span class="tag done">خلص واتحصّل ✓</span></p>':col>=tot?'<p><span class="tag">✅ المبلغ اكتمل وجاهز للتسليم</span></p>':over?'<p><span class="tag b">⚠️ فات ميعاد الجمعة وفيه متبقي</span></p>':""}</div>
  <div class="card"><h2>جدول الاستلام</h2>
  <div class="mut" style="margin-bottom:6px">كل جمعة واحد بيستلم، والحالة بتتحدّث لوحدها.</div>
- ${turns().map(t=>`<div class="m row"><div><b>${ord[t.i]} — ${esc(t.n)}</b><div class="mut">${fd(t.date)}</div></div><div style="text-align:left"><div class="money big">${fmtAmt(t.amount)}</div>${t.i===R?'<span class="tag">الدور الحالي</span>':(S.closed&&S.closed[t.i])?'<span class="tag done">خلص واتحصّل ✓</span>':t.i<R?'<span class="tag done">خلص ✓</span>':`<span class="tag next">بعد ${t.i-R} ${t.i-R===1?"جمعة":t.i-R===2?"جمعتين":"جمع"}</span>`}</div></div>`).join("")}</div>
+ ${turns().map(t=>`<div class="m row"><div><b>${ord[t.i]} — ${esc(t.n)}</b><div class="mut">${fd(t.date)}</div></div><div style="text-align:left"><div class="money big">${fmtAmt(t.amount)}</div>${(S.closed&&S.closed[t.i])?'<span class="tag done">خلص واتحصّل ✓</span>':t.i===curRound?'<span class="tag">الدور الحالي</span>':t.i<curRound?'<span class="tag done">خلص ✓</span>':`<span class="tag next">بعد ${t.i-curRound} ${t.i-curRound===1?"جمعة":t.i-curRound===2?"جمعتين":"جمع"}</span>`}</div></div>`).join("")}</div>
  <div class="card"><h2>الأفراد والمدفوعات</h2>
  ${rows.map(x=>`<div class="m"><div class="row"><b>${esc(x.n)}</b>${x.left?`<span class="tag b">متبقي ${x.left}</span>`:'<span class="tag">دفع كامل ✓</span>'}</div>
  <div class="mut">دفع ${x.paid} من ${S.amount}</div><div class="bar"><i style="width:${Math.min(100,x.paid/S.amount*100)}%"></i></div></div>`).join("")}</div>
