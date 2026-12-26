@@ -855,7 +855,7 @@ function markNow(){
 }
 
 /* ---------- الشبكات ---------- */
-function toolsOf(cat){return (window.ROZ_TOOLS||[]).filter(function(t){return t.cat===cat})}
+function toolsOf(cat){return (window.ROZ_TOOLS||[]).filter(function(t){return t.cat===cat&&!t.soon})}
 function gridHTML(cat){
   var list=toolsOf(cat);
   if(!list.length)return '';
@@ -871,7 +871,7 @@ function gridHTML(cat){
   return h+'</div>';
 }
 function gamesGridHTML(){
-  var list=window.ROZ_GAMES||[];
+  var list=(window.ROZ_GAMES||[]).filter(function(g){return !g.soon});
   var h='<div class="sec">ألعاب روزنمكس<span class="ccount">'+ad(list.length)+' لعبة</span></div><div class="grid">';
   list.forEach(function(g){
     h+='<button class="gi'+(g.soon?' off':'')+'" data-game="'+g.id+'">'+
