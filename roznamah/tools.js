@@ -1316,7 +1316,19 @@ window.ROZ_TOOLS=[
         '</div>'+
         '<div class="cycledots" id="tasbihDots"><i></i><i></i><i></i></div>'+
         '<div class="tasbihFoot"><span class="muted" id="tasbihCycle">الدورة ١ من ٣</span>'+
-          '<button class="btn ghost" id="tasbihReset">تصفير</button></div></div>';
+          '<button class="btn ghost" id="tasbihReset">تصفير الدورة</button></div></div>'+
+        '<div class="card tstat"><div class="ttl">الإجمالي</div>'+
+          '<div class="strow">'+
+            '<div class="stbox"><span class="stlbl">إجمالي النهارده</span><span class="stnum" id="tsToday">٠</span></div>'+
+            '<div class="stbox alt"><span class="stlbl">الإجمالي كله</span><span class="stnum" id="tsAll">٠</span></div>'+
+          '</div>'+
+          '<div class="stper">'+
+            '<div class="stp"><span class="stpn">سبحان الله</span><span class="stpc" id="tsP0">٠</span><span class="stpa" id="tsA0">الكل ٠</span></div>'+
+            '<div class="stp"><span class="stpn">الحمد لله</span><span class="stpc" id="tsP1">٠</span><span class="stpa" id="tsA1">الكل ٠</span></div>'+
+            '<div class="stp"><span class="stpn">الله أكبر</span><span class="stpc" id="tsP2">٠</span><span class="stpa" id="tsA2">الكل ٠</span></div>'+
+          '</div>'+
+          '<div class="stfoot"><span class="sthint">«النهارده» بيبدأ من أول اليوم لوحده</span>'+
+            '<button class="btn ghost" id="tsReset">تصفير الإجمالي</button></div></div>';
     },
     bind:function(){
       var n=document.getElementById('tasbihNum'),btn=document.getElementById('tasbihBtn'),
@@ -1337,8 +1349,48 @@ window.ROZ_TOOLS=[
         if(nm)nm.textContent=names[di];
         chips.forEach(function(ch,i){ch.className='dchip'+(i===di?' on':'')});
       }
+      /* --- إجمالي التسبيحات (محفوظ في localStorage) --- */
+      function dayKey(){var d=new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
+      function jget(k,dflt){try{var v=JSON.parse(localStorage.getItem(k));return (v===null||v===undefined)?dflt:v}catch(e){return dflt}}
+      function jset(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+      var tAll=+(localStorage.getItem('roznamah.tasbih.total')||0);if(!(tAll>=0))tAll=0;
+      var tPer=jget('roznamah.tasbih.per',[0,0,0]);if(!(tPer instanceof Array)||tPer.length!==3)tPer=[0,0,0];
+      var tDay=jget('roznamah.tasbih.day',null);
+      if(!tDay||typeof tDay!=='object'||tDay.d!==dayKey()){tDay={d:dayKey(),n:0,p:[0,0,0]};jset('roznamah.tasbih.day',tDay)}
+      if(!(tDay.p instanceof Array)||tDay.p.length!==3)tDay.p=[0,0,0];
+      if(typeof tDay.n!=='number')tDay.n=0;
+      var tsR=document.getElementById('tsReset');
+      function paintStats(){
+        var a=document.getElementById('tsToday'),b=document.getElementById('tsAll');
+        if(a)a.textContent=window.ROZ.ad(tDay.n);
+        if(b)b.textContent=window.ROZ.ad(tAll);
+        for(var i=0;i<3;i++){
+          var x=document.getElementById('tsP'+i),y=document.getElementById('tsA'+i);
+          if(x)x.textContent=window.ROZ.ad(tDay.p[i]||0);
+          if(y)y.textContent='الكل '+window.ROZ.ad(tPer[i]||0);
+        }
+      }
+      function addStat(i){
+        if(tDay.d!==dayKey()){tDay={d:dayKey(),n:0,p:[0,0,0]}}
+        tAll++;tPer[i]=(tPer[i]||0)+1;tDay.n++;tDay.p[i]=(tDay.p[i]||0)+1;
+        try{localStorage.setItem('roznamah.tasbih.total',tAll)}catch(e){}
+        jset('roznamah.tasbih.per',tPer);jset('roznamah.tasbih.day',tDay);
+        paintStats();
+      }
+      var armed=false,armT=null;
+      function disarm(){armed=false;if(tsR){tsR.textContent='تصفير الإجمالي';tsR.className='btn ghost'}}
+      if(tsR)tsR.onclick=function(){
+        if(!armed){armed=true;tsR.textContent='متأكد؟ دوس تاني';tsR.className='btn ghost warn';
+          armT=setTimeout(disarm,4000);return}
+        clearTimeout(armT);disarm();
+        tAll=0;tPer=[0,0,0];tDay={d:dayKey(),n:0,p:[0,0,0]};
+        try{localStorage.setItem('roznamah.tasbih.total',0)}catch(e){}
+        jset('roznamah.tasbih.per',tPer);jset('roznamah.tasbih.day',tDay);
+        paintStats();
+      };
+      paintStats();
       paint();
-      btn.onclick=function(){c++;try{localStorage.setItem('roznamah.tasbih',c)}catch(e){};if(navigator.vibrate)try{navigator.vibrate(12)}catch(e){};paint()};
+      btn.onclick=function(){c++;try{localStorage.setItem('roznamah.tasbih',c)}catch(e){};addStat(di);if(navigator.vibrate)try{navigator.vibrate(12)}catch(e){};paint()};
       rst.onclick=function(){c=0;try{localStorage.setItem('roznamah.tasbih',0)}catch(e){};paint()};
       chips.forEach(function(ch,i){ch.onclick=function(){di=i;try{localStorage.setItem('roznamah.tasbih.i',i)}catch(e){};paint()}});
     } },
