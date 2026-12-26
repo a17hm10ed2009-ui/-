@@ -1569,8 +1569,59 @@ window.ROZ_TOOLS=[
       h+='<div class="muted" style="margin-top:10px;font-size:11px">المصدر: ويكيبيديا العربية. ده تعريف مختصر، وللتفاصيل ارجع للقرآن وكتب التفسير والسيرة.</div></div>';
       return h;
     } },
-  { id:'adhan', name:'الأذان', cat:'islamiyat', soon:true,
-    icon:'<path d="M6 18V9l6-4 6 4v9M10 18v-4h4v4"/>' },
+  { id:'adhan', name:'الأذان', cat:'islamiyat',
+    icon:'<path d="M6 18V9l6-4 6 4v9M10 18v-4h4v4"/>',
+    render:function(){
+      var keys=[['fajr','الفجر'],['dhuhr','الظهر'],['asr','العصر'],['maghrib','المغرب'],['isha','العشاء']];
+      var t=window.ROZ_times?window.ROZ_times():null,nx='—',left='';
+      function hm(m){var h=Math.floor(m/60),mm=Math.round(m)%60;var h12=(h%12)||12;
+        return window.ROZ.ad(h12)+':'+(mm<10?'٠':'')+window.ROZ.ad(mm)+(h<12?' ص':' م')}
+      if(t){
+        var now=new Date(),cur=now.getHours()*60+now.getMinutes(),pick=0;
+        for(var i=0;i<keys.length;i++){if(Math.round(t[keys[i][0]])>=cur){pick=i;break}}
+        var k=keys[pick],mins=Math.round(t[k[0]]);
+        var tomorrow=(pick===0&&mins<cur);
+        nx=k[1]+' — '+hm(mins);
+        var rem=tomorrow?(1440-cur+mins):Math.max(0,mins-cur);
+        var lh=Math.floor(rem/60),lm=rem%60;
+        left=(lh>0?('باقي '+window.ROZ.ad(lh)+' ساعة'+(lm?' و'+window.ROZ.ad(lm)+' دقيقة':'')):('باقي '+window.ROZ.ad(lm)+' دقيقة'))+(tomorrow?' (بكرة)':'');
+      }
+      return '<div class="card"><div class="ttl">الأذان</div>'+
+        '<div class="adnext"><div class="adnl">الصلاة الجاية</div><div class="adnv">'+nx+'</div><div class="adnh">'+left+'</div></div>'+
+        '<div class="dhikrchips" id="adVoices" style="margin-top:12px"></div>'+
+        '<div class="qsrc" id="adNote"></div>'+
+        '<button class="btn" id="adPlay" style="width:100%;margin-top:11px">اسمع الأذان</button>'+
+        '<div class="muted" id="adMsg" style="margin-top:8px;min-height:16px;font-size:11px"></div>'+
+        '<div class="qfoot">الاختيار هنا هو نفسه اللي في الإعدادات ← «صوت الأذان»، ووقت الصلاة بيشتغل نفس الصوت.</div></div>';
+    },
+    bind:function(){
+      var A=window.ROZ_ALERT;if(!A)return;
+      var box=document.getElementById('adVoices'),note=document.getElementById('adNote'),
+          btn=document.getElementById('adPlay'),msg=document.getElementById('adMsg');
+      if(!box||!btn)return;
+      var list=A.adhans||[];
+      function paint(){
+        box.innerHTML=list.map(function(v){return '<button class="dchip'+(v.id===A.S.adhanVoice?' on':'')+'" data-v="'+v.id+'">'+v.name+'</button>'}).join('');
+        [].forEach.call(box.children,function(ch){
+          ch.onclick=function(){
+            A.S.adhanVoice=ch.getAttribute('data-v');A.save();paint();
+            try{ch.scrollIntoView({block:'nearest',inline:'center'})}catch(e){}
+          };
+        });
+        var v=null;
+        for(var i=0;i<list.length;i++)if(list[i].id===A.S.adhanVoice)v=list[i];
+        if(note)note.textContent=v?v.note:'';
+      }
+      paint();
+      btn.onclick=function(){
+        try{A.playAdhan()}catch(e){}
+        if(msg){
+          if(!A.S.on)msg.textContent='الأذان مش هيوصلك في وقته — الإشعارات مقفولة من الإعدادات.';
+          else if(!A.S.adhan)msg.textContent='الأذان مش هيوصلك في وقته — مفتاح «الأذان» مقفول من الإعدادات.';
+          else msg.textContent='';
+        }
+      };
+    } },
   { id:'sadaqa', name:'صدقة جارية', cat:'islamiyat', soon:true,
     icon:'<path d="M12 20s-7-4.3-7-9a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 4.7-7 9-7 9z"/>' },
 
