@@ -1658,7 +1658,9 @@ function board(names,scores,o){
   return box;
 }
 function passStage(name,hint,em){
-  return stage('',[em?h('div','em',em):null,h('div','hint','سلّم الموبايل لـ'),h('div','who',name),h('div','hint',hint||'')]);
+  var st=stage('',[em?h('div','em',em):null,h('div','hint','سلّم الموبايل لـ'),h('div','who',name),h('div','hint',hint||'')]);
+  st.style.minHeight='30vh';st.style.display='flex';st.style.flexDirection='column';st.style.justifyContent='center';st.style.alignItems='center';
+  return st;
 }
 function finish(names,scores,o){
   o=o||{};
@@ -4711,7 +4713,10 @@ function storyRun(names,cfg){
   }
   function play(k,p){
     const w=stNext();const tb=timerBox(cfg.sec);
-    show(tb.node,stage('hot',[h('div','hint','دخّل الكلمة دي في جملتك:'),h('div','word',w)]),btn('خلصت جملتي','primary wide big',function(){judge(k,p)}));
+    const stp=stage('',[h('div','hint','دخّل الكلمة دي في جملتك:'),h('div','word',w)]);
+    stp.style.minHeight='calc(100vh - 300px)';stp.style.display='flex';stp.style.flexDirection='column';stp.style.justifyContent='center';stp.style.alignItems='center';
+    const wdp=stp.querySelector('.word');if(wdp)wdp.style.cssText='font-size:38px;font-weight:900;line-height:1.4;padding:14px 30px;border-radius:20px;background:linear-gradient(160deg,rgba(34,211,166,.20),rgba(34,211,166,.05));border:1.5px solid rgba(34,211,166,.45);box-shadow:inset 0 1px 0 rgba(255,255,255,.12)';
+    show(tb.node,stp,btn('خلصت جملتي','primary wide big',function(){judge(k,p)}));
     countdown(cfg.sec,tb,function(){vib([200,80,200]);judge(k,p)});
   }
   function judge(k,p){
@@ -15408,7 +15413,7 @@ window.addEventListener('load',function(){try{
 
 <script>
 (function(){
-  window.__BUILD='v177';
+  window.__BUILD='v178';
 (function(){try{
   if(!navigator.onLine)return;
   var last=0;try{last=parseInt(localStorage.getItem('gameya.warm')||'0',10)||0}catch(e){}
