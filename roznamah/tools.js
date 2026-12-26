@@ -1217,9 +1217,9 @@ window.ROZ_TOOLS=[
   { id:'quran', name:'القرآن الكريم', cat:'islamiyat',
     icon:'<path d="M4 5h7v14H4zM13 5h7v14h-7z"/>',
     render:function(){
-      return '<div class="card">'+
-        '<div class="ttl">القرآن الكريم</div>'+
-        '<div class="muted">المصحف كامل، ١١٤ سورة بالرسم العثماني. بيتحفظ مكان وقوفك لوحده.</div>'+
+      return '<div class="card qtop"><div class="qtoprow">'+
+        '<span class="qic"><svg viewBox="0 0 24 24">'+this.icon+'</svg></span>'+
+        '<div><div class="qt">القرآن الكريم</div><div class="qd">١١٤ سورة بالرسم العثماني · بيتحفظ مكان وقوفك</div></div></div>'+
         '<div class="qbar"><button class="btn" id="qContinue" style="flex:1" hidden></button>'+
           '<button class="btn ghost" id="qFsm" style="width:46px" aria-label="تصغير الخط">أ−</button>'+
           '<button class="btn ghost" id="qFsp" style="width:46px" aria-label="تكبير الخط">أ+</button></div></div>'+
@@ -1295,7 +1295,7 @@ window.ROZ_TOOLS=[
       var l=window.ROZ_NAMES99||[],h='';
       l.forEach(function(n,i){h+='<div class="ncell"><span class="nn">'+quranAd(i+1)+'</span><span class="nt">'+n+'</span></div>'});
       return '<div class="card"><div class="ttl">أسماء الله الحسنى</div>'+
-        '<div class="muted">القائمة دي هي سرد الأسماء في حديث الترمذي (جامع الترمذي ٣٥٠٧). العدد المشهور ٩٩، والنص المنشور فيه ٩٨ اسم، والحديث نفسه ضعّفه الترمذي وابن حجر وابن تيمية. وأهل العلم على أن أسماء الله مش محصورة في عدد.</div>'+
+        '<div class="nnote">القائمة دي هي سرد الأسماء في حديث الترمذي (جامع الترمذي ٣٥٠٧). العدد المشهور ٩٩، والنص المنشور فيه ٩٨ اسم، والحديث نفسه ضعّفه الترمذي وابن حجر وابن تيمية. وأهل العلم على أن أسماء الله مش محصورة في عدد.</div>'+
         '<div class="ngrid" style="margin-top:10px">'+h+'</div>'+
         '<div class="qfoot">المصدر: <a href="https://sunnah.com/tirmidhi:3507" target="_blank" rel="noopener">جامع الترمذي ٣٥٠٧</a> · وفتوى <a href="https://islamqa.info/ar/answers/72318" target="_blank" rel="noopener">الإسلام سؤال وجواب ٧٢٣١٨</a> في أن الأسماء غير محصورة في تسعة وتسعين.</div></div>';
     } },
@@ -1345,15 +1345,21 @@ window.ROZ_TOOLS=[
   { id:'zakat', name:'حاسبة الزكاة', cat:'islamiyat',
     icon:'<path d="M12 3v18M7 7h7a3 3 0 0 1 0 6H7h8a3 3 0 0 1 0 6H6"/>',
     render:function(){
-      return '<div class="card"><div class="ttl">حاسبة الزكاة</div>'+
-        '<div class="row"><label>النقد والمدخرات (جنيه)</label><input id="zCash" inputmode="numeric" value="0"></div>'+
-        '<div class="row"><label>الذهب (جرام)</label><input id="zGold" inputmode="numeric" value="0"></div>'+
-        '<div class="row"><label>الفضة (جرام)</label><input id="zSilver" inputmode="numeric" value="0"></div>'+
-        '<div class="row"><label>سعر جرام الذهب (جنيه)</label><input id="zPrice" inputmode="numeric" value="4500"></div>'+
-        '<div class="row"><label>سعر جرام الفضة (جنيه)</label><input id="zSPrice" inputmode="numeric" value="50"></div>'+
-        '<div class="row"><label>ديون عليك (جنيه)</label><input id="zDebt" inputmode="numeric" value="0"></div>'+
-        '<button class="btn" id="zCalc" style="width:100%;margin-top:6px">احسب</button>'+
-        '<div id="zOut" class="muted" style="margin-top:10px"></div></div>';
+      function zrow(id,label,val,unit){return '<div class="row"><label>'+label+'</label><div class="zunit"><input id="'+id+'" inputmode="numeric" value="'+val+'"><span>'+unit+'</span></div></div>'}
+      return '<div class="card zcard"><div class="ttl">حاسبة الزكاة</div>'+
+        '<div class="zgrp"><div class="zgt">أموالك</div>'+
+          zrow('zCash','النقد والمدخرات','0','جنيه')+
+          zrow('zGold','الذهب','0','جرام')+
+          zrow('zSilver','الفضة','0','جرام')+
+          zrow('zDebt','ديون عليك','0','جنيه')+
+        '</div>'+
+        '<div class="zgrp"><div class="zgt">أسعار اليوم</div>'+
+          zrow('zPrice','سعر جرام الذهب','4500','جنيه')+
+          zrow('zSPrice','سعر جرام الفضة','50','جنيه')+
+        '</div>'+
+        '<button class="btn" id="zCalc" style="width:100%">احسب الزكاة</button>'+
+        '<div id="zOut" class="zout"></div>'+
+        '<div class="znote">الحساب على النصاب: ٨٥ جرام ذهب. الشرط كمان إن المال يعدّي عليه حول (سنة هجرية) وهو فوق النصاب، والمقدار ٢٫٥٪.</div></div>';
     },
     bind:function(){
       var b=document.getElementById('zCalc');if(!b)return;
@@ -1362,18 +1368,33 @@ window.ROZ_TOOLS=[
             sil=+(document.getElementById('zSilver').value||0),price=+(document.getElementById('zPrice').value||0),
             sprice=+(document.getElementById('zSPrice').value||0),debt=+(document.getElementById('zDebt').value||0);
         var assets=cash+gold*price+sil*sprice, net=assets-debt, nisab=85*price, o=document.getElementById('zOut');
-        if(net<=0){o.innerHTML='مفيش مال خاضع للزكاة.';return}
-        o.innerHTML='قيمة المال: '+window.ROZ.ad(Math.round(net))+' جنيه<br>النصاب (٨٥ جرام ذهب): '+window.ROZ.ad(Math.round(nisab))+' جنيه<br>'+
-          (net>=nisab?'<b style="color:var(--gold2)">الزكاة المستحقة: '+window.ROZ.ad(Math.round(net*0.025))+' جنيه</b>':'المال أقل من النصاب، فمفيش زكاة.');
+        if(net<=0){o.className='zout';o.innerHTML='<div class="zres">مفيش مال خاضع للزكاة.</div>';return}
+        o.className='zout on';
+        o.innerHTML='<div class="zline"><span>قيمة المال بعد الديون</span><b>'+window.ROZ.ad(Math.round(net))+' جنيه</b></div>'+
+          '<div class="zline"><span>النصاب (٨٥ جرام ذهب)</span><b>'+window.ROZ.ad(Math.round(nisab))+' جنيه</b></div>'+
+          (net>=nisab?'<div class="zres gold">الزكاة المستحقة<b>'+window.ROZ.ad(Math.round(net*0.025))+' جنيه</b></div>'
+                     :'<div class="zres">المال أقل من النصاب، فمفيش زكاة.</div>');
       };
     } },
   { id:'qibla', name:'اتجاه القبلة', cat:'islamiyat',
     icon:'<circle cx="12" cy="12" r="8"/><path d="M12 12l4-6"/>',
     render:function(){
       var q=window.ROZ.qiblaBearing(window.ROZ.CITY.lat,window.ROZ.CITY.lng);
-      return '<div class="card"><div class="ttl">اتجاه القبلة</div>'+
-        '<div class="qibla-dial"><div class="n">ش</div><div class="qibla-needle" style="transform:translate(-50%,-100%) rotate('+q.toFixed(1)+'deg)"></div><div class="deg">'+window.ROZ.ad(Math.round(q))+'° من الشمال</div></div>'+
-        '<div class="muted" style="text-align:center">من '+window.ROZ.CITY.name+' ('+window.ROZ.ad(window.ROZ.CITY.lat.toFixed(2))+'، '+window.ROZ.ad(window.ROZ.CITY.lng.toFixed(2))+') ناحية الكعبة. خلي أعلى الشاشة ناحية الشمال.</div></div>';
+      var tk='';
+      for(var i=0;i<72;i++){
+        var deg=i*5,rad=deg*Math.PI/180,maj=(deg%90===0),r1=maj?94:99,r2=104;
+        var x1=110+Math.sin(rad)*r1,y1=110-Math.cos(rad)*r1,x2=110+Math.sin(rad)*r2,y2=110-Math.cos(rad)*r2;
+        tk+='<line'+(maj?' class="maj"':'')+' x1="'+x1.toFixed(1)+'" y1="'+y1.toFixed(1)+'" x2="'+x2.toFixed(1)+'" y2="'+y2.toFixed(1)+'"/>';
+      }
+      return '<div class="card qcard"><div class="ttl">اتجاه القبلة</div>'+
+        '<div class="qwrap"><div class="qdial">'+
+          '<svg class="qticks" viewBox="0 0 220 220">'+tk+'</svg>'+
+          '<div class="qneedle" style="transform:translateX(-50%) rotate('+q.toFixed(1)+'deg)"><span class="qkab"></span></div>'+
+          '<div class="qhub"></div>'+
+          '<span class="qlab n">ش</span><span class="qlab s">ج</span><span class="qlab e">ق</span><span class="qlab w">غ</span>'+
+        '</div>'+
+        '<div class="qdeg">'+window.ROZ.ad(Math.round(q))+'° من الشمال</div>'+
+        '<div class="qinfo">من '+window.ROZ.CITY.name+' ('+window.ROZ.ad(window.ROZ.CITY.lat.toFixed(2))+'، '+window.ROZ.ad(window.ROZ.CITY.lng.toFixed(2))+') ناحية الكعبة. خلي أعلى الشاشة ناحية الشمال.</div></div></div>';
     } },
   { id:'prayer', name:'أوقات الصلاة', cat:'islamiyat', builtin:true,
     icon:'<path d="M12 3v3M5 8h14M6 8v10h12V8M9 18v-4h6v4"/>' },
