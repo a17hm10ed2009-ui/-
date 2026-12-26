@@ -5222,13 +5222,13 @@ function fishRun(names,cfg){
       zones.forEach(function(zz){zz.el.style.height=each+'px';zz.h=each});
     }catch(e){}})();
     zones.forEach(function(zz,i){zz.w=zz.el.clientWidth});
-    const KINDS=[{c:'#facc15',pts:3,sp:2.6,s:42,w:2},{c:'#fb923c',pts:1,sp:3.6,s:32,w:6},{c:'#38bdf8',pts:1,sp:4.4,s:28,w:5},{c:'#ef4444',pts:-2,sp:2.2,s:36,w:2,bad:1}];
+    const KINDS=[{c:'#facc15',pts:3,sp:2.6,s:42,w:2},{c:'#fb923c',pts:1,sp:3.6,s:32,w:6},{c:'#a78bfa',pts:1,sp:4.4,s:28,w:5},{c:'#ef4444',pts:-2,sp:2.2,s:36,w:2,bad:1}];
     function spawn(i){
       const zz=zones[i];const tw=KINDS.reduce(function(a,k){return a+k.w},0);let r=Math.random()*tw,k=KINDS[0];for(const kk of KINDS){if(r<kk.w){k=kk;break}r-=kk.w}
       const dir=Math.random()<.5?1:-1;const e=h('button','');
       const sz=k.s;e.style.cssText='position:absolute;border:0;padding:0;background:none;touch-action:manipulation;width:'+(sz*1.9)+'px;height:'+(sz*1.5)+'px;top:'+(34+Math.random()*(zz.h-34-sz*1.5-6))+'px;z-index:2';
       e.innerHTML=k.bad?'<svg viewBox="0 0 40 40" width="100%" height="100%"><circle cx="20" cy="20" r="11" fill="#ef4444"/><g stroke="#ef4444" stroke-width="3" stroke-linecap="round"><path d="M20 3v8M20 29v8M3 20h8M29 20h8M8 8l6 6M26 26l6 6M32 8l-6 6M14 26l-6 6"/></g><circle cx="16" cy="18" r="2.2" fill="#fff"/><circle cx="24" cy="18" r="2.2" fill="#fff"/></svg>'
-        :'<svg viewBox="0 0 60 40" width="100%" height="100%"><ellipse cx="26" cy="20" rx="20" ry="13" fill="'+k.c+'"/><path d="M44 20 L58 8 L58 32 Z" fill="'+k.c+'"/><circle cx="14" cy="16" r="3" fill="#fff"/><circle cx="13" cy="16" r="1.5" fill="#111"/>'+(k.pts===3?'<path d="M22 8 L26 14 L30 8" stroke="#a16207" stroke-width="2" fill="none"/>':'')+'</svg>';
+        :'<svg viewBox="0 0 60 40" width="100%" height="100%"><ellipse cx="26" cy="20" rx="20" ry="13" fill="'+k.c+'" stroke="#fff" stroke-width="2.5"/><path d="M44 20 L58 8 L58 32 Z" fill="'+k.c+'" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/><circle cx="14" cy="16" r="3" fill="#fff"/><circle cx="13" cy="16" r="1.5" fill="#111"/>'+(k.pts===3?'<path d="M22 8 L26 14 L30 8" stroke="#a16207" stroke-width="2" fill="none"/>':'')+'</svg>';
       const f={el:e,z:i,x:dir>0?-sz*2:zz.w+sz*2,dir:dir,sp:k.sp*(.8+Math.random()*.5),k:k,dead:false};
       e.style.transform=dir>0?'scaleX(-1)':'';
       e.onpointerdown=function(ev){ev.preventDefault();if(f.dead||state!=='play')return;f.dead=true;S.scores[i]+=k.pts;zones[i].lab.textContent=names[i]+': '+fad(S.scores[i]);k.pts>0?G.sfx.good():G.sfx.bad();vib(k.pts>0?12:70);
@@ -15298,7 +15298,7 @@ window.addEventListener('load',function(){try{
 
 <script>
 (function(){
-  window.__BUILD='v162';
+  window.__BUILD='v163';
 (function(){try{
   if(!navigator.onLine)return;
   var last=0;try{last=parseInt(localStorage.getItem('gameya.warm')||'0',10)||0}catch(e){}
