@@ -519,6 +519,9 @@ body{font-family:"Noto Naskh Arabic","Segoe UI",Tahoma,system-ui,-apple-system,s
 .callegend .lg{width:10px;height:10px;border-radius:4px;display:block;border:1px solid var(--line)}
 .callegend .lg.today{background:linear-gradient(180deg,#f7dc9f,#e9c274);border-color:#e2b455}
 .callegend .lg.fri{background:linear-gradient(180deg,#fffdf6,#fbf4e2);border-color:#efe4c8}
+.ccount{margin-inline-start:auto;font-size:10px;font-weight:900;color:var(--tealD);
+  background:linear-gradient(180deg,#eef8f3,#e2f1ea);border:1px solid #d9ebe2;border-radius:999px;padding:3px 9px;white-space:nowrap}
+.sec .ccount{font-size:9.5px;padding:2px 8px}
 </style>
 </head>
 <body>
@@ -857,7 +860,8 @@ function gridHTML(cat){
   var list=toolsOf(cat);
   if(!list.length)return '';
   var h=(cat==='taqwim'||cat==='tarfeh')?'':'<div class="cathead"><span class="chi"><svg viewBox="0 0 24 24">'+(ICONS[cat]||'')+'</svg></span>'+
-    '<div><div class="ct">'+tabTitle(cat)+'</div><div class="cs">'+(CATSUB[cat]||'')+'</div></div></div>';
+    '<div><div class="ct">'+tabTitle(cat)+'</div><div class="cs">'+(CATSUB[cat]||'')+'</div></div>'+
+    '<span class="ccount">'+ad(list.length)+' أداة</span></div>';
   h+='<div class="grid">';
   list.forEach(function(t){
     h+='<button class="gi'+(t.soon?' off':'')+'" data-tool="'+t.id+'">'+
@@ -868,7 +872,7 @@ function gridHTML(cat){
 }
 function gamesGridHTML(){
   var list=window.ROZ_GAMES||[];
-  var h='<div class="sec">ألعاب روزنمكس</div><div class="grid">';
+  var h='<div class="sec">ألعاب روزنمكس<span class="ccount">'+ad(list.length)+' لعبة</span></div><div class="grid">';
   list.forEach(function(g){
     h+='<button class="gi'+(g.soon?' off':'')+'" data-game="'+g.id+'">'+
       '<span class="tile"><svg viewBox="0 0 24 24">'+(g.icon||'')+'</svg></span>'+
