@@ -4085,20 +4085,23 @@ function tugRun(names0,cfg){
   const names=[names0[0]||('لاعب '+ad(1)),names0[1]||('لاعب '+ad(2))];ttl.textContent='سباق الأصابع';
   duoSeries(names,cfg.rounds,function(first,r,done){
     let pos=0,live=false;const LIM=26;
-    const mk=function(p){const b=h('button','',names[p]+' — دوس دوس!');b.style.cssText='min-height:140px;width:100%;border-radius:24px;border:0;background:linear-gradient(160deg,'+(p?'#22d3ee,#0e7490':'#f472b6,#be185d')+');color:#fff;font:inherit;font-weight:900;font-size:22px;touch-action:manipulation;cursor:pointer';
-      b.onpointerdown=function(e){e.preventDefault();tap(p)};return b};
+    const mk=function(p){const b=h('button','',names[p]+' — دوس دوس!');b.style.cssText='min-height:min(22vh,180px);width:100%;border-radius:26px;border:2px solid '+(p?'rgba(34,211,238,.75)':'rgba(244,114,182,.75)')+';background:linear-gradient(160deg,'+(p?'#22d3ee,#0e7490':'#f472b6,#be185d')+');color:#fff;font:inherit;font-weight:900;font-size:23px;touch-action:manipulation;cursor:pointer;box-shadow:inset 0 3px 0 rgba(255,255,255,.35),inset 0 -14px 26px -14px rgba(0,0,0,.6),0 14px 30px -18px '+(p?'#22d3ee':'#f472b6')+';transition:transform .07s,filter .07s';
+      b.onpointerdown=function(e){e.preventDefault();b.style.filter='brightness(1.18)';b.style.transform=(p?'rotate(180deg) ':'')+'scale(.975)';setTimeout(function(){b.style.filter='';b.style.transform=p?'rotate(180deg)':'none'},100);tap(p)};return b};
     const top=mk(1);top.style.transform='rotate(180deg)';const bot=mk(0);
-    const arena=h('div');arena.style.cssText='position:relative;height:172px;margin:10px 0;border-radius:18px;background:linear-gradient(#0d1622,#0a111a);border:1px solid #223247;overflow:hidden';
-    const lineT=h('div');lineT.style.cssText='position:absolute;left:0;right:0;top:0;height:6px;background:#22d3ee';
-    const lineB=h('div');lineB.style.cssText='position:absolute;left:0;right:0;bottom:0;height:6px;background:#f472b6';
-    const rope=h('div');rope.style.cssText='position:absolute;left:50%;top:6px;bottom:6px;width:6px;margin-left:-3px;background:#64748b;border-radius:4px';
-    const mkr=h('div');mkr.style.cssText='position:absolute;left:50%;width:54px;height:36px;margin-left:-27px;border-radius:12px;background:#fff;box-shadow:0 0 18px rgba(255,255,255,.85),0 4px 12px -4px #000;top:50%;margin-top:-18px;transition:top .06s;display:grid;place-items:center;font-weight:900;color:#0f1720';
-    mkr.textContent='';
-    const cd=h('div','who','استعد…');cd.style.cssText='position:absolute;inset:0;display:grid;place-items:center;font-size:30px;pointer-events:none;text-shadow:0 2px 8px #000';
-    kids(arena,[lineT,lineB,rope,mkr,cd]);
+    const arena=h('div');arena.style.cssText='position:relative;height:min(31vh,255px);margin:12px 0;border-radius:20px;background:radial-gradient(120% 90% at 50% 50%,#13233a,#0a111a 72%);border:1px solid #24344a;overflow:hidden;box-shadow:inset 0 0 46px -18px #000';
+    const lineT=h('div');lineT.style.cssText='position:absolute;left:0;right:0;top:0;height:9px;background:linear-gradient(90deg,#0e7490,#22d3ee,#0e7490);box-shadow:0 0 16px -2px #22d3ee';
+    const lineB=h('div');lineB.style.cssText='position:absolute;left:0;right:0;bottom:0;height:9px;background:linear-gradient(90deg,#be185d,#f472b6,#be185d);box-shadow:0 0 16px -2px #f472b6';
+    const zoneT=h('div');zoneT.style.cssText='position:absolute;left:0;right:0;top:9px;height:26px;display:grid;place-items:center;font-size:12px;font-weight:800;color:#67e8f9;opacity:.85';zoneT.textContent='خط '+names[1];
+    const zoneB=h('div');zoneB.style.cssText='position:absolute;left:0;right:0;bottom:9px;height:26px;display:grid;place-items:center;font-size:12px;font-weight:800;color:#f9a8d4;opacity:.85';zoneB.textContent='خط '+names[0];
+    const rope=h('div');rope.style.cssText='position:absolute;left:50%;top:9px;bottom:9px;width:16px;margin-left:-8px;border-radius:9px;background:repeating-linear-gradient(180deg,#94a3b8 0 8px,#5b6b80 8px 16px);box-shadow:0 0 16px -6px #000';
+    const mkr=h('div');mkr.style.cssText='position:absolute;left:50%;width:78px;height:46px;margin-left:-39px;border-radius:15px;background:linear-gradient(#ffffff,#dbe6f2);box-shadow:0 0 26px rgba(255,255,255,.7),0 8px 16px -8px #000;top:50%;margin-top:-23px;transition:top .09s;display:grid;place-items:center;font-weight:900;color:#0f1720;font-size:17px;border:2px solid rgba(255,255,255,.9)';
+    mkr.textContent='٠';
+    const cd=h('div','who','استعد…');cd.style.cssText='position:absolute;inset:0;display:grid;place-items:center;font-size:32px;pointer-events:none;text-shadow:0 3px 10px #000;color:#fff';
+    kids(arena,[zoneT,zoneB,lineT,lineB,rope,mkr,cd]);
     function tap(p){
       if(!live)return;pos+=p===0?1:-1;
       mkr.style.top=(50+pos/LIM*44)+'%';
+      mkr.textContent=ad(Math.abs(pos));
       if(Math.abs(pos)>=LIM){live=false;G.sfx.win();vib(60);done(pos>0?0:1)}else vib(5);
     }
     show(top,arena,bot,h('div','mini','اسحب العلامة ناحيتك بالدوس السريع. أول واحد يوصل لخط لونه يكسب.'));
@@ -4447,6 +4450,8 @@ function breakoutRun(){
   const ctx=cv.getContext('2d');
   const hu=h('div','hud'),sp=h('div','pill',''),lp=h('div','pill',''),bp=h('div','pill','');hu.appendChild(sp);hu.appendChild(lp);hu.appendChild(bp);
   const ROWC=['#f87171','#fb923c','#fbbf24','#4ade80','#38bdf8','#a78bfa'];
+  const STARS=[];for(let i=0;i<54;i++)STARS.push({x:Math.random()*W,y:Math.random()*H,s:Math.random()<.3?2:1});
+  function rr(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}
   let px,ball,bricks,score,lives,level,state,raf=0;
   function build(){bricks=[];for(let r=0;r<6;r++)for(let c=0;c<8;c++)bricks.push({x:8+c*38,y:50+r*20,w:34,h:16,r:r,alive:true})}
   function upd(){sp.textContent='النقاط: '+ad(score);lp.textContent='القلوب: '+ad(lives)+' من ٣';bp.textContent='الأفضل: '+ad(best)}
@@ -4478,10 +4483,24 @@ function breakoutRun(){
       if(state==='play'&&bricks.every(function(b){return !b.alive})){level++;build();serve();G.sfx.win();vib(60)}
     }
     ctx.clearRect(0,0,W,H);
-    bricks.forEach(function(b){if(b.alive){ctx.fillStyle=ROWC[b.r];ctx.fillRect(b.x,b.y,b.w,b.h);ctx.fillStyle='rgba(255,255,255,.22)';ctx.fillRect(b.x,b.y,b.w,4)}});
-    ctx.fillStyle='#22d3ee';ctx.fillRect(px-40,H-30,80,10);
-    ctx.beginPath();ctx.arc(ball.x,ball.y,6,0,7);ctx.fillStyle='#fff';ctx.shadowColor='#fff';ctx.shadowBlur=8;ctx.fill();ctx.shadowBlur=0;
-    if(state!=='play'){ctx.fillStyle='rgba(0,0,0,.6)';ctx.fillRect(0,H*0.56,W,72);ctx.fillStyle='#fff';ctx.font='bold 20px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(state==='ready'?'اسحب المضرب ودوس للبدء':'خلصت! دوس تاني',W/2,H*0.56+36)}
+    ctx.fillStyle='rgba(34,211,166,.10)';for(const st of STARS){ctx.fillRect(st.x,st.y,st.s,st.s)}
+    bricks.forEach(function(b){if(b.alive){
+      ctx.fillStyle=ROWC[b.r];rr(b.x,b.y,b.w,b.h,5);ctx.fill();
+      ctx.fillStyle='rgba(255,255,255,.32)';rr(b.x+3,b.y+2,b.w-6,3,1.5);ctx.fill();
+      ctx.fillStyle='rgba(0,0,0,.20)';rr(b.x+3,b.y+b.h-5,b.w-6,3,1.5);ctx.fill();
+    }});
+    const pg=ctx.createLinearGradient(0,H-36,0,H-18);pg.addColorStop(0,'#a5f3fc');pg.addColorStop(1,'#0891b2');
+    ctx.shadowColor='rgba(34,211,238,.8)';ctx.shadowBlur=16;
+    ctx.fillStyle=pg;rr(px-46,H-36,92,16,8);ctx.fill();ctx.shadowBlur=0;
+    ctx.fillStyle='rgba(255,255,255,.6)';rr(px-40,H-33,80,4,2);ctx.fill();
+    ctx.beginPath();ctx.arc(ball.x,ball.y,7,0,7);ctx.shadowColor='#67e8f9';ctx.shadowBlur=18;ctx.fillStyle='#eafcff';ctx.fill();ctx.shadowBlur=0;
+    ctx.beginPath();ctx.arc(ball.x-2.2,ball.y-2.2,2.4,0,7);ctx.fillStyle='#fff';ctx.fill();
+    if(state!=='play'){
+      ctx.fillStyle='rgba(4,10,18,.80)';rr(W/2-130,H*0.52-44,260,88,20);ctx.fill();
+      ctx.strokeStyle='rgba(34,211,166,.65)';ctx.lineWidth=2.5;rr(W/2-130,H*0.52-44,260,88,20);ctx.stroke();
+      ctx.fillStyle='#e8fbf6';ctx.font='bold 19px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
+      ctx.fillText(state==='ready'?'اسحب المضرب ودوس للبدء':'خلصت! دوس تاني',W/2,H*0.52);
+    }
   }
   reset();show(hu,cv,h('div','mini','اسحب المضرب يمين وشمال وفرقع كل الطوب.'));
   S.cleanup=function(){cancelAnimationFrame(raf)};raf=requestAnimationFrame(loop);
@@ -15298,7 +15317,7 @@ window.addEventListener('load',function(){try{
 
 <script>
 (function(){
-  window.__BUILD='v163';
+  window.__BUILD='v164';
 (function(){try{
   if(!navigator.onLine)return;
   var last=0;try{last=parseInt(localStorage.getItem('gameya.warm')||'0',10)||0}catch(e){}
