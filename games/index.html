@@ -1990,6 +1990,7 @@ function charRun(names,cfg){
   }
   function reveal(k,p,phrase,skips){
     const st=stage('ok',[h('div','hint','مثّل:'),h('div','word',phrase)]);
+    const wd0=st.querySelector('.word');if(wd0)wd0.style.cssText='font-size:34px;font-weight:900;line-height:1.4;padding:12px 24px;border-radius:20px;background:linear-gradient(160deg,rgba(34,211,166,.20),rgba(34,211,166,.05));border:1.5px solid rgba(34,211,166,.45);box-shadow:inset 0 1px 0 rgba(255,255,255,.12)';
     st.style.minHeight='38vh';st.style.display='flex';st.style.flexDirection='column';st.style.justifyContent='center';st.style.alignItems='center';
     const row=h('div','stack');
     kids(row,[btn('ابدأ التمثيل (الوقت يبدأ)','primary wide big',function(){play(k,p,phrase)})]);
@@ -1999,6 +2000,7 @@ function charRun(names,cfg){
   function play(k,p,phrase){
     const tb=timerBox(cfg.sec);
     const st=stage('',[h('div','hint','العبارة (إنت بس اللي بتشوفها)'),h('div','word',phrase),h('div','hint','مثّل من غير كلام!')]);
+    const wd1=st.querySelector('.word');if(wd1)wd1.style.cssText='font-size:34px;font-weight:900;line-height:1.4;padding:12px 24px;border-radius:20px;background:linear-gradient(160deg,rgba(34,211,166,.20),rgba(34,211,166,.05));border:1.5px solid rgba(34,211,166,.45);box-shadow:inset 0 1px 0 rgba(255,255,255,.12)';
     show(tb.node,st,btn('✓ حد عرفها!','good wide big',function(){guesser(k,p,phrase)}));
     countdown(cfg.sec,tb,function(){vib([150,60,150]);timeUp(k,phrase)});
   }
@@ -15379,7 +15381,7 @@ window.addEventListener('load',function(){try{
 
 <script>
 (function(){
-  window.__BUILD='v174';
+  window.__BUILD='v175';
 (function(){try{
   if(!navigator.onLine)return;
   var last=0;try{last=parseInt(localStorage.getItem('gameya.warm')||'0',10)||0}catch(e){}
