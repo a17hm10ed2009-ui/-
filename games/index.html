@@ -5192,7 +5192,7 @@ function fishRun(names,cfg){
     const root=h('div');root.style.cssText='display:grid;gap:8px;grid-template-columns:'+(n>2?'1fr 1fr':'1fr')+';';
     const order=n===2?[1,0]:(n===3?[1,0,2]:[3,1,0,2]);
     order.forEach(function(i,idx){
-      const z=h('div');const H=n>2?196:262;
+      const z=h('div');const vh=Math.max(520,window.innerHeight||640);const H=n>2?Math.max(170,Math.floor((vh-250)/2)):Math.max(240,Math.min(400,Math.floor((vh-225)/2)));
       z.style.cssText='position:relative;overflow:hidden;border-radius:20px;border:3px solid '+PCOL[i]+';height:'+H+'px;background:linear-gradient(#67e8f9,#0ea5e9 60%,#0369a1);touch-action:manipulation;'+((i===1||i===3)?'transform:rotate(180deg);':'')+((n===3&&i===1)?'grid-column:1 / span 2;':'');
       const fad=function(v){return String(v).replace(/\d/g,function(d){return '٠١٢٣٤٥٦٧٨٩'[d]})};
       const lab=h('div','',names[i]+': '+fad(0));lab.style.cssText='position:absolute;top:8px;right:10px;z-index:3;background:'+PCOL[i]+';color:#fff;border-radius:999px;padding:5px 16px;font-weight:900;font-size:16px;box-shadow:0 4px 12px -4px #000;pointer-events:none';
@@ -5201,7 +5201,7 @@ function fishRun(names,cfg){
     const tb=timerBox(SECS);
     show(tb.node,root);
     zones.forEach(function(zz,i){zz.w=zz.el.clientWidth});
-    const KINDS=[{c:'#facc15',pts:3,sp:2.6,s:34,w:2},{c:'#fb923c',pts:1,sp:3.6,s:26,w:6},{c:'#38bdf8',pts:1,sp:4.4,s:22,w:5},{c:'#ef4444',pts:-2,sp:2.2,s:30,w:2,bad:1}];
+    const KINDS=[{c:'#facc15',pts:3,sp:2.6,s:42,w:2},{c:'#fb923c',pts:1,sp:3.6,s:32,w:6},{c:'#38bdf8',pts:1,sp:4.4,s:28,w:5},{c:'#ef4444',pts:-2,sp:2.2,s:36,w:2,bad:1}];
     function spawn(i){
       const zz=zones[i];const tw=KINDS.reduce(function(a,k){return a+k.w},0);let r=Math.random()*tw,k=KINDS[0];for(const kk of KINDS){if(r<kk.w){k=kk;break}r-=kk.w}
       const dir=Math.random()<.5?1:-1;const e=h('button','');
@@ -15277,7 +15277,7 @@ window.addEventListener('load',function(){try{
 
 <script>
 (function(){
-  window.__BUILD='v160';
+  window.__BUILD='v161';
 (function(){try{
   if(!navigator.onLine)return;
   var last=0;try{last=parseInt(localStorage.getItem('gameya.warm')||'0',10)||0}catch(e){}
