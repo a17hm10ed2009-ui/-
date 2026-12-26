@@ -16,6 +16,7 @@ FILES=[
  ('roznamah/gif.js','/workspace/g/roznamah/gif.js'),
  ('roznamah/quran.js','/workspace/g/roznamah/quran.js'),
  ('roznamah/duas.js','/workspace/g/roznamah/duas.js'),
+ ('roznamah/adhan-rifaat.mp3','/workspace/g/roznamah/adhan-rifaat.mp3'),
  ('roznamah/adhan-makkah.mp3','/workspace/g/roznamah/adhan-makkah.mp3'),
  ('roznamah/adhan-madina.mp3','/workspace/g/roznamah/adhan-madina.mp3'),
  ('roznamah/adhan-afasy.mp3','/workspace/g/roznamah/adhan-afasy.mp3'),
