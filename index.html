@@ -233,8 +233,6 @@ function render(){
  const col=rows.reduce((a,x)=>a+Math.min(x.paid,S.amount),0);
  const closedNow=!!(S.closed&&S.closed[R]);
  const curRound=deriveRound();
- const leftNow=Math.max(0,tot-col);
- const over=!closedNow && R===curRound && leftNow>0 && new Date()>dueOf(R);
  const all=S.pays.filter(x=>x.r===R).sort((a,b)=>b.t-a.t);
  $("#app").innerHTML=`<div class="row"><h1>🤝 جمعيتنا</h1><button class="btn s g" onclick="openSheet()">☰</button></div>
  <div class="tabs">${S.names.map((n,i)=>`<button class="tab ${i===R?"on":""}" onclick="R=${i};S.R=${i};save();render()">${ord[i]}${(S.closed&&S.closed[i])?" ✓":""}<br><small>${esc(n)}</small></button>`).join("")}</div>
@@ -243,7 +241,7 @@ function render(){
  <div class="mut">يوم الاستلام: ${fd(dueOf(R))}</div>
  <div class="g2" style="margin-top:10px"><div><div class="mut">اتجمع</div><div class="big">${col} / ${tot}</div></div><div><div class="mut">المتبقي</div><div class="big" style="color:${tot-col?"var(--bad)":"var(--ac)"}">${tot-col}</div></div></div>
  <div class="bar"><i style="width:${col/tot*100}%"></i></div>
- ${closedNow?'<p><span class="tag done">'+((S.closed[R]&&S.closed[R].short>0)?"خلص واتقبض (ناقص "+S.closed[R].short+")":"خلص واتحصّل ✓")+'</span></p>':col>=tot?'<p><span class="tag">✅ المبلغ اكتمل وجاهز للتسليم</span></p>':over?'<p><span class="tag b">⚠️ فات ميعاد الجمعة وفيه متبقي</span></p>':""}
+ ${closedNow?'<p><span class="tag done">'+((S.closed[R]&&S.closed[R].short>0)?"خلص واتقبض (ناقص "+S.closed[R].short+")":"خلص واتحصّل ✓")+'</span></p>':col>=tot?'<p><span class="tag">✅ المبلغ اكتمل وجاهز للتسليم</span></p>':""}
  ${(!closedNow&&R===curRound)?'<button class="btn s g" style="margin-top:10px" onclick="closeRound()">اقفل الدور واتقبض</button>':""}</div>
  <div class="card"><h2>جدول الاستلام</h2>
  <div class="mut" style="margin-bottom:6px">كل جمعة واحد بيستلم، والحالة بتتحدّث لوحدها.</div>
