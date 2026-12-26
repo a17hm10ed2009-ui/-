@@ -497,6 +497,28 @@ body{font-family:"Noto Naskh Arabic","Segoe UI",Tahoma,system-ui,-apple-system,s
 .ntres{margin-top:9px;font-size:11.5px;font-weight:900;border-radius:12px;padding:9px 11px;line-height:1.6}
 .ntres.ok{background:linear-gradient(180deg,#eef8f3,#e2f1ea);border:1px solid #d6e9df;color:#0f6b5e}
 .ntres.bad{background:linear-gradient(180deg,#fdecec,#f9dede);border:1px solid #efc6c6;color:#a5352f}
+/* --- تحسين شاشة التقويم --- */
+.calt{flex:1;text-align:center}
+.calt-m{font-size:16px;font-weight:900;color:var(--tealD);line-height:1.2}
+.calt-y{font-size:10.5px;font-weight:800;color:var(--muted);margin-top:2px}
+.cnav{width:38px;height:38px;padding:0!important;border-radius:13px;display:flex;align-items:center;justify-content:center;
+  font-size:17px;line-height:1;flex:0 0 38px}
+.calhm{text-align:center;font-size:11.5px;font-weight:800;color:var(--muted);margin:-2px 0 10px}
+.cnow{width:100%;margin:0 0 10px;font-size:11.5px;padding:8px}
+.cal .dow.fri{color:var(--gold2)}
+.day.fri{background:linear-gradient(180deg,#fffdf6,#fbf4e2);border-color:#efe4c8}
+.day.sel{outline:2px solid #0f7a6a;outline-offset:-2px;background:linear-gradient(180deg,#eef8f3,#e2f1ea)}
+.day.sel .g{color:var(--tealD)}
+.day.sel .h{color:#0f6b5e}
+.day.today.sel{outline-color:#0f6b5e}
+.calinfo{margin-top:10px;border:1px dashed #e4dcc6;border-radius:12px;padding:10px 11px;display:flex;flex-direction:column;gap:3px;
+  background:linear-gradient(180deg,#fdfbf3,#f7f3e6);font-size:11.5px;font-weight:800;color:var(--muted);text-align:center;line-height:1.6}
+.calinfo b{font-size:12.5px;color:var(--ink)}
+.callegend{display:flex;gap:14px;justify-content:center;margin-top:9px;font-size:10px;font-weight:800;color:var(--muted)}
+.callegend span{display:flex;align-items:center;gap:5px}
+.callegend .lg{width:10px;height:10px;border-radius:4px;display:block;border:1px solid var(--line)}
+.callegend .lg.today{background:linear-gradient(180deg,#f7dc9f,#e9c274);border-color:#e2b455}
+.callegend .lg.fri{background:linear-gradient(180deg,#fffdf6,#fbf4e2);border-color:#efe4c8}
 </style>
 </head>
 <body>
@@ -733,33 +755,54 @@ function qiblaBearing(lat,lng){
 window.ROZ.qiblaBearing=qiblaBearing;
 
 /* ---------- التقويم ---------- */
-var calRef=new Date();
+var calRef=new Date(),calSel=null;
+function dayInfoHTML(dt){
+  return '<b>'+gregFmt(dt)+'</b><span>'+ad(hijriNum(dt))+' '+hijriMonthYear(dt)+'</span>';
+}
 function viewCalCard(){
   var y=calRef.getFullYear(),m=calRef.getMonth();
   var first=new Date(y,m,1),days=new Date(y,m+1,0).getDate(),startDow=first.getDay();
   var dows=['أحد','اثن','ثلا','أرب','خمي','جمع','سبت'];
-  var head='';dows.forEach(function(x){head+='<div class="dow">'+x+'</div>'});
+  var head='';dows.forEach(function(x,i){head+='<div class="dow'+(i===5?' fri':'')+'">'+x+'</div>'});
   var cells='';
   for(var i=0;i<startDow;i++)cells+='<div class="day empty"></div>';
   var today=new Date();
   for(var d=1;d<=days;d++){
-    var dt=new Date(y,m,d);
+    var dt=new Date(y,m,d),dow=dt.getDay();
     var isT=today.getFullYear()===y&&today.getMonth()===m&&today.getDate()===d;
-    cells+='<div class="day'+(isT?' today':'')+'"><div class="g">'+ad(d)+'</div><div class="h">'+ad(hijriNum(dt))+'</div></div>';
+    var isS=calSel===d;
+    cells+='<div class="day'+(isT?' today':'')+(dow===5?' fri':'')+(isS?' sel':'')+'" data-d="'+d+'">'+
+      '<div class="g">'+ad(d)+'</div><div class="h">'+ad(hijriNum(dt))+'</div></div>';
   }
-  var gm=new Intl.DateTimeFormat('ar-EG',{month:'long',year:'numeric'}).format(first);
+  var gm=new Intl.DateTimeFormat('ar-EG',{month:'long'}).format(first);
+  var gy=new Intl.DateTimeFormat('ar-EG',{year:'numeric'}).format(first);
   var hm=hijriMonthYear(first)+' — '+hijriMonthYear(new Date(y,m,days));
-  return '<div class="card"><div class="calhead"><button class="btn ghost" id="calPrev" style="padding:6px 11px">›</button>'+
-    '<div class="t" style="flex:1;text-align:center">'+gm+'</div>'+
-    '<button class="btn ghost" id="calNext" style="padding:6px 11px">‹</button></div>'+
-    '<div class="muted" style="text-align:center;margin-bottom:9px;font-size:11.5px">'+hm+'</div>'+
+  var off=!(today.getFullYear()===y&&today.getMonth()===m);
+  return '<div class="card"><div class="calhead">'+
+      '<button class="btn ghost cnav" id="calPrev" aria-label="الشهر السابق">›</button>'+
+      '<div class="calt"><div class="calt-m">'+gm+'</div><div class="calt-y">'+gy+'</div></div>'+
+      '<button class="btn ghost cnav" id="calNext" aria-label="الشهر الجاي">‹</button></div>'+
+    '<div class="calhm">'+hm+'</div>'+
+    (off?'<button class="btn ghost cnow" id="calNow">ارجع للشهر الحالي</button>':'')+
     '<div class="cal">'+head+cells+'</div>'+
-    '<div class="muted" style="margin-top:9px;font-size:11px">الميلادي فوق والهجري (أم القرى) تحت.</div></div>';
+    '<div class="calinfo" id="calInfo">'+(calSel?dayInfoHTML(new Date(y,m,calSel)):'<span>دوس على أي يوم تشوف تاريخه بالهجري.</span>')+'</div>'+
+    '<div class="callegend"><span><i class="lg today"></i>النهارده</span><span><i class="lg fri"></i>الجمعة</span></div></div>';
 }
 function bindCal(){
-  var p=document.getElementById('calPrev'),n=document.getElementById('calNext');
-  if(p)p.onclick=function(){calRef=new Date(calRef.getFullYear(),calRef.getMonth()-1,1);renderView()};
-  if(n)n.onclick=function(){calRef=new Date(calRef.getFullYear(),calRef.getMonth()+1,1);renderView()};
+  var p=document.getElementById('calPrev'),n=document.getElementById('calNext'),now=document.getElementById('calNow');
+  if(p)p.onclick=function(){calSel=null;calRef=new Date(calRef.getFullYear(),calRef.getMonth()-1,1);renderView()};
+  if(n)n.onclick=function(){calSel=null;calRef=new Date(calRef.getFullYear(),calRef.getMonth()+1,1);renderView()};
+  if(now)now.onclick=function(){calSel=null;calRef=new Date();renderView()};
+  var info=document.getElementById('calInfo');
+  [].forEach.call(document.querySelectorAll('.cal .day[data-d]'),function(el){
+    el.onclick=function(){
+      var d=+el.getAttribute('data-d');
+      calSel=d;
+      [].forEach.call(document.querySelectorAll('.cal .day'),function(x){x.classList.remove('sel')});
+      el.classList.add('sel');
+      if(info)info.innerHTML=dayInfoHTML(new Date(calRef.getFullYear(),calRef.getMonth(),d));
+    };
+  });
 }
 
 /* ---------- مواقيت الصلاة ---------- */
