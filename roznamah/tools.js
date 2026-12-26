@@ -1302,20 +1302,45 @@ window.ROZ_TOOLS=[
   { id:'tasbih', name:'المسبحة', cat:'islamiyat',
     icon:'<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>',
     render:function(){
-      return '<div class="card"><div class="ttl">المسبحة</div>'+
-        '<div class="cnt"><div class="num" id="tasbihNum">٠</div>'+
-        '<button class="cntbtn" id="tasbihBtn">سبّح</button>'+
-        '<div class="row" style="width:100%;justify-content:center;gap:10px"><button class="btn ghost" id="tasbihReset">تصفير</button><span class="muted" id="tasbihCycle">الدورة ١ من ٣</span></div></div></div>';
+      return '<div class="card tasbihCard"><div class="ttl">المسبحة</div>'+
+        '<div class="dhikrchips">'+
+          '<button class="dchip on" data-d="0">سبحان الله</button>'+
+          '<button class="dchip" data-d="1">الحمد لله</button>'+
+          '<button class="dchip" data-d="2">الله أكبر</button>'+
+        '</div>'+
+        '<div class="ringwrap">'+
+          '<svg class="ring" viewBox="0 0 220 220"><circle class="rtrack" cx="110" cy="110" r="96"/>'+
+            '<circle class="rbar" id="tasbihBar" cx="110" cy="110" r="96" transform="rotate(-90 110 110)"/></svg>'+
+          '<button class="cntbtn2" id="tasbihBtn"><span class="dhkName" id="tasbihName">سبحان الله</span>'+
+            '<span class="num2" id="tasbihNum">٠</span><span class="cntlbl">من ٣٣</span></button>'+
+        '</div>'+
+        '<div class="cycledots" id="tasbihDots"><i></i><i></i><i></i></div>'+
+        '<div class="tasbihFoot"><span class="muted" id="tasbihCycle">الدورة ١ من ٣</span>'+
+          '<button class="btn ghost" id="tasbihReset">تصفير</button></div></div>';
     },
     bind:function(){
       var n=document.getElementById('tasbihNum'),btn=document.getElementById('tasbihBtn'),
-          rst=document.getElementById('tasbihReset'),cy=document.getElementById('tasbihCycle');
+          rst=document.getElementById('tasbihReset'),cy=document.getElementById('tasbihCycle'),
+          bar=document.getElementById('tasbihBar'),dots=document.getElementById('tasbihDots'),
+          nm=document.getElementById('tasbihName'),
+          chips=[].slice.call(document.querySelectorAll('.dchip'));
       if(!btn)return;
+      var C=2*Math.PI*96;
       var c=+(localStorage.getItem('roznamah.tasbih')||0);
-      function paint(){n.textContent=window.ROZ.ad(c);cy.textContent='الدورة '+window.ROZ.ad(Math.min(Math.floor(c/33)+1,3))+' من ٣'}
+      var names=['سبحان الله','الحمد لله','الله أكبر'];
+      var di=+(localStorage.getItem('roznamah.tasbih.i')||0);if(!(di>=0&&di<3))di=0;
+      function paint(){
+        n.textContent=window.ROZ.ad(c);
+        if(bar){var p=(c%33)/33;bar.style.strokeDasharray=C;bar.style.strokeDashoffset=C*(1-p)}
+        cy.textContent='الدورة '+window.ROZ.ad(Math.min(Math.floor(c/33)+1,3))+' من ٣';
+        if(dots){var d=Math.min(Math.floor(c/33),2);[].forEach.call(dots.children,function(el,i){el.className=(i<=d?'on':'')})}
+        if(nm)nm.textContent=names[di];
+        chips.forEach(function(ch,i){ch.className='dchip'+(i===di?' on':'')});
+      }
       paint();
       btn.onclick=function(){c++;try{localStorage.setItem('roznamah.tasbih',c)}catch(e){};if(navigator.vibrate)try{navigator.vibrate(12)}catch(e){};paint()};
       rst.onclick=function(){c=0;try{localStorage.setItem('roznamah.tasbih',0)}catch(e){};paint()};
+      chips.forEach(function(ch,i){ch.onclick=function(){di=i;try{localStorage.setItem('roznamah.tasbih.i',i)}catch(e){};paint()}});
     } },
   { id:'zakat', name:'حاسبة الزكاة', cat:'islamiyat',
     icon:'<path d="M12 3v18M7 7h7a3 3 0 0 1 0 6H7h8a3 3 0 0 1 0 6H6"/>',
