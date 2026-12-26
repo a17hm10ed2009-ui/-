@@ -86,6 +86,24 @@ body{margin:0;overflow-x:hidden;background:linear-gradient(180deg,var(--bg) 0%,v
 .ptable tr.now td{background:var(--tint)}
 .ptable tr.now .nm{color:var(--teal)}
 .badge{font-size:10px;font-weight:900;background:var(--teal);color:var(--cardHi);border-radius:999px;padding:2px 7px;margin-inline-start:6px}
+.phero{position:relative;overflow:hidden;border-radius:24px;padding:15px 16px 14px;margin-bottom:12px;color:#eafff8;
+  background:radial-gradient(120% 130% at 100% 0%,#1f9a86 0%,#12776a 45%,#0d5b52 100%);
+  box-shadow:0 18px 34px -24px rgba(13,91,82,.85),inset 0 1px 0 rgba(255,255,255,.18)}
+.phero::after{content:"";position:absolute;inset:auto -40px -70px auto;width:190px;height:190px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.16),transparent 70%);pointer-events:none}
+.phero .plbl{font-size:11.5px;font-weight:800;opacity:.85;letter-spacing:.3px}
+.phero .prow2{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;margin-top:2px}
+.phero .pname{font-size:24px;font-weight:900;line-height:1.25}
+.phero .ptime{font-size:32px;font-weight:900;font-variant-numeric:tabular-nums;line-height:1.1;text-shadow:0 2px 10px rgba(0,0,0,.18)}
+.phero .pbar{height:7px;border-radius:99px;background:rgba(255,255,255,.22);margin-top:11px;overflow:hidden}
+.phero .pbar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#ffe6a3,#f2c85c);transition:width .4s ease}
+.phero .pmeta{display:flex;align-items:center;justify-content:space-between;margin-top:8px;font-size:11.5px;font-weight:800;opacity:.95}
+.phero .pmeta b{font-variant-numeric:tabular-nums;font-size:13px}
+.pgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 10px}
+.ppill{display:flex;align-items:center;justify-content:space-between;gap:6px;border:1px solid var(--line);background:var(--field);border-radius:14px;padding:9px 11px}
+.ppill .n{font-size:12.5px;font-weight:900;color:var(--text)}
+.ppill .v{font-size:13.5px;font-weight:900;color:var(--gold2);font-variant-numeric:tabular-nums}
+.ppill.now{background:var(--tint);border-color:var(--lineStrong)}
+.ppill.now .n{color:var(--teal)}
 .toolhead{display:flex;align-items:center;gap:8px;margin-bottom:10px}
 .toolhead .back{border:1px solid var(--line);background:var(--field);color:var(--text);border-radius:12px;font-family:inherit;font-size:12.5px;font-weight:800;padding:7px 12px;cursor:pointer}
 .toolhead .tt{font-size:15px;font-weight:900;color:var(--teal)}
@@ -567,22 +585,49 @@ function bindCal(){
 }
 
 /* ---------- مواقيت الصلاة ---------- */
+function prayerNext(){
+  var d=nowLocal(),nowMin=d.getHours()*60+d.getMinutes(),t=state.times||computeDay(d);
+  var idx=-1;
+  for(var i=0;i<ORDER.length;i++){if(t[ORDER[i]]>nowMin){idx=i;break}}
+  var tomorrow=false;
+  if(idx<0){idx=0;tomorrow=true}
+  var key=ORDER[idx],prev=ORDER[idx-1];
+  var start=prev?t[prev]:(t[ORDER[ORDER.length-1]]-1440);
+  var end=t[key]+(tomorrow?1440:0);
+  var span=Math.max(1,end-start),done=Math.min(span,Math.max(0,nowMin-start));
+  var left=Math.max(0,Math.round(end-nowMin));
+  return {key:key,min:t[key],pct:Math.round(done/span*100),left:left};
+}
+function pheroHTML(){
+  var n=prayerNext(),lh=Math.floor(n.left/60),lm=n.left%60;
+  return '<div class="phero"><div class="plbl">الصلاة الجاية</div>'+
+    '<div class="prow2"><div class="pname" id="pName">'+NAMES[n.key]+'</div><div class="ptime" id="pTime">'+fmtHM(n.min)+'</div></div>'+
+    '<div class="pbar"><i id="pFill" style="width:'+n.pct+'%"></i></div>'+
+    '<div class="pmeta"><span>باقي على '+NAMES[n.key]+'</span><b id="pLeft">'+ad(lh)+':'+(lm<10?'٠':'')+ad(lm)+'</b></div></div>';
+}
 function viewPrayerCard(){
   var t=state.times||computeDay(nowLocal());
-  var rows='';
+  var pills='';
   ORDER.forEach(function(k){
-    rows+='<tr data-k="'+k+'"><td class="nm">'+NAMES[k]+'<span class="badge" id="bg-'+k+'" hidden>التالي</span></td><td class="tm">'+fmtHM(t[k])+'</td></tr>';
+    pills+='<div class="ppill" data-k="'+k+'"><span class="n">'+NAMES[k]+'<span class="badge" id="bg-'+k+'" hidden>التالي</span></span><span class="v">'+fmtHM(t[k])+'</span></div>';
   });
-  return '<div class="card"><div class="ttl">مواقيت النهارده في '+CITY.name+'</div><table class="ptable">'+rows+'</table>'+
-    '<div class="muted" style="margin-top:10px">طريقة الحساب: الهيئة المصرية العامة للمساحة (الفجر ١٩٫٥° — العشاء ١٧٫٥°)، محسوبة في الجهاز من إحداثيات المدينة بدون إنترنت.</div></div>';
+  return pheroHTML()+'<div class="card"><div class="ttl">مواقيت النهارده في '+CITY.name+'</div>'+
+    '<div class="pgrid">'+pills+'</div>'+
+    '<div class="muted">طريقة الحساب: الهيئة المصرية العامة للمساحة (الفجر ١٩٫٥° — العشاء ١٧٫٥°)، محسوبة في الجهاز من إحداثيات المدينة بدون إنترنت.</div></div>';
 }
 function markNow(){
   var d=nowLocal(),nowMin=d.getHours()*60+d.getMinutes(),t=state.times||computeDay(d);
   var nextKey=null;
   for(var i=0;i<ORDER.length;i++){if(t[ORDER[i]]>nowMin){nextKey=ORDER[i];break}}
-  [].forEach.call(document.querySelectorAll('.ptable tr'),function(tr){tr.classList.remove('now')});
+  [].forEach.call(document.querySelectorAll('.ptable tr,.ppill'),function(tr){tr.classList.remove('now')});
   [].forEach.call(document.querySelectorAll('.badge'),function(b){b.hidden=true});
-  if(nextKey){var tr=document.querySelector('.ptable tr[data-k="'+nextKey+'"]');if(tr){tr.classList.add('now');var bg=document.getElementById('bg-'+nextKey);if(bg)bg.hidden=false}}
+  if(nextKey){var tr=document.querySelector('.ppill[data-k="'+nextKey+'"],.ptable tr[data-k="'+nextKey+'"]');if(tr){tr.classList.add('now');var bg=document.getElementById('bg-'+nextKey);if(bg)bg.hidden=false}}
+  var n=prayerNext();
+  var eN=document.getElementById('pName'),eT=document.getElementById('pTime'),eF=document.getElementById('pFill'),eL=document.getElementById('pLeft');
+  if(eN)eN.textContent=NAMES[n.key];
+  if(eT)eT.textContent=fmtHM(n.min);
+  if(eF)eF.style.width=n.pct+'%';
+  if(eL){var lh=Math.floor(n.left/60),lm=n.left%60;eL.textContent=ad(lh)+':'+(lm<10?'٠':'')+ad(lm)}
 }
 
 /* ---------- الشبكات ---------- */
