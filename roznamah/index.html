@@ -320,7 +320,7 @@ body{font-family:"Noto Naskh Arabic","Segoe UI",Tahoma,system-ui,-apple-system,s
 .gi.off .tile{margin-top:16px}
 
 /* --- المسبحة --- */
-.tasbihCard{display:flex;flex-direction:column;min-height:calc(100vh - 158px);padding-bottom:16px}
+.tasbihCard{display:flex;flex-direction:column;min-height:0;padding-bottom:16px}
 .dhikrchips{display:flex;gap:7px;justify-content:center;margin:0 0 4px;flex-wrap:wrap}
 .dchip{border:1px solid var(--line);background:linear-gradient(180deg,#fff,#f8f6ec);color:var(--ink2);
   border-radius:999px;padding:7px 12px;font-family:inherit;font-size:11.5px;font-weight:900;cursor:pointer;transition:.15s}
@@ -453,6 +453,28 @@ body{font-family:"Noto Naskh Arabic","Segoe UI",Tahoma,system-ui,-apple-system,s
 .ayahs{font-size:28px;line-height:2.15}
 .dua .dtext,.dtext{line-height:2.05}
 .qrtext{line-height:2}
+
+/* --- إجمالي المسبحة --- */
+.tstat{padding:14px 15px 12px}
+.tstat .ttl{margin-bottom:10px}
+.strow{display:flex;gap:9px}
+.stbox{flex:1;border:1px solid var(--line);border-radius:16px;background:linear-gradient(180deg,#fff,#faf8f0);
+  padding:11px 12px;display:flex;flex-direction:column;gap:3px;box-shadow:0 1px 0 #fff inset}
+.stbox.alt{background:linear-gradient(180deg,#f2faf6,#e6f3ec);border-color:#d6e9df}
+.stlbl{font-size:10.5px;font-weight:800;color:var(--muted)}
+.stnum{font-size:23px;font-weight:900;color:var(--tealD);line-height:1.2;font-variant-numeric:tabular-nums}
+.stbox.alt .stnum{color:var(--gold2)}
+.stper{margin-top:10px;border-top:1px dashed #e9e2cf;padding-top:6px}
+.stp{display:flex;align-items:center;gap:8px;padding:6px 2px}
+.stp+.stp{border-top:1px solid #f2eee1}
+.stpn{font-size:12px;font-weight:900;color:var(--ink2);flex:1;text-align:right}
+.stpc{font-size:14px;font-weight:900;color:#0f6b5e;font-variant-numeric:tabular-nums;min-width:38px;text-align:center;
+  background:linear-gradient(180deg,#eef8f3,#e2f1ea);border:1px solid #d9ebe2;border-radius:9px;padding:2px 8px}
+.stpa{font-size:10px;font-weight:800;color:var(--muted);min-width:56px;text-align:left}
+.stfoot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:11px}
+.sthint{font-size:10px;font-weight:800;color:var(--muted);line-height:1.4}
+#tsReset{font-size:11px;padding:8px 12px;border-radius:12px;flex:0 0 auto}
+#tsReset.warn{background:linear-gradient(180deg,#fdecec,#f9dede);border-color:#efc6c6;color:#a5352f}
 </style>
 </head>
 <body>
