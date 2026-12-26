@@ -522,6 +522,11 @@ body{font-family:"Noto Naskh Arabic","Segoe UI",Tahoma,system-ui,-apple-system,s
 .ccount{margin-inline-start:auto;font-size:10px;font-weight:900;color:var(--tealD);
   background:linear-gradient(180deg,#eef8f3,#e2f1ea);border:1px solid #d9ebe2;border-radius:999px;padding:3px 9px;white-space:nowrap}
 .sec .ccount{font-size:9.5px;padding:2px 8px}
+.adnext{border:1px solid var(--line);border-radius:16px;padding:12px 13px;text-align:center;
+  background:linear-gradient(180deg,#f2faf6,#e8f4ee);box-shadow:0 1px 0 #fff inset}
+.adnl{font-size:10.5px;font-weight:800;color:var(--muted)}
+.adnv{font-size:17px;font-weight:900;color:var(--tealD);margin-top:4px}
+.adnh{font-size:11px;font-weight:800;color:var(--gold2);margin-top:3px}
 </style>
 </head>
 <body>
@@ -1086,7 +1091,7 @@ function tick(){
 setInterval(tick,20000);
 document.addEventListener('visibilitychange',function(){if(!document.hidden)tick()});
 setTimeout(tick,4000);
-window.ROZ_ALERT={S:S,save:save,ask:ask,perm:perm,events:events,adhans:ADHANS,adhanVoice:adhanVoice,
+window.ROZ_ALERT={S:S,save:save,ask:ask,perm:perm,events:events,adhans:ADHANS,adhanVoice:adhanVoice,playAdhan:playAdhan,
 testAdhan:function(){
   if(!S.on)return {ok:false,msg:'الإشعارات مقفولة من جوه التطبيق — شغّل «تشغيل الإشعارات» الأول'};
   if(!S.adhan)return {ok:false,msg:'مفتاح «الأذان» مقفول — شغّله الأول عشان التجربة تبقى زي الوقت الحقيقي'};
