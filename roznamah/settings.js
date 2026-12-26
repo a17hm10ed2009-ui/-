@@ -122,7 +122,7 @@ function settingsHTML(){
       '<div class="ntgrp">'+
         '<label class="sw"><input type="checkbox" id="ntAdhan"><span>١) الأذان — عند دخول وقت الصلاة</span></label>'+
         '<div class="row"><label>صوت الأذان</label><select id="ntVoice"></select></div>'+
-        '<div class="qsrc" id="ntVoiceSrc">التسجيلات من archive.org (مجموعة Adhan Clock — Quran Cube) وموجودة جوه التطبيق عشان تشتغل من غير نت.</div>'+
+        '<div class="qsrc" id="ntVoiceSrc"></div>'+
         '<button class="btn ghost" id="ntTestAdhan" style="width:100%;margin-top:9px">جرّب الأذان</button>'+
         '<div class="ntres" id="ntAdhanRes" hidden></div>'+
         '<label class="sw sub"><input type="checkbox" id="ntSound"><span>تشغيل الصوت مع إشعار الأذان</span></label>'+
@@ -234,11 +234,13 @@ function bindAlerts(root){
       dh=q('ntDhikr'),dm=q('ntDhikrM'),de=q('ntDhikrE'),tb=q('ntTasbih'),tt=q('ntTasbihT'),
       st=q('ntState'),hp=q('ntHelp'),box=q('ntBox'),
       vc=q('ntVoice'),ta=q('ntTestAdhan'),ar=q('ntAdhanRes');
+  var vsrc=q('ntVoiceSrc');
   function paintVoices(){
     if(!vc)return;
     var list=A.adhans||[],cur=A.S.adhanVoice||'';
     vc.innerHTML=list.map(function(v){return '<option value="'+v.id+'">'+v.name+'</option>'}).join('');
     if(cur)vc.value=cur;
+    if(vsrc){var v=A.adhanVoice?A.adhanVoice():null;vsrc.textContent=(v&&v.note)?v.note:'التسجيلات موجودة جوه التطبيق.'}
   }
   function adhanResult(ok,msg){
     if(!ar)return;
