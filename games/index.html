@@ -4733,13 +4733,13 @@ function timelineRun(names,cfg){
       const b=btn(e[0],'big',function(){
         if(order.indexOf(i)>-1)return;order.push(i);b.textContent=ad(order.length)+'. '+e[0];b.classList.add('primary');G.sfx.tap();
         if(order.length===4)done();
-      });b.style.minHeight='64px';btns.push(b);list.appendChild(b);
+      });b.style.minHeight='74px';b.style.fontSize='19px';b.style.fontWeight='800';b.style.borderRadius='18px';b.style.border='1.5px solid #2c4160';b.style.background='linear-gradient(160deg,#1c2c48,#121c2e)';b.style.boxShadow='inset 0 1px 0 rgba(255,255,255,.10),0 12px 24px -18px #000';btns.push(b);list.appendChild(b);
     });
     function done(){
       const truth=ev.map(function(e,i){return i}).sort(function(a,b){return ev[a][1]-ev[b][1]});
       let pts=0;truth.forEach(function(ix,pos){if(order[pos]===ix)pts++});
       S.scores[p]+=pts;
-      const ul=h('ul','kl');truth.forEach(function(ix,pos){ul.appendChild(h('li',null,(order[pos]===ix?'✅ ':'❌ ')+ev[ix][0]+' — '+ad(ev[ix][1])))});
+      const ul=h('ul','kl');truth.forEach(function(ix,pos){ul.appendChild(h('li',null,(order[pos]===ix?'✓ ':'✗ ')+ev[ix][0]+' — '+ad(ev[ix][1])))});
       show(stage(pts>=3?'ok':'bad',[h('div','em',pts===4?'🏆':'⏳'),h('div','who',names[p]+': '+ad(pts)+' من ٤'),ul]),board(names,S.scores,{unit:' نقطة'}),btn(k+1<turns.length?'الدور اللي بعده':'النتيجة النهائية','primary wide big',function(){turn(k+1)}));
     }
     show(stage('',[h('div','who',names[p]),sl]),list);
@@ -15370,7 +15370,7 @@ window.addEventListener('load',function(){try{
 
 <script>
 (function(){
-  window.__BUILD='v172';
+  window.__BUILD='v173';
 (function(){try{
   if(!navigator.onLine)return;
   var last=0;try{last=parseInt(localStorage.getItem('gameya.warm')||'0',10)||0}catch(e){}
