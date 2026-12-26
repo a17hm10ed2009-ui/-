@@ -11374,24 +11374,25 @@ G.mazeLocal=function(names){
   }
   function paint(){
     var w=b1Panel();
+    w.style.minHeight='calc(100vh - 190px)';w.style.display='flex';w.style.flexDirection='column';
     if(ph==='over'){
       w.appendChild(stage('ok',[h('div','em','🚩'),h('div','who','وصلت للخروج!'),h('div','hint','في '+ad(moves)+' حركة')]));
-      var box=h('div','stack');box.style.marginTop='12px';
+      var box=h('div','stack');box.style.marginTop='auto';box.style.paddingTop='12px';
       kids(box,[btn('متاهة جديدة','primary wide',function(){reset();paint()}),btn('الرئيسية','ghost wide',goHome)]);
       w.appendChild(box);show(w);return;
     }
     w.appendChild(b1Turn('اوصل للمخرج'));
     w.appendChild(b1Bar('حركات: '+ad(moves)+' · امشي بالمربعات اللي تحت'));
     var g=h('div');
-    g.style.cssText='display:grid;direction:ltr;grid-template-columns:repeat('+W+',1fr);gap:0;margin:10px auto;width:100%;max-width:320px;aspect-ratio:1/1;border:2px solid #334155;border-radius:8px;overflow:hidden;background:#0b1220';
+    g.style.cssText='display:grid;direction:ltr;grid-template-columns:repeat('+W+',1fr);gap:0;margin:10px auto;width:100%;max-width:344px;aspect-ratio:1/1;border:2px solid #475569;border-radius:12px;overflow:hidden;background:#0b1220';
     for(var i=0;i<W*H;i++)(function(i){
       var c=cells[i];
       var d=h('div');
-      d.style.cssText='position:relative;display:grid;place-items:center;background:'+(i===pos?'rgba(34,211,166,.18)':'transparent')+
-        ';border-top:'+(c.w[0]?'2px solid #475569':'0')+';border-right:'+(c.w[1]?'2px solid #475569':'0')+
-        ';border-bottom:'+(c.w[2]?'2px solid #475569':'0')+';border-left:'+(c.w[3]?'2px solid #475569':'0')+';font-size:11px';
-      if(i===pos){var pl=h('div');pl.style.cssText='width:14px;height:14px;border-radius:50%;background:#22d3a6;box-shadow:0 0 0 2px rgba(34,211,166,.35)';d.appendChild(pl)}
-      else if(i===W*H-1){var ex2=h('div');ex2.style.cssText='width:12px;height:12px;border-radius:3px;background:#fbbf24';d.appendChild(ex2)}
+      d.style.cssText='position:relative;display:grid;place-items:center;background:'+(i===pos?'rgba(34,211,166,.20)':(i===W*H-1?'rgba(251,191,36,.14)':'rgba(255,255,255,.035)'))+
+        ';border-top:'+(c.w[0]?'3px solid #64748b':'0')+';border-right:'+(c.w[1]?'3px solid #64748b':'0')+
+        ';border-bottom:'+(c.w[2]?'3px solid #64748b':'0')+';border-left:'+(c.w[3]?'3px solid #64748b':'0')+';font-size:11px';
+      if(i===pos){var pl=h('div');pl.style.cssText='width:18px;height:18px;border-radius:50%;background:#22d3a6;box-shadow:0 0 0 3px rgba(34,211,166,.30),0 0 12px rgba(34,211,166,.55)';d.appendChild(pl)}
+      else if(i===W*H-1){var ex2=h('div');ex2.style.cssText='width:17px;height:17px;border-radius:5px;background:#fbbf24;box-shadow:0 0 0 3px rgba(251,191,36,.22)';d.appendChild(ex2)}
       g.appendChild(d);
     })(i);
     w.appendChild(g);
@@ -11405,7 +11406,9 @@ G.mazeLocal=function(names){
     }
     kids(pad,[dirBtn('⬆','1','2','u'),dirBtn('⬅','2','3','l'),dirBtn('⬇','2','2','d'),dirBtn('➡','2','1','r')]);
     w.appendChild(pad);
-    w.appendChild(btn('اخرج','wide',goHome));
+    var act=h('div');act.style.cssText='margin-top:auto;padding-top:8px';
+    act.appendChild(btn('اخرج','wide',goHome));
+    w.appendChild(act);
     show(w);
   }
   reset();paint();
@@ -12291,6 +12294,7 @@ G.basraLocal=function(names){
   }
   function paint(){
     var w=b1Panel();
+    w.style.minHeight='calc(100vh - 190px)';w.style.display='flex';w.style.flexDirection='column';
     if(ph==='over'){
       var s0=scoreOf(cap[0]),s1=scoreOf(cap[1]);
       w.appendChild(b1Over(s0>=s1?'كسبت!':'الكمبيوتر كسب','انت '+ad(s0)+' · الكمبيوتر '+ad(s1),function(){reset();paint()},null,null));
@@ -12309,7 +12313,9 @@ G.basraLocal=function(names){
     hands[0].forEach(function(c,i){hb.appendChild(cardEl(c,function(){play(i)}))});
     w.appendChild(hb);
     w.appendChild(b1Bar('دوس على ورقة تلعبها. الجاك ياخد الطاولة كلها، و٧ الكبة بصرة.'));
-    w.appendChild(btn('اخرج','wide',goHome));
+    var act=h('div');act.style.cssText='margin-top:auto;padding-top:8px';
+    act.appendChild(btn('اخرج','wide',goHome));
+    w.appendChild(act);
     show(w);
   }
   reset();paint();
@@ -15413,7 +15419,7 @@ window.addEventListener('load',function(){try{
 
 <script>
 (function(){
-  window.__BUILD='v178';
+  window.__BUILD='v179';
 (function(){try{
   if(!navigator.onLine)return;
   var last=0;try{last=parseInt(localStorage.getItem('gameya.warm')||'0',10)||0}catch(e){}
