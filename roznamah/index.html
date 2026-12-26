@@ -300,6 +300,47 @@ body{font-family:"Noto Naskh Arabic","Segoe UI",Tahoma,system-ui,-apple-system,s
 .bt.on{background:linear-gradient(180deg,#eaf6f1,#e2f1ea);color:var(--tealD)}
 .bt.on::before{display:none}
 
+/* --- رأس صفحة القسم --- */
+.cathead{display:flex;align-items:center;gap:11px;margin:2px 2px 14px}
+.cathead .chi{width:40px;height:40px;flex:0 0 40px;border-radius:14px;display:flex;align-items:center;justify-content:center;
+  background:linear-gradient(180deg,#0f7a6a,#0f6b5e);box-shadow:0 12px 22px -16px rgba(15,107,94,.95)}
+.cathead .chi svg{width:21px;height:21px;fill:none;stroke:#fff;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.cathead .ct{font-size:19px;font-weight:900;color:var(--ink);line-height:1.15}
+.cathead .cs{font-size:11.5px;font-weight:800;color:var(--muted);margin-top:3px}
+
+/* --- بطاقات الأدوات (قريبًا) --- */
+.gi .tag{top:8px;left:9px;padding:2px 7px;border-radius:999px;font-size:8.5px;
+  background:linear-gradient(180deg,#f5dda6,#eccf8d);box-shadow:0 1px 0 #fff inset,0 2px 6px -4px rgba(160,120,20,.5)}
+.gi.off{border-style:dashed;border-color:#e6dcc4;background:linear-gradient(180deg,#fbf8ef,#f7f3e6);box-shadow:none}
+.gi.off .tile{background:linear-gradient(180deg,#f6f1e4,#efe9d8);border-color:#e8dfc9;box-shadow:none}
+.gi.off .tile svg{stroke:#b9ad8f}
+.gi.off .nm{color:#84806f}
+.gi.off .tile{margin-top:16px}
+
+/* --- المسبحة --- */
+.tasbihCard{display:flex;flex-direction:column;min-height:calc(100vh - 218px);padding-bottom:16px}
+.dhikrchips{display:flex;gap:7px;justify-content:center;margin:0 0 4px;flex-wrap:wrap}
+.dchip{border:1px solid var(--line);background:linear-gradient(180deg,#fff,#f8f6ec);color:var(--ink2);
+  border-radius:999px;padding:7px 12px;font-family:inherit;font-size:11.5px;font-weight:900;cursor:pointer;transition:.15s}
+.dchip.on{background:linear-gradient(180deg,#0f7a6a,#0f6b5e);color:#fff;border-color:#0d6156;
+  box-shadow:0 10px 18px -14px rgba(15,107,94,.95)}
+.ringwrap{position:relative;flex:1;display:flex;align-items:center;justify-content:center;margin:4px 0 0;min-height:250px}
+.ring{width:min(72vw,252px);height:auto}
+.ring .rtrack{fill:none;stroke:#e7efe9;stroke-width:13}
+.ring .rbar{fill:none;stroke:#0f7a6a;stroke-width:13;stroke-linecap:round;transition:stroke-dashoffset .18s ease}
+.cntbtn2{position:absolute;width:min(58vw,202px);height:min(58vw,202px);border-radius:50%;border:0;
+  background:radial-gradient(circle at 50% 32%,#fffdf7,#f4efdd);font-family:inherit;cursor:pointer;
+  box-shadow:inset 0 2px 0 #fff,0 20px 38px -28px rgba(16,45,40,.75);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}
+.cntbtn2:active{transform:scale(.98)}
+.cntbtn2 .dhkName{font-size:12.5px;font-weight:900;color:var(--gold2)}
+.cntbtn2 .num2{font-size:44px;font-weight:900;color:var(--tealD);line-height:1.15;font-variant-numeric:tabular-nums}
+.cntbtn2 .cntlbl{font-size:10.5px;font-weight:800;color:var(--muted)}
+.cycledots{display:flex;gap:8px;justify-content:center;margin:12px 0 14px}
+.cycledots i{width:8px;height:8px;border-radius:50%;background:#dfe9e3;display:block;transition:.2s}
+.cycledots i.on{background:linear-gradient(180deg,#e2b455,#c9992f);box-shadow:0 0 0 3px rgba(226,180,85,.2)}
+.tasbihFoot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:auto}
+
 /* --- التقويم --- */
 .calhead .t{font-size:15px}
 .cal{gap:6px}
@@ -548,6 +589,7 @@ var ICONS={
  taqwim:'<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4M16 3v4M4 10h16"/>',
  adawat:'<path d="M14 4l6 6-9 9H5v-6z"/>'
 };
+var CATSUB={islamiyat:'القرآن والأذكار والمواقيت',thaqafa:'ثقافة عامة ومعلومات',seha:'صحتك ومعلومات طبية',tarfeh:'ألعاب وترفيه',taqwim:'التقويم الهجري والميلادي',adawat:'أدوات وحاسبات'};
 function tabTitle(cat){
   for(var i=0;i<TABS.length;i++)if(TABS[i][0]===cat)return TABS[i][1];
   return '';
@@ -654,7 +696,9 @@ function toolsOf(cat){return (window.ROZ_TOOLS||[]).filter(function(t){return t.
 function gridHTML(cat){
   var list=toolsOf(cat);
   if(!list.length)return '';
-  var h='<div class="sec">'+tabTitle(cat)+'</div><div class="grid">';
+  var h='<div class="cathead"><span class="chi"><svg viewBox="0 0 24 24">'+(ICONS[cat]||'')+'</svg></span>'+
+    '<div><div class="ct">'+tabTitle(cat)+'</div><div class="cs">'+(CATSUB[cat]||'')+'</div></div></div>'+
+    '<div class="grid">';
   list.forEach(function(t){
     h+='<button class="gi'+(t.soon?' off':'')+'" data-tool="'+t.id+'">'+
       '<span class="tile"><svg viewBox="0 0 24 24">'+(t.icon||'')+'</svg></span>'+
