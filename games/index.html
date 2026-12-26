@@ -11900,6 +11900,15 @@ G.sevenhalfLocal=function(names){
     }
     w.appendChild(b1Turn('دور '+nm[turn]));
     w.appendChild(b1Bar('الأوراق: '+(cards[turn].length?cards[turn].map(function(c){return c.label}).join(' + '):'لسه مفيش')+' = '+fmt(tot[turn])));
+    var crow=h('div');crow.style.cssText='display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:6px 0 10px';
+    if(!cards[turn].length){crow.appendChild(h('div','mini','لسه مفيش ورق'));}
+    cards[turn].forEach(function(c){
+      var isFace=['J','Q','K'].indexOf(c.label)>-1;
+      var cd=h('div');cd.textContent=c.label;
+      cd.style.cssText='width:46px;height:64px;border-radius:10px;background:linear-gradient(#fffdf6,#e7e2d4);border:1px solid rgba(0,0,0,.28);box-shadow:0 8px 14px -10px #000,inset 0 1px 0 #fff;display:grid;place-items:center;font-weight:900;font-size:20px;color:'+(isFace?'#b91c1c':'#0f1720');
+      crow.appendChild(cd);
+    });
+    w.appendChild(crow);
     if(last)w.appendChild(b1Bar(last));
     var sb=h('div');sb.style.cssText='margin:8px 0';
     nm.forEach(function(n,i){
@@ -15370,7 +15379,7 @@ window.addEventListener('load',function(){try{
 
 <script>
 (function(){
-  window.__BUILD='v173';
+  window.__BUILD='v174';
 (function(){try{
   if(!navigator.onLine)return;
   var last=0;try{last=parseInt(localStorage.getItem('gameya.warm')||'0',10)||0}catch(e){}
