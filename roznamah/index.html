@@ -298,6 +298,8 @@ body{font-family:"Noto Naskh Arabic","Segoe UI",Tahoma,system-ui,-apple-system,s
 .bt{font-size:11px;gap:4px;padding:4px 2px 3px;border-radius:14px;transition:color .15s,background .15s}
 .bt .ic{width:24px;height:24px}
 .bt.on{background:linear-gradient(180deg,#eaf6f1,#e2f1ea);color:var(--tealD)}
+.bar::before{content:"";position:absolute;left:0;right:0;top:-28px;height:28px;pointer-events:none;
+  background:linear-gradient(180deg,rgba(251,248,239,0),rgba(251,248,239,.95))}
 .bt.on::before{display:none}
 
 /* --- رأس صفحة القسم --- */
@@ -318,7 +320,7 @@ body{font-family:"Noto Naskh Arabic","Segoe UI",Tahoma,system-ui,-apple-system,s
 .gi.off .tile{margin-top:16px}
 
 /* --- المسبحة --- */
-.tasbihCard{display:flex;flex-direction:column;min-height:calc(100vh - 218px);padding-bottom:16px}
+.tasbihCard{display:flex;flex-direction:column;min-height:calc(100vh - 158px);padding-bottom:16px}
 .dhikrchips{display:flex;gap:7px;justify-content:center;margin:0 0 4px;flex-wrap:wrap}
 .dchip{border:1px solid var(--line);background:linear-gradient(180deg,#fff,#f8f6ec);color:var(--ink2);
   border-radius:999px;padding:7px 12px;font-family:inherit;font-size:11.5px;font-weight:900;cursor:pointer;transition:.15s}
@@ -340,6 +342,77 @@ body{font-family:"Noto Naskh Arabic","Segoe UI",Tahoma,system-ui,-apple-system,s
 .cycledots i{width:8px;height:8px;border-radius:50%;background:#dfe9e3;display:block;transition:.2s}
 .cycledots i.on{background:linear-gradient(180deg,#e2b455,#c9992f);box-shadow:0 0 0 3px rgba(226,180,85,.2)}
 .tasbihFoot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:auto}
+
+/* --- القرآن (قائمة السور) --- */
+.qtop{padding:14px 15px}
+.qtoprow{display:flex;align-items:center;gap:11px}
+.qtoprow .qic{width:40px;height:40px;flex:0 0 40px;border-radius:14px;display:flex;align-items:center;justify-content:center;
+  background:linear-gradient(180deg,#0f7a6a,#0f6b5e);box-shadow:0 12px 22px -16px rgba(15,107,94,.95)}
+.qtoprow .qic svg{width:21px;height:21px;fill:none;stroke:#fff;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.qtoprow .qt{font-size:16px;font-weight:900;color:var(--ink)}
+.qtoprow .qd{font-size:11.5px;font-weight:800;color:var(--muted);margin-top:3px}
+.qbar{margin-top:12px}
+.qbar .btn{border-radius:12px;padding:9px 14px}
+.qbar .btn.ghost{width:42px;padding:9px 0;font-size:13px}
+#qListCard{padding:11px 11px 5px}
+.qrow{margin-bottom:7px;border-color:#eaf1eb;background:linear-gradient(180deg,#fff,#fcfaf3);box-shadow:0 1px 0 #fff inset}
+.qrow .qn{border-radius:12px;color:var(--tealD);background:linear-gradient(180deg,#eff9f4,#e3f1ea);border-color:#d9ebe2;box-shadow:inset 0 1px 0 #fff}
+.qrow .qs{font-size:15px;font-weight:900;color:var(--ink)}
+.qrow .qm{font-size:10.5px;color:#8a9b95}
+
+/* --- أسماء الله الحسنى --- */
+.ncell{border-radius:14px;border-color:#e9f0ea;background:linear-gradient(180deg,#fff,#fbf8ef);box-shadow:0 1px 0 #fff inset}
+.ncell .nn{width:24px;flex:0 0 24px;height:24px;border-radius:9px;display:flex;align-items:center;justify-content:center;
+  background:linear-gradient(180deg,#f7e3b0,#eccf8d);color:#6b5320;font-size:10px;box-shadow:inset 0 1px 0 #fff}
+.ncell .nt{font-size:16px;font-weight:900;color:var(--tealD)}
+.nnote{margin-top:9px;font-size:11.5px;line-height:1.85;font-weight:700;color:var(--ink2);
+  background:linear-gradient(180deg,#fbf7ea,#f8f2e0);border:1px solid #efe4c8;border-radius:14px;padding:10px 12px}
+
+/* --- حاسبة الزكاة --- */
+.zcard{display:flex;flex-direction:column;min-height:calc(100vh - 158px)}
+.zgrp{border:1px solid #eaf1eb;border-radius:16px;padding:4px 12px 8px;margin-bottom:10px;background:linear-gradient(180deg,#fffdf7,#fdfbf3)}
+.zgt{font-size:11.5px;font-weight:900;color:var(--gold2);margin:8px 0 0}
+.zcard .row{margin:9px 0}
+.zcard .row label{font-size:12px;font-weight:800;color:var(--ink2)}
+.zunit{position:relative;display:flex;align-items:center}
+.zunit input{width:126px;padding-inline-end:34px}
+.zunit span{position:absolute;left:9px;font-size:10px;font-weight:900;color:#9aa8a2;pointer-events:none}
+.zcard .btn{background:linear-gradient(180deg,#128876,#0f6b5e);color:#fff;border-color:#0d6156;
+  box-shadow:0 14px 26px -18px rgba(15,107,94,.95);font-size:15px;padding:13px 18px;margin-top:4px}
+.zline{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 2px;border-bottom:1px dashed #ece5d3;font-size:12.5px;font-weight:800;color:var(--ink2)}
+.zline b{font-size:13px;color:var(--ink)}
+.zres{margin-top:12px;border-radius:16px;padding:14px;text-align:center;font-size:13px;font-weight:900;
+  background:linear-gradient(180deg,#fbf7ea,#f7f0dc);border:1px solid #eee1c2;color:var(--ink2)}
+.zres.gold{background:linear-gradient(180deg,#f7dda3,#eec87a);border-color:#e0b95f;color:#4a3610}
+.zres.gold b{font-size:19px;display:block;margin-top:5px;color:#3d2c0c}
+.znote{margin-top:auto;font-size:11px;line-height:1.8;color:var(--muted);font-weight:700;padding-top:12px}
+
+/* --- اتجاه القبلة --- */
+.qcard{display:flex;flex-direction:column;min-height:calc(100vh - 158px)}
+.qwrap{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:8px 0 12px}
+.qdial{position:relative;width:min(78vw,272px);height:min(78vw,272px);border-radius:50%;
+  background:radial-gradient(circle at 50% 32%,#ffffff,#f2f7f2 62%,#e8f1ea);
+  box-shadow:inset 0 2px 0 #fff,0 22px 44px -30px rgba(16,45,40,.7),0 0 0 1px #e2ede6}
+.qdial .qticks{position:absolute;inset:0;width:100%;height:100%}
+.qdial .qticks line{stroke:#cfe0d7;stroke-width:1.6;stroke-linecap:round}
+.qdial .qticks line.maj{stroke:#a9c6ba;stroke-width:2.4}
+.qneedle{position:absolute;left:50%;bottom:50%;width:4px;height:40%;transform-origin:bottom center;
+  background:linear-gradient(180deg,#d8a63a,#b98a22);border-radius:4px;box-shadow:0 0 0 1px rgba(180,140,40,.2)}
+.qneedle::after{content:"";position:absolute;top:-9px;left:50%;transform:translateX(-50%);
+  border-left:8px solid transparent;border-right:8px solid transparent;border-bottom:12px solid #d8a63a}
+.qneedle .qkab{position:absolute;top:-31px;left:50%;transform:translateX(-50%);width:17px;height:17px;border-radius:4px;
+  background:linear-gradient(180deg,#0f7a6a,#0d6156);box-shadow:0 4px 9px -5px rgba(13,97,86,.95)}
+.qneedle .qkab::before{content:"";position:absolute;left:2px;right:2px;top:6px;height:3px;background:#e6c777;border-radius:2px}
+.qlab{position:absolute;font-size:11px;font-weight:900;color:#7d938c}
+.qlab.n{top:22px;left:50%;transform:translateX(-50%)}
+.qlab.s{bottom:22px;left:50%;transform:translateX(-50%)}
+.qlab.e{right:22px;top:50%;transform:translateY(-50%)}
+.qlab.w{left:22px;top:50%;transform:translateY(-50%)}
+.qhub{position:absolute;left:50%;top:50%;width:12px;height:12px;border-radius:50%;transform:translate(-50%,-50%);
+  background:#fff;border:2px solid #0f6b5e;box-shadow:0 2px 6px -3px rgba(0,0,0,.4)}
+.qdeg{font-size:15px;font-weight:900;color:var(--gold2);background:#fff;border:1px solid #efe4c8;border-radius:999px;
+  padding:7px 16px;box-shadow:0 1px 0 #fff inset,0 10px 20px -18px rgba(16,45,40,.5)}
+.qinfo{font-size:11.5px;line-height:1.85;font-weight:700;color:var(--muted);text-align:center;padding:0 6px}
 
 /* --- التقويم --- */
 .calhead .t{font-size:15px}
@@ -696,9 +769,9 @@ function toolsOf(cat){return (window.ROZ_TOOLS||[]).filter(function(t){return t.
 function gridHTML(cat){
   var list=toolsOf(cat);
   if(!list.length)return '';
-  var h='<div class="cathead"><span class="chi"><svg viewBox="0 0 24 24">'+(ICONS[cat]||'')+'</svg></span>'+
-    '<div><div class="ct">'+tabTitle(cat)+'</div><div class="cs">'+(CATSUB[cat]||'')+'</div></div></div>'+
-    '<div class="grid">';
+  var h=(cat==='taqwim'||cat==='tarfeh')?'':'<div class="cathead"><span class="chi"><svg viewBox="0 0 24 24">'+(ICONS[cat]||'')+'</svg></span>'+
+    '<div><div class="ct">'+tabTitle(cat)+'</div><div class="cs">'+(CATSUB[cat]||'')+'</div></div></div>';
+  h+='<div class="grid">';
   list.forEach(function(t){
     h+='<button class="gi'+(t.soon?' off':'')+'" data-tool="'+t.id+'">'+
       '<span class="tile"><svg viewBox="0 0 24 24">'+(t.icon||'')+'</svg></span>'+
