@@ -494,6 +494,9 @@ body{font-family:"Noto Naskh Arabic","Segoe UI",Tahoma,system-ui,-apple-system,s
 .ntgrp .sw{margin-top:8px}
 .sw.sub{padding-right:6px}
 .sw.sub span{font-size:12px;color:var(--muted);font-weight:800}
+.ntres{margin-top:9px;font-size:11.5px;font-weight:900;border-radius:12px;padding:9px 11px;line-height:1.6}
+.ntres.ok{background:linear-gradient(180deg,#eef8f3,#e2f1ea);border:1px solid #d6e9df;color:#0f6b5e}
+.ntres.bad{background:linear-gradient(180deg,#fdecec,#f9dede);border:1px solid #efc6c6;color:#a5352f}
 </style>
 </head>
 <body>
@@ -919,7 +922,7 @@ if('serviceWorker' in navigator){try{navigator.serviceWorker.register('./sw.js')
 (function(){
 "use strict";
 var K='roznamah.alert';
-var DEF={on:false,sound:true,adhan:true,salat:true,salatLead:15,salatAfter:true,
+var DEF={on:false,sound:true,adhanVoice:'makkah',adhan:true,salat:true,salatLead:15,salatAfter:true,
          dhikr:true,dhikrM:'06:00',dhikrE:'18:00',tasbih:true,tasbihT:'20:00'};
 function load(){
   var v=null;try{v=JSON.parse(localStorage.getItem(K)||'null')}catch(e){}
@@ -945,12 +948,28 @@ function ask(){
 }
 var au=null;
 function chime(){try{if(!au)au=new Audio('./chime.mp3');au.currentTime=0;var q=au.play();if(q&&q.catch)q.catch(function(){})}catch(e){}}
+var ADHANS=[
+  {id:'makkah',name:'أذان الحرم المكي — علي ملا',src:'./adhan-makkah.mp3'},
+  {id:'madina',name:'أذان المسجد النبوي',src:'./adhan-madina.mp3'},
+  {id:'afasy',name:'أذان مشاري العفاسي',src:'./adhan-afasy.mp3'}
+];
+function adhanVoice(){for(var i=0;i<ADHANS.length;i++)if(ADHANS[i].id===S.adhanVoice)return ADHANS[i];return ADHANS[0]}
+var adAu=null,adSrc='';
+function playAdhan(){
+  try{
+    var v=adhanVoice();
+    if(!adAu||adSrc!==v.src){adAu=new Audio(v.src);adAu.preload='auto';adSrc=v.src}
+    adAu.currentTime=0;
+    var q=adAu.play();if(q&&q.catch)q.catch(function(){});
+    return true;
+  }catch(e){return false}
+}
 function show(title,body,tag,sound){
   var o={body:body,tag:tag,renotify:true,icon:'./icon-192.png',badge:'./icon-192.png',lang:'ar',dir:'rtl',data:{url:'./'}};
   var sw=navigator.serviceWorker&&navigator.serviceWorker.controller;
   if(sw){try{navigator.serviceWorker.controller.postMessage({type:'notif',title:title,opts:o})}catch(e){}}
   else if(perm()==='granted'){try{new Notification(title,o)}catch(e){}}
-  if(sound)chime();
+  if(sound){if(!playAdhan())chime()}
 }
 function key(d){return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
 function firedGet(){try{return JSON.parse(localStorage.getItem('roznamah.fired')||'{}')}catch(e){return {}}}
@@ -1009,7 +1028,23 @@ function tick(){
 setInterval(tick,20000);
 document.addEventListener('visibilitychange',function(){if(!document.hidden)tick()});
 setTimeout(tick,4000);
-window.ROZ_ALERT={S:S,save:save,ask:ask,perm:perm,events:events,test:function(){
+window.ROZ_ALERT={S:S,save:save,ask:ask,perm:perm,events:events,adhans:ADHANS,adhanVoice:adhanVoice,
+testAdhan:function(){
+  if(!S.on)return {ok:false,msg:'الإشعارات مقفولة من جوه التطبيق — شغّل «تشغيل الإشعارات» الأول'};
+  if(!S.adhan)return {ok:false,msg:'مفتاح «الأذان» مقفول — شغّله الأول عشان التجربة تبقى زي الوقت الحقيقي'};
+  var nm='';
+  try{
+    var t=window.ROZ_times&&window.ROZ_times();
+    if(t){
+      var now=new Date(),cur=now.getHours()*60+now.getMinutes(),best='fajr';
+      for(var i=0;i<PK.length;i++){if(Math.round(t[PK[i]])>=cur){best=PK[i];break}}
+      nm=PNAME[best]||'';
+    }
+  }catch(e){}
+  show('أذان '+(nm||'تجريبي'),'حان الآن وقت أذان '+(nm||'الصلاة'),'t-adhan-'+Date.now(),true);
+  return {ok:true,msg:'الأذان اتشغّل بصوت «'+adhanVoice().name+'»'};
+},
+test:function(){
   show('روزنمكس — تجربة تنبيه','لو شفت الرسالة دي يبقى التنبيهات شغالة على جهازك',('t-'+Date.now()),true);
   return 'sent';
 },tick:tick,chime:chime};
