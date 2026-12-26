@@ -4900,17 +4900,17 @@ function wordleRun(){
 
 /* ---- اضرب الخلد ---- */
 function moleRun(){
-  const MOLESVG='<svg viewBox="0 0 64 64" width="74%" height="74%"><ellipse cx="32" cy="37" rx="21" ry="19" fill="#a16207"/><ellipse cx="32" cy="31" rx="15" ry="12" fill="#ca8a04"/><circle cx="26" cy="28" r="2.8" fill="#1c1206"/><circle cx="38" cy="28" r="2.8" fill="#1c1206"/><ellipse cx="32" cy="35" rx="4.4" ry="3.2" fill="#7c2d12"/><path d="M18 45c4 6 10 9 14 9s10-3 14-9" stroke="#1c1206" stroke-width="2.6" fill="none" stroke-linecap="round"/></svg>';
-  const BOMBSVG='<svg viewBox="0 0 64 64" width="70%" height="70%"><circle cx="32" cy="37" r="16" fill="#0b1220" stroke="#ef4444" stroke-width="3.5"/><path d="M40 23c3-6 8-8 12-6" stroke="#f59e0b" stroke-width="4.5" fill="none" stroke-linecap="round"/><circle cx="54" cy="15" r="4" fill="#fbbf24"/></svg>';
+  const MOLESVG='<svg viewBox="0 0 64 64" width="86%" height="86%"><ellipse cx="32" cy="37" rx="21" ry="19" fill="#a16207"/><ellipse cx="32" cy="31" rx="15" ry="12" fill="#ca8a04"/><circle cx="26" cy="28" r="2.8" fill="#1c1206"/><circle cx="38" cy="28" r="2.8" fill="#1c1206"/><ellipse cx="32" cy="35" rx="4.4" ry="3.2" fill="#7c2d12"/><path d="M18 45c4 6 10 9 14 9s10-3 14-9" stroke="#1c1206" stroke-width="2.6" fill="none" stroke-linecap="round"/></svg>';
+  const BOMBSVG='<svg viewBox="0 0 64 64" width="80%" height="80%"><circle cx="32" cy="37" r="16" fill="#0b1220" stroke="#ef4444" stroke-width="3.5"/><path d="M40 23c3-6 8-8 12-6" stroke="#f59e0b" stroke-width="4.5" fill="none" stroke-linecap="round"/><circle cx="54" cy="15" r="4" fill="#fbbf24"/></svg>';
   ttl.textContent='اضرب الخلد';
   const BK='games.best.mole';let best=G.store.get(BK,0);
   function start(){
     let score=0,t0=Date.now(),dead=false;
     const tb=timerBox(30),sp=h('div','pill','النقاط: ٠');
     const holes=[],state=[];
-    const g=h('div');g.style.cssText='display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px';
+    const g=h('div');g.style.cssText='display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,auto);gap:12px;margin-top:12px;padding:14px;min-height:min(56vh,500px);align-content:center;border-radius:22px;background:linear-gradient(#1d4d33,#123024);border:1px solid #2f6b4a;box-shadow:inset 0 0 40px -18px #000';
     for(let i=0;i<9;i++){
-      const b=h('button','');b.style.cssText='aspect-ratio:1/1;border-radius:50%;border:0;background:radial-gradient(circle at 50% 35%,#3a2a1a,#1a110a);box-shadow:inset 0 -8px 14px #000;font-size:46px;cursor:pointer;padding:0;touch-action:manipulation';
+      const b=h('button','');b.style.cssText='width:100%;aspect-ratio:1/1;border-radius:50%;border:0;background:radial-gradient(circle at 50% 30%,#4a3521,#150d07);box-shadow:inset 0 10px 20px rgba(0,0,0,.75),inset 0 2px 0 rgba(255,255,255,.10),0 8px 18px -10px #000;cursor:pointer;padding:0;touch-action:manipulation;display:grid;place-items:center';
       state.push({t:0,bad:false,hit:false});
       b.onpointerdown=function(e){e.preventDefault();hit(i)};
       holes.push(b);g.appendChild(b);
@@ -4919,7 +4919,7 @@ function moleRun(){
       const s=state[i];if(dead||!s.t||s.hit)return;
       s.hit=true;
       if(s.bad){score=Math.max(0,score-2);G.sfx.bad();vib(80);holes[i].style.background='radial-gradient(circle at 50% 35%,#f87171,#7f1d1d)'}else{score++;G.sfx.good();vib(15);holes[i].style.background='radial-gradient(circle at 50% 35%,#34d399,#065f46)'}
-      holes[i].innerHTML='';sp.textContent='النقاط: '+ad(score);setTimeout(function(){s.t=0;holes[i].innerHTML='';holes[i].style.background='radial-gradient(circle at 50% 35%,#3a2a1a,#1a110a)'},220);
+      holes[i].innerHTML='';sp.textContent='النقاط: '+ad(score);setTimeout(function(){s.t=0;holes[i].innerHTML='';holes[i].style.background='radial-gradient(circle at 50% 30%,#4a3521,#150d07)'},220);
     }
     show(tb.node,kids(h('div','hud'),[sp]),g,h('div','mini','اضرب الخلد بسرعة. القنبلة بتخصم نقطتين، متلمسهاش!'));
     let next=0;
@@ -15366,7 +15366,7 @@ window.addEventListener('load',function(){try{
 
 <script>
 (function(){
-  window.__BUILD='v166';
+  window.__BUILD='v167';
 (function(){try{
   if(!navigator.onLine)return;
   var last=0;try{last=parseInt(localStorage.getItem('gameya.warm')||'0',10)||0}catch(e){}
