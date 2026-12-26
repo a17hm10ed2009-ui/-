@@ -1991,7 +1991,7 @@ function charRun(names,cfg){
   function reveal(k,p,phrase,skips){
     const st=stage('ok',[h('div','hint','مثّل:'),h('div','word',phrase)]);
     const wd0=st.querySelector('.word');if(wd0)wd0.style.cssText='font-size:34px;font-weight:900;line-height:1.4;padding:12px 24px;border-radius:20px;background:linear-gradient(160deg,rgba(34,211,166,.20),rgba(34,211,166,.05));border:1.5px solid rgba(34,211,166,.45);box-shadow:inset 0 1px 0 rgba(255,255,255,.12)';
-    st.style.minHeight='38vh';st.style.display='flex';st.style.flexDirection='column';st.style.justifyContent='center';st.style.alignItems='center';
+    st.style.minHeight='calc(100vh - 300px)';st.style.display='flex';st.style.flexDirection='column';st.style.justifyContent='center';st.style.alignItems='center';
     const row=h('div','stack');
     kids(row,[btn('ابدأ التمثيل (الوقت يبدأ)','primary wide big',function(){play(k,p,phrase)})]);
     if(skips>0)row.appendChild(btn('غيّر العبارة (مرة واحدة)','warn wide',function(){reveal(k,p,next(),0)}));
@@ -2000,6 +2000,7 @@ function charRun(names,cfg){
   function play(k,p,phrase){
     const tb=timerBox(cfg.sec);
     const st=stage('',[h('div','hint','العبارة (إنت بس اللي بتشوفها)'),h('div','word',phrase),h('div','hint','مثّل من غير كلام!')]);
+    st.style.minHeight='calc(100vh - 280px)';st.style.display='flex';st.style.flexDirection='column';st.style.justifyContent='center';st.style.alignItems='center';
     const wd1=st.querySelector('.word');if(wd1)wd1.style.cssText='font-size:34px;font-weight:900;line-height:1.4;padding:12px 24px;border-radius:20px;background:linear-gradient(160deg,rgba(34,211,166,.20),rgba(34,211,166,.05));border:1.5px solid rgba(34,211,166,.45);box-shadow:inset 0 1px 0 rgba(255,255,255,.12)';
     show(tb.node,st,btn('✓ حد عرفها!','good wide big',function(){guesser(k,p,phrase)}));
     countdown(cfg.sec,tb,function(){vib([150,60,150]);timeUp(k,phrase)});
@@ -11879,6 +11880,7 @@ G.sevenhalfLocal=function(names){
   function endRound(){ph='over';paint()}
   function paint(){
     var w=b1Panel();
+    w.style.minHeight='calc(100vh - 190px)';w.style.display='flex';w.style.flexDirection='column';
     if(ph==='over'){
       var best=-1,win=[];
       nm.forEach(function(n,i){
@@ -11896,14 +11898,21 @@ G.sevenhalfLocal=function(names){
         board2.appendChild(r);
       });
       w.appendChild(board2);
-      var box=h('div','stack');box.style.marginTop='10px';
+      var box=h('div','stack');box.style.marginTop='auto';box.style.paddingTop='10px';
       kids(box,[btn('جولة جديدة','primary wide',function(){reset();paint()}),btn('الرئيسية','ghost wide',goHome)]);
       w.appendChild(box);show(w);return;
     }
     w.appendChild(b1Turn('دور '+nm[turn]));
-    w.appendChild(b1Bar('الأوراق: '+(cards[turn].length?cards[turn].map(function(c){return c.label}).join(' + '):'لسه مفيش')+' = '+fmt(tot[turn])));
-    var crow=h('div');crow.style.cssText='display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:6px 0 10px';
-    if(!cards[turn].length){crow.appendChild(h('div','mini','لسه مفيش ورق'));}
+    w.appendChild(b1Bar('الأوراق: '+(cards[turn].length?cards[turn].map(function(c){return c.label}).join(' + '):'لسه مفيش')+' = '+fmt(tot[turn])+(deck.length?' · باقي في الكوتشينة '+ad(deck.length):' · الكوتشينة خلصت')));
+    var crow=h('div');crow.style.cssText='display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:6px 0 10px;min-height:70px;align-items:center';
+    if(!cards[turn].length){
+      for(var bi=0;bi<3;bi++){
+        var bk=h('div');
+        bk.style.cssText='width:46px;height:64px;border-radius:10px;background:linear-gradient(160deg,#1d6b57,#124a3c);border:1px solid rgba(255,255,255,.22);box-shadow:0 8px 14px -10px #000,inset 0 1px 0 rgba(255,255,255,.18);display:grid;place-items:center';
+        var bin=h('div');bin.style.cssText='width:26px;height:42px;border-radius:6px;border:2px solid rgba(255,255,255,.22)';
+        bk.appendChild(bin);crow.appendChild(bk);
+      }
+    }
     cards[turn].forEach(function(c){
       var isFace=['J','Q','K'].indexOf(c.label)>-1;
       var cd=h('div');cd.textContent=c.label;
@@ -11921,10 +11930,24 @@ G.sevenhalfLocal=function(names){
       sb.appendChild(r);
     });
     w.appendChild(sb);
+    var felt=h('div');
+    felt.style.cssText='flex:1 1 auto;min-height:96px;margin:8px 0;border-radius:16px;background:radial-gradient(130% 110% at 50% 0%,#1b4d3f,#0d2a23 70%);border:1px solid rgba(255,255,255,.08);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;position:relative';
+    var stack=h('div');stack.style.cssText='position:relative;width:46px;height:64px';
+    for(var si=0;si<3;si++){
+      var sbk=h('div');
+      sbk.style.cssText='position:absolute;left:'+(si*3)+'px;top:'+(-si*3)+'px;width:46px;height:64px;border-radius:10px;background:linear-gradient(160deg,#1d6b57,#124a3c);border:1px solid rgba(255,255,255,.22);box-shadow:0 8px 14px -10px #000,inset 0 1px 0 rgba(255,255,255,.18);display:grid;place-items:center';
+      var sin=h('div');sin.style.cssText='width:26px;height:42px;border-radius:6px;border:2px solid rgba(255,255,255,.2)';
+      sbk.appendChild(sin);stack.appendChild(sbk);
+    }
+    felt.appendChild(stack);
+    felt.appendChild(h('div','mini',deck.length?('الكوتشينة: '+ad(deck.length)+' ورقة باقية'):'الكوتشينة خلصت'));
+    w.appendChild(felt);
     w.appendChild(b1Bar('الهدف تقرب من ٧.٥ من غير ما تزوّد · الأرقام بقيمتها والصور (J,Q,K) بنص'));
-    w.appendChild(btn('اسحب ورقة','primary wide big',draw));
-    w.appendChild(btn('أقف','wide',function(){out[turn]=2;last=nm[turn]+' وقف عند '+fmt(tot[turn]);next()}));
-    w.appendChild(btn('اخرج','wide',goHome));
+    var act=h('div');act.style.cssText='margin-top:auto;padding-top:10px;display:flex;flex-direction:column;gap:8px';
+    act.appendChild(btn('اسحب ورقة','primary wide big',draw));
+    act.appendChild(btn('أقف','wide',function(){out[turn]=2;last=nm[turn]+' وقف عند '+fmt(tot[turn]);next()}));
+    act.appendChild(btn('اخرج','wide',goHome));
+    w.appendChild(act);
     show(w);
   }
   reset();paint();
@@ -15381,7 +15404,7 @@ window.addEventListener('load',function(){try{
 
 <script>
 (function(){
-  window.__BUILD='v175';
+  window.__BUILD='v176';
 (function(){try{
   if(!navigator.onLine)return;
   var last=0;try{last=parseInt(localStorage.getItem('gameya.warm')||'0',10)||0}catch(e){}
