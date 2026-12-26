@@ -121,7 +121,11 @@ function settingsHTML(){
     '<div id="ntBox">'+
       '<div class="ntgrp">'+
         '<label class="sw"><input type="checkbox" id="ntAdhan"><span>١) الأذان — عند دخول وقت الصلاة</span></label>'+
-        '<label class="sw sub"><input type="checkbox" id="ntSound"><span>نغمة مع الأذان</span></label>'+
+        '<div class="row"><label>صوت الأذان</label><select id="ntVoice"></select></div>'+
+        '<div class="qsrc" id="ntVoiceSrc">التسجيلات من archive.org (مجموعة Adhan Clock — Quran Cube) وموجودة جوه التطبيق عشان تشتغل من غير نت.</div>'+
+        '<button class="btn ghost" id="ntTestAdhan" style="width:100%;margin-top:9px">جرّب الأذان</button>'+
+        '<div class="ntres" id="ntAdhanRes" hidden></div>'+
+        '<label class="sw sub"><input type="checkbox" id="ntSound"><span>تشغيل الصوت مع إشعار الأذان</span></label>'+
       '</div>'+
       '<div class="ntgrp">'+
         '<label class="sw"><input type="checkbox" id="ntSalat"><span>٢) الصلاة — تذكير قبل الوقت وبعد الأذان</span></label>'+
@@ -228,7 +232,20 @@ function bindAlerts(root){
   var q=function(id){return root.querySelector('#'+id)};
   var on=q('ntOn'),ad=q('ntAdhan'),sd=q('ntSound'),sl=q('ntSalat'),ld=q('ntLead'),af=q('ntAfter'),
       dh=q('ntDhikr'),dm=q('ntDhikrM'),de=q('ntDhikrE'),tb=q('ntTasbih'),tt=q('ntTasbihT'),
-      st=q('ntState'),hp=q('ntHelp'),box=q('ntBox');
+      st=q('ntState'),hp=q('ntHelp'),box=q('ntBox'),
+      vc=q('ntVoice'),ta=q('ntTestAdhan'),ar=q('ntAdhanRes');
+  function paintVoices(){
+    if(!vc)return;
+    var list=A.adhans||[],cur=A.S.adhanVoice||'';
+    vc.innerHTML=list.map(function(v){return '<option value="'+v.id+'">'+v.name+'</option>'}).join('');
+    if(cur)vc.value=cur;
+  }
+  function adhanResult(ok,msg){
+    if(!ar)return;
+    ar.hidden=false;
+    ar.textContent=msg;
+    ar.className='ntres '+(ok?'ok':'bad');
+  }
   function paint(){
     var p=A.perm(),S=A.S;
     if(on)on.checked=!!S.on;
@@ -242,6 +259,7 @@ function bindAlerts(root){
     if(de)de.value=S.dhikrE||'18:00';
     if(tb)tb.checked=!!S.tasbih;
     if(tt)tt.value=S.tasbihT||'20:00';
+    paintVoices();
     var txt,col,help=false;
     if(p==='granted'&&S.on){txt='الإشعارات شغالة';col='var(--accent)'}
     else if(p==='granted'){txt='الصلاحية موجودة، بس الإشعارات مقفولة من جوه التطبيق — شغّلها من السويتش اللي تحت';col='var(--gold2)'}
@@ -267,6 +285,20 @@ function bindAlerts(root){
   if(dm)dm.onchange=function(){A.S.dhikrM=dm.value;save()};
   if(de)de.onchange=function(){A.S.dhikrE=de.value;save()};
   if(tt)tt.onchange=function(){A.S.tasbihT=tt.value;save()};
+  if(vc)vc.onchange=function(){A.S.adhanVoice=vc.value;save();paint()};
+  if(ta)ta.onclick=function(){
+    if(A.perm()!=='granted'){
+      A.ask().then(function(r){
+        if(r!=='granted'){adhanResult(false,'لازم تسمح بالإشعارات من المتصفح الأول');paint();return}
+        var res=A.testAdhan?A.testAdhan():{ok:false,msg:'مش متاح'};
+        adhanResult(res.ok,res.msg);paint();
+      });
+      return;
+    }
+    var res=A.testAdhan?A.testAdhan():{ok:false,msg:'مش متاح'};
+    adhanResult(res.ok,res.msg);
+    paint();
+  };
   var t=q('ntTest');if(t)t.onclick=function(){
     if(A.perm()!=='granted'){A.ask().then(function(r){if(r==='granted')A.test();paint()})}
     else A.test();
