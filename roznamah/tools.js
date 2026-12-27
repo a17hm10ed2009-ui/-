@@ -1586,13 +1586,81 @@ window.ROZ_TOOLS=[
         var lh=Math.floor(rem/60),lm=rem%60;
         left=(lh>0?('باقي '+window.ROZ.ad(lh)+' ساعة'+(lm?' و'+window.ROZ.ad(lm)+' دقيقة':'')):('باقي '+window.ROZ.ad(lm)+' دقيقة'))+(tomorrow?' (بكرة)':'');
       }
+/* ---------- تصدير المواقيت كملف تقويم (.ics) ---------- */
+var ICS_SLUG={'القاهرة':'cairo','الجيزة':'giza','الإسكندرية':'alexandria','المنصورة':'mansoura','الغردقة':'hurghada',
+ 'دمنهور':'damanhour','الفيوم':'fayoum','طنطا':'tanta','الإسماعيلية':'ismailia','شبين الكوم':'shebin',
+ 'المنيا':'minya','بنها':'banha','الخارجة':'kharga','السويس':'suez','أسوان':'aswan','أسيوط':'asyut',
+ 'بني سويف':'beni-suef','بورسعيد':'portsaid','دمياط':'damietta','الزقازيق':'zagazig','الطور':'el-tor',
+ 'كفر الشيخ':'kafr-el-sheikh','مرسى مطروح':'matrouh','الأقصر':'luxor','قنا':'qena','العريش':'arish','سوهاج':'sohag'};
+function icsPad(n){return (n<10?'0':'')+n}
+function icsEsc(s){return String(s).replace(/([,;\\])/g,'\\$1').replace(/\r?\n/g,'\\n')}
+function icsStamp(d){return d.getUTCFullYear()+icsPad(d.getUTCMonth()+1)+icsPad(d.getUTCDate())+'T'+icsPad(d.getUTCHours())+icsPad(d.getUTCMinutes())+icsPad(d.getUTCSeconds())+'Z'}
+function icsFileName(){
+  var c=window.ROZ&&window.ROZ.CITY?window.ROZ.CITY:{name:''};
+  var slug=ICS_SLUG[c.name]||'roznamah';
+  return 'prayer-times-'+slug+'.ics';
+}
+function buildPrayerICS(days){
+  days=days||60;
+  var names=[['fajr','الفجر'],['dhuhr','الظهر'],['asr','العصر'],['maghrib','المغرب'],['isha','العشاء']];
+  var city=(window.ROZ&&window.ROZ.CITY)?window.ROZ.CITY:{name:''};
+  var now=new Date(),stamp=icsStamp(now);
+  var L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Roznamah//Prayer Times//AR','CALSCALE:GREGORIAN','METHOD:PUBLISH',
+         'X-WR-CALNAME:'+icsEsc('مواقيت الصلاة — '+city.name),'X-WR-TIMEZONE:Africa/Cairo'];
+  var count=0;
+  for(var i=0;i<days;i++){
+    var day=new Date(now.getFullYear(),now.getMonth(),now.getDate()+i);
+    var t=window.ROZ&&window.ROZ.dayTimes?window.ROZ.dayTimes(day):null;
+    if(!t)continue;
+    for(var j=0;j<names.length;j++){
+      var k=names[j][0],mins=Math.round(t[k]);
+      if(!isFinite(mins))continue;
+      var st=new Date(day.getFullYear(),day.getMonth(),day.getDate(),0,0,0);
+      st.setMinutes(mins);
+      var en=new Date(st.getTime()+20*60000);
+      L.push('BEGIN:VEVENT');
+      L.push('UID:roznamah-'+st.getTime()+'-'+k+'@prayer');
+      L.push('DTSTAMP:'+stamp);
+      L.push('DTSTART:'+icsStamp(st));
+      L.push('DTEND:'+icsStamp(en));
+      L.push('SUMMARY:'+icsEsc('أذان '+names[j][1]));
+      L.push('LOCATION:'+icsEsc(city.name));
+      L.push('DESCRIPTION:'+icsEsc('مواقيت روزنمكس — '+city.name));
+      L.push('BEGIN:VALARM');
+      L.push('TRIGGER:-PT5M');
+      L.push('ACTION:DISPLAY');
+      L.push('DESCRIPTION:'+icsEsc('أذان '+names[j][1]+' بعد ٥ دقايق'));
+      L.push('END:VALARM');
+      L.push('END:VEVENT');
+      count++;
+    }
+  }
+  L.push('END:VCALENDAR');
+  return {text:L.join('\r\n')+'\r\n',count:count,fileName:icsFileName()};
+}
+function downloadICS(){
+  var r=buildPrayerICS(60);
+  var blob=new Blob([r.text],{type:'text/calendar;charset=utf-8'});
+  var a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);a.download=r.fileName;
+  document.body.appendChild(a);a.click();
+  setTimeout(function(){URL.revokeObjectURL(a.href);if(a.parentNode)a.parentNode.removeChild(a)},5000);
+  return r;
+}
+window.ROZ_ICS={build:buildPrayerICS,download:downloadICS,name:icsFileName};
+
       return '<div class="card"><div class="ttl">الأذان</div>'+
         '<div class="adnext"><div class="adnl">الصلاة الجاية</div><div class="adnv">'+nx+'</div><div class="adnh">'+left+'</div></div>'+
         '<div class="dhikrchips" id="adVoices" style="margin-top:12px"></div>'+
         '<div class="qsrc" id="adNote"></div>'+
         '<button class="btn" id="adPlay" style="width:100%;margin-top:11px">اسمع الأذان</button>'+
         '<div class="muted" id="adMsg" style="margin-top:8px;min-height:16px;font-size:11px"></div>'+
-        '<div class="qfoot">الاختيار هنا هو نفسه اللي في الإعدادات ← «صوت الأذان»، ووقت الصلاة بيشتغل نفس الصوت.</div></div>';
+        '<div class="qfoot">الاختيار هنا هو نفسه اللي في الإعدادات ← «صوت الأذان»، ووقت الصلاة بيشتغل نفس الصوت.</div></div>'+
+        '<div class="card"><div class="ttl">الأذان والتطبيق مقفول</div>'+
+          '<div class="muted">المتصفح مش بيشغّل صوت والتطبيق مقفول. الحل: نزّل مواقيت الـ٦٠ يوم الجايين كملف تقويم، واستورده في تقويم موبايلك أو جوجل كالندر — وقتها المنبه بتاع التليفون نفسه بيرن قبل كل صلاة بـ٥ دقايق.</div>'+
+          '<button class="btn" id="adIcs" style="width:100%;margin-top:11px">نزّل ملف التقويم (.ics)</button>'+
+          '<div class="qsrc" id="adIcsInfo"></div>'+
+        '</div>';
     },
     bind:function(){
       var A=window.ROZ_ALERT;if(!A)return;
@@ -1613,6 +1681,12 @@ window.ROZ_TOOLS=[
         if(note)note.textContent=v?v.note:'';
       }
       paint();
+      var icsB=document.getElementById('adIcs'),icsI=document.getElementById('adIcsInfo');
+      if(icsI)icsI.textContent='الملف: '+window.ROZ_ICS.name()+' — ٦٠ يوم، كل صلاة بمنبه قبلها ٥ دقايق.';
+      if(icsB)icsB.onclick=function(){
+        var r=window.ROZ_ICS.download();
+        if(icsI)icsI.textContent='اتنزّل '+r.fileName+' — '+window.ROZ.ad(r.count)+' حدث. استورده في تقويم موبايلك.';
+      };
       btn.onclick=function(){
         try{A.playAdhan()}catch(e){}
         if(msg){
