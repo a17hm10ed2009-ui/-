@@ -142,6 +142,8 @@ function settingsHTML(){
         '<div class="row"><label>وقت التذكير</label><input type="time" id="ntTasbihT"></div>'+
       '</div>'+
     '</div>'+
+    '<button class="btn ghost" id="ntIcs" style="width:100%;margin-top:10px">نزّل مواقيت الصلاة كملف تقويم (.ics)</button>'+
+    '<div class="qsrc" id="ntIcsInfo">٦٠ يوم جايين، كل صلاة كحدث بمنبه قبلها ٥ دقايق — بيشتغل والتطبيق مقفول.</div>'+
     '<div class="warn">الإشعارات بتوصل والتطبيق مفتوح أو في الخلفية قريب. لو التطبيق مقفول خالص، المتصفح بيوقف المؤقتات، فالتنبيه ممكن يتأخر لحد ما تفتحه تاني — وده قيد المتصفح نفسه مش التطبيق.</div>'+
    '</div>'+
    '<div class="card"><div class="ttl">تشغيل الإشعارات على الآيفون</div>'+
@@ -300,6 +302,12 @@ function bindAlerts(root){
     var res=A.testAdhan?A.testAdhan():{ok:false,msg:'مش متاح'};
     adhanResult(res.ok,res.msg);
     paint();
+  };
+  var ib=q('ntIcs'),ii=q('ntIcsInfo');
+  if(ib)ib.onclick=function(){
+    if(!window.ROZ_ICS){if(ii)ii.textContent='مش متاح دلوقتي، جرّب تاني.';return}
+    var r=window.ROZ_ICS.download();
+    if(ii)ii.textContent='اتنزّل '+r.fileName+' — '+ad(r.count)+' حدث. استورده في تقويم موبايلك.';
   };
   var t=q('ntTest');if(t)t.onclick=function(){
     if(A.perm()!=='granted'){A.ask().then(function(r){if(r==='granted')A.test();paint()})}
