@@ -1912,7 +1912,7 @@ function tabooRun(names,cfg){
   ttl.textContent='الكلمة الممنوعة';
   function boardT(){return board(tn,ts)}
   function turn(k){
-    if(k>=turns.length)return finish(tn,ts,{again:function(){tabooRun(names,cfg)},sub:'كل لاعب وصف '+cfg.rounds+' مرة'});
+    if(k>=turns.length)return finish(tn,ts,{again:function(){tabooRun(names,cfg)},sub:'كل لاعب وصف '+ad(cfg.rounds)+' مرة'});
     const t=turns[k][0],p=turns[k][1];
     const st=passStage(names[p],'إنت الواصف من '+(t?'فريق ٢':'فريق ١')+'. فريقك يخمّن، والفريق التاني يراقب ويقول «ممنوعة!» لو قلت كلمة من الممنوعة.','🗣️');
     show(st,boardT(),btn('أنا جاهز — ابدأ','primary wide big',function(){play(k,t,p)}));
@@ -15424,7 +15424,7 @@ window.addEventListener('load',function(){try{
 
 <script>
 (function(){
-  window.__BUILD='v228';
+  window.__BUILD='v229';
 (function(){try{
   if(!navigator.onLine)return;
   var last=0;try{last=parseInt(localStorage.getItem('gameya.warm')||'0',10)||0}catch(e){}
