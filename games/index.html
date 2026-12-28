@@ -15125,7 +15125,7 @@ window.__COVERS=(window.__COVERS||{});
       const wrap=h('div');
       wrap.appendChild(teamBar(st.scores,0,nm));
       if(st.winner){
-        const wnm=st.winner===1?[(nm[1]||'لاعب ٢'),(nm[3]||'لاعب ٤')]:[(nm[0]||'لاعب ١'),(nm[2]||'لاعب ٣')];
+        const wnm=st.winner===1?[(nm[0]||'لاعب ١'),(nm[2]||'لاعب ٣')]:[(nm[1]||'لاعب ٢'),(nm[3]||'لاعب ٤')];
         wrap.appendChild(stage('ok',[h('div','who','فريق '+wnm[0]+' و '+wnm[1]+' كسب!')]));
         wrap.appendChild(btn('العب تاني','primary wide big',function(){st={phase:'call',round:0,caller:0,trump:null,played:[],scores:freshScores(),winner:0};deal();paint()}));
         wrap.appendChild(btn('اخرج','wide',function(){goHome()}));
@@ -15424,7 +15424,7 @@ window.addEventListener('load',function(){try{
 
 <script>
 (function(){
-  window.__BUILD='v229';
+  window.__BUILD='v230';
 (function(){try{
   if(!navigator.onLine)return;
   var last=0;try{last=parseInt(localStorage.getItem('gameya.warm')||'0',10)||0}catch(e){}
