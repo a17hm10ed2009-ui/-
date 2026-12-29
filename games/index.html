@@ -15592,6 +15592,7 @@ window.__COVERS=(window.__COVERS||{});
   (function(){
     try{
       GAMES.forEach(function(g){
+        if(g.id==='rope'){g.run=function(){try{return G.ropeB()}catch(e){toast('حصلت مشكلة، جرّب تاني')}};g.desc='دوس لما الحبل يقرّب من رجلك — السرعة بتزيد'}
         if(g.id==='snl'){g.run=function(){try{return G.snlB()}catch(e){toast('حصلت مشكلة، جرّب تاني')}};g.desc='ارمي الزهر واطلع السلالم — أول واحد يوصل ١٠٠'}
         if(g.id==='tug'){g.run=function(){try{return G.tugB()}catch(e){toast('حصلت مشكلة، جرّب تاني')}};g.desc='دوس أسرع من صاحبك واسحب العلامة لناحيتك'}
         if(g.id==='slide'){g.run=function(){try{return G.slideB()}catch(e){toast('حصلت مشكلة، جرّب تاني')}};g.desc='رتّب الأرقام من ١ لـ٨ — ٣×٣ أو ٤×٤'}
@@ -17710,6 +17711,175 @@ window.__COVERS=(window.__COVERS||{});
   };
 })();
 
+/* ===== rebuild batch8a: نط الحبل ===== */
+(function(){
+  var CSS=''+
+  '.v8wrap{display:flex;flex-direction:column;gap:8px;min-height:calc(100dvh - 175px)}'+
+  '.v8hud{display:flex;gap:7px;justify-content:space-between;flex-wrap:wrap}'+
+  '.v8pill{background:#16202e;border:1px solid #2a3a4d;border-radius:13px;padding:6px 10px;font-size:12.5px;font-weight:900;color:#cbd5e1;white-space:nowrap}'+
+  '.v8pill.big{color:#7ff0d0;border-color:#1f6b4f}'+
+  '.v8box{position:relative;flex:1;min-height:0;border-radius:20px;overflow:hidden;background:#07131c;border:1px solid #21455c;touch-action:manipulation}'+
+  '.v8cv{display:block;width:100%;height:100%}'+
+  '.v8tap{position:absolute;inset:0;display:grid;place-items:end center;padding-bottom:14px;pointer-events:none}'+
+  '.v8tap span{background:#0b1622cc;border:1px solid #2a3a4d;border-radius:99px;padding:6px 14px;font-size:13px;font-weight:900;color:#9fb0c4}'+
+  '.v8flash{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;font-weight:900;font-size:34px;color:#f8fafc;text-shadow:0 4px 14px #000;opacity:0;transition:opacity .18s}'+
+  '.v8flash.on{opacity:1}'+
+  '.v8panel{margin-top:4px;background:linear-gradient(160deg,#0e1a28,#0a121c);border:1px solid #24354a;border-radius:18px;padding:14px;text-align:center}'+
+  '.v8ptitle{font-size:20px;font-weight:900;color:#f8fafc}'+
+  '.v8psub{font-size:14px;color:#93a4b8;margin-top:5px;font-weight:800;line-height:1.7}'+
+  '.v8pbtn{border:none;border-radius:15px;padding:12px 18px;font-family:inherit;font-weight:900;font-size:16px;background:linear-gradient(160deg,#2ee0b0,#15a06a);color:#04170f;margin-top:11px}';
+  function css(id){if(!document.getElementById(id)){var s=document.createElement('style');s.id=id;s.textContent=CSS;document.head.appendChild(s)}}
+  G.ropeB=function(){
+    css('v8css');
+    var cv,ctx,box,wrap,msg,flashEl,panel=null,raf=null,dead=false,over=false;
+    var W=360,H=460,a=0,w=3.1,jumps=0,combo=0,hearts=3,best=+(G.store.get('v8best',0)||0);
+    var jumpT=0,shake=0,parts=[],passed=false,tapWin=0.62,hudEls={};
+    function paintHud(){
+      hudEls.j.textContent='القفزات: '+ad(jumps);
+      hudEls.h.textContent='القلوب: '+ad(hearts);
+      hudEls.b.textContent='الأفضل: '+ad(best);
+      hudEls.c.textContent=combo>1?('متتالية ×'+ad(combo)):'';
+    }
+    function flash(t,c){
+      flashEl.textContent=t;flashEl.style.color=c||'#f8fafc';flashEl.classList.add('on');
+      clearTimeout(flashEl._t);flashEl._t=setTimeout(function(){flashEl.classList.remove('on')},520);
+    }
+    function burst(x,y,color){
+      for(var i=0;i<10;i++)parts.push({x:x,y:y,vx:(Math.random()-0.5)*4,vy:-Math.random()*4-1,life:26,c:color});
+    }
+    function size(){
+      var r=box.getBoundingClientRect(),dpr=Math.min(2,window.devicePixelRatio||1);
+      W=Math.round(r.width);H=Math.round(r.height);
+      cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);
+      ctx.setTransform(dpr,0,0,dpr,0,0);
+    }
+    function draw(){
+      var gy=H*0.78,cx=W/2;
+      var sky=ctx.createLinearGradient(0,0,0,H);
+      sky.addColorStop(0,'#0a1c2c');sky.addColorStop(0.6,'#123246');sky.addColorStop(1,'#0a1a24');
+      ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
+      // stars
+      ctx.fillStyle='#ffffff33';
+      for(var i=0;i<26;i++){var sx=(i*97)%W,sy=(i*53)%(H*0.55);ctx.fillRect(sx,sy,2,2)}
+      // moon
+      ctx.fillStyle='#f8fafc22';ctx.beginPath();ctx.arc(W*0.78,H*0.16,26,0,Math.PI*2);ctx.fill();
+      // hills
+      ctx.fillStyle='#123326';ctx.beginPath();ctx.moveTo(0,gy);
+      for(var x=0;x<=W;x+=20)ctx.lineTo(x,gy-26-18*Math.sin(x/70));
+      ctx.lineTo(W,H);ctx.lineTo(0,H);ctx.closePath();ctx.fill();
+      // ground
+      ctx.fillStyle='#1c6b46';ctx.fillRect(0,gy,W,H-gy);
+      ctx.fillStyle='#2ee0b022';ctx.fillRect(0,gy,W,3);
+      // shake
+      var sh=shake>0?(Math.random()-0.5)*6:0;
+      ctx.save();ctx.translate(sh,0);
+      // character
+      var jump=Math.max(0,Math.sin(jumpT/12*Math.PI))*46;
+      var bodyY=gy-18-jump;
+      ctx.strokeStyle='#f472b6';ctx.lineWidth=6;ctx.lineCap='round';
+      // legs
+      ctx.beginPath();ctx.moveTo(cx,bodyY);ctx.lineTo(cx-11,gy-2);ctx.moveTo(cx,bodyY);ctx.lineTo(cx+11,gy-2);ctx.stroke();
+      // torso
+      ctx.beginPath();ctx.moveTo(cx,bodyY);ctx.lineTo(cx,bodyY-26);ctx.stroke();
+      // arms up
+      ctx.beginPath();ctx.moveTo(cx,bodyY-20);ctx.lineTo(cx-20,bodyY-40);ctx.moveTo(cx,bodyY-20);ctx.lineTo(cx+20,bodyY-40);ctx.stroke();
+      // head
+      ctx.fillStyle='#ffc2e0';ctx.beginPath();ctx.arc(cx,bodyY-36,10,0,Math.PI*2);ctx.fill();
+      ctx.fillStyle='#0b1622';ctx.beginPath();ctx.arc(cx-3,bodyY-38,1.6,0,Math.PI*2);ctx.arc(cx+3,bodyY-38,1.6,0,Math.PI*2);ctx.fill();
+      // rope: ellipse rotating around character
+      var R=Math.min(W*0.3,120);
+      var ry=Math.abs(Math.cos(a))*R*0.42+6;
+      var rx=R;
+      ctx.strokeStyle='#facc15';ctx.lineWidth=4;
+      ctx.beginPath();
+      ctx.ellipse(cx,bodyY-16,rx,ry,0,0,Math.PI*2);
+      ctx.stroke();
+      // rope shadow pass marker
+      ctx.restore();
+      // particles
+      parts.forEach(function(p){ctx.globalAlpha=Math.max(0,p.life/26);ctx.fillStyle=p.c;ctx.fillRect(p.x,p.y,4,4)});
+      ctx.globalAlpha=1;
+      // hearts
+      for(var i2=0;i2<hearts;i2++){
+        ctx.fillStyle='#ff5f8f';ctx.beginPath();ctx.arc(20+i2*20,H-22,7,0,Math.PI*2);ctx.fill();
+      }
+    }
+    function step(){
+      if(dead)return;
+      if(!over){
+        var prev=a;a+=0.045*(w/3.1);
+        if(a>Math.PI*2)a-=Math.PI*2;
+        if(Math.floor(prev/Math.PI)!==Math.floor(a/Math.PI)){
+          if(!passed)miss('فاتت عليك — دوس في الوقت');
+          passed=false;
+        }
+        if(jumpT>0)jumpT--;
+        if(shake>0)shake--;
+      }
+      parts.forEach(function(p){p.x+=p.vx;p.y+=p.vy;p.vy+=0.18;p.life--});
+      parts=parts.filter(function(p){return p.life>0});
+      draw();
+      raf=requestAnimationFrame(step);
+    }
+    function dist(){var p=a%Math.PI;return Math.min(p,Math.PI-p)}
+    function tap(){
+      if(dead||over)return;
+      if(jumpT>0)return;
+      if(dist()<tapWin){
+        jumps++;combo++;jumpT=12;passed=true;
+        G.sfx.good();flash('+١','#7ff0d0');
+        burst(W/2,H*0.6,'#7ff0d0');
+        if(jumps%5===0)w=Math.min(7.4,w+0.5);
+        paintHud();
+      }else{
+        combo=0;miss('بدري — استنى الحبل يوصل رجلك');
+      }
+    }
+    function miss(t){
+      hearts--;combo=0;shake=10;G.sfx.bad();flash('✕','#ff8b8b');
+      paintHud();
+      if(hearts<=0)end();
+    }
+    function end(){
+      over=true;G.sfx.win();
+      if(jumps>best){best=jumps;try{G.store.set('v8best',jumps)}catch(e){}}
+      paintHud();
+      panel=h('div','v8panel');
+      panel.appendChild(h('div','v8ptitle',jumps>best-1&&jumps===best?'أحسن رقم ليك!':'خلصت القلوب'));
+      panel.appendChild(h('div','v8psub','نطيت '+ad(jumps)+' قفزة · الأفضل '+ad(best)));
+      var b=btn('العب تاني','',function(){start()});b.className='v8pbtn';
+      panel.appendChild(b);wrap.appendChild(panel);
+      try{panel.scrollIntoView({block:'center'})}catch(e){}
+    }
+    function start(){
+      dead=false;over=false;jumps=0;combo=0;hearts=3;a=1.05;w=3.1;jumpT=0;parts=[];passed=false;
+      if(panel&&panel.parentNode){panel.parentNode.removeChild(panel);panel=null}
+      paintHud();size();
+      if(raf)cancelAnimationFrame(raf);
+      raf=requestAnimationFrame(step);
+    }
+    wrap=h('div','v8wrap');
+    var hud=h('div','v8hud');
+    hudEls.j=h('div','v8pill big','القفزات: ٠');
+    hudEls.h=h('div','v8pill','القلوب: ٣');
+    hudEls.b=h('div','v8pill','الأفضل: ٠');
+    hudEls.c=h('div','v8pill','');
+    kids(hud,[hudEls.j,hudEls.h,hudEls.b,hudEls.c]);
+    box=h('div','v8box');
+    cv=document.createElement('canvas');cv.className='v8cv';
+    flashEl=h('div','v8flash','');
+    var tapHint=h('div','v8tap');tapHint.appendChild(h('span','','دوس في أي مكان لما الحبل يقرّب من رجلك'));
+    kids(box,[cv,tapHint,flashEl]);
+    kids(wrap,[hud,box]);
+    show(wrap);
+    ctx=cv.getContext('2d');
+    box.addEventListener('pointerdown',function(e){e.preventDefault();tap()});
+    box.addEventListener('touchstart',function(e){e.preventDefault();tap()},{passive:false});
+    start();
+    try{S.cleanup=function(){dead=true;if(raf)cancelAnimationFrame(raf);raf=null}}catch(e){}
+  };
+})();
+
   /* ---------- online ---------- */
   const Tick={i:null};
   OG.tarneeb={
@@ -17956,7 +18126,7 @@ window.addEventListener('load',function(){try{
 
 <script>
 (function(){
-  window.__BUILD='v256';
+  window.__BUILD='v257';
 (function(){try{
   if(!navigator.onLine)return;
   var last=0;try{last=parseInt(localStorage.getItem('gameya.warm')||'0',10)||0}catch(e){}
