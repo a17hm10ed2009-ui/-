@@ -15885,14 +15885,14 @@ if(g.id==='snake'){g.run=function(){try{return G.snakeB()}catch(e){toast('حصل
   '.d9hud{display:flex;gap:7px;justify-content:space-between;flex-wrap:wrap}'+
   '.d9pill{background:#16202e;border:1px solid #2a3a4d;border-radius:13px;padding:6px 10px;font-size:12.5px;font-weight:900;color:#cbd5e1;white-space:nowrap}'+
   '.d9pill.act{border-color:#2ee0b0;color:#7ff0d0}'+
-  '.d9chain{flex:0 0 auto;height:152px;display:flex;align-items:center;gap:6px;padding:10px;border-radius:16px;background:radial-gradient(circle at 50% 0%,#123326,#0a1a24 70%);border:1px solid #1f5540;overflow-x:auto;overflow-y:hidden}'+
+  '.d9chain{flex:1 1 auto;min-height:150px;max-height:320px;display:flex;align-items:center;gap:6px;padding:10px;border-radius:16px;background:radial-gradient(circle at 50% 0%,#123326,#0a1a24 70%);border:1px solid #1f5540;overflow-x:auto;overflow-y:hidden}'+
   '.d9end{font-size:11px;font-weight:900;color:#7ea898;min-width:34px;text-align:center}'+
   '.d9tile{flex:0 0 auto;display:flex;background:linear-gradient(160deg,#f8fafc,#cbd5e1);border-radius:8px;box-shadow:0 3px 8px #0008,inset 0 -2px 0 #94a3b8;padding:3px;gap:3px}'+
   '.d9tile.v{flex-direction:column}'+
   '.d9half{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);width:26px;height:26px;gap:1px;padding:2px}'+
   '.d9half i{border-radius:50%;background:#0f172a;opacity:0}'+
   '.d9half i.on{opacity:1}'+
-  '.d9hand{display:flex;gap:7px;overflow-x:auto;padding:4px 2px;min-height:96px;align-items:center;justify-content:center;margin-top:auto}'+
+  '.d9hand{display:flex;gap:7px;overflow-x:auto;padding:4px 2px;min-height:96px;align-items:center;justify-content:center}'+
   '.d9ht{flex:0 0 auto;display:flex;background:linear-gradient(160deg,#25415a,#1a2c3d);border:1px solid #2f4459;border-radius:8px;padding:3px;gap:3px;transition:transform .12s,box-shadow .15s}'+
   '.d9ht.v{flex-direction:column}'+
   '.d9ht .d9half i{background:#e2e8f0}'+
@@ -18433,7 +18433,7 @@ window.addEventListener('load',function(){try{
 
 <script>
 (function(){
-  window.__BUILD='v262';
+  window.__BUILD='v263';
 (function(){try{
   if(!navigator.onLine)return;
   var last=0;try{last=parseInt(localStorage.getItem('gameya.warm')||'0',10)||0}catch(e){}
