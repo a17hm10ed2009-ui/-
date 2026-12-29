@@ -5430,6 +5430,7 @@ GAMES.push({id:'chess',em:'king',title:'شطرنج',desc:'ملك وشاه ووز
 GAMES.push({id:'tarneeb',em:'cards',title:'طرنيب',desc:'٤ لاعبين وفريقين، الطرنيب واللبات',min:4,max:4,run:function(names){try{return G.tarneebLocal(names)}catch(e){toast('حصلت مشكلة، جرّب تاني')}},sect:'party',badge:'٤ لاعبين',online:'tarneeb'});
 GAMES.push({id:'shaddeh',em:'cards',title:'شدّة',desc:'٤ لاعبين وفريقين — طرنيب وأكل، وإنت ضد ٣ كمبيوتر',min:1,max:1,run:function(names){try{return G.shaddehB(names)}catch(e){toast('حصلت مشكلة، جرّب تاني')}},sect:'party',badge:'١ ضد ٣',rules:'شدّة ٥٢ ورقة، ١٣ لكل لاعب، فريقيْن (إنت وشريكك قصاد اتنين). تختار الطرنيب، ولازم تلعب من نفس نوع أول ورقة لو معاك. اللي بياخد الأكلة بيلعب اللي بعدها، والفريق اللي يجمع أكتر من ٦ أكلات من ١٣ يكسب الجولة.'});
 GAMES.push({id:'baloot',em:'cards',title:'بلوت',desc:'٣٢ ورقة، ٨ لكل لاعب، طرنيب وأكل — إنت ضد ٣ كمبيوتر',min:1,max:1,run:function(names){try{return G.balootB(names)}catch(e){toast('حصلت مشكلة، جرّب تاني')}},sect:'party',badge:'١ ضد ٣',rules:'بلوت ٣٢ ورقة (٧ لحد A)، ٨ ورقات لكل لاعب، فريقيْن. تختار الطرنيب، لازم تلعب من نفس نوع أول ورقة لو معاك، واللي ياخد الأكلة يبدأ اللي بعدها. الفريق اللي يجمع أكتر من ٤ أكلات من ٨ يكسب.'});
+GAMES.push({id:'rummy',em:'cards',title:'رمس',desc:'اجمع ٣+ نفس الرقم أو متتالية، وأول واحد يفضّي إيده يكسب',min:1,max:1,run:function(names){try{return G.rummyB(names)}catch(e){toast('حصلت مشكلة، جرّب تاني')}},sect:'party',badge:'١ ضد الكمبيوتر',rules:'٧ ورقات لكل لاعب. في دورك اسحب من الكوتشينة أو خد من المرمي، ونزّل مجموعات (٣+ نفس الرقم) أو متتاليات (٣+ نفس النوع ورا بعض)، وبعدها ارمي ورقة. أول واحد يفضّي إيده يكسب.'});
 if((G.onlineKeys||[]).indexOf('p:tarneeb')<0)(G.onlineKeys=G.onlineKeys||[]).push('p:tarneeb');
 if((G.onlineKeys||[]).indexOf('p:chess')<0)(G.onlineKeys=G.onlineKeys||[]).push('p:chess');
 if((G.onlineKeys||[]).indexOf('p:dama')<0)(G.onlineKeys=G.onlineKeys||[]).push('p:dama');
@@ -6032,7 +6033,7 @@ G.party={games:GAMES,open:function(id){const d=GAMES.filter(function(x){return x
     {k:'quick',t:'سريعة',sub:'جولة قصيرة تخلص بسرعة',g:'quick'},
     {k:'solo',t:'فردي وثنائي',sub:'تلعب لوحدك أو مع واحد',g:'solo'},
     {k:'online',t:'أونلاين',sub:'بكود غرفة على موبايلين',onl:true},
-    {k:'table',t:'ورق وطاولة',sub:'نرد وقطع ولوحات',ids:['ludo','domino','tavla','dama','chess','tarneeb','shaddeh','baloot','cards','ships','othello','gomoku','mancala','dots','yatzy','warcards','nim','slide','hanoi','darts','bowling','bingo','sevenhalf','morris','shutbox','farkle','basra','solitaire','go9','snake','uno','hex','twentyfour','magicsquare','concan','wordsearch','dicepoker']},
+    {k:'table',t:'ورق وطاولة',sub:'نرد وقطع ولوحات',ids:['ludo','domino','tavla','dama','chess','tarneeb','shaddeh','baloot','rummy','cards','ships','othello','gomoku','mancala','dots','yatzy','warcards','nim','slide','hanoi','darts','bowling','bingo','sevenhalf','morris','shutbox','farkle','basra','solitaire','go9','snake','uno','hex','twentyfour','magicsquare','concan','wordsearch','dicepoker']},
     {k:'words',t:'كلمات وتخمين',sub:'حروف وكلمات وأسئلة',ids:['code','hang','kwords','wordle','prv','lett','taboo','char','fathl','wasla','unsc','type','typeen','who','riddle','guesspic']}
   ];
   function catOf(k){for(let i=0;i<CATS.length;i++)if(CATS[i].k===k)return CATS[i];return CATS[0]}
@@ -17242,6 +17243,141 @@ G.balootB=function(names){
   build();paint();
 };
 
+/* ---------- رمس (١ ضد الكمبيوتر) ---------- */
+G.rummyB=function(names){
+  var SU=['♠','♥','♦','♣'],RN=['A','K','Q','J','10','9','8','7','6','5','4','3','2'];
+  var me,cpu,deck,disc,phase,turn,msg,over,sel,melds;
+  function isRed(c){return c%4===1||c%4===2}
+  function lbl(c){return RN[Math.floor(c/4)]+' '+SU[c%4]}
+  function ridx(c){return Math.floor(c/4)}
+  function build(){
+    var d=[];for(var i=0;i<52;i++)d.push(i);
+    for(var j=d.length-1;j>0;j--){var k=Math.floor(Math.random()*(j+1));var t=d[j];d[j]=d[k];d[k]=t}
+    me=d.splice(0,7);cpu=d.splice(0,7);
+    deck=d;disc=[deck.pop()];
+    phase='draw';turn=0;msg='اسحب ورقة من الكوتشينة أو خد من المرمي';over=false;sel=[];melds=[];
+  }
+  function sortHand(h){h.sort(function(a,b){return (ridx(a)-ridx(b))||(a%4-b%4)})}
+  function cardEl(c,onclick,hot){
+    var b=h('button',null,lbl(c));
+    b.style.cssText='min-width:54px;height:76px;border-radius:12px;border:2px solid '+(hot?'#facc15':'#cbd5e1')+
+      ';background:#f8fafc;color:'+(isRed(c)?'#be123c':'#0f172a')+';font-family:inherit;font-weight:900;font-size:14px;padding:2px;line-height:1.2'+
+      (hot?';box-shadow:0 0 0 3px #facc1544;transform:translateY(-6px)':'');
+    if(onclick)b.onclick=onclick;
+    return b;
+  }
+  function validSet(cards){
+    if(cards.length<3)return false;
+    var r=ridx(cards[0]),sameR=cards.every(function(c){return ridx(c)===r});
+    if(sameR)return true;
+    var s=cards[0]%4;
+    if(!cards.every(function(c){return c%4===s}))return false;
+    var rs=cards.map(ridx).sort(function(a,b){return a-b});
+    for(var i=1;i<rs.length;i++)if(rs[i]!==rs[i-1]+1)return false;
+    return true;
+  }
+  function drawFromDeck(){
+    if(over||turn!==0||phase!=='draw'||!deck.length)return;
+    me.push(deck.pop());sortHand(me);G.sfx.tap();phase='act';msg='اسحبت ورقة — نزّل مجموعات أو ارمي ورقة';paint();
+  }
+  function drawFromDisc(){
+    if(over||turn!==0||phase!=='draw'||!disc.length)return;
+    me.push(disc.pop());sortHand(me);G.sfx.tap();phase='act';msg='خدت من المرمي — نزّل مجموعات أو ارمي ورقة';paint();
+  }
+  function toggle(c){
+    if(over||turn!==0)return;
+    var i=sel.indexOf(c);
+    if(i>=0)sel.splice(i,1);else sel.push(c);
+    G.sfx.tap();paint();
+  }
+  function meld(){
+    if(over||turn!==0||phase!=='act')return;
+    if(!validSet(sel)){G.sfx.bad();msg='المجموعة لازم تكون ٣+ نفس الرقم أو ٣+ متتالية نفس النوع';paint();return}
+    var done=sel.slice();
+    melds.push(done);
+    me=me.filter(function(c){return done.indexOf(c)<0});
+    sel=[];G.sfx.good();msg='نزّلت '+ad(done.length)+' ورق';
+    if(!me.length){over=true;G.sfx.win();paint();return}
+    paint();
+  }
+  function discardSel(){
+    if(over||turn!==0||phase!=='act'||sel.length!==1){msg='اختار ورقة واحدة عشان ترميها';paint();return}
+    var c=sel[0];
+    me=me.filter(function(x){return x!==c});disc.push(c);sel=[];
+    if(!me.length){over=true;G.sfx.win();paint();return}
+    turn=1;phase='draw';msg='دور الكمبيوتر';paint();
+    setTimeout(cpuTurn,700);
+  }
+  function cpuTurn(){
+    if(over)return;
+    if(deck.length)cpu.push(deck.pop());
+    // meld greedily
+    var found=true;
+    while(found){
+      found=false;
+      var byRank={};
+      cpu.forEach(function(c){(byRank[ridx(c)]=byRank[ridx(c)]||[]).push(c)});
+      for(var k in byRank){if(byRank[k].length>=3){melds.push(byRank[k]);cpu=cpu.filter(function(c){return byRank[k].indexOf(c)<0});found=true;break}}
+      if(found)continue;
+      for(var s=0;s<4;s++){
+        var run=cpu.filter(function(c){return c%4===s}).sort(function(a,b){return ridx(a)-ridx(b)});
+        var seq=[run[0]];
+        for(var i=1;i<run.length;i++){
+          if(ridx(run[i])===ridx(seq[seq.length-1])+1)seq.push(run[i]);
+          else{if(seq.length>=3)break;seq=[run[i]]}
+        }
+        if(seq.length>=3){melds.push(seq);cpu=cpu.filter(function(c){return seq.indexOf(c)<0});found=true;break}
+      }
+    }
+    if(!cpu.length){over=true;G.sfx.bad();paint();return}
+    cpu.sort(function(a,b){return (ridx(b)-ridx(a))});
+    var out=cpu.pop();
+    if(out!==undefined)disc.push(out);
+    turn=0;phase='draw';msg='دورك — اسحب من الكوتشينة أو خد من المرمي';paint();
+  }
+  function paint(){
+    var w=h('div');
+    w.style.cssText='display:flex;flex-direction:column;gap:9px;padding:4px 2px';
+    var hud=h('div');
+    hud.style.cssText='display:flex;gap:6px;justify-content:space-between;font-size:12.5px;font-weight:900;color:#cbd5e1;flex-wrap:wrap';
+    ['ورقك: '+ad(me.length),'الكمبيوتر: '+ad(cpu.length),'الكوتشينة: '+ad(deck.length),'نزّلت: '+ad(melds.length)].forEach(function(t){
+      var p=h('div',null,t);p.style.cssText='background:#16202e;border:1px solid #2a3a4d;border-radius:12px;padding:5px 9px';hud.appendChild(p);
+    });
+    w.appendChild(hud);
+    if(over){
+      var win=!me.length;
+      w.appendChild(h('div','who',win?'كسبت!':'الكمبيوتر كسب'));
+      w.appendChild(btn('لعبة جديدة','primary wide',function(){build();paint()}));
+      w.appendChild(btn('اخرج','wide',goHome));
+      show(w);return;
+    }
+    if(msg)w.appendChild(h('div','mini',msg));
+    var top=h('div');
+    top.style.cssText='display:flex;gap:10px;justify-content:center;align-items:center';
+    if(disc.length){var dc=cardEl(disc[disc.length-1],null,false);top.appendChild(dc)}
+    w.appendChild(top);
+    var hand=h('div');
+    hand.style.cssText='display:flex;gap:6px;justify-content:center;flex-wrap:wrap;padding-top:8px';
+    me.forEach(function(c){hand.appendChild(cardEl(c,function(){toggle(c)},sel.indexOf(c)>=0))});
+    w.appendChild(hand);
+    if(turn===0&&phase==='draw'){
+      var row=h('div','two');
+      row.appendChild(btn('اسحب من الكوتشينة','primary',drawFromDeck));
+      row.appendChild(btn('خد من المرمي','primary',drawFromDisc));
+      w.appendChild(row);
+    }
+    if(turn===0&&phase==='act'){
+      var row2=h('div','two');
+      row2.appendChild(btn('نزّل المختار','primary',meld));
+      row2.appendChild(btn('ارمى المختار','primary',discardSel));
+      w.appendChild(row2);
+    }
+    w.appendChild(btn('اخرج','wide',goHome));
+    show(w);
+  }
+  build();paint();
+};
+
 /* ---------- online ---------- */
   const Tick={i:null};
   OG.tavla={
@@ -19498,7 +19634,7 @@ window.addEventListener('load',function(){try{
 
 <script>
 (function(){
-  window.__BUILD='v320';
+  window.__BUILD='v321';
 (function(){try{
   if(!navigator.onLine)return;
   var last=0;try{last=parseInt(localStorage.getItem('gameya.warm')||'0',10)||0}catch(e){}
