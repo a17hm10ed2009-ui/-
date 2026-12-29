@@ -17105,19 +17105,21 @@ G.shaddehB=function(names){
   }
   build();paint();
 };
-/* ---------- بلوت (١ ضد ٣ كمبيوتر) ---------- */
+/* ---------- بلوت (١ ضد ٣ كمبيوتر) — حساب بالنقط ---------- */
 G.balootB=function(names){
-  var SU=['♠','♥','♦','♣'],RN=['A','K','Q','J','10','9','8','7','6','5','4','3','2'];
+  var SU=['♠','♥','♦','♣'],RN=['A','K','Q','J','10','9','8','7'];
   var nm=['إنت','خصم ١','شريكك','خصم ٢'];
-  var hands,trump,turn,played,tricks,phase,winner,msg,busy;
+  var hands,trump,san,turn,played,pts,phase,winner,msg,busy,tricksDone,balootDone;
   function isRed(c){return c%4===1||c%4===2}
-  function lbl(c){return RN[Math.floor(c/4)]+' '+SU[c%4]}
-  function pw(c){return 12-Math.floor(c/4)}
+  function ri(c){return Math.floor(c/4)}
+  function lbl(c){return RN[ri(c)]+' '+SU[c%4]}
+  function pw(c){return 7-ri(c)}
+  function cp(c){var r=ri(c);return r===0?11:(r===4?10:(r===1?4:(r===2?3:(r===3?2:0))))}
   function build(){
     var d=[];for(var i=0;i<52;i++)if(Math.floor(i/4)<=7)d.push(i);
     for(var j=d.length-1;j>0;j--){var k=Math.floor(Math.random()*(j+1));var t=d[j];d[j]=d[k];d[k]=t}
     hands=[d.slice(0,8),d.slice(8,16),d.slice(16,24),d.slice(24,32)];
-    trump=null;turn=0;played=[];tricks=[0,0];phase='call';winner=0;busy=false;msg='';
+    trump=null;san=false;turn=0;played=[];pts=[0,0];phase='call';winner=0;busy=false;msg='';tricksDone=0;balootDone=[false,false];
   }
   function teamOf(s){return s%2}
   function legal(h){
@@ -17127,8 +17129,10 @@ G.balootB=function(names){
   }
   function currentWinner(){
     var best=played[0];
-    var tr=played.filter(function(p){return p.c%4===trump});
-    if(tr.length){best=tr[0];tr.forEach(function(p){if(pw(p.c)>pw(best.c))best=p});return best}
+    if(!san&&trump!==null){
+      var tr=played.filter(function(p){return p.c%4===trump});
+      if(tr.length){best=tr[0];tr.forEach(function(p){if(pw(p.c)>pw(best.c))best=p});return best}
+    }
     var ld=played[0].c%4;
     played.forEach(function(p){if(p.c%4===ld&&pw(p.c)>pw(best.c))best=p});
     return best;
@@ -17137,12 +17141,11 @@ G.balootB=function(names){
     var ok=legal(hands[seat]);
     if(!played.length)return ok[ok.length-1];
     var cur=currentWinner();
-    var partnerWins=(cur.by%2===seat%2);
-    if(partnerWins)return ok[ok.length-1];
+    if(cur.by%2===seat%2)return ok[ok.length-1];
     var win=ok.filter(function(c){
-      if(c%4===trump&&cur.c%4!==trump)return true;
-      if(c%4===cur.c%4&&cur.c%4!==trump&&pw(c)>pw(cur.c))return true;
-      if(c%4===trump&&cur.c%4===trump&&pw(c)>pw(cur.c))return true;
+      if(!san&&trump!==null&&c%4===trump&&cur.c%4!==trump)return true;
+      if(c%4===cur.c%4&&pw(c)>pw(cur.c))return true;
+      if(!san&&trump!==null&&c%4===trump&&cur.c%4===trump&&pw(c)>pw(cur.c))return true;
       return false;
     });
     if(win.length){win.sort(function(a,b){return pw(a)-pw(b)});return win[0]}
@@ -17164,13 +17167,21 @@ G.balootB=function(names){
   }
   function afterPlay(){
     if(played.length===4){
-      var w=currentWinner().by;
-      tricks[teamOf(w)]++;
-      msg=nm[w]+' خد الجولة — '+(teamOf(w)===0?'فريقك':'الخصم');
+      var w=currentWinner().by,tm=teamOf(w);
+      var sum=0;played.forEach(function(p){sum+=cp(p.c)});
+      pts[tm]+=sum;
+      tricksDone++;
+      var extra='';
+      if(!san&&trump!==null){
+        var kq=played.filter(function(p){return p.c%4===trump&&(ri(p.c)===1||ri(p.c)===2)});
+        if(kq.length===2&&!balootDone[tm]){pts[tm]+=20;balootDone[tm]=true;extra=' + بلوت ٢٠'}
+      }
+      if(tricksDone===8){pts[tm]+=10;extra+=' + آخر أكلة ١٠'}
+      msg=nm[w]+' خد الأكلة ('+ad(sum)+')'+extra;
       played=[];turn=w;
-      if(tricks[0]+tricks[1]===8){
+      if(tricksDone===8){
         phase='over';
-        winner=tricks[0]>tricks[1]?0:(tricks[1]>tricks[0]?1:-1);
+        winner=pts[0]>pts[1]?0:(pts[1]>pts[0]?1:-1);
         if(winner===0)G.sfx.win();else G.sfx.bad();
         paint();return;
       }
@@ -17190,42 +17201,42 @@ G.balootB=function(names){
     w.style.cssText='display:flex;flex-direction:column;gap:10px;padding:4px 2px';
     var hud=h('div');
     hud.style.cssText='display:flex;gap:6px;justify-content:space-between;font-size:12.5px;font-weight:900;color:#cbd5e1;flex-wrap:wrap';
-    [ 'فريقك: '+ad(tricks[0]), 'الخصم: '+ad(tricks[1]), 'الطرنيب: '+(trump===null?'—':SU[trump]) ].forEach(function(t){
-      var p=h('div',null,t);
-      p.style.cssText='background:#16202e;border:1px solid #2a3a4d;border-radius:12px;padding:5px 9px';
-      hud.appendChild(p);
+    ['فريقك: '+ad(pts[0]),'الخصم: '+ad(pts[1]),(san?'صن (بلا طرنيب)':'الطرنيب: '+(trump===null?'—':SU[trump])),'أكلات: '+ad(tricksDone)+'/٨'].forEach(function(t){
+      var p=h('div',null,t);p.style.cssText='background:#16202e;border:1px solid #2a3a4d;border-radius:12px;padding:5px 9px';hud.appendChild(p);
     });
     w.appendChild(hud);
     if(phase==='over'){
       var t1=winner===0?'فريقك كسب':(winner===1?'الخصم كسب':'تعادل');
-      w.appendChild(h('div','who',t1+' — '+ad(tricks[0])+' ضد '+ad(tricks[1])));
+      w.appendChild(h('div','who',t1+' — '+ad(pts[0])+' ضد '+ad(pts[1])));
       w.appendChild(btn('جولة جديدة','primary wide',function(){build();paint()}));
       w.appendChild(btn('اخرج','wide',goHome));
       show(w);return;
     }
     if(phase==='call'){
-      w.appendChild(h('div','who','اختار الطرنيب'));
-      var row=h('div','two');
-      var LB=['سباتي','قلوب','ديناري','سيف'];
+      w.appendChild(h('div','who','اختار نوع اللعب'));
+      var r1=h('div','two');
       for(var s=0;s<4;s++)(function(s){
-        row.appendChild(btn(SU[s]+' '+LB[s],'primary',function(){
-          trump=s;phase='play';turn=0;msg='الطرنيب '+SU[s]+' — إنت اللي بتبدأ';paint();
+        r1.appendChild(btn('حكم '+SU[s],'primary',function(){
+          trump=s;san=false;phase='play';turn=0;msg='حكم '+SU[s]+' — إنت اللي بتبدأ';paint();
         }));
       })(s);
-      w.appendChild(row);
+      w.appendChild(r1);
+      w.appendChild(btn('صن (بلا طرنيب)','primary wide',function(){
+        trump=null;san=true;phase='play';turn=0;msg='صن — أعلى ورقة من النوع اللي بيبدأ بتمشي';paint();
+      }));
+      w.appendChild(h('div','mini','النقط: A=١١ · ١٠=١٠ · K=٤ · Q=٣ · J=٢ · بلوت (K+Q الطرنيب) +٢٠ · آخر أكلة +١٠'));
       w.appendChild(btn('اخرج','wide',goHome));
       show(w);return;
     }
     if(msg)w.appendChild(h('div','mini',msg));
     var tb=h('div');
     tb.style.cssText='display:flex;gap:8px;justify-content:center;flex-wrap:wrap;min-height:90px;align-items:center';
-    if(!played.length){var e=h('div','mini','مفيش ورق على الطرابيزة');tb.appendChild(e)}
+    if(!played.length)tb.appendChild(h('div','mini','مفيش ورق على الطرابيزة'));
     played.forEach(function(p){
       var col=h('div');
       col.style.cssText='display:flex;flex-direction:column;align-items:center;gap:3px';
       col.appendChild(cardEl(p.c,null,false,false));
-      var lab=h('div','mini',nm[p.by]);lab.style.fontSize='10.5px';
-      col.appendChild(lab);tb.appendChild(col);
+      var lab=h('div','mini',nm[p.by]);lab.style.fontSize='10.5px';col.appendChild(lab);tb.appendChild(col);
     });
     w.appendChild(tb);
     w.appendChild(h('div','mini','دور '+(turn===0?'إنت':nm[turn])));
@@ -17242,6 +17253,7 @@ G.balootB=function(names){
   }
   build();paint();
 };
+
 
 /* ---------- رمس (١ ضد الكمبيوتر) ---------- */
 G.rummyB=function(names){
@@ -19634,7 +19646,7 @@ window.addEventListener('load',function(){try{
 
 <script>
 (function(){
-  window.__BUILD='v321';
+  window.__BUILD='v322';
 (function(){try{
   if(!navigator.onLine)return;
   var last=0;try{last=parseInt(localStorage.getItem('gameya.warm')||'0',10)||0}catch(e){}
