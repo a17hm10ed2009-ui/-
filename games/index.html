@@ -15958,7 +15958,8 @@ if(g.id==='snake'){g.run=function(){try{return G.snakeB()}catch(e){toast('حصل
       if(turn===1&&!dead&&!anyPlay){
         var db=h('button','d9alt',bone.length?'اسحب من المخزن ('+ad(bone.length)+')':'معندكش حجر — عدّي');
         db.onclick=function(){if(bone.length){hand.push(bone.pop());G.sfx.tap();msg.textContent='سحبت حجر — دورك';paint();return}turn=2;msg.textContent='دور الخصم…';paint();setTimeout(aiTurn,650)};
-        handEl.appendChild(db);
+        db.style.cssText='width:100%;white-space:nowrap;text-align:center';
+        wrap.insertBefore(db,msg);
       }
       if(!hand.length){handEl.appendChild(h('div','d9msg','أيدك خلصت'))}
       hand.forEach(function(t,i){
@@ -18439,7 +18440,7 @@ window.addEventListener('load',function(){try{
 
 <script>
 (function(){
-  window.__BUILD='v265';
+  window.__BUILD='v266';
 (function(){try{
   if(!navigator.onLine)return;
   var last=0;try{last=parseInt(localStorage.getItem('gameya.warm')||'0',10)||0}catch(e){}
