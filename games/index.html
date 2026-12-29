@@ -11320,11 +11320,12 @@ G.kotshinaSolo=function(names,cfg){
   }
   function ok(c){return c.s===pile.s||c.r===pile.r}
   function myOk(){for(var i=0;i<me.length;i++)if(ok(me[i]))return true;return false}
-  function card(c,onclick,dis){
+  function card(c,onclick,dis,hot){
     var b=h('button',null,lbl(c));
-    b.style.cssText='min-width:56px;height:78px;border-radius:12px;border:2px solid '+(isRed(c)?'#f472b6':'#94a3b8')+
-      ';background:'+(dis?'#131c26':'#f8fafc')+';color:'+(dis?'#3f5063':(isRed(c)?'#be123c':'#0f172a'))+
-      ';font-family:inherit;font-weight:900;font-size:15px;padding:2px;line-height:1.15'+(dis?';opacity:.5':'');
+    b.style.cssText='min-width:56px;height:78px;border-radius:12px;border:2px solid '+
+      (hot?'#facc15':(isRed(c)?'#f472b6':'#94a3b8'))+';background:#f8fafc;color:'+(isRed(c)?'#be123c':'#0f172a')+
+      ';font-family:inherit;font-weight:900;font-size:15px;padding:2px;line-height:1.15'+
+      (dis?';opacity:.45':'')+(hot?';box-shadow:0 0 0 3px #facc1544':'');
     if(onclick)b.onclick=onclick;
     return b;
   }
@@ -11367,11 +11368,11 @@ G.kotshinaSolo=function(names,cfg){
     if(msg)w.appendChild(b1Bar(msg));
     var top=h('div');
     top.style.cssText='display:flex;justify-content:center;margin:6px 0 10px';
-    top.appendChild(card(pile,null,true));
+    var pc=card(pile,null,false,false);pc.style.cssText+=';min-width:66px;height:92px;font-size:18px;box-shadow:0 6px 18px #00000055';top.appendChild(pc);
     w.appendChild(top);
     var hand=h('div');
     hand.style.cssText='display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:4px 0 10px';
-    me.forEach(function(c,i){hand.appendChild(card(c,function(){playCard(i)},!myTurn))});
+    me.forEach(function(c,i){hand.appendChild(card(c,function(){playCard(i)},!myTurn,myTurn&&ok(c)))});
     w.appendChild(hand);
     var canDraw=myTurn&&!myOk()&&deck.length>0;
     if(canDraw)w.appendChild(btn('اسحب ورقة','primary wide',drawOne));
@@ -19219,7 +19220,7 @@ window.addEventListener('load',function(){try{
 
 <script>
 (function(){
-  window.__BUILD='v313';
+  window.__BUILD='v314';
 (function(){try{
   if(!navigator.onLine)return;
   var last=0;try{last=parseInt(localStorage.getItem('gameya.warm')||'0',10)||0}catch(e){}
