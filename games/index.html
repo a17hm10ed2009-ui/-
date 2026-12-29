@@ -5786,7 +5786,7 @@ GAMES.push({id:'hanoi',em:'puzzle',title:'برج هانوي',desc:'انقل كل
 GAMES.push({id:'codebreak',em:'grid9',title:'قفل الأرقام',desc:'واحد يختار كود من ٤ أرقام والتاني يفكه',min:2,max:2,run:function(names){try{return G.codebreakLocal(names)}catch(e){toast('حصلت مشكلة، جرّب تاني')}},sect:'comp',badge:'٢ لاعبين',rules:'اللاعب الأول بيختار كود من ٤ أرقام (١-٦) والخصم مش بيشوفه، الخصم عنده ١٠ محاولات يخمّن فيهم، بعد كل محاولة بيشوف ● عدد الأرقام الصح في المكان الصح و○ الأرقام الصح في مكان غلط، لو فك الكود في ١٠ محاولات يكسب وإلا اللي حطّه هو اللي يكسب.'});
 GAMES.push({id:'darts',em:'target',title:'السهام ٥٠١',desc:'قلّل نقطك لصفر ولازم تقفل بدبل',min:2,max:2,run:function(names){try{return G.dartsLocal(names)}catch(e){toast('حصلت مشكلة، جرّب تاني')}},sect:'comp',badge:'٢ لاعبين',rules:'كل لاعب بيبدأ بـ٥٠١ نقطة و٣ سهام في الدور، دوس على اللوحة وانتقاص النقط على حسب المكان (دبل ×٢ وتريبل ×٣ والبولز آي ٥٠)، آخر رمية لازم تكون دبل أو بولز آي عشان تقفل، لو النقط قلّت عن صفر أو فضلت ١ يبقى زيادة والدور بيروح.'});
 GAMES.push({id:'bowling',em:'ball',title:'بولينج',desc:'١٠ فريمات، سترايك وسبير ونقط بالحساب',min:2,max:2,run:function(names){try{return G.bowlingLocal(names)}catch(e){toast('حصلت مشكلة، جرّب تاني')}},sect:'comp',badge:'٢ لاعبين',rules:'١٠ فريمات وكل فريم كرتين، لو وقعت الـ١٠ كلهم في الكرة الأولى ده سترايك والفريم اللي بعده بيتحسب مرتين، ولو وقعتهم في كرتين ده سبير والفريم اللي بعده بيتحسب مرة، اللي مجموعه أكبر بعد ١٠ فريمات يكسب.'});
-GAMES.push({id:'bingo',em:'grid9',title:'بينغو',desc:'املا خط كامل في الكارت بالأرقام اللي بتتنده',min:1,max:1,run:function(names){try{return G.bingoLocal(names)}catch(e){toast('حصلت مشكلة، جرّب تاني')}},sect:'quick',badge:'فردي',rules:'الكارت ٥×٥ والوسط مجاني، نادي رقم كل مرة ودوس عليه في الكارت لو موجود عندك، أول ما تكمّل خط أفقي أو رأسي أو مائل كامل تقول بينغو وتكسب، اللعبة بتقولك كام رقم استهلكت.'});
+GAMES.push({id:'bingo',em:'grid9',title:'بينغو',desc:'املا خط كامل في الكارت بالأرقام اللي بتتنده',min:1,max:1,run:function(names){try{return G.bingoB(names)}catch(e){toast('حصلت مشكلة، جرّب تاني')}},sect:'quick',badge:'فردي',rules:'الكارت ٥×٥ والوسط مجاني، نادي رقم كل مرة ودوس عليه في الكارت لو موجود عندك، أول ما تكمّل خط أفقي أو رأسي أو مائل كامل تقول بينغو وتكسب، اللعبة بتقولك كام رقم استهلكت.'});
 GAMES.push({id:'sevenhalf',em:'cards',title:'سبعة ونص',desc:'اسحب وقرّب من ٧.٥ من غير ما تزوّد',min:2,max:4,run:function(names){try{return G.sevenhalfLocal(names)}catch(e){toast('حصلت مشكلة، جرّب تاني')}},sect:'party',badge:'٢-٤ لاعبين',rules:'الأوراق من ١ لـ٧ بقيمتها والصور J وQ وK بنص، كل لاعب في دوره يا بيسحب ورقة يا بيقف، اللي مجموعه يعدّي ٧.٥ بيخرج، بعد ما الكوتشينة تخلص اللي أقرب لـ٧.٥ من غير ما يزوّد يكسب.'});
 /* /BATCH2-PUSH */
 /* BATCH3-PUSH */
@@ -16620,6 +16620,130 @@ if(g.id==='snake'){g.run=function(){try{return G.snakeB()}catch(e){toast('حصل
   };
 })();
 
+/* ===== rebuild batch13: بينجو ===== */
+G.bingoB=function(names){
+  var LET=['B','I','N','G','O'];
+  var card=[],marked=[],called=[],ph='play',tick=null,flash=null,won=0;
+  function rnd(a,b){return a+Math.floor(Math.random()*(b-a+1))}
+  function clearTick(){if(tick){clearInterval(tick);tick=null}}
+  function reset(){
+    clearTick();
+    card=[];marked=[];called=[];ph='play';flash=null;won=0;
+    var used={};
+    for(var c=0;c<5;c++){
+      var col=[];
+      while(col.length<5){var n=rnd(c*15+1,c*15+15);if(!used[n]){used[n]=1;col.push(n)}}
+      card.push(col);
+    }
+    for(var r=0;r<5;r++){var row=[];for(var c2=0;c2<5;c2++)row.push(0);marked.push(row)}
+    marked[2][2]=1;
+    tick=setInterval(function(){callOne()},3600);
+  }
+  function rest(){var a=[];for(var n=1;n<=75;n++)if(called.indexOf(n)<0)a.push(n);return a}
+  function callOne(){
+    if(ph!=='play'){clearTick();return}
+    var rm=rest();
+    if(!rm.length){clearTick();ph='over';paint();return}
+    var n=rm[Math.floor(Math.random()*rm.length)];
+    called.push(n);flash=n;
+    try{G.sfx.tap()}catch(e){}
+    paint();
+  }
+  function countLines(){
+    var n=0,r,c;
+    for(r=0;r<5;r++){var ok=true;for(c=0;c<5;c++)if(!marked[r][c])ok=false;if(ok)n++}
+    for(c=0;c<5;c++){var ok2=true;for(r=0;r<5;r++)if(!marked[r][c])ok2=false;if(ok2)n++}
+    var d1=true,d2=true;
+    for(var i=0;i<5;i++){if(!marked[i][i])d1=false;if(!marked[i][4-i])d2=false}
+    if(d1)n++;if(d2)n++;
+    return n;
+  }
+  function win(){
+    ph='over';won=called.length;clearTick();
+    try{G.sfx.win()}catch(e){}
+    try{vib([40,60,40,60,120])}catch(e){}
+    paint();
+  }
+  function paint(){
+    var w=b1Panel();
+    if(ph==='over'){
+      w.appendChild(stage('ok',[
+        h('div','em','🎉'),
+        h('div','who','بينغو!'),
+        h('div','hint','كمّلت خط كامل بعد '+ad(won||called.length)+' رقم')
+      ]));
+      var bx=h('div','stack');bx.style.marginTop='12px';
+      kids(bx,[
+        btn('كارت جديد','primary wide',function(){reset();paint()}),
+        btn('الرئيسية','ghost wide',goHome)
+      ]);
+      w.appendChild(bx);show(w);return;
+    }
+    var lastN=called[called.length-1];
+    w.appendChild(b1Turn(lastN?('الرقم: '+ad(lastN)):'استنى أول رقم'));
+    /* الكورة اللي اتندت */
+    var ball=h('div','bgb'+((lastN||0)%5));
+    ball.style.cssText='width:86px;height:86px;border-radius:50%;margin:2px auto 6px;display:flex;align-items:center;justify-content:center;'+
+      'font-size:30px;font-weight:900;color:#fff;background:radial-gradient(circle at 34% 30%,#ffffff55,#0b1220 62%);'+
+      'border:3px solid '+(lastN?'#22d3a6':'#31465e')+';box-shadow:0 10px 24px -12px #000,inset 0 2px 6px #ffffff33;'+
+      (lastN?'animation:bgpop .45s ease-out':'');
+    ball.textContent=lastN?ad(lastN):'—';
+    w.appendChild(ball);
+    w.appendChild(b1Bar('الخطوط: '+ad(countLines())+' · الأرقام: '+ad(called.length)+'/٧٥ · دوس على الرقم في الكارت'));
+    /* آخر ٥ أرقام */
+    var strip=h('div');
+    strip.style.cssText='display:flex;gap:6px;justify-content:center;margin:4px 0 8px;direction:ltr';
+    var tail=called.slice(-5);
+    if(!tail.length)tail=[];
+    tail.forEach(function(n){
+      var c=h('span',null,ad(n));
+      c.style.cssText='min-width:30px;text-align:center;padding:3px 6px;border-radius:9px;font-size:13px;font-weight:800;'+
+        'background:'+(n===lastN?'#22d3a6':'rgba(255,255,255,.10)')+';color:'+(n===lastN?'#04231a':'#cfe3f7');
+      strip.appendChild(c);
+    });
+    w.appendChild(strip);
+    /* رأس الأعمدة */
+    var head=h('div');
+    head.style.cssText='display:grid;direction:ltr;grid-template-columns:repeat(5,1fr);gap:4px;margin:2px 0 2px';
+    LET.forEach(function(L){
+      var d=h('div',null,L);
+      d.style.cssText='text-align:center;font-weight:900;font-size:15px;color:#7ee0c0;letter-spacing:1px';
+      head.appendChild(d);
+    });
+    w.appendChild(head);
+    var g=b1Grid(5,'gap:4px;direction:ltr');
+    for(var r=0;r<5;r++)for(var c=0;c<5;c++)(function(r,c){
+      var v=card[c][r],free=(r===2&&c===2),mk=marked[r][c],isCalled=called.indexOf(v)>=0;
+      var ex='font-size:15px;border-radius:10px;position:relative;';
+      if(free)ex+='background:rgba(34,211,166,.35);border-color:#22d3a6;color:#bff6e4;';
+      else if(mk)ex+='background:rgba(34,211,166,.30);border-color:#22d3a6;color:#7ee0c0;';
+      else if(isCalled)ex+='border-color:#facc15;box-shadow:0 0 0 2px #facc1555;';
+      g.appendChild(b1Cell(free?'★':ad(v),ex,function(){
+        if(ph!=='play'||free||mk)return;
+        if(called.indexOf(v)<0){
+          try{G.sfx.bad&&G.sfx.bad()}catch(e){}
+          toast('الرقم ده لسه ما اتنداش');
+          return;
+        }
+        marked[r][c]=1;
+        try{G.sfx.good&&G.sfx.good()}catch(e){}
+        try{vib(20)}catch(e){}
+        if(countLines()>0)return win();
+        paint();
+      }));
+    })(r,c);
+    w.appendChild(g);
+    var row2=h('div','stack');row2.style.marginTop='10px';
+    kids(row2,[btn('كارت جديد','ghost wide',function(){reset();paint()})]);
+    w.appendChild(row2);
+    show(w);
+  }
+  var st=document.createElement('style');
+  st.textContent='@keyframes bgpop{0%{transform:scale(.55);opacity:.2}70%{transform:scale(1.06)}100%{transform:scale(1);opacity:1}}';
+  document.head.appendChild(st);
+  reset();paint();
+};
+
 /* ---------- online ---------- */
   const Tick={i:null};
   OG.tavla={
@@ -18875,7 +18999,7 @@ window.addEventListener('load',function(){try{
 
 <script>
 (function(){
-  window.__BUILD='v296';
+  window.__BUILD='v297';
 (function(){try{
   if(!navigator.onLine)return;
   var last=0;try{last=parseInt(localStorage.getItem('gameya.warm')||'0',10)||0}catch(e){}
