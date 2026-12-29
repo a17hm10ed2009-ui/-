@@ -17563,9 +17563,24 @@ G.crossB=function(names){
     else{msg='حلّيتها كلها صح';G.sfx.win()}
     paint();
   }
+  function wordAt(k){
+    var parts=k.split(','),r=+parts[0],c=+parts[1];
+    for(var i=0;i<W.length;i++){
+      var x=W[i];
+      for(var j=0;j<x.w.length;j++){
+        var rr=x.dir==='a'?x.r:x.r+j, cc=x.dir==='a'?x.c+j:x.c;
+        if(rr===r&&cc===c)return x;
+      }
+    }
+    return null;
+  }
   function paint(){
     var w=h('div');
-    w.style.cssText='display:flex;flex-direction:column;justify-content:center;gap:10px;padding:4px 2px;min-height:calc(100vh - 170px)';
+    w.style.cssText='display:flex;flex-direction:column;justify-content:flex-start;gap:8px;padding:4px 2px';
+    var curW=focusK?wordAt(focusK):null;
+    var bar=h('div',null,curW?((curW.dir==='a'?'أفقي':'تحت')+' — '+curW.clue+' ('+ad(curW.w.length)+' حروف)'):'دوس على أي خانة واكتب الحرف');
+    bar.style.cssText='position:sticky;top:0;z-index:5;background:#101a26;border:1px solid #2a3a4d;border-radius:12px;padding:9px 11px;font-size:13px;font-weight:900;color:#facc15;text-align:center';
+    w.appendChild(bar);
     if(msg)w.appendChild(h('div','mini',msg));
     var g=h('div');
     g.style.cssText='display:grid;grid-template-columns:repeat('+N+',1fr);gap:6px;direction:rtl;max-width:360px;margin:0 auto;width:100%';
@@ -20001,7 +20016,7 @@ window.addEventListener('load',function(){try{
 
 <script>
 (function(){
-  window.__BUILD='v332';
+  window.__BUILD='v333';
 (function(){try{
   if(!navigator.onLine)return;
   var last=0;try{last=parseInt(localStorage.getItem('gameya.warm')||'0',10)||0}catch(e){}
