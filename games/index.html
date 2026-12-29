@@ -5433,6 +5433,7 @@ GAMES.push({id:'baloot',em:'cards',title:'بلوت',desc:'٣٢ ورقة، ٨ ل�
 GAMES.push({id:'rummy',em:'cards',title:'رمس',desc:'اجمع ٣+ نفس الرقم أو متتالية، وأول واحد يفضّي إيده يكسب',min:1,max:1,run:function(names){try{return G.rummyB(names)}catch(e){toast('حصلت مشكلة، جرّب تاني')}},sect:'party',badge:'١ ضد الكمبيوتر',rules:'٧ ورقات لكل لاعب. في دورك اسحب من الكوتشينة أو خد من المرمي، ونزّل مجموعات (٣+ نفس الرقم) أو متتاليات (٣+ نفس النوع ورا بعض)، وبعدها ارمي ورقة. أول واحد يفضّي إيده يكسب.'});
 GAMES.push({id:'million',em:'quiz',title:'من سيربح المليون',desc:'١٥ سؤال و٤ اختيارات — جائزة مليون في الآخر',min:1,max:1,run:function(names){try{return G.millionB(names)}catch(e){toast('حصلت مشكلة، جرّب تاني')}},sect:'quick',badge:'فردي',rules:'١٥ سؤال، كل سؤال ٤ اختيارات. الإجابة الغلط توقف اللعب وتاخد أقرب مبلغ مضمون (بعد سؤال ٥ أو ١٠). عندك مساعدة ٥٠:٥٠ مرة واحدة. لو كملت الـ١٥ خدت المليون.'});
 GAMES.push({id:'cross',em:'puzzle',title:'كلمات متقاطعة',desc:'شبكة كلمات وأسئلة — املأ الحروف صح',min:1,max:1,run:function(names){try{return G.crossB(names)}catch(e){toast('حصلت مشكلة، جرّب تاني')}},sect:'quick',badge:'فردي',rules:'شبكة ٦×٦ فيها ٤ كلمات (أفقي وتحت) وأسئلة لكل كلمة. اكتب الحروف في الخانات واضغط «تحقق» — الخانة الغلط بتحمرّ والصحيحة بتخضر.'});
+GAMES.push({id:'bank',em:'dice',title:'بنك الحظ',desc:'ارمى الزهر، اشتري عقارات، واجمع فلوس قبل الكمبيوتر',min:1,max:1,run:function(names){try{return G.bankB(names)}catch(e){toast('حصلت مشكلة، جرّب تاني')}},sect:'party',badge:'١ ضد الكمبيوتر',rules:'لوحة ١٢ خانة، تبدأ بـ١٠٠٠ جنيه. ارمي الزهر واتحرك، لو الخانة مش متباعة تشتريها، ولو وقفت على أرض الخصم تدفع إيجار ٢٠٪ من تمنها. الخانات الخاصة: حظ (+١٠٠ أو -٧٥)، ضريبة (-٥٠)، سجن (الدور بيتفوّت)، وعدّي البداية +٢٠٠. اللي فلوسه تخلص يخسر.'});
 if((G.onlineKeys||[]).indexOf('p:tarneeb')<0)(G.onlineKeys=G.onlineKeys||[]).push('p:tarneeb');
 if((G.onlineKeys||[]).indexOf('p:chess')<0)(G.onlineKeys=G.onlineKeys||[]).push('p:chess');
 if((G.onlineKeys||[]).indexOf('p:dama')<0)(G.onlineKeys=G.onlineKeys||[]).push('p:dama');
@@ -17563,6 +17564,136 @@ G.crossB=function(names){
   build();paint();
 };
 
+/* ---------- بنك الحظ ---------- */
+G.bankB=function(names){
+  var T=[
+    {t:'بداية',k:'go'},
+    {t:'شارع النيل',k:'prop',p:100},
+    {t:'شارع الهرم',k:'prop',p:120},
+    {t:'حظ',k:'chance'},
+    {t:'ميدان التحرير',k:'prop',p:140},
+    {t:'ضريبة',k:'tax'},
+    {t:'كورنيش الإسكندرية',k:'prop',p:160},
+    {t:'سجن',k:'jail'},
+    {t:'شارع المعز',k:'prop',p:180},
+    {t:'حظ',k:'chance'},
+    {t:'الأقصر',k:'prop',p:200},
+    {t:'أسوان',k:'prop',p:220}
+  ];
+  var RENT=0.2;
+  var pos,own,money,turn,msg,phase,dice,busy;
+  function build(){
+    pos=[0,0];own={};money=[1000,1000];turn=0;msg='ارمي الزهر عشان تبدأ';phase='play';dice=0;busy=false;
+  }
+  function money2(n){return ad(String(n).replace(/\B(?=(\d{3})+(?!\d))/g,'٬'))}
+  function nmWho(i){return i===0?'إنت':'الكمبيوتر'}
+  function roll(){
+    if(busy||phase!=='play'||turn!==0)return;
+    busy=true;
+    dice=1+Math.floor(Math.random()*6);
+    msg='رميت '+ad(dice);
+    move(0,dice);
+  }
+  function move(who,n){
+    pos[who]=(pos[who]+n)%T.length;
+    if(pos[who]===0){money[who]+=200;msg=nmWho(who)+' عدّى البداية وخد ٢٠٠'}
+    setTimeout(function(){land(who)},350);
+  }
+  function land(who){
+    var t=T[pos[who]];
+    if(t.k==='prop'){
+      if(!own[pos[who]]){
+        if(who===0){
+          if(money[0]>=t.p){
+            own[pos[who]]=0;money[0]-=t.p;
+            msg='اشتريت '+t.t+' بـ'+money2(t.p);
+          }else msg='معاكش فلوس تشتري '+t.t;
+        }else{
+          own[pos[who]]=1;money[1]-=t.p;
+          msg='الكمبيوتر اشترى '+t.t;
+        }
+      }else if(own[pos[who]]!==who){
+        var rent=Math.round(t.p*RENT);
+        money[who]-=rent;money[1-who]+=rent;
+        msg=nmWho(who)+' دفع إيجار '+money2(rent)+' لـ'+nmWho(1-who);
+      }else msg='وقفت على أرضك: '+t.t;
+    }else if(t.k==='tax'){
+      money[who]-=50;msg=nmWho(who)+' دفع ضريبة ٥٠';
+    }else if(t.k==='chance'){
+      var good=Math.random()<0.5;
+      if(good){money[who]+=100;msg='حظ سعيد: +١٠٠ لـ'+nmWho(who)}
+      else{money[who]-=75;msg='حظ وحش: -٧٥ من '+nmWho(who)}
+    }else if(t.k==='jail'){
+      msg=nmWho(who)+' في السجن — الدور بيتفوّت';
+      busy=false;paint();
+      setTimeout(function(){turn=1-turn;busy=false;paint();cpuMaybe()},900);return;
+    }else{
+      msg=nmWho(who)+' على البداية';
+    }
+    busy=false;
+    if(money[0]<0||money[1]<0){phase='over';G.sfx.win();paint();return}
+    if(who===1){turn=0;msg+=' — دورك';paint();return}
+    paint();
+    turn=1;setTimeout(cpuMaybe,700)
+  }
+  function cpuMaybe(){
+    if(phase!=='play'||turn!==1||busy)return;
+    busy=true;
+    var d=1+Math.floor(Math.random()*6);
+    dice=d;msg='الكمبيوتر رمى '+ad(d);
+    pos[1]=(pos[1]+d)%T.length;
+    setTimeout(function(){busy=false;land(1)},400);
+  }
+  function endTurn(){
+    if(turn!==0||busy||phase!=='play')return;
+    turn=1;msg='دور الكمبيوتر';paint();setTimeout(cpuMaybe,600);
+  }
+  function paint(){
+    var w=h('div');
+    w.style.cssText='display:flex;flex-direction:column;gap:9px;padding:4px 2px';
+    var hud=h('div');
+    hud.style.cssText='display:flex;gap:6px;justify-content:space-between;font-size:12.5px;font-weight:900;color:#cbd5e1;flex-wrap:wrap';
+    ['فلوسك: '+money2(money[0]),'الكمبيوتر: '+money2(money[1]),'الزهر: '+(dice?ad(dice):'—')].forEach(function(t){
+      var p=h('div',null,t);p.style.cssText='background:#16202e;border:1px solid #2a3a4d;border-radius:12px;padding:5px 9px';hud.appendChild(p);
+    });
+    w.appendChild(hud);
+    if(phase==='over'){
+      var win=money[1]<0||money[0]>money[1];
+      w.appendChild(h('div','who',win?'كسبت!':'الكمبيوتر كسب'));
+      w.appendChild(btn('لعبة جديدة','primary wide',function(){build();paint()}));
+      w.appendChild(btn('اخرج','wide',goHome));show(w);return;
+    }
+    if(msg)w.appendChild(h('div','mini',msg));
+    var g=h('div');
+    g.style.cssText='display:grid;grid-template-columns:repeat(4,1fr);gap:6px;direction:rtl';
+    T.forEach(function(t,i){
+      var cell=h('div');
+      var me=pos[0]===i,cpu=pos[1]===i;
+      var bg=own[i]===0?'#123a2c':(own[i]===1?'#3a1a22':'#16202e');
+      cell.style.cssText='border-radius:10px;padding:6px 4px;min-height:64px;border:1px solid '+(me||cpu?'#facc15':'#2a3a4d')+';background:'+bg+';color:#cbd5e1;font-size:10.5px;font-weight:900;display:flex;flex-direction:column;justify-content:space-between';
+      var top=h('div',null,t.t);top.style.cssText='line-height:1.25';
+      cell.appendChild(top);
+      var sub=h('div',null,(t.p?money2(t.p):''));
+      sub.style.cssText='opacity:.7;font-size:9.5px';cell.appendChild(sub);
+      if(me||cpu){
+        var who=h('div',null,(me?'● إنت':'▲ كمبيوتر'));
+        who.style.cssText='color:#facc15;font-size:9.5px';cell.appendChild(who);
+      }
+      g.appendChild(cell);
+    });
+    w.appendChild(g);
+    if(turn===0){
+      w.appendChild(btn('ارمي الزهر','primary wide',roll));
+      w.appendChild(btn('خلّص دورك','wide',endTurn));
+    }else{
+      w.appendChild(h('div','mini','دور الكمبيوتر…'));
+    }
+    w.appendChild(btn('اخرج','wide',goHome));
+    show(w);
+  }
+  build();paint();
+};
+
 /* ---------- online ---------- */
   const Tick={i:null};
   OG.tavla={
@@ -19819,7 +19950,7 @@ window.addEventListener('load',function(){try{
 
 <script>
 (function(){
-  window.__BUILD='v328';
+  window.__BUILD='v330';
 (function(){try{
   if(!navigator.onLine)return;
   var last=0;try{last=parseInt(localStorage.getItem('gameya.warm')||'0',10)||0}catch(e){}
