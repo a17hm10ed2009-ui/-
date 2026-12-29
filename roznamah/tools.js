@@ -759,7 +759,23 @@ function otFetch(mm,dd,B){
     return fetch(base+kind+'/'+mm+'/'+dd,hdr).then(function(r){return r.json()}).then(function(j){return j[kind]||[]}).catch(function(){return []});
   }
   Promise.all([get('events'),get('births'),get('deaths')]).then(function(res){
-    var ev=res[0].filter(function(e){return e.text}).slice(0,8);
+    var GOOD=/اكتشاف|اختراع|أول |أول\b|تأسيس|افتتاح|نشر|إصدار|جائزة|متحف|جامعة|مرصد|عالم|طبيب|فلك|كيمياء|فيزياء|رياضيات|طب |علوم|أدب|شاعر|كاتب|رواية|موسيقى|فن |سينما|مسرح|رياضة|بطولة|أولمبياد|طيران|فضاء|قمر|كوكب|لقاح|علاج/;
+    var BAD=/قتل|مقتل|تفجير|انفجار|هجوم|مجزرة|إعدام|مصرع|تحطم|انهيار|غرق|حريق|اشتباك|قصف|ضربة|إرهابي|وفيات|جثة|خطف|اغتيال/;
+    var POL=/حرب|معركة|جيش|عسكر|انقلاب|احتلال|استعمار|سياس|رئيس|وزير|ملك|أمير|انتخاب|برلمان|دولة|استقلال|معاهدة|اتفاق/;
+    function score(e){
+      var t=e.text||'';
+      if(BAD.test(t))return -10;
+      if(GOOD.test(t))return 5;
+      if(POL.test(t))return -3;
+      return 1;
+    }
+    var evAll=res[0].filter(function(e){return e.text}).map(function(e){return {e:e,s:score(e)}});
+    evAll.sort(function(a,b){return b.s-a.s});
+    var violent=0,ev=[];
+    evAll.forEach(function(x){
+      if(x.s<=-10){if(violent>=1)return;violent++}
+      if(ev.length<8)ev.push(x.e);
+    });
     var bi=res[1].filter(function(e){return e.text}).slice(0,6);
     var de=res[2].filter(function(e){return e.text}).slice(0,6);
     if(!ev.length&&!bi.length&&!de.length){B.innerHTML='<div class="muted">مفيش محتوى متاح للتاريخ ده على ويكيبيديا.</div>';return}
@@ -776,7 +792,7 @@ function otFetch(mm,dd,B){
       if(!arr.length)return '';
       return '<div style="margin-top:14px;font-size:12.5px;font-weight:900;color:var(--muted)">'+title+'</div>'+arr.map(row).join('');
     }
-    B.innerHTML=sec('أحداث',ev)+sec('مواليد',bi)+sec('وفيات',de);
+    B.innerHTML=sec('مواليد',bi)+sec('أحداث',ev)+sec('وفيات',de);
   });
 }
 
