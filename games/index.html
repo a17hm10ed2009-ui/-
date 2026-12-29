@@ -15873,7 +15873,8 @@ window.__COVERS=(window.__COVERS||{});
     try{
       GAMES.forEach(function(g){
         if(g.id==='breakout'){g.run=function(){try{return G.brickB()}catch(e){toast('حصلت مشكلة، جرّب تاني')}};g.desc='اسحب المضرب وفرقع الطوب — ٣ قلوب ومستويات';}
-        if(g.id==='ludo'){g.run=function(){try{return G.ludoB()}catch(e){toast('حصلت مشكلة، جرّب تاني')}};g.desc='ارمي النرد، طلّع قطعك من البيت، قصّ الخصم ووصّل ٤ قطع للبيت'};
+        if(g.id==='bowling'){g.run=function(){try{return G.bowlingB()}catch(e){toast('حصلت مشكلة، جرّب تاني')}};g.desc='١٠ فريمات — حرّك المؤشر وحدد القوة ووقّع البينات'};
+if(g.id==='ludo'){g.run=function(){try{return G.ludoB()}catch(e){toast('حصلت مشكلة، جرّب تاني')}};g.desc='ارمي النرد، طلّع قطعك من البيت، قصّ الخصم ووصّل ٤ قطع للبيت'};
 if(g.id==='domino'){g.run=function(){try{return G.dominoB()}catch(e){toast('حصلت مشكلة، جرّب تاني')}};g.desc='حجر دومينو من ٦-٦ — ركّب من الطرفين واللي يخلّص يكسب'};
 if(g.id==='dicepoker'){g.run=function(){try{return G.dicepokerB()}catch(e){toast('حصلت مشكلة، جرّب تاني')}};g.desc='٥ زهر و٣ رميات و٨ خانات — ثبّت الزهر واجمع أعلى مجموع'};
 if(g.id==='snake'){g.run=function(){try{return G.snakeB()}catch(e){toast('حصلت مشكلة، جرّب تاني')}};g.desc='كّل واطول واسرع — بالأسهم أو السحب';}
@@ -16400,6 +16401,208 @@ if(g.id==='snake'){g.run=function(){try{return G.snakeB()}catch(e){toast('حصل
     show(wrap);
     reset();paint();
     try{S.cleanup=function(){dead=true}}catch(e){}
+  };
+})();
+
+/* ===== rebuild batch11a: بولينج ===== */
+(function(){
+  var CSS=''+
+  '.b12wrap{display:flex;flex-direction:column;gap:8px;min-height:calc(100dvh - 175px)}'+
+  '.b12hud{display:flex;gap:7px;justify-content:space-between}'+
+  '.b12pill{background:#16202e;border:1px solid #2a3a4d;border-radius:13px;padding:6px 9px;font-size:12px;font-weight:900;color:#cbd5e1;white-space:nowrap}'+
+  '.b12pill.act{border-color:#2ee0b0;color:#7ff0d0}'+
+  '.b12lane{position:relative;flex:1;min-height:300px;border-radius:16px;overflow:hidden;background:linear-gradient(180deg,#123a2c 0%,#0f2c22 55%,#0b1f19 100%);border:1px solid #1f5540}'+
+  '.b12gutter{position:absolute;top:0;bottom:0;width:7%;background:linear-gradient(90deg,#0a1a24,#123243,#0a1a24)}'+
+  '.b12gutter.l{left:0}.b12gutter.r{right:0}'+
+  '.b12bed{position:absolute;left:7%;right:7%;top:0;bottom:0;background:linear-gradient(180deg,#1c5a42,#12402f 60%,#0e3226)}'+
+  '.b12board{position:absolute;left:7%;right:7%;top:0;height:26%;background:linear-gradient(180deg,#0b1f19,#123a2c);border-bottom:1px solid #2a6b52}'+
+  '.b12pin{position:absolute;width:12px;height:12px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#cfd8e3);box-shadow:0 0 0 1px #94a3b8,0 2px 4px #0008;transform:translate(-50%,-50%);transition:transform .3s,opacity .3s}'+
+  '.b12pin.down{transform:translate(-50%,-50%) rotate(70deg) scale(.8);opacity:.35}'+
+  '.b12ball{position:absolute;width:20px;height:20px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#7dd3fc,#0b5f8a);box-shadow:0 2px 6px #000a;transform:translate(-50%,-50%);z-index:4}'+
+  '.b12aim{position:absolute;bottom:6%;width:2px;height:52%;background:linear-gradient(180deg,#f5b94266,#f5b94200);transform:translateX(-50%);z-index:2}'+
+  '.b12ctl{display:flex;flex-direction:column;gap:7px}'+
+  '.b12row{display:flex;gap:8px;align-items:center}'+
+  '.b12slider{flex:1;-webkit-appearance:none;height:34px;border-radius:12px;background:linear-gradient(90deg,#1c3a52,#24405a);outline:none}'+
+  '.b12slider::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#8ff5d8,#15a06a);box-shadow:0 2px 6px #000a}'+
+  '.b12btn{flex:1;border:none;border-radius:15px;padding:13px;font-family:inherit;font-weight:900;font-size:16px;background:linear-gradient(160deg,#2ee0b0,#15a06a);color:#04170f}'+
+  '.b12btn:disabled{background:#243146;color:#7c8ba0}'+
+  '.b12pow{position:relative;height:12px;border-radius:8px;background:#16232f;overflow:hidden}'+
+  '.b12pow i{position:absolute;top:0;bottom:0;left:0;width:0;background:linear-gradient(90deg,#2ee0b0,#f5b942,#e8455f);border-radius:8px}'+
+  '.b12msg{text-align:center;font-size:13.5px;font-weight:900;color:#9fb0c4;min-height:18px}'+
+  '.b12score{display:flex;gap:3px;overflow-x:auto;padding-bottom:2px}'+
+  '.b12fr{flex:0 0 auto;min-width:34px;background:#132030;border:1px solid #24354a;border-radius:8px;padding:3px 4px;text-align:center;font-size:10px;font-weight:900;color:#8ba0b6}'+
+  '.b12fr.cur{border-color:#2ee0b0;color:#7ff0d0}'+
+  '.b12fr b{display:block;font-size:12px;color:#f8fafc}'+
+  '.b12panel{background:linear-gradient(160deg,#0e1a28,#0a121c);border:1px solid #24354a;border-radius:18px;padding:14px;text-align:center}'+
+  '.b12ptitle{font-size:20px;font-weight:900;color:#f8fafc}'+
+  '.b12psub{font-size:14px;color:#93a4b8;margin-top:5px;font-weight:800}'+
+  '.b12pbtn{border:none;border-radius:15px;padding:12px 18px;font-family:inherit;font-weight:900;font-size:16px;background:linear-gradient(160deg,#2ee0b0,#15a06a);color:#04170f;margin-top:11px}';
+  function css(id){if(!document.getElementById(id)){var s=document.createElement('style');s.id=id;s.textContent=CSS;document.head.appendChild(s)}}
+  var PINX=[0,0,0,0,0,0,0,0,0,0];
+  // pin triangle rows: 1,2,3,4 -> x offsets in % of bed width
+  var ROWS=[[0],[ -9,9 ],[ -18,0,18 ],[ -27,-9,9,27 ]];
+  G.bowlingB=function(){
+    css('b12css');
+    var frame=1,roll=1,pinsLeft=10,pinsStanding=[],rolls=[],scores=[],dead=false,busy=false,panel=null;
+    var power=0,powerDir=1,powerTimer=null,aimVal=0,phase='aim';
+    var wrap,laneEl,ballEl,aimEl,msgEl,sliderEl,btnEl,powEl,scoreEl,fEl,pEl;
+    function arNum(n){return ad(n)}
+    function buildPins(){
+      laneEl.querySelectorAll('.b12pin').forEach(function(x){x.parentNode.removeChild(x)});
+      pinsStanding=[];
+      var bed=Math.max(1,laneEl.clientWidth*0.86);
+      ROWS.forEach(function(row,ri){
+        row.forEach(function(off){
+          var el=h('div','b12pin');
+          el.style.left=(50+off/2)+'%';
+          el.style.top=(9+ri*5.2)+'%';
+          laneEl.appendChild(el);
+          pinsStanding.push({el:el,down:false,x:off,row:ri});
+        });
+      });
+    }
+    function paintScore(){
+      scoreEl.innerHTML='';
+      for(var f=0;f<10;f++){
+        var d=h('div','b12fr'+(f+1===frame?' cur':''));
+        d.appendChild(h('span','',ad(f+1)));
+        d.appendChild(h('b','',scores[f]===undefined?'—':ad(scores[f])));
+        scoreEl.appendChild(d);
+      }
+    }
+    function frameScore(list){
+      // list: array of roll pin counts (full game)
+      var out=[],i=0;
+      for(var f=0;f<10;f++){
+        if(i>=list.length)break;
+        var a=list[i],b=list[i+1],c=list[i+2];
+        if(a===10){out.push(10+(b||0)+(c||0));i+=1}
+        else if(a+(b||0)===10){out.push(10+(c||0));i+=2}
+        else{out.push((a||0)+(b||0));i+=2}
+      }
+      return out;
+    }
+    function paint(){
+      fEl.textContent='فريم '+ad(Math.min(frame,10))+'/١٠';
+      pEl.textContent='نقطك: '+ad(scores.filter(function(x){return x!==undefined}).reduce(function(a,b){return a+b},0));
+      paintScore();
+      msgEl.textContent=phase==='aim'?'حرّك المؤشر وحدد القوة بعدين دوس «ارمي»':(phase==='roll'?'قدّر القوة ودوس «ارمي»':msgEl.textContent);
+      btnEl.disabled=dead||busy||phase==='power';
+      btnEl.textContent=phase==='power'?'ثبّت!':'ارمي';
+      powEl.style.width=(phase==='power'?power:0)+'%';
+      aimEl.style.left=(50+aimVal/2)+'%';
+    }
+    function resetPinsVisual(){
+      pinsStanding.forEach(function(p){p.down=false;p.el.classList.remove('down')});
+      pinsLeft=10;
+    }
+    function throwBall(){
+      if(dead||busy||phase!=='aim')return;
+      phase='power';power=0;powerDir=1;
+      clearInterval(powerTimer);
+      powerTimer=setInterval(function(){
+        power+=powerDir*7;
+        if(power>=100){power=100;powerDir=-1}
+        if(power<=0){power=0;powerDir=1}
+        powEl.style.width=power+'%';
+      },40);
+      paint();
+    }
+    function lock(){
+      if(phase!=='power')return;
+      clearInterval(powerTimer);phase='roll';busy=true;paint();
+      var pw=power;
+      ballEl.style.display='block';
+      ballEl.style.left=(50+aimVal/2)+'%';
+      ballEl.style.top='88%';
+      requestAnimationFrame(function(){ballEl.style.transition='top .55s linear';ballEl.style.top='10%'});
+      setTimeout(function(){
+        var fallen=hitPins(aimVal,pw);
+        ballEl.style.transition='';ballEl.style.display='none';
+        finishRoll(fallen,pw);
+      },620);
+    }
+    function hitPins(aim,pw){
+      var acc=1-Math.abs(aim)/100;           // aim accuracy
+      var pwr=pw/100;
+      var base=Math.max(0,Math.min(10,Math.round(pwr*(2+8*acc))));
+      var order=pinsStanding.filter(function(p){return !p.down}).sort(function(a,b){
+        return Math.abs(a.x-aim)-Math.abs(b.x-aim);
+      });
+      var fell=0;
+      order.forEach(function(p,i){
+        if(fell>=base)return;
+        p.down=true;p.el.classList.add('down');fell++;
+      });
+      pinsLeft-=fell;
+      G.sfx.tap();
+      return fell;
+    }
+    function finishRoll(fallen,pw){
+      rolls.push(fallen);
+      busy=false;
+      var isStrike=(roll===1&&fallen===10);
+      var isSpare=(roll===2&&rolls[rolls.length-2]+fallen===10);
+      msgEl.textContent=fallen===0?'ولا بينة…':(isStrike?'سترايك!':(isSpare?'سبير!':ad(fallen)+' بينة'));
+      if(isStrike||isSpare||fallen>0)G.sfx.good();
+      scores=frameScore(rolls);
+      var endFrame=(roll===2)||isStrike;
+      if(endFrame){
+        frame++;
+        roll=1;
+        if(frame>10){finish();return}
+        resetPinsVisual();
+      }else{
+        roll=2;
+      }
+      phase='aim';paint();
+    }
+    function finish(){
+      dead=true;paint();
+      var total=rolls.reduce(function(a,b){return a+b},0);
+      panel=h('div','b12panel');
+      panel.appendChild(h('div','b12ptitle','خلصت الـ١٠ فريمات'));
+      panel.appendChild(h('div','b12psub','مجموعك '+ad(total)+' نقطة'));
+      var b=btn('لعبة جديدة','',function(){frame=1;roll=1;rolls=[];scores=[];dead=false;phase='aim';
+        if(panel&&panel.parentNode){panel.parentNode.removeChild(panel);panel=null}
+        resetPinsVisual();paint()});
+      b.className='b12pbtn';panel.appendChild(b);wrap.appendChild(panel);
+      try{panel.scrollIntoView({block:'center'})}catch(e){}
+    }
+    G.bowlingB.throwBall=throwBall;G.bowlingB.lock=lock;
+    wrap=h('div','b12wrap');
+    var hud=h('div','b12hud');
+    fEl=h('div','b12pill act','فريم ١/١٠');
+    pEl=h('div','b12pill','نقطك: ٠');
+    kids(hud,[fEl,pEl]);
+    scoreEl=h('div','b12score');
+    laneEl=h('div','b12lane');
+    laneEl.appendChild(h('div','b12gutter l'));
+    laneEl.appendChild(h('div','b12gutter r'));
+    laneEl.appendChild(h('div','b12bed'));
+    laneEl.appendChild(h('div','b12board'));
+    aimEl=h('div','b12aim');
+    ballEl=h('div','b12ball');
+    ballEl.style.display='none';
+    laneEl.appendChild(aimEl);laneEl.appendChild(ballEl);
+    msgEl=h('div','b12msg','حرّك المؤشر، بعدين دوس «ارمي» وثبّت القوة');
+    powEl=h('i');
+    var powBox=h('div','b12pow');powBox.appendChild(powEl);
+    var row1=h('div','b12row');
+    sliderEl=h('input','b12slider');sliderEl.type='range';sliderEl.min='-100';sliderEl.max='100';sliderEl.value='0';
+    sliderEl.oninput=function(){aimVal=+sliderEl.value;aimEl.style.left=(50+aimVal/2)+'%'};
+    row1.appendChild(sliderEl);
+    var row2=h('div','b12row');
+    btnEl=h('button','b12btn','ارمي');
+    btnEl.onclick=function(){if(phase==='aim')throwBall();else if(phase==='power')lock()};
+    row2.appendChild(btnEl);
+    var ctl=h('div','b12ctl');
+    kids(ctl,[msgEl,powBox,row1,row2]);
+    kids(wrap,[hud,scoreEl,laneEl,ctl]);
+    show(wrap);
+    buildPins();paint();
+    window.addEventListener('resize',function(){try{buildPins()}catch(e){}});
+    try{S.cleanup=function(){dead=true;clearInterval(powerTimer);window.removeEventListener('resize',buildPins)}}catch(e){}
   };
 })();
 
@@ -18658,7 +18861,7 @@ window.addEventListener('load',function(){try{
 
 <script>
 (function(){
-  window.__BUILD='v281';
+  window.__BUILD='v282';
 (function(){try{
   if(!navigator.onLine)return;
   var last=0;try{last=parseInt(localStorage.getItem('gameya.warm')||'0',10)||0}catch(e){}
