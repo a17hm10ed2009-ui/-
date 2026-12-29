@@ -2350,7 +2350,7 @@ function codeRun(names,cfg){
     S.scores=[0,0];
     const g=h('div','mem');g.style.gridTemplateColumns='repeat(5,1fr)';g.style.gap='5px';
     words.forEach(function(wd,i){const c=h('div','kc',wd);c.style.background=COL[key[i]];g.appendChild(c)});
-    show(stage('ok',[h('div','em','🏆'),h('div','who','فاز '+tn[w]),h('div','hint',msg),g]),kids(h('div','stack'),[btn('لعبة جديدة بنفس الفرق','primary wide big',function(){codeRun(names,cfg)}),btn('رجوع للإعدادات','wide',function(){openSetup(S.def)}),btn('الرئيسية','ghost wide',goHome)]));
+    show(stage('ok',[h('div','em','★'),h('div','who','فاز '+tn[w]),h('div','hint',msg),g]),kids(h('div','stack'),[btn('لعبة جديدة بنفس الفرق','primary wide big',function(){codeRun(names,cfg)}),btn('رجوع للإعدادات','wide',function(){openSetup(S.def)}),btn('الرئيسية','ghost wide',goHome)]));
     G.sfx.win();vib([60,40,60]);
   }
   intro();
@@ -2601,7 +2601,7 @@ function hangRun(){
     function check(){
       const solved=wn.split('').every(function(c){return c===' '||used[c]});
       if(solved){streak++;if(streak>best){best=streak;G.store.set(BK,best)}G.sfx.win();vib(40);
-        show(stage('ok',[h('div','em','🎉'),h('div','who','صح! '+word),h('div','hint','السلسلة '+ad(streak))]),btn('الكلمة اللي بعدها','primary wide big',function(){game(cat)}),btn('غيّر الفئة','wide',menu));
+        show(stage('ok',[h('div','em','✓'),h('div','who','صح! '+word),h('div','hint','السلسلة '+ad(streak))]),btn('الكلمة اللي بعدها','primary wide big',function(){game(cat)}),btn('غيّر الفئة','wide',menu));
         body.lastChild.style.marginTop='8px'}
       else if(wrong>=6){const s=streak;streak=0;G.sfx.bad();vib([200,80,200]);
         show(stage('bad',[h('div','em','💀'),h('div','who','اتعلّق!'),h('div','hint','الكلمة كانت:'),h('div','word',word),h('div','hint','سلسلتك كانت '+ad(s))]),btn('جرّب كلمة تانية','primary wide big',function(){game(cat)}),btn('غيّر الفئة','wide',menu))}
@@ -2945,7 +2945,7 @@ function sudokuRun(){
     }
     function chk(){
       if(cur.every(function(x,i){return x===P.sol[i]})){done=true;const s=Math.round((Date.now()-t0)/1000);const bk=BK+lv;const b=G.store.get(bk,0);if(!b||s<b)G.store.set(bk,s);G.sfx.win();vib([60,40,60]);
-        show(stage('ok',[h('div','em','🎉'),h('div','who','حليتها!'),h('div','hint','الوقت '+fmtT(s)+' · تلميحات '+ad(hints))]),btn('لعبة جديدة','primary wide big',menu))}
+        show(stage('ok',[h('div','em','✓'),h('div','who','حليتها!'),h('div','hint','الوقت '+fmtT(s)+' · تلميحات '+ad(hints))]),btn('لعبة جديدة','primary wide big',menu))}
     }
     for(let v=1;v<=9;v++){const b=btn(ad(v),'',function(){setv(v)});b.style.minHeight='52px';b.style.padding='0';pad.appendChild(b)}
     const er=btn('مسح','warn',function(){setv(0)});er.style.minHeight='52px';er.style.padding='0';pad.appendChild(er);
@@ -3030,7 +3030,7 @@ function rpsRun(names,cfg){
     function nextMatch2(){if(m*2>=alive.length){alive=next;return round()}nextMatch()}
     const lines=[];for(let i=0;i<alive.length;i+=2)lines.push(names[alive[i]]+(alive[i+1]!==undefined?''+names[alive[i+1]]:' (يعدّي تلقائي)'));
     const ul=h('ul','kl');lines.forEach(function(l){ul.appendChild(h('li',null,l))});
-    show(stage('',[h('div','em','🏆'),h('div','who',alive.length===2?'النهائي':(alive.length<=4?'نصف النهائي':'دور المجموعات')),ul]),btn('ابدأ المباريات','primary wide big',nextMatch));
+    show(stage('',[h('div','em','★'),h('div','who',alive.length===2?'النهائي':(alive.length<=4?'نصف النهائي':'دور المجموعات')),ul]),btn('ابدأ المباريات','primary wide big',nextMatch));
   }
   function stageBye(a,cb){show(stage('ok',[h('div','em','⏭️'),h('div','who',names[a]+' عدّى'),h('div','hint','مفيش خصم، يعدّي للدور اللي بعده.')]),btn('كمّل','primary wide big',cb))}
   function play(a,b,sc,done){
@@ -3224,7 +3224,7 @@ function detRun(names,cfg){
   }
   function win(p,why){
     G.sfx.win();vib([60,40,60]);
-    show(stage('ok',[h('div','em','🏆'),h('div','who','الفايز: '+names[p]),h('div','hint',why),h('div','hint','الحل كان:'),h('div','tag',title(solIds[0])),h('div','tag',title(solIds[1])),h('div','tag',title(solIds[2]))]),
+    show(stage('ok',[h('div','em','★'),h('div','who','الفايز: '+names[p]),h('div','hint',why),h('div','hint','الحل كان:'),h('div','tag',title(solIds[0])),h('div','tag',title(solIds[1])),h('div','tag',title(solIds[2]))]),
       kids(h('div','stack'),[btn('لعبة جديدة بنفس اللاعبين','primary wide big',function(){detRun(names,cfg)}),btn('رجوع للإعدادات','wide',function(){openSetup(S.def)}),btn('الرئيسية','ghost wide',goHome)]));
   }
   show(stage('',[h('div','em','🔎'),h('div','who','جريمة في القصر'),h('div','hint','حصلت جريمة! ٣ كروت مخفية هي الحل: القاتل والسلاح والمكان. باقي الكروت اتوزعت عليكم. كل واحد بالدور يقترح تلات كروت، والباقي يردوا في السر. اللي يعرف الحل يتهم.'),h('div','hint','كل واحد يكتب أو يستخدم دفتر الملاحظات اللي في اللعبة.')]),btn('ابدأ','primary wide big',function(){turn(0)}));
@@ -3984,7 +3984,7 @@ function minesRun(){
       while(q.length){const x=q.pop();if(num[x]===0){nb(x).forEach(function(j){if(!open[j]&&!flag[j]&&!mine[j]){open[j]=true;opened++;q.push(j)}})}}
       paint();G.sfx.tap();
       if(opened===C*R-M){over=true;stop();const s=Math.round((Date.now()-t0)/1000);const b=G.store.get(BK+key,0);if(!b||s<b)G.store.set(BK+key,s);G.sfx.win();vib([60,40,60]);
-        show(stage('ok',[h('div','em','🎉'),h('div','who','نضّفت الحقل!'),h('div','hint','الوقت '+ad(s)+' ثانية')]),btn('لعبة جديدة','primary wide big',function(){game(C,R,M,key)}),btn('القايمة','wide',menu))}
+        show(stage('ok',[h('div','em','✓'),h('div','who','نضّفت الحقل!'),h('div','hint','الوقت '+ad(s)+' ثانية')]),btn('لعبة جديدة','primary wide big',function(){game(C,R,M,key)}),btn('القايمة','wide',menu))}
     }
     show(hd,g,mode,h('div','mini','دوس مطوّلًا على خانة لتعليمها بعلم.'));paint();
   }
@@ -4789,7 +4789,7 @@ function dominoRun(names0,cfg){
       if(passes>=2){const a=pips(0),b=pips(1);return end(a===b?-1:(a<b?0:1),'اللعبة اتقفلت: '+names[0]+' '+ad(a)+' نقطة، '+names[1]+' '+ad(b))}
       return false;
     }
-    function end(w,why){G.sfx.win();show(stage('ok',[h('div','em','🏁'),h('div','who',w<0?'تعادل':names[w]+' كسب الجولة'),h('div','hint',why)]),btn('كمّل','primary wide big',function(){done(w)}));return true}
+    function end(w,why){G.sfx.win();show(stage('ok',[h('div','em','★'),h('div','who',w<0?'تعادل':names[w]+' كسب الجولة'),h('div','hint',why)]),btn('كمّل','primary wide big',function(){done(w)}));return true}
     function ui(p,hidden){
       const row=h('div');row.style.cssText='display:flex;gap:4px;overflow-x:auto;padding:8px 2px;direction:ltr;min-height:60px';
       chain.forEach(function(t){row.appendChild(tileNode(t,true))});
@@ -5123,7 +5123,7 @@ function compRounds(names,cfg,title,playRound,again,unit){
   function next(){
     if(r>=cfg.rounds)return finish(names,sc,{again:again,unit:unit||' نقطة',sub:'بعد '+cfg.rounds+' جولات'});
     r++;
-    show(stage('',[h('div','tag','جولة '+ad(r)+' من '+ad(cfg.rounds)),h('div','em','🏁'),h('div','who',title),h('div','hint','كل لاعب يحط صباعه على زرار لونه.')]),board(names,sc),btn('جاهزين — ابدأ','primary wide big',function(){
+    show(stage('',[h('div','tag','جولة '+ad(r)+' من '+ad(cfg.rounds)),h('div','em','★'),h('div','who',title),h('div','hint','كل لاعب يحط صباعه على زرار لونه.')]),board(names,sc),btn('جاهزين — ابدأ','primary wide big',function(){
       playRound(r,function(w,msg){
         if(w>=0)sc[w]++;
         G.sfx.win();vib([60,40,60]);
@@ -10689,7 +10689,7 @@ function b1Pass(name,msg,label,fn){
 }
 function b1Over(title,sub,again,names,scores){
   var w=b1Panel();
-  w.appendChild(stage('ok',[h('div','em','🏆'),h('div','who',title),h('div','hint',sub||'')]));
+  w.appendChild(stage('ok',[h('div','em','★'),h('div','who',title),h('div','hint',sub||'')]));
   if(names&&scores)w.appendChild(board(names,scores,{final:1}));
   var box=h('div','stack');box.style.marginTop='12px';
   kids(box,[btn('العب تاني','primary wide',again),btn('الرئيسية','ghost wide',goHome)]);
@@ -11323,7 +11323,7 @@ G.kotshinaSolo=function(names,cfg){
   function card(c,onclick,dis,hot){
     var b=h('button',null,lbl(c));
     b.style.cssText='min-width:56px;height:78px;border-radius:12px;border:2px solid '+
-      (hot?'#facc15':(isRed(c)?'#f472b6':'#94a3b8'))+';background:#f8fafc;color:'+(isRed(c)?'#be123c':'#0f172a')+
+      (hot?'#facc15':'#cbd5e1')+';background:#f8fafc;color:'+(isRed(c)?'#be123c':'#0f172a')+
       ';font-family:inherit;font-weight:900;font-size:15px;padding:2px;line-height:1.15'+
       (dis?';opacity:.45':'')+(hot?';box-shadow:0 0 0 3px #facc1544':'');
     if(onclick)b.onclick=onclick;
@@ -11405,7 +11405,7 @@ G.slideLocal=function(names,cfg){
   function paint(){
     var w=b1Panel();
     if(ph==='over'){
-      w.appendChild(stage('ok',[h('div','em','🎉'),h('div','who','حلّيتها!'),h('div','hint',ad(moves)+' حركة')]));
+      w.appendChild(stage('ok',[h('div','em','✓'),h('div','who','حلّيتها!'),h('div','hint',ad(moves)+' حركة')]));
       var box=h('div','stack');box.style.marginTop='12px';
       kids(box,[btn('لغز جديد','primary wide',function(){reset();paint()}),btn('الرئيسية','ghost wide',goHome)]);
       w.appendChild(box);show(w);return;
@@ -11908,7 +11908,7 @@ G.bingoLocal=function(names){
   function paint(){
     var w=b1Panel();
     if(ph==='over'){
-      w.appendChild(stage('ok',[h('div','em','🎉'),h('div','who','بينغو!'),h('div','hint','خلّصت بعد '+ad(called.length)+' رقم')]));
+      w.appendChild(stage('ok',[h('div','em','✓'),h('div','who','بينغو!'),h('div','hint','خلّصت بعد '+ad(called.length)+' رقم')]));
       var box=h('div','stack');box.style.marginTop='12px';
       kids(box,[btn('كارت جديد','primary wide',function(){reset();paint()}),btn('الرئيسية','ghost wide',goHome)]);
       w.appendChild(box);show(w);return;
@@ -13791,7 +13791,7 @@ G.drawLocal=function(names){
     if(phase==='over'){
       var rank=names.slice().sort(function(a,b){return scores[b]-scores[a]});
       var top=rank[0];
-      w.appendChild(stage('ok',[h('div','em','🏆'),h('div','who','خلصنا'),h('div','hint','أحسن واحد: '+top+' — '+ad(scores[top])+' نقطة')]));
+      w.appendChild(stage('ok',[h('div','em','★'),h('div','who','خلصنا'),h('div','hint','أحسن واحد: '+top+' — '+ad(scores[top])+' نقطة')]));
       var body=h('div');
       body.style.cssText='display:flex;flex-direction:column;gap:8px;margin:8px 0 12px';
       rank.forEach(function(n,i){
@@ -19220,7 +19220,7 @@ window.addEventListener('load',function(){try{
 
 <script>
 (function(){
-  window.__BUILD='v314';
+  window.__BUILD='v315';
 (function(){try{
   if(!navigator.onLine)return;
   var last=0;try{last=parseInt(localStorage.getItem('gameya.warm')||'0',10)||0}catch(e){}
