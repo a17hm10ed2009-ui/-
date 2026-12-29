@@ -889,6 +889,17 @@ function findTool(id){
   var l=(window.ROZ_TOOLS||[]).filter(function(x){return x.id===id});if(l.length)return l[0];
   var g=(window.ROZ_GAMES||[]).filter(function(x){return x.id===id});return g.length?g[0]:null;
 }
+var ROZ_SRC={
+  quran:'النص العثماني من مشروع تنزيل (tanzil.net) عبر AlQuran Cloud — api.alquran.cloud',
+  quransrch:'البحث بيتم في النص العثماني عبر AlQuran Cloud (api.alquran.cloud)',
+  tilawa:'التلاوة: الشيخ محمد رفعت — الصوت من mp3quran.net (cdn.mp3quran.net)',
+  adhkar:'الأدعية من آيات القرآن الكريم، وكل دعاء مكتوب جانبه السورة والآية',
+  tasbih:'الأذكار من آيات القرآن الكريم، وكل ذكر مكتوب جانبه السورة والآية',
+  zakat:'النسبة ٢٫٥٪ هي القدر المتعارف عليه في زكاة المال إذا بلغ النصاب وحال عليه الحول',
+  qibla:'الحساب بمعادلة الدائرة العظمى من إحداثيات موقعك لإحداثيات الكعبة (٢١٫٤٢٢٥، ٣٩٫٨٢٦١)',
+  prayer:'أوقات الصلاة محسوبة فلكيًا من إحداثيات مدينتك',
+  adhan:'التسجيلات من archive.org (مجموعة Adhan Clock — Quran Cube)'
+};
 function viewToolDetail(t){
   var body='';
   if(t.id==='prayer')body=viewPrayerCard();
@@ -896,6 +907,7 @@ function viewToolDetail(t){
   else if(t.soon)body='<div class="card"><div class="soon"><div class="big">'+t.name+'</div><div class="muted">الأداة دي لسه مش مبنية.</div><div class="muted" style="color:var(--gold2);font-weight:900">قريبًا</div></div></div>';
   else if(t.start)body='<div class="card" id="gameRoot" style="padding:12px 10px"></div>';
   else if(t.render)body=t.render();
+  if(t.cat==='islamiyat'&&ROZ_SRC[t.id]&&!t.soon)body+='<div style="margin:14px 2px 4px;font-size:11.5px;line-height:1.7;color:var(--muted);border-top:1px dashed var(--line);padding-top:8px">المصدر: '+ROZ_SRC[t.id]+'.</div>';
   return '<div class="toolhead"><button class="back" id="toolBack">› رجوع</button><div class="tt">'+t.name+'</div></div>'+body;
 }
 
