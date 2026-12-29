@@ -16123,10 +16123,11 @@ if(g.id==='snake'){g.run=function(){try{return G.snakeB()}catch(e){toast('حصل
   function paintTab(){
     tabEl.innerHTML='';
     CATS.forEach(function(c){
-      var b=h('button','p9cat'+(used[c.k]?' done':''),'');
-      var nm=h('span','',c.n),pt=h('b','',ad(used[c.k]?used[c.k]:c.f(counts())));
+      var isUsed=Object.prototype.hasOwnProperty.call(used,c.k);
+      var b=h('button','p9cat'+(isUsed?' done':''),'');
+      var nm=h('span','',c.n),pt=h('b','',isUsed?('+'+ad(used[c.k])):ad(c.f(counts())));
       kids(b,[nm,pt]);
-      b.disabled=!!used[c.k]||dead||rolls===0;
+      b.disabled=isUsed||dead||rolls===0;
       b.onclick=function(){assign(c)};
       tabEl.appendChild(b);
     });
@@ -16139,10 +16140,10 @@ if(g.id==='snake'){g.run=function(){try{return G.snakeB()}catch(e){toast('حصل
     rollBtn.textContent=rolls===0?'ارمي الزهر':(rolls>=3?'اختار خانة تحت':'ارمي تاني ('+ad(3-rolls)+')');
   }
   function assign(c){
-    if(dead||used[c.k]||rolls===0)return;
+    if(dead||Object.prototype.hasOwnProperty.call(used,c.k)||rolls===0)return;
     var pts=c.f(counts());
-    used[c.k]=pts||1;
-    total+=pts||0;
+    used[c.k]=pts;
+    total+=pts;
     G.sfx.good();
     if(round>=8){finish();return}
     round++;rolls=0;held=[0,0,0,0,0];
@@ -18440,7 +18441,7 @@ window.addEventListener('load',function(){try{
 
 <script>
 (function(){
-  window.__BUILD='v267';
+  window.__BUILD='v268';
 (function(){try{
   if(!navigator.onLine)return;
   var last=0;try{last=parseInt(localStorage.getItem('gameya.warm')||'0',10)||0}catch(e){}
