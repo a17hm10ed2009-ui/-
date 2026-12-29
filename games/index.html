@@ -17592,11 +17592,12 @@ G.c4B=function(names){
   var FACE={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
   G.shutB=function(){
     css('s5css');
-    var open={},sel={},rolls=0,dead=false,busy=false,sum=0,wrap,msg,dice=[],tiles=[],rollBtn,best=+(G.store.get('s5best',0)||0),bestEl,rollEl,leftEl,panel=null;
+    var open={},sel={},rolls=0,dead=false,busy=false,waitClose=false,sum=0,wrap,msg,dice=[],tiles=[],rollBtn,best=+(G.store.get('s5best',0)||0),bestEl,rollEl,leftEl,panel=null;
     function rem(){var t=0;for(var i=1;i<=9;i++)if(open[i])t+=i;return t}
     function paint(){
       rollEl.textContent='الرميات: '+ad(rolls);
       leftEl.textContent='فاضل: '+ad(rem());
+      try{if(rollBtn)rollBtn.style.opacity=waitClose?'.45':'1'}catch(e2){}
       bestEl.textContent='الأفضل: '+(best?ad(best)+' رمية':'—');
       for(var i=1;i<=9;i++){
         tiles[i-1].className='s5tile'+(open[i]?'':' off')+(sel[i]?' sel':'');
@@ -17620,7 +17621,7 @@ G.c4B=function(names){
       return !!dp[s];
     }
     function doRoll(){
-      if(dead||busy)return;
+      if(dead||busy||waitClose)return;
       if(!rem())return;
       busy=true;sel={};
       var d1=1,d2=1,t=setInterval(function(){d1=1+Math.floor(Math.random()*6);d2=1+Math.floor(Math.random()*6);setFace(dice[0],d1);setFace(dice[1],d2)},70);
@@ -17636,7 +17637,7 @@ G.c4B=function(names){
         paint();
         if(sum===rem()){closeAll('قفلت الصندوق كله برمية واحدة!');return}
         if(!possible(sum)){lose();return}
-        busy=false;
+        busy=false;waitClose=true;paint();
       },520);
     }
     function closeAll(why){
@@ -17681,7 +17682,7 @@ G.c4B=function(names){
         for(var k3=1;k3<=9;k3++)if(sel[k3]){open[k3]=0;closed.push({el:tiles[k3-1],v:k3})}
         G.sfx.good();
         closed.forEach(function(c,i){setTimeout(function(){fly('+'+ad(c.v),'#2ee0b0',c.el)},i*90)});
-        sel={};paint();
+        sel={};waitClose=false;paint();
         msg.textContent=rem()?('الرمية '+ad(sum)+' — اتقفل '+ad(sum)+' · فاضل '+ad(rem())):'';
         if(!rem()){closeAll('قفلت التسعة كلهم!');return}
         busy=false;
@@ -19130,7 +19131,7 @@ window.addEventListener('load',function(){try{
 
 <script>
 (function(){
-  window.__BUILD='v308';
+  window.__BUILD='v309';
 (function(){try{
   if(!navigator.onLine)return;
   var last=0;try{last=parseInt(localStorage.getItem('gameya.warm')||'0',10)||0}catch(e){}
