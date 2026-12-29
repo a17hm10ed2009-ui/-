@@ -17479,7 +17479,7 @@ G.millionB=function(names){
     for(var k=0;k<4;k++)(function(k){
       var hidden=q.hide&&q.hide[k];
       var b=btn(L[k]+') '+q.opts[k],'primary wide',hidden?null:function(){pick(k)});
-      if(hidden){b.style.opacity='.25';b.disabled=true}
+      if(hidden){b.style.background='#101a26';b.style.color='#3b4b5e';b.style.textDecoration='line-through';b.style.opacity='.6';b.disabled=true}
       if(chosen>=0){
         if(k===q.ans)b.style.background='linear-gradient(160deg,#2ee0b0,#15a06a)';
         else if(k===chosen)b.style.background='linear-gradient(160deg,#ef4444,#991b1b)';
@@ -19751,7 +19751,7 @@ window.addEventListener('load',function(){try{
 
 <script>
 (function(){
-  window.__BUILD='v324';
+  window.__BUILD='v325';
 (function(){try{
   if(!navigator.onLine)return;
   var last=0;try{last=parseInt(localStorage.getItem('gameya.warm')||'0',10)||0}catch(e){}
