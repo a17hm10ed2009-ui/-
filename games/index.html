@@ -16822,7 +16822,7 @@ G.c4B=function(names){
   }
   function paint(){
     var w=b1Panel();
-    w.appendChild(b1Turn('كونكت ٤'));
+    w.appendChild(b1Turn(ph==='over'?'كونكت ٤':(who===1?'دورك — الأحمر':'دور الكمبيوتر — الأصفر')));
     w.appendChild(b1Bar('أنت '+ad(you)+' · الكمبيوتر '+ad(cpu)+(ph==='over'?' · '+msg:'')));
     var head=h('div');
     head.style.cssText='display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin:8px 0 6px;direction:ltr';
@@ -19123,7 +19123,7 @@ window.addEventListener('load',function(){try{
 
 <script>
 (function(){
-  window.__BUILD='v303';
+  window.__BUILD='v304';
 (function(){try{
   if(!navigator.onLine)return;
   var last=0;try{last=parseInt(localStorage.getItem('gameya.warm')||'0',10)||0}catch(e){}
