@@ -14563,7 +14563,7 @@ window.__COVERS=(window.__COVERS||{});
       if(w){finishRound('you',w.line);return}
       if(full(b)){finishRound('draw');return}
       turn='O';paint();busy=true;
-      setTimeout(function(){var k=best(b.slice(),'O');if(k!=null&&!b[k]){b[k]='O';G.sfx.tap()}var w2=winner(b);busy=false;if(w2){finishRound('cpu',w2.line);return}if(full(b)){finishRound('draw');return}turn='X';paint()},420);
+      setTimeout(function(){var k=best(b.slice(),'O');if(k!=null&&!b[k]){b[k]='O';G.sfx.tap()}var w2=winner(b);busy=false;if(w2){paint();finishRound('cpu',w2.line);return}if(full(b)){paint();finishRound('draw');return}turn='X';paint()},420);
     }
     function finishRound(who,line){
       over=true;msgEl.textContent='';
@@ -15731,7 +15731,7 @@ window.addEventListener('load',function(){try{
 
 <script>
 (function(){
-  window.__BUILD='v234';
+  window.__BUILD='v235';
 (function(){try{
   if(!navigator.onLine)return;
   var last=0;try{last=parseInt(localStorage.getItem('gameya.warm')||'0',10)||0}catch(e){}
