@@ -15954,6 +15954,12 @@ if(g.id==='snake'){g.run=function(){try{return G.snakeB()}catch(e){toast('حصل
       chainEl.appendChild(re);
       chainEl.scrollLeft=chainEl.scrollWidth;
       handEl.innerHTML='';
+      var anyPlay=hand.some(function(t){return t.a===leftE||t.b===leftE||t.a===rightE||t.b===rightE});
+      if(turn===1&&!dead&&!anyPlay){
+        var db=h('button','d9alt',bone.length?'اسحب من المخزن ('+ad(bone.length)+')':'معندكش حجر — عدّي');
+        db.onclick=function(){if(bone.length){hand.push(bone.pop());G.sfx.tap();msg.textContent='سحبت حجر — دورك';paint();return}turn=2;msg.textContent='دور الخصم…';paint();setTimeout(aiTurn,650)};
+        handEl.appendChild(db);
+      }
       if(!hand.length){handEl.appendChild(h('div','d9msg','أيدك خلصت'))}
       hand.forEach(function(t,i){
         var playable=turn===1&&!dead&&(t.a===leftE||t.b===leftE||t.a===rightE||t.b===rightE);
@@ -18433,7 +18439,7 @@ window.addEventListener('load',function(){try{
 
 <script>
 (function(){
-  window.__BUILD='v264';
+  window.__BUILD='v265';
 (function(){try{
   if(!navigator.onLine)return;
   var last=0;try{last=parseInt(localStorage.getItem('gameya.warm')||'0',10)||0}catch(e){}
