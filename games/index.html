@@ -15921,11 +15921,11 @@ if(g.id==='snake'){g.run=function(){try{return G.snakeB()}catch(e){toast('حصل
   }
   G.dominoB=function(){
     css('d9css');
-    var hand=[],ai=[],bone=[],chain=[],leftE=null,rightE=null,turn=1,sc={1:0,2:0},round=1,dead=false,busy=false,panel=null,wrap,chainEl,handEl,msg,s1El,s2El,rEl,passes=0;
+    var hand=[],ai=[],bone=[],chain=[],leftE=null,rightE=null,turn=1,sc={1:0,2:0},round=1,dead=false,busy=false,panel=null,wrap,chainEl,handEl,msg,s1El,s2El,rEl,passes=0,drawBtn=null;
     function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
     function newDeal(){
       var all=[];
-      for(var i=0;i<=6;i++)for(var j=i;j<=6;j++)all.push({a:i,b:j});
+      for(var i=1;i<=6;i++)for(var j=i;j<=6;j++)all.push({a:i,b:j});
       shuffle(all);
       hand=all.splice(0,7);ai=all.splice(0,7);bone=all;
       chain=[];leftE=null;rightE=null;passes=0;turn=1;busy=false;
@@ -15941,6 +15941,7 @@ if(g.id==='snake'){g.run=function(){try{return G.snakeB()}catch(e){toast('حصل
       msg.textContent='دورك — دوس على حجر من أيدك';
     }
     function paint(){
+      if(drawBtn&&drawBtn.parentNode)drawBtn.parentNode.removeChild(drawBtn);
       s1El.textContent='أيدك '+ad(hand.length)+' حجر، نقطتك '+ad(sc[1]);
       s2El.textContent='الخصم '+ad(ai.length)+' حجر، نقطه '+ad(sc[2]);
       rEl.textContent='الجولة '+ad(round);
@@ -15960,6 +15961,7 @@ if(g.id==='snake'){g.run=function(){try{return G.snakeB()}catch(e){toast('حصل
         db.onclick=function(){if(bone.length){hand.push(bone.pop());G.sfx.tap();msg.textContent='سحبت حجر — دورك';paint();return}turn=2;msg.textContent='دور الخصم…';paint();setTimeout(aiTurn,650)};
         db.style.cssText='width:100%;white-space:nowrap;text-align:center';
         wrap.insertBefore(db,msg);
+        drawBtn=db;
       }
       if(!hand.length){handEl.appendChild(h('div','d9msg','أيدك خلصت'))}
       hand.forEach(function(t,i){
@@ -18441,7 +18443,7 @@ window.addEventListener('load',function(){try{
 
 <script>
 (function(){
-  window.__BUILD='v268';
+  window.__BUILD='v269';
 (function(){try{
   if(!navigator.onLine)return;
   var last=0;try{last=parseInt(localStorage.getItem('gameya.warm')||'0',10)||0}catch(e){}
