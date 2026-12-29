@@ -15869,12 +15869,317 @@ window.__COVERS=(window.__COVERS||{});
     try{
       GAMES.forEach(function(g){
         if(g.id==='breakout'){g.run=function(){try{return G.brickB()}catch(e){toast('حصلت مشكلة، جرّب تاني')}};g.desc='اسحب المضرب وفرقع الطوب — ٣ قلوب ومستويات';}
-        if(g.id==='snake'){g.run=function(){try{return G.snakeB()}catch(e){toast('حصلت مشكلة، جرّب تاني')}};g.desc='كّل واطول واسرع — بالأسهم أو السحب';}
+        if(g.id==='domino'){g.run=function(){try{return G.dominoB()}catch(e){toast('حصلت مشكلة، جرّب تاني')}};g.desc='حجر دومينو من ٦-٦ — ركّب من الطرفين واللي يخلّص يكسب'};
+if(g.id==='dicepoker'){g.run=function(){try{return G.dicepokerB()}catch(e){toast('حصلت مشكلة، جرّب تاني')}};g.desc='٥ زهر و٣ رميات و٨ خانات — ثبّت الزهر واجمع أعلى مجموع'};
+if(g.id==='snake'){g.run=function(){try{return G.snakeB()}catch(e){toast('حصلت مشكلة، جرّب تاني')}};g.desc='كّل واطول واسرع — بالأسهم أو السحب';}
       });
     }catch(e){}
   })();
 })();
 
+
+/* ===== rebuild batch9a: دومينو ===== */
+(function(){
+  var CSS=''+
+  '.d9wrap{display:flex;flex-direction:column;gap:9px;min-height:calc(100dvh - 175px)}'+
+  '.d9hud{display:flex;gap:7px;justify-content:space-between;flex-wrap:wrap}'+
+  '.d9pill{background:#16202e;border:1px solid #2a3a4d;border-radius:13px;padding:6px 10px;font-size:12.5px;font-weight:900;color:#cbd5e1;white-space:nowrap}'+
+  '.d9pill.act{border-color:#2ee0b0;color:#7ff0d0}'+
+  '.d9chain{flex:1;min-height:120px;display:flex;align-items:center;gap:6px;padding:10px;border-radius:16px;background:radial-gradient(circle at 50% 0%,#123326,#0a1a24 70%);border:1px solid #1f5540;overflow-x:auto;overflow-y:hidden}'+
+  '.d9end{font-size:11px;font-weight:900;color:#7ea898;min-width:34px;text-align:center}'+
+  '.d9tile{flex:0 0 auto;display:flex;background:linear-gradient(160deg,#f8fafc,#cbd5e1);border-radius:8px;box-shadow:0 3px 8px #0008,inset 0 -2px 0 #94a3b8;padding:3px;gap:3px}'+
+  '.d9tile.v{flex-direction:column}'+
+  '.d9half{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);width:26px;height:26px;gap:1px;padding:2px}'+
+  '.d9half i{border-radius:50%;background:#0f172a;opacity:0}'+
+  '.d9half i.on{opacity:1}'+
+  '.d9hand{display:flex;gap:6px;overflow-x:auto;padding:6px 2px}'+
+  '.d9ht{flex:0 0 auto;display:flex;background:linear-gradient(160deg,#25415a,#1a2c3d);border:1px solid #2f4459;border-radius:8px;padding:3px;gap:3px;transition:transform .12s,box-shadow .15s}'+
+  '.d9ht.v{flex-direction:column}'+
+  '.d9ht .d9half i{background:#e2e8f0}'+
+  '.d9ht.on{border-color:#2ee0b0;box-shadow:0 0 0 2px #2ee0b055;transform:translateY(-4px)}'+
+  '.d9ht.off{opacity:.35}'+
+  '.d9msg{text-align:center;font-size:14px;font-weight:900;color:#9fb0c4;min-height:20px}'+
+  '.d9row{display:flex;gap:8px;justify-content:center}'+
+  '.d9alt{border:1px solid #2a3a4d;background:#16202e;color:#cbd5e1;border-radius:13px;padding:10px 15px;font-family:inherit;font-weight:900;font-size:14px}'+
+  '.d9panel{margin-top:4px;background:linear-gradient(160deg,#0e1a28,#0a121c);border:1px solid #24354a;border-radius:18px;padding:14px;text-align:center}'+
+  '.d9ptitle{font-size:20px;font-weight:900;color:#f8fafc}'+
+  '.d9psub{font-size:14px;color:#93a4b8;margin-top:5px;font-weight:800;line-height:1.7}'+
+  '.d9pbtn{border:none;border-radius:15px;padding:12px 18px;font-family:inherit;font-weight:900;font-size:16px;background:linear-gradient(160deg,#2ee0b0,#15a06a);color:#04170f;margin-top:11px}';
+  function css(id){if(!document.getElementById(id)){var s=document.createElement('style');s.id=id;s.textContent=CSS;document.head.appendChild(s)}}
+  var FACE={0:[],1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
+  function half(n,cls){
+    var d=h('div','d9half '+(cls||''));
+    for(var i=0;i<9;i++){var dot=h('i',(FACE[n]||[]).indexOf(i)>=0?'on':'');d.appendChild(dot)}
+    return d;
+  }
+  function tileEl(t,cls){
+    var el=h('div',cls||'d9tile');
+    el.appendChild(half(t.a));
+    el.appendChild(half(t.b));
+    return el;
+  }
+  G.dominoB=function(){
+    css('d9css');
+    var hand=[],ai=[],bone=[],chain=[],leftE=null,rightE=null,turn=1,sc={1:0,2:0},round=1,dead=false,busy=false,panel=null,wrap,chainEl,handEl,msg,s1El,s2El,rEl,passes=0;
+    function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
+    function newDeal(){
+      var all=[];
+      for(var i=0;i<=6;i++)for(var j=i;j<=6;j++)all.push({a:i,b:j});
+      shuffle(all);
+      hand=all.splice(0,7);ai=all.splice(0,7);bone=all;
+      chain=[];leftE=null;rightE=null;passes=0;turn=1;busy=false;
+      // first move: player with highest double, else highest tile
+      var start=null;
+      hand.concat(ai).forEach(function(t){if(t.a===t.b&&(!start||t.a>start.a))start=t});
+      if(start){chain.push(start);leftE=start.a;rightE=start.a;
+        hand=hand.filter(function(t){return t!==start});ai=ai.filter(function(t){return t!==start});
+        if(hand.indexOf(start)>=0){}
+      }else{
+        chain.push({a:6,b:6});leftE=6;rightE=6;
+      }
+      msg.textContent='دورك — دوس على حجر من أيدك';
+    }
+    function paint(){
+      s1El.textContent='أنت: '+ad(sc[1]);
+      s2El.textContent='الخصم: '+ad(sc[2]);
+      rEl.textContent='الجولة '+ad(round);
+      s1El.className='d9pill'+(turn===1?' act':'');
+      s2El.className='d9pill'+(turn===2?' act':'');
+      chainEl.innerHTML='';
+      var le=h('div','d9end',leftE===null?'':'('+ad(leftE)+')');
+      chainEl.appendChild(le);
+      chain.forEach(function(t){chainEl.appendChild(tileEl(t,'d9tile'))});
+      var re=h('div','d9end',rightE===null?'':'('+ad(rightE)+')');
+      chainEl.appendChild(re);
+      chainEl.scrollLeft=chainEl.scrollWidth;
+      handEl.innerHTML='';
+      hand.forEach(function(t,i){
+        var playable=turn===1&&!dead&&(t.a===leftE||t.b===leftE||t.a===rightE||t.b===rightE);
+        var el=tileEl(t,'d9ht'+(playable?' on':'')+(turn===1&&!playable?' off':''));
+        el.onclick=(function(idx){return function(){playHand(idx)}})(i);
+        handEl.appendChild(el);
+      });
+    }
+    function ends(){return [leftE,rightE]}
+    function place(t,side){
+      if(side==='L'){
+        var flip=t.b===leftE;
+        chain.unshift(flip?{a:t.b,b:t.a}:t);
+        leftE=flip?t.a:t.b;
+      }else{
+        var flip2=t.a===rightE;
+        chain.push(flip2?{a:t.b,b:t.a}:t);
+        rightE=flip2?t.b:t.a;
+      }
+    }
+    function playHand(i){
+      if(dead||busy||turn!==1)return;
+      var t=hand[i];if(!t)return;
+      var canL=(t.a===leftE||t.b===leftE),canR=(t.a===rightE||t.b===rightE);
+      if(!canL&&!canR){G.sfx.bad();msg.textContent='الحجر ده مش راكب على أي طرف';return}
+      hand.splice(i,1);
+      place(t,canR?'R':'L');
+      G.sfx.good();
+      paint();
+      if(!hand.length){roundWin(1);return}
+      turn=2;msg.textContent='دور الخصم…';paint();
+      setTimeout(aiTurn,650);
+    }
+    function aiPlayable(){
+      for(var i=0;i<ai.length;i++){var t=ai[i];if(t.a===leftE||t.b===leftE||t.a===rightE||t.b===rightE)return i}
+      return -1;
+    }
+    function aiTurn(){
+      if(dead)return;
+      var k=aiPlayable();
+      if(k<0){
+        if(bone.length){ai.push(bone.pop());G.sfx.tap();msg.textContent='الخصم سحب حجر…';paint();setTimeout(aiTurn,600);return}
+        passes++;msg.textContent='الخصم عدّى';
+        if(passes>=2){blocked();return}
+        turn=1;paint();return;
+      }
+      var t=ai[k];ai.splice(k,1);
+      place(t,(t.a===rightE||t.b===rightE)?'R':'L');
+      G.sfx.tap();paint();
+      if(!ai.length){roundWin(2);return}
+      passes=0;turn=1;msg.textContent='دورك';paint();
+    }
+    function blocked(){
+      var mine=hand.reduce(function(s,t){return s+t.a+t.b},0);
+      var his=ai.reduce(function(s,t){return s+t.a+t.b},0);
+      roundWin(mine<=his?1:2,'البورد اتقفل');
+    }
+    function roundWin(p,why){
+      dead=true;
+      var pts=0;
+      if(p===1)pts=ai.reduce(function(s,t){return s+t.a+t.b},0);
+      else pts=hand.reduce(function(s,t){return s+t.a+t.b},0);
+      if(why)pts=Math.max(1,pts);
+      sc[p]+=pts;G.sfx.win();
+      paint();
+      if(sc[p]>=100||round>=5){over(p);return}
+      panel=h('div','d9panel');
+      panel.appendChild(h('div','d9ptitle',p===1?'كسبت الجولة!':'الخصم كسب الجولة'));
+      panel.appendChild(h('div','d9psub',(why?why+' · ':'')+'+'+ad(pts)+' نقطة · أنت '+ad(sc[1])+' — الخصم '+ad(sc[2])));
+      var b=btn('الجولة الجاية','',function(){round++;start()});b.className='d9pbtn';
+      panel.appendChild(b);wrap.appendChild(panel);
+      try{panel.scrollIntoView({block:'center'})}catch(e){}
+    }
+    function over(p){
+      panel=h('div','d9panel');
+      panel.appendChild(h('div','d9ptitle',sc[1]>sc[2]?'كسبت الماتش!':'الخصم كسب الماتش'));
+      panel.appendChild(h('div','d9psub','أنت '+ad(sc[1])+' — الخصم '+ad(sc[2])));
+      var b=btn('ماتش جديد','',function(){sc={1:0,2:0};round=1;start()});b.className='d9pbtn';
+      panel.appendChild(b);wrap.appendChild(panel);
+      try{panel.scrollIntoView({block:'center'})}catch(e){}
+    }
+    function start(){
+      dead=false;
+      if(panel&&panel.parentNode){panel.parentNode.removeChild(panel);panel=null}
+      newDeal();paint();
+    }
+    wrap=h('div','d9wrap');
+    var hud=h('div','d9hud');
+    s1El=h('div','d9pill act','أنت: ٠');
+    rEl=h('div','d9pill','الجولة ١');
+    s2El=h('div','d9pill','الخصم: ٠');
+    kids(hud,[s1El,rEl,s2El]);
+    chainEl=h('div','d9chain');
+    handEl=h('div','d9hand');
+    msg=h('div','d9msg','');
+    var row=h('div','d9row');
+    var nb=h('button','d9alt','جولة جديدة');nb.onclick=function(){G.sfx.tap();start()};
+    row.appendChild(nb);
+    kids(wrap,[hud,chainEl,handEl,msg,row]);
+    show(wrap);
+    start();
+    try{S.cleanup=function(){dead=true}}catch(e){}
+  };
+})();
+
+/* ===== rebuild batch9b: بوكر الزهر ===== */
+(function(){
+  var CSS=''+
+  '.p9wrap{display:flex;flex-direction:column;gap:9px;min-height:calc(100dvh - 175px)}'+
+  '.p9hud{display:flex;gap:7px;justify-content:space-between}'+
+  '.p9pill{background:#16202e;border:1px solid #2a3a4d;border-radius:13px;padding:6px 10px;font-size:12.5px;font-weight:900;color:#cbd5e1}'+
+  '.p9dice{display:flex;gap:7px;justify-content:center;flex-wrap:wrap;padding:10px 0}'+
+  '.p9die{width:52px;height:52px;border-radius:12px;background:linear-gradient(160deg,#f8fafc,#c3cdd9);box-shadow:0 4px 10px #0007,inset 0 -3px 0 #8fa0b4;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);padding:6px;gap:2px;transition:transform .12s}'+
+  '.p9die i{border-radius:50%;background:#0b1220;opacity:0}'+
+  '.p9die i.on{opacity:1}'+
+  '.p9die.held{box-shadow:0 0 0 3px #f5b942,0 4px 10px #0007;transform:translateY(-5px)}'+
+  '.p9roll{border:none;border-radius:15px;padding:12px;font-family:inherit;font-weight:900;font-size:16px;background:linear-gradient(160deg,#2ee0b0,#15a06a);color:#04170f;width:100%}'+
+  '.p9roll:disabled{background:#243146;color:#7c8ba0}'+
+  '.p9msg{text-align:center;font-size:13.5px;font-weight:900;color:#9fb0c4;min-height:18px}'+
+  '.p9tab{display:grid;grid-template-columns:1fr 1fr;gap:6px}'+
+  '.p9cat{display:flex;justify-content:space-between;align-items:center;gap:6px;background:#132030;border:1px solid #24354a;border-radius:11px;padding:8px 9px;font-family:inherit;font-size:12.5px;font-weight:900;color:#cbd5e1;text-align:right}'+
+  '.p9cat b{color:#7ff0d0;font-size:13px}'+
+  '.p9cat.on{border-color:#f5b942;background:#231d0f}'+
+  '.p9cat.done{opacity:.35}'+
+  '.p9cat:disabled{opacity:.3}'+
+  '.p9panel{background:linear-gradient(160deg,#0e1a28,#0a121c);border:1px solid #24354a;border-radius:18px;padding:14px;text-align:center}'+
+  '.p9ptitle{font-size:20px;font-weight:900;color:#f8fafc}'+
+  '.p9psub{font-size:14px;color:#93a4b8;margin-top:5px;font-weight:800;line-height:1.7}'+
+  '.p9pbtn{border:none;border-radius:15px;padding:12px 18px;font-family:inherit;font-weight:900;font-size:16px;background:linear-gradient(160deg,#2ee0b0,#15a06a);color:#04170f;margin-top:11px}';
+  function css(id){if(!document.getElementById(id)){var s=document.createElement('style');s.id=id;s.textContent=CSS;document.head.appendChild(s)}}
+  var FACE={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
+  var CATS=[
+    {k:'five',n:'خمسة زي بعض',f:function(c){return c.some(function(v){return v===5})?50:0}},
+    {k:'four',n:'أربعة زي بعض',f:function(c){return c.some(function(v){return v>=4})?sum():0}},
+    {k:'full',n:'تلاتة + اتنين',f:function(c){return (c.indexOf(3)>=0&&c.indexOf(2)>=0)?25:0}},
+    {k:'b6',n:'سِتة ورا بعض',f:function(c){return [2,3,4,5,6].every(function(v){return c[v-1]>0})?30:0}},
+    {k:'b5',n:'خمسة ورا بعض',f:function(c){return [1,2,3,4,5].every(function(v){return c[v-1]>0})?30:0}},
+    {k:'three',n:'تلاتة زي بعض',f:function(c){return c.some(function(v){return v>=3})?sum():0}},
+    {k:'sum',n:'مجموع الزهر',f:function(){return sum()}},
+    {k:'any',n:'أي حاجة',f:function(){return sum()}}
+  ];
+  var dice=[],held=[],rolls=0,round=1,total=0,best=0,used={},dead=false,panel=null;
+  var wrap,diceEl,rollBtn,msgEl,totEl,roundEl,tabEl;
+  function sum(){return dice.reduce(function(a,b){return a+b},0)}
+  function counts(){var c=[0,0,0,0,0,0];dice.forEach(function(v){c[v-1]++});return c}
+  function shuffleDice(){for(var i=0;i<5;i++){if(!held[i])dice[i]=1+Math.floor(Math.random()*6)}}
+  function paintDice(){
+    diceEl.innerHTML='';
+    dice.forEach(function(v,i){
+      var d=h('div','p9die'+(held[i]?' held':''));
+      for(var k=0;k<9;k++){d.appendChild(h('i',(FACE[v]||[]).indexOf(k)>=0?'on':''))}
+      d.onclick=function(){
+        if(dead||rolls===0){msgEl.textContent='ارمي الأول بعدين ثبّت اللي عاجبك';return}
+        if(rolls>=3){return}
+        held[i]=!held[i];G.sfx.tap();paintDice();
+      };
+      diceEl.appendChild(d);
+    });
+  }
+  function paintTab(){
+    tabEl.innerHTML='';
+    CATS.forEach(function(c){
+      var b=h('button','p9cat'+(used[c.k]?' done':''),'');
+      var nm=h('span','',c.n),pt=h('b','',ad(used[c.k]?used[c.k]:c.f(counts())));
+      kids(b,[nm,pt]);
+      b.disabled=!!used[c.k]||dead||rolls===0;
+      b.onclick=function(){assign(c)};
+      tabEl.appendChild(b);
+    });
+  }
+  function paint(){
+    totEl.textContent='مجموعك: '+ad(total);
+    roundEl.textContent='الجولة '+ad(Math.min(round,8))+'/٨';
+    paintDice();paintTab();
+    rollBtn.disabled=dead||rolls>=3;
+    rollBtn.textContent=rolls===0?'ارمي الزهر':(rolls>=3?'اختار خانة تحت':'ارمي تاني ('+ad(3-rolls)+')');
+  }
+  function assign(c){
+    if(dead||used[c.k]||rolls===0)return;
+    var pts=c.f(counts());
+    used[c.k]=pts||1;
+    total+=pts||0;
+    G.sfx.good();
+    if(round>=8){finish();return}
+    round++;rolls=0;held=[0,0,0,0,0];
+    shuffleDice();
+    msgEl.textContent='جولة جديدة — ارمي';
+    paint();
+  }
+  function finish(){
+    dead=true;paint();
+    best=Math.max(best,total);
+    panel=h('div','p9panel');
+    panel.appendChild(h('div','p9ptitle','خلصت الـ٨ جولات'));
+    panel.appendChild(h('div','p9psub','مجموعك '+ad(total)+' · أحسن مجموع '+ad(best)));
+    var b=btn('العبة جديدة','',function(){dead=false;total=0;used={};round=1;rolls=0;held=[0,0,0,0,0];
+      if(panel&&panel.parentNode){panel.parentNode.removeChild(panel);panel=null}
+      shuffleDice();msgEl.textContent='ارمي الزهر';paint()});
+    b.className='p9pbtn';panel.appendChild(b);
+    wrap.appendChild(panel);
+    try{panel.scrollIntoView({block:'center'})}catch(e){}
+  }
+  G.dicepokerB=function(){
+    css('p9css');
+    dead=false;total=0;used={};round=1;rolls=0;held=[0,0,0,0,0];panel=null;
+    dice=[1,1,1,1,1];
+    wrap=h('div','p9wrap');
+    var hud=h('div','p9hud');
+    totEl=h('div','p9pill','مجموعك: ٠');
+    roundEl=h('div','p9pill','الجولة ١/٨');
+    kids(hud,[totEl,roundEl]);
+    diceEl=h('div','p9dice');
+    msgEl=h('div','p9msg','ارمي الزهر، بعدين ثبّت اللي عاجبك');
+    rollBtn=h('button','p9roll','ارمي الزهر');
+    rollBtn.onclick=function(){
+      if(dead||rolls>=3)return;
+      rolls++;shuffleDice();G.sfx.tap();
+      if(rolls>=3){msgEl.textContent='خلصت الرميات — اختار خانة من تحت'}
+      else{msgEl.textContent='ثبّت اللي عاجبك ودوس ارمي تاني'}
+      paint();
+    };
+    tabEl=h('div','p9tab');
+    kids(wrap,[hud,diceEl,msgEl,rollBtn,tabEl]);
+    show(wrap);
+    shuffleDice();paint();
+    try{S.cleanup=function(){dead=true}}catch(e){}
+  };
+})();
 
 /* ---------- online ---------- */
   const Tick={i:null};
@@ -18126,7 +18431,7 @@ window.addEventListener('load',function(){try{
 
 <script>
 (function(){
-  window.__BUILD='v258';
+  window.__BUILD='v259';
 (function(){try{
   if(!navigator.onLine)return;
   var last=0;try{last=parseInt(localStorage.getItem('gameya.warm')||'0',10)||0}catch(e){}
