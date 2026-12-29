@@ -12515,7 +12515,7 @@ G.solitaireLocal=function(names){
   function cardBox(c,extra){
     var b=h('div');
     var red=(c.s===1||c.s===2);
-    b.style.cssText='width:100%;height:54px;border-radius:7px;border:1px solid '+(c.up?'#e2e8f0':'#1e293b')+';background:'+(c.up?'linear-gradient(180deg,#ffffff,#eef2f7)':'repeating-linear-gradient(45deg,#1e3a5f,#1e3a5f 4px,#17304e 4px,#17304e 8px)')+';color:'+(c.up?(red?'#be123c':'#0f172a'):'#64748b')+';font-weight:900;font-size:15px;display:flex;align-items:flex-start;justify-content:flex-start;gap:3px;padding:3px 6px;box-sizing:border-box;box-shadow:0 2px 5px #0006;'+(extra||'');
+    b.style.cssText='width:100%;height:54px;border-radius:7px;border:1px solid '+(c.up?'#e2e8f0':'#1e293b')+';background:'+(c.up?'linear-gradient(180deg,#ffffff,#eef2f7)':'repeating-linear-gradient(45deg,#1e3a5f,#1e3a5f 4px,#17304e 4px,#17304e 8px)')+';border-top-color:'+(c.up?'#e2e8f0':'#3b5f8a')+';color:'+(c.up?(red?'#be123c':'#0f172a'):'#64748b')+';font-weight:900;font-size:15px;display:flex;align-items:flex-start;justify-content:flex-start;gap:3px;padding:3px 6px;box-sizing:border-box;box-shadow:0 2px 5px #0006;'+(extra||'');
     if(c.up)b.textContent=lbl(c)+SU[c.s];
     return b;
   }
@@ -12612,7 +12612,7 @@ G.solitaireLocal=function(names){
         col.appendChild(em);
       }
       tab[j].forEach(function(c,idx){
-        var bx=cardBox(c,'margin-top:'+(idx===0?'0':(c.up?'-34px':'-42px'))+';position:relative;z-index:'+idx);
+        var bx=cardBox(c,'margin-top:'+(idx===0?'0':(c.up?'-34px':'-40px'))+';position:relative;z-index:'+idx);
         bx.onclick=function(){
           try{G.sfx.tap()}catch(e){}
           if(sel&&(sel.k==='w'||sel.k==='f'||(sel.k==='t'&&(sel.i!==j||sel.j!==idx)))){tryTab(j);return}
@@ -19022,7 +19022,7 @@ window.addEventListener('load',function(){try{
 
 <script>
 (function(){
-  window.__BUILD='v299';
+  window.__BUILD='v300';
 (function(){try{
   if(!navigator.onLine)return;
   var last=0;try{last=parseInt(localStorage.getItem('gameya.warm')||'0',10)||0}catch(e){}
