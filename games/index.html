@@ -11374,6 +11374,7 @@ G.kotshinaSolo=function(names,cfg){
     hand.style.cssText='display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:4px 0 10px';
     me.forEach(function(c,i){hand.appendChild(card(c,function(){playCard(i)},!myTurn,myTurn&&ok(c)))});
     w.appendChild(hand);
+    if(myTurn&&myOk())w.appendChild(b1Bar('الورق اللي بإطاره دهبي ينفع تلعبه — نفس النوع أو نفس الرقم'));
     var canDraw=myTurn&&!myOk()&&deck.length>0;
     if(canDraw)w.appendChild(btn('اسحب ورقة','primary wide',drawOne));
     w.appendChild(btn('لعبة جديدة','ghost wide',function(){build();paint()}));
@@ -19220,7 +19221,7 @@ window.addEventListener('load',function(){try{
 
 <script>
 (function(){
-  window.__BUILD='v315';
+  window.__BUILD='v316';
 (function(){try{
   if(!navigator.onLine)return;
   var last=0;try{last=parseInt(localStorage.getItem('gameya.warm')||'0',10)||0}catch(e){}
