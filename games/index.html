@@ -14392,18 +14392,11 @@ window.__COVERS=(window.__COVERS||{});
       const v=st.pts[i];
       if(v!==0){
         const col=v>0?'#f7f3e8':'#1b2230';
-        const n=Math.min(Math.abs(v),5);
+        const n=Math.abs(v);
         for(let k=0;k<n;k++){
           const ck=h('span','bgck');
           ck.style.background=col;
-          if(p.row){ck.style.bottom=(k*13)+'px'}
-          else{ck.style.top=(k*13)+'px'}
           pt.appendChild(ck);
-        }
-        if(Math.abs(v)>1){
-          const bg=h('span','bgn',ad(Math.abs(v)));
-          if(p.row)bg.style.bottom='2px'; else bg.style.top='2px';
-          pt.appendChild(bg);
         }
       }
       if(sel&&sel.from===i)pt.classList.add('sel');
@@ -14427,16 +14420,17 @@ window.__COVERS=(window.__COVERS||{});
     background:linear-gradient(160deg,#5b3a20,#33200f);border-radius:16px;
     box-shadow:0 18px 36px -22px #000,inset 0 0 0 2px #d9b25a,0 0 0 1px #0008}
   .bgfield{position:absolute;inset:10px;direction:ltr}
-  .bgpt{position:absolute;border:none;padding:0;background:transparent!important;cursor:pointer;z-index:1}
+  .bgpt{position:absolute;border:none;padding:0;background:transparent!important;cursor:pointer;z-index:1;
+    display:flex;flex-direction:column;align-items:center;justify-content:flex-start}
+  .bgpt.bot{justify-content:flex-end}
   .bgpt::after{content:'';position:absolute;inset:0;z-index:0;background:linear-gradient(180deg,#fbf0d6,#e8cd9b);clip-path:polygon(0 0,100% 0,50% 100%)}
   .bgpt.bot::after{clip-path:polygon(0 100%,100% 100%,50% 0)}
   .bgpt:nth-child(even)::after{background:linear-gradient(180deg,#b3352f,#6d1714)}
   .bgpt.sel::after{background:linear-gradient(180deg,#ffe066,#f5b800)!important}
   .bgpt.dest::after{background:linear-gradient(180deg,#38e0a6,#12a877)!important}
-  .bgck{position:absolute;left:0;right:0;margin:0 auto;width:13px;height:13px;border-radius:50%;z-index:3;border:1px solid #0009;
+  .bgck{flex:0 0 auto;width:13px;height:13px;border-radius:50%;z-index:3;border:1px solid #0009;
     box-shadow:0 2px 4px #0007,inset 0 1px 0 rgba(255,255,255,.55)}
-  .bgn{position:absolute;left:0;right:0;margin:0 auto;width:15px;text-align:center;font-size:9px;font-weight:900;color:#0b1220;
-    background:#ffd54a;border-radius:6px;z-index:4;box-shadow:0 1px 3px #0008;line-height:13px}
+  .bgck + .bgck{margin-top:-2px}
   .bgbar{position:absolute;top:-4px;bottom:-4px;
     background:linear-gradient(90deg,#1b1008,#5a3a20 45%,#5a3a20 55%,#1b1008);
     border-left:2px solid #d9b25a;border-right:2px solid #d9b25a;border-radius:5px;z-index:6;
@@ -18881,7 +18875,7 @@ window.addEventListener('load',function(){try{
 
 <script>
 (function(){
-  window.__BUILD='v295';
+  window.__BUILD='v296';
 (function(){try{
   if(!navigator.onLine)return;
   var last=0;try{last=parseInt(localStorage.getItem('gameya.warm')||'0',10)||0}catch(e){}
