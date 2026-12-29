@@ -724,26 +724,44 @@ var ATLAS=[
 function otBind(){
   var B=document.getElementById('otL'),H=document.getElementById('otH');
   if(!B)return;
-  var d=new Date();
-  var mm=('0'+(d.getMonth()+1)).slice(-2), dd=('0'+d.getDate()).slice(-2);
-  if(H)H.textContent='أحداث يوم '+ad2(d.getDate())+' / '+ad2(d.getMonth()+1);
-  B.innerHTML='<div class="muted">بيحمّل من ويكيبيديا…</div>';
-  fetch('https://api.wikimedia.org/feed/v1/wikipedia/ar/onthisday/events/'+mm+'/'+dd,{headers:{'Accept':'application/json'}})
-  .then(function(r){return r.json()})
-  .then(function(j){
-    var ev=(j.events||[]).filter(function(e){return e.text}).slice(0,10);
-    if(!ev.length){B.innerHTML='<div class="muted">مفيش أحداث متاحة النهاردة على ويكيبيديا.</div>';return}
-    B.innerHTML=ev.map(function(e){
+  var off=0;
+  function load(){
+    var d=new Date();d.setDate(d.getDate()+off);
+    var mm=('0'+(d.getMonth()+1)).slice(-2), dd=('0'+d.getDate()).slice(-2);
+    if(H)H.textContent=(off===0?'النهارده':off<0?'قبل '+ad2(-off)+' يوم':'بعد '+ad2(off)+' يوم')+' · '+ad2(d.getDate())+' / '+ad2(d.getMonth()+1);
+    B.innerHTML='<div class="muted">بيحمّل من ويكيبيديا…</div>';
+    otFetch(mm,dd,B);
+  }
+  var pv=document.getElementById('otPrev'),nx=document.getElementById('otNext');
+  if(pv)pv.onclick=function(){off--;load()};
+  if(nx)nx.onclick=function(){off++;load()};
+  load();
+}
+function otFetch(mm,dd,B){
+  var base='https://api.wikimedia.org/feed/v1/wikipedia/ar/onthisday/';
+  var hdr={headers:{'Accept':'application/json'}};
+  function get(kind){
+    return fetch(base+kind+'/'+mm+'/'+dd,hdr).then(function(r){return r.json()}).then(function(j){return j[kind]||[]}).catch(function(){return []});
+  }
+  Promise.all([get('events'),get('births'),get('deaths')]).then(function(res){
+    var ev=res[0].filter(function(e){return e.text}).slice(0,8);
+    var bi=res[1].filter(function(e){return e.text}).slice(0,6);
+    var de=res[2].filter(function(e){return e.text}).slice(0,6);
+    if(!ev.length&&!bi.length&&!de.length){B.innerHTML='<div class="muted">مفيش محتوى متاح للتاريخ ده على ويكيبيديا.</div>';return}
+    function row(e){
       var t=(e.pages&&e.pages[0]&&e.pages[0].title)||'';
       var lk=t?('https://ar.wikipedia.org/wiki/'+encodeURIComponent(t)):'';
-      return '<div style="padding:10px 0;border-bottom:1px solid var(--line)">'+
+      return '<div style="padding:9px 0;border-bottom:1px solid var(--line)">'+
         '<div style="font-size:11.5px;font-weight:900;color:var(--gold2)">'+ad2(e.year||'')+'</div>'+
-        '<div style="font-size:13.5px;font-weight:700;line-height:1.95">'+e.text+'</div>'+
+        '<div style="font-size:13.5px;font-weight:700;line-height:1.9">'+e.text+'</div>'+
         (lk?'<a href="'+lk+'" target="_blank" rel="noopener" style="font-size:11px;font-weight:800;color:var(--gold2)">اقرأ في ويكيبيديا</a>':'')+
         '</div>';
-    }).join('');
-  }).catch(function(){
-    B.innerHTML='<div class="muted">المحتوى ده محتاج إنترنت عشان يجيب أحداث اليوم من ويكيبيديا.</div>';
+    }
+    function sec(title,arr){
+      if(!arr.length)return '';
+      return '<div style="margin-top:14px;font-size:12.5px;font-weight:900;color:var(--muted)">'+title+'</div>'+arr.map(row).join('');
+    }
+    B.innerHTML=sec('أحداث',ev)+sec('مواليد',bi)+sec('وفيات',de);
   });
 }
 
@@ -1723,10 +1741,13 @@ window.ROZ_ICS={build:buildPrayerICS,download:downloadICS,name:icsFileName};
     icon:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/>',
     render:function(){
       return '<div class="card"><div class="ttl">حدث في مثل هذا اليوم</div>'+
-        '<div class="muted">أحداث حصلت في نفس اليوم من سنين، من ويكيبيديا العربية.</div>'+
-        '<div id="otH" style="font-size:13px;font-weight:900;color:var(--gold2);margin-top:10px"></div>'+
+        '<div class="muted">أحداث ومواليد ووفيات حصلت في نفس اليوم، من ويكيبيديا العربية.</div>'+
+        '<div style="display:flex;gap:8px;align-items:center;margin-top:10px">'+
+          '<button class="btn" id="otPrev" style="flex:0 0 auto;padding:8px 12px">‹ اليوم اللي فات</button>'+
+          '<div id="otH" style="flex:1;text-align:center;font-size:13px;font-weight:900;color:var(--gold2)"></div>'+
+          '<button class="btn" id="otNext" style="flex:0 0 auto;padding:8px 12px">اليوم اللي بعده ›</button></div>'+
         '<div id="otL" style="margin-top:6px"></div>'+
-        '<div class="muted" style="margin-top:10px;font-size:11px">المصدر: ويكيبيديا العربية</div></div>';
+        '<div class="muted" style="margin-top:10px;font-size:11px">المصدر: ويكيبيديا العربية (الأحداث والمواليد والوفيات)</div></div>';
     },
     bind:function(){ otBind(); } },
   { id:'poetry', name:'الموسوعة الشعرية', cat:'thaqafa',
