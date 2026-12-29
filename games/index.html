@@ -15592,6 +15592,7 @@ window.__COVERS=(window.__COVERS||{});
   (function(){
     try{
       GAMES.forEach(function(g){
+        if(g.id==='hanoi'){g.run=function(){try{return G.hanoiB()}catch(e){toast('حصلت مشكلة، جرّب تاني')}};g.desc='انقل الأقراص للعمود التالت — ٤ أو ٥ أقراص'}
         if(g.id==='hockey'){g.run=function(){try{return G.hockeyB()}catch(e){toast('حصلت مشكلة، جرّب تاني')}};g.desc='هوكي هواء — حرّك مضربك وسدد، الأول لـ٥'}
         if(g.id==='shutbox'){g.run=function(){try{return G.shutB()}catch(e){toast('حصلت مشكلة، جرّب تاني')}};g.desc='ارمي الزهر واقفل أرقام مجموعها الرمية — اقفل التسعة كلهم'}
         if(g.id==='odd'){g.run=function(){try{return G.oddB()}catch(e){toast('حصلت مشكلة، جرّب تاني')}};g.desc='دوس على المربع اللي لونه مختلف — المستويات بتصعب'}
@@ -16597,7 +16598,7 @@ window.__COVERS=(window.__COVERS||{});
       var p=h('div','s5fly',txt);p.style.color=color;
       var fr=wrap.getBoundingClientRect(),hr=el.getBoundingClientRect();
       p.style.left=Math.round(hr.left-fr.left+hr.width/2-14)+'px';
-      p.style.top=Math.round(hr.top-fr.top+4)+'px';
+      p.style.top=Math.round(hr.top-fr.top-24)+'px';
       p.style.position='absolute';
       wrap.appendChild(p);setTimeout(function(){if(p.parentNode)p.parentNode.removeChild(p)},800);
     }
@@ -16666,9 +16667,9 @@ window.__COVERS=(window.__COVERS||{});
       }
       if(s===sum){
         var closed=[];
-        for(var k3=1;k3<=9;k3++)if(sel[k3]){open[k3]=0;closed.push(tiles[k3-1])}
+        for(var k3=1;k3<=9;k3++)if(sel[k3]){open[k3]=0;closed.push({el:tiles[k3-1],v:k3})}
         G.sfx.good();
-        if(closed[0])fly('+'+ad(closed.length),'#2ee0b0',closed[0]);
+        closed.forEach(function(c,i){setTimeout(function(){fly('+'+ad(c.v),'#2ee0b0',c.el)},i*90)});
         sel={};paint();
         msg.textContent=rem()?('الرمية '+ad(sum)+' — اتقفل '+ad(sum)+' · فاضل '+ad(rem())):'';
         if(!rem()){closeAll('قفلت التسعة كلهم!');return}
@@ -16905,14 +16906,18 @@ window.__COVERS=(window.__COVERS||{});
         var gr=ctx.createRadialGradient(p.x-p.r*0.3,p.y-p.r*0.3,2,p.x,p.y,p.r);
         gr.addColorStop(0,fill);gr.addColorStop(1,ring);
         ctx.fillStyle=gr;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fill();
-        ctx.strokeStyle='#ffffff44';ctx.lineWidth=2;ctx.stroke();
+        ctx.strokeStyle='#ffffff66';ctx.lineWidth=2;ctx.stroke();
+        ctx.strokeStyle='#ffffff33';ctx.lineWidth=2;ctx.beginPath();ctx.arc(p.x,p.y,p.r*0.55,0,Math.PI*2);ctx.stroke();
       }
       pad(you,'#ffb3d1','#e0356f');
       pad(cpu,'#9ef5e0','#12a37a');
       // puck
-      var pg=ctx.createRadialGradient(puck.x-puck.r*0.3,puck.y-puck.r*0.3,1,puck.x,puck.y,puck.r);
-      pg.addColorStop(0,'#ffffff');pg.addColorStop(1,'#94a3b8');
-      ctx.fillStyle=pg;ctx.beginPath();ctx.arc(puck.x,puck.y,puck.r,0,Math.PI*2);ctx.fill();
+      ctx.save();
+      ctx.shadowColor='#ffffffaa';ctx.shadowBlur=16;
+      ctx.fillStyle='#0b1622';ctx.beginPath();ctx.arc(puck.x,puck.y,puck.r,0,Math.PI*2);ctx.fill();
+      ctx.shadowBlur=0;
+      ctx.lineWidth=3;ctx.strokeStyle='#f8fafc';ctx.stroke();
+      ctx.restore();
       ctx.shadowBlur=0;
     }
     function step(dt){
@@ -16980,7 +16985,7 @@ window.__COVERS=(window.__COVERS||{});
     cv=document.createElement('canvas');cv.className='h5cv';
     msgEl=h('div','h5msg','');
     kids(box,[cv,msgEl]);
-    var hint=h('div','h5hint','حرّك مضربك بصباعك في نصك السفلي وسدد في الهدف اللي فوق');
+    var hint=h('div','h5hint','المضرب = الدايرة الملوّنة اللي تحت · الكورة = القرص الغامق اللي في النص — حرّكه بصباعك وسدد في الهدف اللي فوق');
     kids(wrap,[hud,box,hint]);
     show(wrap);
     ctx=cv.getContext('2d');
@@ -16997,6 +17002,119 @@ window.__COVERS=(window.__COVERS||{});
     window.addEventListener('resize',function(){if(!dead)size()});
     start();
     try{S.cleanup=function(){dead=true;if(raf)cancelAnimationFrame(raf);raf=null;clearTimeout(flashT)}}catch(e){}
+  };
+})();
+
+/* ===== rebuild batch5d: برج هانوي ===== */
+(function(){
+  var CSS=''+
+  '.n5wrap{display:flex;flex-direction:column;gap:9px;min-height:calc(100dvh - 175px)}'+
+  '.n5hud{display:flex;gap:7px;justify-content:space-between;flex-wrap:wrap}'+
+  '.n5pill{background:#16202e;border:1px solid #2a3a4d;border-radius:13px;padding:6px 10px;font-size:12.5px;font-weight:900;color:#cbd5e1;white-space:nowrap}'+
+  '.n5board{flex:1;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;direction:ltr;align-items:end;min-height:300px;padding:8px;border-radius:20px;background:radial-gradient(circle at 50% 0%,#16303f,#0a1a24 70%);border:1px solid #21455c}'+
+  '.n5peg{position:relative;height:100%;min-height:280px;display:flex;flex-direction:column-reverse;align-items:center;justify-content:flex-start;gap:5px;padding-bottom:14px;border-radius:14px;transition:background .15s,box-shadow .15s}'+
+  '.n5peg:after{content:"";position:absolute;bottom:10px;left:50%;transform:translateX(-50%);width:8px;height:78%;border-radius:6px;background:linear-gradient(180deg,#2b4d63,#1b3446);z-index:0}'+
+  '.n5peg.sel{background:#2ee0b01a;box-shadow:inset 0 0 0 2px #2ee0b088}'+
+  '.n5peg.n5bad{animation:n5bad .3s}'+
+  '@keyframes n5bad{0%,100%{transform:translateX(0)}30%{transform:translateX(-6px)}70%{transform:translateX(6px)}}'+
+  '.n5disc{position:relative;z-index:1;height:26px;border-radius:9px;display:grid;place-items:center;font-size:12px;font-weight:900;color:#04170f;box-shadow:0 3px 8px #0006,inset 0 -3px 0 #00000033;transition:transform .12s}'+
+  '.n5disc.top{transform:translateY(-4px)}'+
+  '.n5msg{text-align:center;font-size:14px;font-weight:900;color:#9fb0c4;min-height:20px}'+
+  '.n5panel{margin-top:4px;background:linear-gradient(160deg,#0e1a28,#0a121c);border:1px solid #24354a;border-radius:18px;padding:14px;text-align:center}'+
+  '.n5ptitle{font-size:20px;font-weight:900;color:#f8fafc}'+
+  '.n5psub{font-size:14px;color:#93a4b8;margin-top:5px;font-weight:800;line-height:1.7}'+
+  '.n5pbtn{border:none;border-radius:15px;padding:12px 18px;font-family:inherit;font-weight:900;font-size:16px;background:linear-gradient(160deg,#2ee0b0,#15a06a);color:#04170f;margin-top:11px}'+
+  '.n5row{display:flex;gap:8px;justify-content:center}'+
+  '.n5alt{border:1px solid #2a3a4d;background:#16202e;color:#cbd5e1;border-radius:13px;padding:9px 14px;font-family:inherit;font-weight:900;font-size:14px}';
+  function css(id){if(!document.getElementById(id)){var s=document.createElement('style');s.id=id;s.textContent=CSS;document.head.appendChild(s)}}
+  var COL=['#2ee0b0','#facc15','#f97316','#f472b6','#60a5fa','#a78bfa'];
+  G.hanoiB=function(){
+    css('n5css');
+    var N=4,pegs=[[],[],[]],sel=-1,moves=0,dead=false,panel=null,wrap,msg,movesEl,minEl,bestEl,best4=+(G.store.get('n5b4',0)||0),best5=+(G.store.get('n5b5',0)||0),pegEls=[];
+    function minMoves(n){return Math.pow(2,n)-1}
+    function best(){return N===5?best5:best4}
+    function paint(){
+      movesEl.textContent='الحركات: '+ad(moves);
+      minEl.textContent='الأقل: '+ad(minMoves(N));
+      bestEl.textContent='الأفضل: '+(best()?ad(best()):'—');
+      pegEls.forEach(function(pe,i){
+        pe.innerHTML='';
+        pe.className='n5peg'+(sel===i?' sel':'');
+        pe.appendChild(h('i',''));
+        pe.style.justifyContent='flex-start';
+        var st=pegs[i];
+        for(var k=st.length-1;k>=0;k--){
+          var d=st[k];
+          var w=Math.round(38+d*(52/(N-1||1)));
+          var el=h('div','n5disc',ad(d+1));
+          el.style.width=w+'px';
+          el.style.background='linear-gradient(160deg,'+COL[d%COL.length]+',#ffffff55)';
+          if(k===st.length-1)el.className='n5disc top';
+          pe.appendChild(el);
+        }
+      });
+    }
+    function tap(i){
+      if(dead)return;
+      if(sel<0){
+        if(!pegs[i].length){G.sfx.bad();shake(i);msg.textContent='العمود فاضي';return}
+        sel=i;G.sfx.tap();msg.textContent='اختار العمود اللي عايز تنقل عليه';paint();return;
+      }
+      if(sel===i){sel=-1;paint();msg.textContent='اختار عمود تاني';return}
+      var from=pegs[sel],to=pegs[i];
+      if(to.length&&to[to.length-1]<from[from.length-1]){
+        G.sfx.bad();shake(i);msg.textContent='القرص الأكبر مينفعش يبقى فوق الأصغر';
+        sel=-1;paint();return;
+      }
+      to.push(from.pop());moves++;sel=-1;
+      G.sfx.good();paint();
+      msg.textContent='تمام — كمّل';
+      if(pegs[2].length===N)win();
+    }
+    function shake(i){var e=pegEls[i];e.className='n5peg n5bad';setTimeout(function(){e.className='n5peg'},320)}
+    function win(){
+      dead=true;G.sfx.win();
+      var rec=false,b=best();
+      if(!b||moves<b){rec=true;if(N===5){best5=moves;try{G.store.set('n5b5',moves)}catch(e){}}else{best4=moves;try{G.store.set('n5b4',moves)}catch(e){}}}
+      paint();
+      var perfect=moves===minMoves(N);
+      panel=h('div','n5panel');
+      panel.appendChild(h('div','n5ptitle',perfect?'لعبتها بالحل الأمثل!':(rec?'أحسن رقم ليك!':'وصلت البرج')));
+      panel.appendChild(h('div','n5psub','خلصتها في '+ad(moves)+' حركة · الأقل الممكن '+ad(minMoves(N))));
+      var row=h('div','n5row');
+      var b1=btn('العب تاني','',function(){start(N)});b1.className='n5pbtn';row.appendChild(b1);
+      var b2=h('button','n5alt',N===4?'٥ أقراص':'٤ أقراص');
+      b2.onclick=function(){G.sfx.tap();start(N===4?5:4)};
+      row.appendChild(b2);
+      panel.appendChild(row);
+      wrap.appendChild(panel);
+      try{panel.scrollIntoView({block:'center'})}catch(e){}
+    }
+    function start(n){
+      N=n||N;dead=false;sel=-1;moves=0;
+      if(panel&&panel.parentNode){panel.parentNode.removeChild(panel);panel=null}
+      pegs=[[],[],[]];
+      for(var i=N-1;i>=0;i--)pegs[0].push(i);
+      msg.textContent='دوس على عمود تختار القرص اللي فوقه، وبعدين على العمود اللي عايز تنقل عليه';
+      paint();
+    }
+    wrap=h('div','n5wrap');
+    var hud=h('div','n5hud');
+    movesEl=h('div','n5pill','الحركات: ٠');
+    minEl=h('div','n5pill','الأقل: ١٥');
+    bestEl=h('div','n5pill','الأفضل: —');
+    kids(hud,[movesEl,minEl,bestEl]);
+    var board=h('div','n5board');
+    for(var i=0;i<3;i++){
+      var pe=h('div','n5peg');
+      pe.onclick=(function(x){return function(){tap(x)}})(i);
+      board.appendChild(pe);pegEls.push(pe);
+    }
+    msg=h('div','n5msg','');
+    kids(wrap,[hud,board,msg]);
+    show(wrap);
+    start(4);
+    try{S.cleanup=function(){dead=true}}catch(e){}
   };
 })();
 
@@ -17246,7 +17364,7 @@ window.addEventListener('load',function(){try{
 
 <script>
 (function(){
-  window.__BUILD='v247';
+  window.__BUILD='v248';
 (function(){try{
   if(!navigator.onLine)return;
   var last=0;try{last=parseInt(localStorage.getItem('gameya.warm')||'0',10)||0}catch(e){}
