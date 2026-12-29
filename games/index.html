@@ -16214,7 +16214,7 @@ if(g.id==='snake'){g.run=function(){try{return G.snakeB()}catch(e){toast('حصل
   '.l11c.laneR{background:#e8455f}'+
   '.l11c.baseG{background:#0f2a22;border:1px dashed #2a6b52}'+
   '.l11c.baseR{background:#2a0f16;border:1px dashed #7a2436}'+
-  '.l11c.mid{background:#0d1a26;border-radius:50%}'+
+  '.l11c.mid{background:radial-gradient(circle,#12283a,#0a1520);border:1px solid #24405a;border-radius:14px}'+
   '.l11ar{font-size:9px;color:#0b1620;font-weight:900;line-height:1}'+
   '.l11c.tr .l11ar{color:#7fa4c4}'+
   '.l11tok{position:absolute;width:84%;height:84%;border-radius:50%;background:radial-gradient(circle at 35% 30%,#8ff5d8,#15a06a);box-shadow:0 0 0 1.5px #f8fafc,0 2px 5px #000a;font-size:8px;font-weight:900;color:#04170f;display:flex;align-items:center;justify-content:center;z-index:3}'+
@@ -16243,7 +16243,7 @@ if(g.id==='snake'){g.run=function(){try{return G.snakeB()}catch(e){toast('حصل
     return p;
   }
   var RING=ring(); // 48
-  var LANE={0:[[1,6],[2,6],[3,6],[4,6],[5,6]],1:[[11,6],[10,6],[9,6],[8,6],[7,6]]};
+  var LANE={0:[[1,6],[2,6],[3,6],[4,6]],1:[[11,6],[10,6],[9,6],[8,6]]};
   var BASE={0:[[1,1],[1,2],[2,1],[2,2]],1:[[10,10],[10,11],[11,10],[11,11]]};
   function startIdx(p){return p===0?6:30}
   G.ludoB=function(){
@@ -16262,10 +16262,10 @@ if(g.id==='snake'){g.run=function(){try{return G.snakeB()}catch(e){toast('حصل
       if(t.s==='base'){if(d!==6)return null;return {s:'ring',i:startIdx(p)}}
       if(t.s==='ring'){
         var trav=((t.i-startIdx(p)+48)%48)+d;
-        if(trav>=48){var li=trav-48;if(li<=4)return {s:'lane',i:li};if(li===5)return {s:'done'};return null}
+        if(trav>=48){var li=trav-48;if(li<=3)return {s:'lane',i:li};if(li===4)return {s:'done'};return null}
         return {s:'ring',i:(t.i+d)%48};
       }
-      if(t.s==='lane'){var ni=t.i+d;if(ni<=4)return {s:'lane',i:ni};if(ni===5)return {s:'done'};return null}
+      if(t.s==='lane'){var ni=t.i+d;if(ni<=3)return {s:'lane',i:ni};if(ni===4)return {s:'done'};return null}
       return null;
     }
     function legal(p,d){var out=[];for(var k=0;k<4;k++){if(tok[p][k].s==='done')continue;var m=moveTo(p,k,d);if(m)out.push({k:k,to:m})}return out}
@@ -16296,7 +16296,7 @@ if(g.id==='snake'){g.run=function(){try{return G.snakeB()}catch(e){toast('حصل
       });
       LANE[0].forEach(function(rc){mk(rc[0],rc[1],'laneG')});
       LANE[1].forEach(function(rc){mk(rc[0],rc[1],'laneR')});
-      mk(6,6,'mid');
+      (function(){var el=h('div','l11c mid');el.style.gridRow='6 / 9';el.style.gridColumn='6 / 9';boardEl.appendChild(el);cells['mid']=el})();
       BASE[0].forEach(function(rc){mk(rc[0],rc[1],'baseG')});
       BASE[1].forEach(function(rc){mk(rc[0],rc[1],'baseR')});
       var moves={};
@@ -16308,13 +16308,13 @@ if(g.id==='snake'){g.run=function(){try{return G.snakeB()}catch(e){toast('حصل
           if(t.s==='base'){var b=BASE[p][k];el=cells[key(b[0],b[1])]}
           else if(t.s==='ring'){var rc=RING[t.i];el=cells[key(rc[0],rc[1])]}
           else if(t.s==='lane'){var lc=LANE[p][t.i];el=cells[key(lc[0],lc[1])]}
-          else if(t.s==='done'){el=cells[key(6,6)];mini=true}
+          else if(t.s==='done'){el=cells['mid'];mini=true}
           if(!el)return;
           var tk=h('div','l11tok'+(p===1?' ai':''),ad(k+1));
           if(mini){
             var di=dseen[p]++;tk.textContent='';
-            tk.style.width='34%';tk.style.height='34%';
-            tk.style.left=(di%2?'54%':'8%');tk.style.top=(di<2?'8%':'54%');
+            tk.style.width='30%';tk.style.height='30%';
+            tk.style.left=(di%2?'58%':'8%');tk.style.top=(di<2?'8%':'58%');
             tk.style.position='absolute';tk.style.boxShadow='0 0 0 1px #f8fafc';
           }
           if(p===0&&moves[k]){tk.className+=' mv';tk.onclick=(function(kk){return function(){pick(kk)}})(k)}
@@ -18658,7 +18658,7 @@ window.addEventListener('load',function(){try{
 
 <script>
 (function(){
-  window.__BUILD='v278';
+  window.__BUILD='v279';
 (function(){try{
   if(!navigator.onLine)return;
   var last=0;try{last=parseInt(localStorage.getItem('gameya.warm')||'0',10)||0}catch(e){}
