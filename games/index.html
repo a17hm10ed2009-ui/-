@@ -14508,21 +14508,21 @@ window.__COVERS=(window.__COVERS||{});
   '.x2cell{aspect-ratio:1/1;border-radius:18px;border:1px solid #24354a;background:linear-gradient(160deg,#16202e,#0d1520);display:grid;place-items:center;position:relative;overflow:hidden;transition:transform .12s ease,box-shadow .2s}'+
   '.x2cell:active{transform:scale(.96)}'+
   '.x2cell svg{width:64%;height:64%}'+
-  '.x2cell .st{stroke-linecap:round;stroke-linejoin:round;fill:none;stroke-width:7;stroke-dasharray:200;stroke-dashoffset:200;animation:x2draw .32s ease forwards}'+
+  '.x2cell .st{stroke-linecap:round;stroke-linejoin:round;fill:none;stroke-width:9;stroke-dasharray:200;stroke-dashoffset:200;animation:x2draw .32s ease forwards}'+
   '@keyframes x2draw{to{stroke-dashoffset:0}}'+
   '.x2cell.win{box-shadow:inset 0 0 0 3px #fbbf24,0 0 22px #fbbf2466;animation:x2pulse .9s ease-in-out infinite}'+
   '@keyframes x2pulse{0%,100%{box-shadow:inset 0 0 0 3px #fbbf24,0 0 12px #fbbf2455}50%{box-shadow:inset 0 0 0 3px #fbbf24,0 0 30px #fbbf2499}}'+
   '.x2msg{text-align:center;font-weight:900;font-size:15px;color:#9fb3c8;min-height:22px}'+
-  '.x2end{position:absolute;inset:0;display:grid;place-items:center;background:#050a12ee;border-radius:18px;animation:x2fade .25s ease}'+
+  '.x2panel{margin-top:6px;background:linear-gradient(160deg,#0e1a28,#0a121c);border:1px solid #24354a;border-radius:18px;padding:14px;text-align:center;animation:x2fade .25s ease}'+
   '@keyframes x2fade{from{opacity:0}to{opacity:1}}'+
-  '.x2endbox{text-align:center;padding:18px}'+
-  '.x2endbox .big{font-size:26px;font-weight:900;color:#f8fafc}'+
-  '.x2endbox .sub{font-size:14px;color:#93a4b8;margin-top:6px}'+
+  '.x2ptitle{font-size:19px;font-weight:900;color:#f8fafc}'+
+  '.x2psub{font-size:14px;color:#93a4b8;margin-top:4px;font-weight:800}'+
+  ''+
   '.x2btn{border:none;border-radius:16px;padding:14px 18px;font-family:inherit;font-weight:900;font-size:16px;background:linear-gradient(160deg,#2ee0b0,#15a06a);color:#04170f;margin-top:14px}'+
   '';
   function ensureCss(){if(!document.getElementById('x2css')){var s=document.createElement('style');s.id='x2css';s.textContent=CSS;document.head.appendChild(s)}}
-  function markX(){return '<svg viewBox="0 0 100 100"><path class="st" stroke="#22d3a6" d="M22 22 L78 78"/><path class="st" stroke="#22d3a6" style="animation-delay:.12s" d="M78 22 L22 78"/></svg>'}
-  function markO(){return '<svg viewBox="0 0 100 100"><circle class="st" stroke="#fb7185" cx="50" cy="50" r="30"/></svg>'}
+  function markX(){return '<svg viewBox="0 0 100 100" style="filter:drop-shadow(0 0 6px #4ade8088)"><path class="st" stroke="#4ade80" d="M22 22 L78 78"/><path class="st" stroke="#4ade80" style="animation-delay:.12s" d="M78 22 L22 78"/></svg>'}
+  function markO(){return '<svg viewBox="0 0 100 100" style="filter:drop-shadow(0 0 6px #f8717188)"><circle class="st" stroke="#f87171" cx="50" cy="50" r="30"/></svg>'}
   var WINS=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
   function winner(b){for(var i=0;i<WINS.length;i++){var w=WINS[i];if(b[w[0]]&&b[w[0]]===b[w[1]]&&b[w[0]]===b[w[2]])return {p:b[w[0]],line:w}}return null}
   function full(b){return b.every(function(x){return x})}
@@ -14539,11 +14539,12 @@ window.__COVERS=(window.__COVERS||{});
     ensureCss();
     var you=(names&&names[0])||'لاعب ١',cpu='الكمبيوتر';
     var b=Array(9).fill(null),turn='X',round=1,rounds=3,score={you:0,cpu:0},busy=false,over=false;
-    var hudYou,hudCpu,hudRound,boardEl,msgEl,wrap;
-    function paintHud(){hudYou.textContent=you+' · '+ad(score.you);hudCpu.textContent=cpu+' · '+ad(score.cpu);hudRound.textContent='جولة '+ad(round)+'/'+ad(rounds);
+    var hudYou,hudCpu,hudRound,boardEl,msgEl,wrap,endPanel=null;
+    function paintHud(){hudYou.textContent=you+': '+ad(score.you);hudCpu.textContent=cpu+': '+ad(score.cpu);hudRound.textContent='جولة '+ad(round)+'/'+ad(rounds);
       hudYou.classList.toggle('on',turn==='X'&&!over);hudCpu.classList.toggle('on',turn==='O'&&!over)}
     function paint(){
       paintHud();
+      if(endPanel&&endPanel.parentNode){endPanel.parentNode.removeChild(endPanel);endPanel=null}
       boardEl.innerHTML='';
       b.forEach(function(v,i){
         var c=h('button','x2cell');
@@ -14565,21 +14566,21 @@ window.__COVERS=(window.__COVERS||{});
       setTimeout(function(){var k=best(b.slice(),'O');if(k!=null&&!b[k]){b[k]='O';G.sfx.tap()}var w2=winner(b);busy=false;if(w2){finishRound('cpu',w2.line);return}if(full(b)){finishRound('draw');return}turn='X';paint()},420);
     }
     function finishRound(who,line){
-      over=true;
+      over=true;msgEl.textContent='';
       if(line){line.forEach(function(k){var el=boardEl.querySelector('[data-i="'+k+'"]');if(el)el.classList.add('win')})}
       if(who==='you'){score.you++;G.sfx.win();vib([40,40,80])}else if(who==='cpu'){score.cpu++;G.sfx.bad();vib(120)}else{G.sfx.tap()}
       paintHud();
-      var box=h('div','x2end'),inner=h('div','x2endbox');
-      inner.appendChild(h('div','big',who==='you'?'كسبت الجولة!':(who==='cpu'?'الكمبيوتر كسب':'تعادل')));
-      inner.appendChild(h('div','sub',ad(score.you)+' - '+ad(score.cpu)));
+      if(endPanel&&endPanel.parentNode)endPanel.parentNode.removeChild(endPanel);
+      endPanel=h('div','x2panel');
+      endPanel.appendChild(h('div','x2ptitle',who==='you'?'كسبت الجولة!':(who==='cpu'?'الكمبيوتر كسب':'تعادل')));
+      endPanel.appendChild(h('div','x2psub',ad(score.you)+' - '+ad(score.cpu)));
       var again=btn(round<rounds?'الجولة اللي بعدها':'النتيجة النهائية','',function(){
         if(round<rounds){round++;b=Array(9).fill(null);turn='X';over=false;busy=false;paint()}
         else showResult()
       });
       again.className='x2btn';
-      inner.appendChild(again);
-      box.appendChild(inner);
-      var host=boardEl.parentElement;host.style.position='relative';host.appendChild(box);
+      endPanel.appendChild(again);
+      wrap.appendChild(endPanel);
     }
     function showResult(){
       var win=score.you>score.cpu,draw=score.you===score.cpu;
@@ -14591,7 +14592,7 @@ window.__COVERS=(window.__COVERS||{});
     function render(){
       wrap=h('div','x2wrap');
       var hud=h('div','x2hud');
-      hudYou=h('div','x2pill on',you+' · ٠');hudCpu=h('div','x2pill',cpu+' · ٠');hudRound=h('div','x2pill','جولة ١/٣');
+      hudYou=h('div','x2pill on',you+': ٠');hudCpu=h('div','x2pill',cpu+': ٠');hudRound=h('div','x2pill','جولة ١/٣');
       kids(hud,[hudYou,hudRound,hudCpu]);
       boardEl=h('div','x2board');
       msgEl=h('div','x2msg');
@@ -14708,7 +14709,7 @@ window.__COVERS=(window.__COVERS||{});
   '.r2score{display:flex;gap:8px;justify-content:center}'+
   '.r2pill{background:#16202e;border:1px solid #2a3a4d;border-radius:14px;padding:8px 14px;font-size:14px;font-weight:900;color:#cbd5e1}'+
   '.r2arena{flex:1;display:flex;align-items:center;justify-content:center;gap:10px;position:relative}'+
-  '.r2hand{width:110px;height:130px;border-radius:20px;background:linear-gradient(160deg,#16202e,#0b1420);border:1px solid #26374c;display:grid;place-items:center;font-size:52px;font-weight:900;color:#e2e8f0;transition:transform .1s}'+
+  '.r2hand{width:110px;height:140px;border-radius:20px;background:linear-gradient(160deg,#16202e,#0b1420);border:1px solid #26374c;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-size:52px;font-weight:900;color:#e2e8f0;transition:transform .1s}'+
   '.r2hand svg{width:66px;height:66px}'+
   '.r2vs{font-size:13px;font-weight:900;color:#64748b}'+
   '.r2shake{animation:r2sh .12s linear infinite}'+
@@ -14720,6 +14721,7 @@ window.__COVERS=(window.__COVERS||{});
   '.r2pick{border-radius:16px;border:1px solid #2a3a4d;background:linear-gradient(160deg,#1b2738,#111a26);color:#e2e8f0;font-family:inherit;font-weight:900;font-size:14px;padding:10px 4px;display:flex;flex-direction:column;align-items:center;gap:6px}'+
   '.r2pick:active{transform:scale(.96)}'+
   '.r2pick svg{width:38px;height:38px}'+
+  '.r2cap{font-size:13px;font-weight:900;color:#94a3b8}'+
   '';
   function ensureCss(){if(!document.getElementById('r2css')){var s=document.createElement('style');s.id='r2css';s.textContent=CSS;document.head.appendChild(s)}}
   var ICON={
@@ -14735,7 +14737,7 @@ window.__COVERS=(window.__COVERS||{});
     var beats={rock:'scis',scis:'paper',paper:'rock'};
     var sc={you:0,cpu:0},round=1,rounds=5,busy=false;
     var leftEl,rightEl,msgEl,scoreEl,roundEl,wrap;
-    function paintScore(){scoreEl.textContent=you+' '+ad(sc.you)+' · '+cpu+' '+ad(sc.cpu);roundEl.textContent='جولة '+ad(round)+'/'+ad(rounds)}
+    function paintScore(){scoreEl.textContent='انت '+ad(sc.you)+' · الكمبيوتر '+ad(sc.cpu);roundEl.textContent='جولة '+ad(round)+'/'+ad(rounds)}
     function pick(p){
       if(busy)return;busy=true;
       var c=keys[Math.floor(Math.random()*3)];
@@ -14746,11 +14748,12 @@ window.__COVERS=(window.__COVERS||{});
       setTimeout(function(){
         leftEl.classList.remove('r2shake');rightEl.classList.remove('r2shake');
         leftEl.classList.add('r2pop');rightEl.classList.add('r2pop');
-        leftEl.innerHTML=ICON[p];rightEl.innerHTML=ICON[c];
+        leftEl.innerHTML=ICON[p]+'<span class="r2cap">'+NAMES2[p]+'</span>';rightEl.innerHTML=ICON[c]+'<span class="r2cap">'+NAMES2[c]+'</span>';
         var res=p===c?'draw':(beats[p]===c?'you':'cpu');
-        if(res==='you'){sc.you++;msgEl.textContent='كسبت الجولة';G.sfx.good();vib(40)}
-        else if(res==='cpu'){sc.cpu++;msgEl.textContent='الكمبيوتر كسب الجولة';G.sfx.bad();vib(90)}
-        else{msgEl.textContent='تعادل';G.sfx.tap()}
+        var say='انت '+NAMES2[p]+' · الكمبيوتر '+NAMES2[c];
+        if(res==='you'){sc.you++;msgEl.textContent='كسبت الجولة — '+say;G.sfx.good();vib(40)}
+        else if(res==='cpu'){sc.cpu++;msgEl.textContent='الكمبيوتر كسب — '+say;G.sfx.bad();vib(90)}
+        else{msgEl.textContent='تعادل — '+say;G.sfx.tap()}
         paintScore();
         setTimeout(function(){leftEl.classList.remove('r2pop');rightEl.classList.remove('r2pop');busy=false;
           if(round>=rounds||sc.you===3||sc.cpu===3)finish();else{round++;paintScore()}
@@ -15728,7 +15731,7 @@ window.addEventListener('load',function(){try{
 
 <script>
 (function(){
-  window.__BUILD='v233';
+  window.__BUILD='v234';
 (function(){try{
   if(!navigator.onLine)return;
   var last=0;try{last=parseInt(localStorage.getItem('gameya.warm')||'0',10)||0}catch(e){}
