@@ -4991,7 +4991,12 @@ function bigxoRun(names0,cfg){
       turn=1-turn;paint();
       if(cfg.mode==='cpu'&&turn===1)tOut=setTimeout(function(){b[cpuMove(b)]=2;G.sfx.tap();after()},450);
     }
-    show(hu,g,h('div','mini','لازم ٤ في صف (أفقي أو رأسي أو قُطري) على شبكة ٥×٥.'));paint();
+    const wrap=h('div');
+    wrap.style.cssText='display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;width:100%;min-height:calc(100vh - 120px)';
+    wrap.appendChild(hu);wrap.appendChild(g);
+    const nt=h('div','mini','لازم ٤ في صف (أفقي أو رأسي أو قُطري) على شبكة ٥×٥.');nt.style.cssText='max-width:340px;text-align:center';
+    wrap.appendChild(nt);
+    show(wrap);paint();
     if(cfg.mode==='cpu'&&turn===1)tOut=setTimeout(function(){b[cpuMove(b)]=2;after()},450);
   },function(){bigxoRun(names0,cfg)});
 }
@@ -19125,7 +19130,7 @@ window.addEventListener('load',function(){try{
 
 <script>
 (function(){
-  window.__BUILD='v307';
+  window.__BUILD='v308';
 (function(){try{
   if(!navigator.onLine)return;
   var last=0;try{last=parseInt(localStorage.getItem('gameya.warm')||'0',10)||0}catch(e){}
