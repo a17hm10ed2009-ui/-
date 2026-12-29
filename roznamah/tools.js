@@ -400,15 +400,30 @@ var RECS=[
 function rcBind(){
   var T=document.getElementById('rcT'),M=document.getElementById('rcM'),I=document.getElementById('rcI'),S=document.getElementById('rcS'),C=document.getElementById('rcC');
   if(!T)return;
-  var i=Math.floor(Math.random()*RECS.length);
+  var i=0,L=document.getElementById('rcList'),Q=document.getElementById('rcQ');
+  function chips(){
+    var q=(Q&&Q.value||'').trim();
+    var list=RECS.map(function(r,idx){return {r:r,idx:idx}}).filter(function(x){return !q||x.r.t.indexOf(q)>=0});
+    if(!list.length){L.innerHTML='<div class="muted" style="font-size:12px">مفيش وصفة بالاسم ده</div>';return}
+    L.innerHTML=list.map(function(x){
+      var on=x.idx===i;
+      return '<button data-i="'+x.idx+'" style="white-space:nowrap;border-radius:999px;padding:7px 12px;font-family:inherit;font-weight:900;font-size:12.5px;border:1px solid '+(on?'var(--gold2)':'var(--line)')+';background:'+(on?'var(--gold2)':'var(--field)')+';color:'+(on?'#241a05':'var(--text)')+'">'+x.r.t+'</button>';
+    }).join('');
+    Array.prototype.forEach.call(L.querySelectorAll('button'),function(b){
+      b.onclick=function(){i=+b.getAttribute('data-i');paint()};
+    });
+  }
   function paint(){
     var r=RECS[i];
     T.textContent=r.t; M.textContent=r.m;
     I.innerHTML=r.i.map(function(x){return '<li>'+x+'</li>'}).join('');
     S.innerHTML=r.s.map(function(x){return '<li>'+x+'</li>'}).join('');
     C.textContent=ad2(i+1)+' من '+ad2(RECS.length);
+    chips();
   }
+  if(Q)Q.oninput=chips;
   document.getElementById('rcNext').onclick=function(){i=(i+1)%RECS.length;paint()};
+  i=Math.floor(Math.random()*RECS.length);
   paint();
 }
 
@@ -1841,7 +1856,9 @@ window.ROZ_ICS={build:buildPrayerICS,download:downloadICS,name:icsFileName};
     icon:'<path d="M6 3v7a3 3 0 0 0 6 0V3M9 10v11"/><path d="M17 3c-1.6 1.5-2 3-2 5s.8 3 2 3v10"/>',
     render:function(){
       return '<div class="card"><div class="ttl">وصفات أكلات</div>'+
-        '<div class="muted">أكلات بيتي مصري، المقادير والخطوات بالترتيب.</div>'+
+        '<div class="muted">أكلات بيتي مصري، المقادير والخطوات بالترتيب. اختار وصفة من القايمة أو دوّر عليها.</div>'+
+        '<input id="rcQ" placeholder="دوّر على وصفة…" style="width:100%;margin-top:10px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--field);color:var(--text);font-family:inherit;font-weight:800">'+
+        '<div id="rcList" style="display:flex;gap:6px;overflow-x:auto;padding:8px 0 2px"></div>'+
         '<div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px">'+
           '<div id="rcT" style="font-size:17px;font-weight:900"></div>'+
           '<div id="rcM" style="font-size:11.5px;font-weight:900;color:var(--gold2)"></div></div>'+
