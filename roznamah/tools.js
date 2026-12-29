@@ -409,7 +409,7 @@ function rcBind(){
       return '<button data-c="'+c+'" style="white-space:nowrap;border-radius:999px;padding:6px 12px;font-family:inherit;font-weight:900;font-size:12px;border:1px solid '+(on?'var(--gold2)':'var(--line)')+';background:'+(on?'var(--gold2)':'var(--field)')+';color:'+(on?'#241a05':'var(--text)')+'">'+(c||'الكل')+'</button>';
     }).join('');
     Array.prototype.forEach.call(CATS.querySelectorAll('button'),function(b){
-      b.onclick=function(){cat=b.getAttribute('data-c');catChips();chips()};
+      b.onclick=function(){cat=b.getAttribute('data-c');if(cat&&RECS[i].c!==cat){for(var k=0;k<RECS.length;k++)if(RECS[k].c===cat){i=k;break}}catChips();paint()};
     });
   }
   function chips(){
