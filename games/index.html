@@ -12834,6 +12834,10 @@ G.unoLocal=function(names){
     if(drawN)draw(nxt,drawN);
     who=(nxt+(skip?dir:0)+4)%4;
     msg=(p===0?'انت لعبت ':(p===3?'لاعب ٤ لعب ':'لاعب '+(p+1)+' لعب '))+(typeof c.r==='number'?CN[c.c]+' '+c.r:c.r);
+    if(drawN){
+      if(nxt===0)msg='عليك +'+ad(drawN)+' — سحبت '+ad(drawN)+' وعدّى دورك';
+      else msg='عليه +'+ad(drawN)+' — لاعب '+ad(nxt+1)+' سحب '+ad(drawN)+' وعدّى دوره';
+    }
     pending=0;
     if(who!==0&&ph!=='over')setTimeout(aiTurn,700);
   }
@@ -16433,9 +16437,11 @@ if(g.id==='snake'){g.run=function(){try{return G.snakeB()}catch(e){toast('حصل
       return null;
     }
     function legal(p,d){var out=[];for(var k=0;k<4;k++){if(tok[p][k].s==='done')continue;var m=moveTo(p,k,d);if(m)out.push({k:k,to:m})}return out}
+    function cnt(p){var b=0,r=0,d=0;tok[p].forEach(function(t){if(t.s==='base')b++;else if(t.s==='done')d++;else r++});return {b:b,r:r,d:d}}
     function paint(){
-      p0El.textContent='أنت '+ad(doneCount(0))+' من ٤ في البيت';
-      p1El.textContent='الخصم '+ad(doneCount(1))+' من ٤ في البيت';
+      var c0=cnt(0),c1=cnt(1);
+      p0El.textContent='أنت — في البيت '+ad(c0.b)+' · على المسار '+ad(c0.r)+' · وصلوا '+ad(c0.d);
+      p1El.textContent='الخصم — في البيت '+ad(c1.b)+' · على المسار '+ad(c1.r)+' · وصلوا '+ad(c1.d);
       p0El.className='l11pill'+(turn===0?' act':'');
       p1El.className='l11pill'+(turn===1?' act':'');
       dieEl.innerHTML='';
@@ -20042,7 +20048,7 @@ window.addEventListener('load',function(){try{
 
 <script>
 (function(){
-  window.__BUILD='v336';
+  window.__BUILD='v337';
 (function(){try{
   if(!navigator.onLine)return;
   var last=0;try{last=parseInt(localStorage.getItem('gameya.warm')||'0',10)||0}catch(e){}
