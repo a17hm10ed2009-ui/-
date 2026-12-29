@@ -2146,7 +2146,7 @@ window.ROZ_ICS={build:buildPrayerICS,download:downloadICS,name:icsFileName};
           '<option value="len">طول</option><option value="wt">وزن</option><option value="vol">حجم</option><option value="tmp">حرارة</option><option value="spd">سرعة</option></select></div>'+
         '<div class="row"><label>القيمة</label><input id="uVal" type="number" inputmode="decimal" placeholder="اكتب رقم" style="flex:1"></div>'+
         '<div class="row"><label>من</label><select id="uFrom" style="flex:1"></select></div>'+
-        '<div class="row"><label>لـ</label><select id="uTo" style="flex:1"></select></div>'+
+        '<div class="row"><label>إلى</label><select id="uTo" style="flex:1"></select></div>'+
         '<button class="btn" id="uGo" style="width:100%;margin-top:8px">حوّل</button>'+
         '<div id="uOut" class="muted" style="margin-top:10px;font-size:14px"></div></div>';
     },
