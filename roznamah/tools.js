@@ -405,6 +405,7 @@ function rcBind(){
     var q=(Q&&Q.value||'').trim();
     var list=RECS.map(function(r,idx){return {r:r,idx:idx}}).filter(function(x){return !q||x.r.t.indexOf(q)>=0});
     if(!list.length){L.innerHTML='<div class="muted" style="font-size:12px">مفيش وصفة بالاسم ده</div>';return}
+    if(q&&list.length===1&&list[0].idx!==i){i=list[0].idx;var rr=RECS[i];T.textContent=rr.t;M.textContent=rr.m;I.innerHTML=rr.i.map(function(x){return '<li>'+x+'</li>'}).join('');S.innerHTML=rr.s.map(function(x){return '<li>'+x+'</li>'}).join('');C.textContent=ad2(i+1)+' من '+ad2(RECS.length)}
     L.innerHTML=list.map(function(x){
       var on=x.idx===i;
       return '<button data-i="'+x.idx+'" style="white-space:nowrap;border-radius:999px;padding:7px 12px;font-family:inherit;font-weight:900;font-size:12.5px;border:1px solid '+(on?'var(--gold2)':'var(--line)')+';background:'+(on?'var(--gold2)':'var(--field)')+';color:'+(on?'#241a05':'var(--text)')+'">'+x.r.t+'</button>';
