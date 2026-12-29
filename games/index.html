@@ -15333,6 +15333,534 @@ window.__COVERS=(window.__COVERS||{});
 })();
 
 
+/* ===== rebuild batch4a: اضرب الخلد / المتاهة ===== */
+(function(){
+  var CSS=''+
+  '.m4wrap{display:flex;flex-direction:column;gap:10px;min-height:calc(100dvh - 170px)}'+
+  '.m4hud{display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap}'+
+  '.m4pill{background:#16202e;border:1px solid #2a3a4d;border-radius:13px;padding:6px 11px;font-size:12.5px;font-weight:900;color:#cbd5e1;white-space:nowrap}'+
+  '.m4panel{margin-top:6px;background:linear-gradient(160deg,#0e1a28,#0a121c);border:1px solid #24354a;border-radius:18px;padding:14px;text-align:center;animation:m4fade .25s ease}'+
+  '@keyframes m4fade{from{opacity:0}to{opacity:1}}'+
+  '.m4ptitle{font-size:20px;font-weight:900;color:#f8fafc}'+
+  '.m4psub{font-size:14px;color:#93a4b8;margin-top:5px;font-weight:800;line-height:1.7}'+
+  '.m4go{border:none;border-radius:16px;padding:13px 18px;font-family:inherit;font-weight:900;font-size:16px;background:linear-gradient(160deg,#2ee0b0,#15a06a);color:#04170f;margin-top:12px}'+
+  /* mole */
+  '.m4field{flex:1;display:grid;grid-template-columns:repeat(3,1fr);gap:10px;align-content:center;padding:6px 0}'+
+  '.m4hole{position:relative;aspect-ratio:1/1;border-radius:50%/38%;background:radial-gradient(ellipse at 50% 120%,#0b1a16 40%,#123028 75%,#1a4a3a 100%);border:1px solid #23584a;overflow:hidden;display:grid;place-items:center}'+
+  '.m4mole{position:relative;width:72%;height:72%;border-radius:50%;transform:translateY(160%);transition:transform .12s ease-out;display:grid;place-items:center;font-size:26px;font-weight:900;color:#0b1420}'+
+  '.m4mole.m::before,.m4mole.m::after{content:"";position:absolute;top:30%;width:13%;height:13%;border-radius:50%;background:#4a2506}'+
+  '.m4mole.m::before{left:29%}.m4mole.m::after{right:29%}'+
+  '.m4hole.up .m4mole{transform:translateY(12%)}'+
+  '.m4mole.m{background:radial-gradient(circle at 35% 30%,#fde68a,#d97706);box-shadow:0 6px 0 #92400e}'+
+  '.m4mole.b{background:radial-gradient(circle at 35% 30%,#fca5a5,#b91c1c);box-shadow:0 6px 0 #7f1d1d}'+
+  '.m4hole.hit .m4mole{animation:m4hit .22s ease}'+
+  '@keyframes m4hit{0%{transform:translateY(12%) scale(1)}45%{transform:translateY(12%) scale(.72)}100%{transform:translateY(105%) scale(.9)}}'+
+  '.m4hole.bombhit{animation:m4shake .3s}'+
+  '@keyframes m4shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}'+
+  '.m4pop{position:absolute;font-weight:900;font-size:18px;color:#7ef0c4;pointer-events:none;animation:m4rise .6s ease forwards}'+
+  '@keyframes m4rise{from{opacity:1;transform:translateY(0)}to{opacity:0;transform:translateY(-34px)}}'+
+  /* maze */
+  '.m5maze{direction:ltr;touch-action:none;display:grid;gap:1px;background:#0b1420;border:1px solid #1e2b3c;border-radius:16px;padding:6px;margin:auto;width:100%}'+
+  '.m5c{aspect-ratio:1/1;border-radius:2px}'+
+  '.m5w{background:#22303f}'+
+  '.m5o{background:#0d1620}'+
+  '.m5p{background:#22d3a6;border-radius:3px;box-shadow:0 0 10px #22d3a6aa}'+
+  '.m5g{background:#f59e0b;border-radius:3px;box-shadow:0 0 10px #f59e0baa}'+
+  '.m5pad{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}'+
+  '.m5pad button{border-radius:14px;border:1px solid #2a3a4d;background:#16202e;color:#e2e8f0;font-family:inherit;font-weight:900;font-size:15px;padding:12px 0}'+
+  '.m5pad button:active{transform:scale(.95)}'+
+  '';
+  function css(id){if(!document.getElementById(id)){var s=document.createElement('style');s.id=id;s.textContent=CSS;document.head.appendChild(s)}}
+
+  /* ---------------- اضرب الخلد ---------------- */
+  G.moleB=function(){
+    css('m4css');
+    var ROUND=30, holes=[], score=0, left=ROUND, tick=null, popT=null, dead=false, wrap, field, scoreEl, timeEl, bestEl, panel=null, best=+(G.store.get('m4best',0)||0);
+    function hudPaint(){
+      scoreEl.textContent='النقاط: '+ad(score);
+      timeEl.textContent='الوقت: '+ad(left)+'ث';
+      bestEl.textContent='الأفضل: '+ad(best);
+    }
+    function render(){
+      wrap=h('div','m4wrap');
+      var hud=h('div','m4hud');
+      scoreEl=h('div','m4pill','النقاط: ٠');
+      timeEl=h('div','m4pill','الوقت: ٣٠ث');
+      bestEl=h('div','m4pill','الأفضل: '+ad(best));
+      kids(hud,[scoreEl,timeEl,bestEl]);
+      field=h('div','m4field');
+      holes=[];
+      for(var i=0;i<9;i++){
+        var hole=h('div','m4hole');
+        var mole=h('div','m4mole');
+        hole.appendChild(mole);
+        hole.onclick=(function(idx){return function(){whack(idx)}})(i);
+        field.appendChild(hole);holes.push({el:hole,mole:mole,up:false,bomb:false});
+      }
+      var hint=h('div','m4psub','دوس على الخلد بسرعة — القنبلة بتخصم نقطتين');
+      kids(wrap,[hud,field,hint]);
+      show(wrap);
+      hudPaint();
+    }
+    function pop(){
+      if(dead)return;
+      var free=[];holes.forEach(function(hh,i){if(!hh.up)free.push(i)});
+      if(!free.length){popT=setTimeout(pop,220);return}
+      var i=free[Math.floor(Math.random()*free.length)];
+      var hh=holes[i];
+      hh.up=true;hh.bomb=Math.random()<0.22;
+      hh.mole.className='m4mole '+(hh.bomb?'b':'m');
+      hh.mole.textContent=hh.bomb?'✕':'';
+      hh.el.classList.remove('hit','bombhit');
+      hh.el.classList.add('up');
+      var life=Math.max(430,780-left*11);
+      setTimeout(function(){
+        if(!hh.up)return;
+        hh.up=false;hh.el.classList.remove('up');
+        if(!hh.bomb){ /* missed mole */ }
+      },life);
+      popT=setTimeout(pop,Math.max(360,700-left*10));
+    }
+    function float(txt,color,el){
+      var p=h('div','m4pop',txt);p.style.color=color;
+      el.appendChild(p);
+      setTimeout(function(){if(p.parentNode)p.parentNode.removeChild(p)},650);
+    }
+    function whack(i){
+      if(dead)return;
+      var hh=holes[i];
+      if(!hh.up)return;
+      hh.up=false;
+      if(hh.bomb){
+        score=Math.max(0,score-2);
+        G.sfx.bad();
+        hh.el.classList.add('bombhit');
+        float('−٢','#fca5a5',hh.el);
+        setTimeout(function(){hh.el.classList.remove('up','bombhit')},240);
+      }else{
+        score+=1;G.sfx.good();
+        hh.el.classList.add('hit');
+        float('+١','#7ef0c4',hh.el);
+        setTimeout(function(){hh.el.classList.remove('up','hit')},220);
+      }
+      hudPaint();
+    }
+    function finish(){
+      dead=true;
+      clearInterval(tick);tick=null;clearTimeout(popT);popT=null;
+      holes.forEach(function(hh){hh.up=false;hh.el.classList.remove('up','hit','bombhit')});
+      var rec=score>best;
+      if(rec){best=score;try{G.store.set('m4best',score)}catch(e){}}
+      G.sfx.win();
+      hudPaint();
+      panel=h('div','m4panel');
+      panel.appendChild(h('div','m4ptitle',rec?'رقم قياسي جديد!':'خلص الوقت'));
+      panel.appendChild(h('div','m4psub','جبت '+ad(score)+' نقطة في ٣٠ ثانية'+(rec?'':' · الأفضل '+ad(best))));
+      var b=btn('العب تاني','',function(){start()});b.className='m4go';
+      panel.appendChild(b);
+      wrap.appendChild(panel);
+      try{panel.scrollIntoView({block:'center'})}catch(e){}
+    }
+    function start(){
+      dead=false;score=0;left=ROUND;
+      if(panel&&panel.parentNode){panel.parentNode.removeChild(panel);panel=null}
+      holes.forEach(function(hh){hh.up=false;hh.el.classList.remove('up','hit','bombhit')});
+      hudPaint();
+      clearInterval(tick);clearTimeout(popT);
+      tick=setInterval(function(){
+        if(dead){clearInterval(tick);return}
+        left--;hudPaint();
+        if(left<=0){clearInterval(tick);tick=null;finish()}
+      },1000);
+      pop();
+    }
+    render();
+    start();
+    try{S.cleanup=function(){dead=true;clearInterval(tick);clearTimeout(popT)}}catch(e){}
+  };
+
+  /* ---------------- المتاهة ---------------- */
+  G.mazeB=function(){
+    css('m4css');
+    var level=1,size=7,maze=[],px=1,py=1,gx=1,gy=1,moves=0,t0=0,tick=null,dead=false,wrap,gridEl,movesEl,levelEl,timeEl,panel=null;
+    function gen(n){
+      var W=n*2+1;
+      maze=[];
+      for(var y=0;y<W;y++){var row=[];for(var x=0;x<W;x++)row.push(1);maze.push(row)}
+      var stack=[[1,1]];maze[1][1]=0;
+      while(stack.length){
+        var cur=stack[stack.length-1],cx=cur[0],cy=cur[1],dirs=[];
+        [[0,-2],[2,0],[0,2],[-2,0]].forEach(function(d){
+          var nx=cx+d[0],ny=cy+d[1];
+          if(nx>0&&ny>0&&nx<W-1&&ny<W-1&&maze[ny][nx]===1)dirs.push(d);
+        });
+        if(!dirs.length){stack.pop();continue}
+        var d=dirs[Math.floor(Math.random()*dirs.length)];
+        maze[cy+d[1]/2][cx+d[0]/2]=0;
+        maze[cy+d[1]][cx+d[0]]=0;
+        stack.push([cx+d[0],cy+d[1]]);
+      }
+      gx=W-2;gy=W-2;maze[gy][gx]=0;maze[1][1]=0;
+      px=1;py=1;
+    }
+    function paint(){
+      if(!gridEl)return;
+      gridEl.style.gridTemplateColumns='repeat('+maze[0].length+',1fr)';
+      gridEl.innerHTML='';
+      maze.forEach(function(row,y){
+        row.forEach(function(v,x){
+          var c=h('div','m5c '+(v?'m5w':'m5o'));
+          if(x===px&&y===py)c.className='m5c m5p';
+          else if(x===gx&&y===gy)c.className='m5c m5g';
+          gridEl.appendChild(c);
+        });
+      });
+      if(movesEl)movesEl.textContent='حركات: '+ad(moves);
+      if(levelEl)levelEl.textContent='مرحلة '+ad(level);
+      if(timeEl&&t0)timeEl.textContent='الوقت: '+ad(Math.round((Date.now()-t0)/1000))+'ث';
+    }
+    function step(dx,dy){
+      if(dead)return;
+      var nx=px+dx,ny=py+dy;
+      if(!maze[ny]||maze[ny][nx]!==0)return;
+      px=nx;py=ny;moves++;G.sfx.tap();
+      paint();
+      if(px===gx&&py===gy)win();
+    }
+    function win(){
+      dead=true;clearInterval(tick);tick=null;
+      G.sfx.win();
+      var secs=Math.round((Date.now()-t0)/1000);
+      panel=h('div','m4panel');
+      panel.appendChild(h('div','m4ptitle','وصلت للعلم!'));
+      panel.appendChild(h('div','m4psub','مرحلة '+ad(level)+' · '+ad(moves)+' حركة · '+ad(secs)+'ث'));
+      var b=btn('المرحلة الجاية','',function(){nextLevel()});b.className='m4go';
+      panel.appendChild(b);
+      wrap.appendChild(panel);
+      try{panel.scrollIntoView({block:'center'})}catch(e){}
+    }
+    function nextLevel(){
+      level++;size=Math.min(11,size+1);
+      if(panel&&panel.parentNode){panel.parentNode.removeChild(panel);panel=null}
+      startLevel();
+    }
+    function startLevel(){
+      dead=false;moves=0;
+      gen(size);t0=Date.now();
+      clearInterval(tick);
+      tick=setInterval(function(){if(dead){clearInterval(tick);return}if(timeEl&&t0)timeEl.textContent='الوقت: '+ad(Math.round((Date.now()-t0)/1000))+'ث'},1000);
+      paint();
+    }
+    function render(){
+      wrap=h('div','m4wrap');
+      var hud=h('div','m4hud');
+      levelEl=h('div','m4pill','مرحلة ١');
+      movesEl=h('div','m4pill','حركات: ٠');
+      timeEl=h('div','m4pill','الوقت: ٠ث');
+      kids(hud,[levelEl,movesEl,timeEl]);
+      gridEl=h('div','m5maze');
+      var pad=h('div','m5pad');
+      [['↑',0,-1],['←',-1,0],['↓',0,1],['→',1,0]].forEach(function(a){
+        var b=document.createElement('button');b.type='button';b.textContent=a[0];
+        b.onclick=function(){G.sfx.tap();step(a[1],a[2])};
+        pad.appendChild(b);
+      });
+      var hint=h('div','m4psub','امشي بالمربعات أو اسحب على المتاهة لحد العلم');
+      kids(wrap,[hud,gridEl,pad,hint]);
+      show(wrap);
+      // swipe
+      var sx=0,sy=0,sw=false;
+      gridEl.addEventListener('pointerdown',function(e){sx=e.clientX;sy=e.clientY;sw=true});
+      gridEl.addEventListener('pointerup',function(e){
+        if(!sw)return;sw=false;
+        var dx=e.clientX-sx,dy=e.clientY-sy;
+        if(Math.abs(dx)<18&&Math.abs(dy)<18)return;
+        if(Math.abs(dx)>Math.abs(dy))step(dx>0?1:-1,0);else step(0,dy>0?1:-1);
+      });
+      startLevel();
+    }
+    render();
+    try{S.cleanup=function(){dead=true;clearInterval(tick)}}catch(e){}
+  };
+
+  /* wire into catalog */
+  (function(){
+    try{
+      GAMES.forEach(function(g){
+        if(g.id==='mole'){g.run=function(){try{return G.moleB()}catch(e){toast('حصلت مشكلة، جرّب تاني')}};g.desc='دوس على الخلد بسرعة وابعد عن القنابل — ٣٠ ثانية';}
+        if(g.id==='maze'){g.run=function(){try{return G.mazeB()}catch(e){toast('حصلت مشكلة، جرّب تاني')}};g.desc='متاهة جديدة كل مرة — اسحب أو استخدم الأسهم';}
+      });
+    }catch(e){}
+  })();
+})();
+
+/* ===== rebuild batch4b: حجر طوب / الثعبان ===== */
+(function(){
+  var CSS=''+
+  '.m6wrap{display:flex;flex-direction:column;gap:10px;min-height:calc(100dvh - 170px)}'+
+  '.m6hud{display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap}'+
+  '.m6pill{background:#16202e;border:1px solid #2a3a4d;border-radius:13px;padding:6px 11px;font-size:12.5px;font-weight:900;color:#cbd5e1;white-space:nowrap}'+
+  '.m6cv{display:block;width:100%;border-radius:16px;border:1px solid #1e2b3c;background:#0a1420;touch-action:none}'+
+  '.m6pad{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}'+
+  '.m6pad button{border-radius:14px;border:1px solid #2a3a4d;background:#16202e;color:#e2e8f0;font-family:inherit;font-weight:900;font-size:15px;padding:12px 0}'+
+  '.m6pad button:active{transform:scale(.95)}'+
+  '.m6panel{margin-top:6px;background:linear-gradient(160deg,#0e1a28,#0a121c);border:1px solid #24354a;border-radius:18px;padding:14px;text-align:center;animation:m6fade .25s ease}'+
+  '@keyframes m6fade{from{opacity:0}to{opacity:1}}'+
+  '.m6ptitle{font-size:20px;font-weight:900;color:#f8fafc}'+
+  '.m6psub{font-size:14px;color:#93a4b8;margin-top:5px;font-weight:800;line-height:1.7}'+
+  '.m6go{border:none;border-radius:16px;padding:13px 18px;font-family:inherit;font-weight:900;font-size:16px;background:linear-gradient(160deg,#2ee0b0,#15a06a);color:#04170f;margin-top:12px}'+
+  '';
+  function css(id){if(!document.getElementById(id)){var s=document.createElement('style');s.id=id;s.textContent=CSS;document.head.appendChild(s)}}
+  function fitCanvas(cv,ratio){
+    var r=cv.getBoundingClientRect();
+    var dpr=Math.min(2,window.devicePixelRatio||1);
+    cv.width=Math.round(r.width*dpr);cv.height=Math.round(r.height*dpr);
+    var ctx=cv.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);
+    return {ctx:ctx,w:r.width,h:r.height};
+  }
+
+  /* ---------------- حجر طوب ---------------- */
+  G.brickB=function(){
+    css('m6css');
+    var wrap,cv,hud,scoreEl,livesEl,lvlEl,panel=null,raf=null,dead=false;
+    var W=0,H=0,ctx=null,px=0,pw=88,ph=11,bx=0,by=0,vx=2.5,vy=-2.9,ball=6,score=0,lives=3,level=1;
+    var bricks=[],cols=6,rows=4,bw=0,bh=20,padTop=44;
+    function buildBricks(){
+      bricks=[];bw=(W-16-(cols-1)*5)/cols;
+      var pal=['#ef4444','#f97316','#facc15','#22d3ee','#a78bfa','#34d399'];
+      for(var r=0;r<rows;r++)for(var c=0;c<cols;c++){
+        bricks.push({x:8+c*(bw+5),y:padTop+r*(bh+5),w:bw,h:bh,on:true,c:pal[(r+level)%pal.length]});
+      }
+    }
+    function hudPaint(){
+      if(scoreEl)scoreEl.textContent='النقاط: '+ad(score);
+      if(livesEl)livesEl.textContent='القلوب: '+ad(lives);
+      if(lvlEl)lvlEl.textContent='مستوى '+ad(level);
+    }
+    function resetBall(dir){
+      bx=px+pw/2;by=H-42;vx=(Math.random()<.5?-1:1)*(2.3+level*.2);vy=dir*(2.7+level*.16);
+    }
+    function draw(){
+      if(!ctx)return;
+      ctx.clearRect(0,0,W,H);
+      bricks.forEach(function(b){
+        if(!b.on)return;
+        ctx.fillStyle=b.c;ctx.globalAlpha=.92;
+        roundRect(ctx,b.x,b.y,b.w,b.h,4);ctx.fill();
+        ctx.globalAlpha=1;
+      });
+      ctx.fillStyle='#22d3ee';roundRect(ctx,px,H-24,pw,ph,6);ctx.fill();
+      ctx.beginPath();ctx.fillStyle='#f8fafc';ctx.shadowColor='#f8fafc99';ctx.shadowBlur=10;
+      ctx.arc(bx,by,ball,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;
+    }
+    function roundRect(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
+    function loop(){
+      if(dead||!ctx)return;
+      bx+=vx;by+=vy;
+      if(bx<ball+2){bx=ball+2;vx=Math.abs(vx);G.sfx.tap()}
+      if(bx>W-ball-2){bx=W-ball-2;vx=-Math.abs(vx);G.sfx.tap()}
+      if(by<ball+2){by=ball+2;vy=Math.abs(vy);G.sfx.tap()}
+      if(by>H-30&&by<H-12&&bx>px-4&&bx<px+pw+4&&vy>0){vy=-Math.abs(vy);G.sfx.good();vib(18)}
+      for(var i=0;i<bricks.length;i++){
+        var b=bricks[i];
+        if(!b.on)continue;
+        if(bx>b.x-ball&&bx<b.x+b.w+ball&&by>b.y-ball&&by<b.y+b.h+ball){
+          b.on=false;score+=10;G.sfx.good();hudPaint();
+          var cx=b.x+b.w/2,cy=b.y+b.h/2;
+          if(Math.abs(bx-cx)/b.w>Math.abs(by-cy)/b.h)vx=-vx;else vy=-vy;
+          break;
+        }
+      }
+      if(!bricks.filter(function(b){return b.on}).length){
+        level++;score+=50;G.sfx.win();buildBricks();resetBall(-1);hudPaint();
+      }
+      if(by>H+10){
+        lives--;G.sfx.bad();hudPaint();
+        if(lives<=0){finish();return}
+        resetBall(-1);
+      }
+      draw();
+      raf=requestAnimationFrame(loop);
+    }
+    function finish(){
+      dead=true;if(raf)cancelAnimationFrame(raf);
+      G.sfx.win();
+      panel=h('div','m6panel');
+      panel.appendChild(h('div','m6ptitle',score>0?'خلّصت القلوب':'خلّصت'));
+      panel.appendChild(h('div','m6psub','النقاط: '+ad(score)+' · مستوى '+ad(level)));
+      var b=btn('العب تاني','',function(){start()});b.className='m6go';
+      panel.appendChild(b);wrap.appendChild(panel);
+      try{panel.scrollIntoView({block:'center'})}catch(e){}
+    }
+    function start(){
+      dead=false;
+      if(raf)cancelAnimationFrame(raf);
+      if(panel&&panel.parentNode){panel.parentNode.removeChild(panel);panel=null}
+      score=0;lives=3;level=1;
+      var m=fitCanvas(cv);ctx=m.ctx;W=m.w;H=m.h;
+      px=W/2-pw/2;buildBricks();resetBall(-1);hudPaint();draw();loop();
+    }
+    function render(){
+      wrap=h('div','m6wrap');
+      hud=h('div','m6hud');
+      scoreEl=h('div','m6pill','النقاط: ٠');
+      livesEl=h('div','m6pill','القلوب: ٣');
+      lvlEl=h('div','m6pill','مستوى ١');
+      kids(hud,[scoreEl,livesEl,lvlEl]);
+      cv=document.createElement('canvas');cv.className='m6cv';
+      cv.style.height='min(62vh,460px)';
+      var hint=h('div','m6psub','اسحب المضرب عشان الكورة ترتد — فرقع كل الطوب');
+      kids(wrap,[hud,cv,hint]);
+      show(wrap);
+      var dragging=false;
+      function setX(e){
+        var r=cv.getBoundingClientRect();
+        var rel=e.clientX-r.left;
+        px=Math.max(0,Math.min(W-pw,rel-pw/2));
+      }
+      cv.addEventListener('pointerdown',function(e){dragging=true;setX(e)});
+      cv.addEventListener('pointermove',function(e){if(dragging)setX(e)});
+      cv.addEventListener('pointerup',function(){dragging=false});
+      start();
+    }
+    render();
+    try{S.cleanup=function(){dead=true;if(raf)cancelAnimationFrame(raf)}}catch(e){}
+  };
+
+  /* ---------------- الثعبان ---------------- */
+  G.snakeB=function(){
+    css('m6css');
+    var wrap,cv,ctx,W=0,H=0,cell=0,N=15,panel=null,dead=false,raf=null;
+    var sn=[],dir={x:1,y:0},next={x:1,y:0},food={x:0,y:0},score=0,best=+(G.store.get('m6best',0)||0),lastT=0,speed=170,grow=0;
+    var scoreEl,bestEl,lenEl;
+    function hudPaint(){
+      if(scoreEl)scoreEl.textContent='النقاط: '+ad(score);
+      if(lenEl)lenEl.textContent='الطول: '+ad(sn.length);
+      if(bestEl)bestEl.textContent='الأفضل: '+ad(best);
+    }
+    function placeFood(){
+      var free=[];
+      for(var y=0;y<N;y++)for(var x=0;x<N;x++){
+        var used=sn.some(function(s){return s.x===x&&s.y===y});
+        if(!used)free.push({x:x,y:y});
+      }
+      food=free[Math.floor(Math.random()*free.length)]||{x:0,y:0};
+    }
+    function draw(){
+      if(!ctx)return;
+      ctx.clearRect(0,0,W,H);
+      ctx.strokeStyle='#12202c';ctx.lineWidth=1;
+      for(var i=1;i<N;i++){
+        ctx.beginPath();ctx.moveTo(i*cell,0);ctx.lineTo(i*cell,H);ctx.stroke();
+        ctx.beginPath();ctx.moveTo(0,i*cell);ctx.lineTo(W,i*cell);ctx.stroke();
+      }
+      ctx.fillStyle='#f59e0b';
+      ctx.beginPath();ctx.arc(food.x*cell+cell/2,food.y*cell+cell/2,cell*.34,0,Math.PI*2);ctx.fill();
+      sn.forEach(function(s,i){
+        ctx.fillStyle=i===0?'#22d3a6':'#1d9e7c';
+        ctx.beginPath();
+        var r=i===0?cell*.42:cell*.36;
+        ctx.arc(s.x*cell+cell/2,s.y*cell+cell/2,r,0,Math.PI*2);
+        ctx.fill();
+      });
+    }
+    function step(){
+      if(dead)return;
+      dir=next;
+      var head={x:sn[0].x+dir.x,y:sn[0].y+dir.y};
+      if(head.x<0||head.y<0||head.x>=N||head.y>=N){return over()}
+      if(sn.some(function(s){return s.x===head.x&&s.y===head.y})){return over()}
+      sn.unshift(head);
+      if(head.x===food.x&&head.y===food.y){
+        score+=10;grow++;G.sfx.good();
+        if(grow%4===0&&speed>70)speed-=12;
+        placeFood();hudPaint();
+      }else sn.pop();
+      hudPaint();draw();
+    }
+    function tickLoop(t){
+      if(dead)return;
+      if(!lastT)lastT=t;
+      if(t-lastT>=speed){lastT=t;step()}
+      raf=requestAnimationFrame(tickLoop);
+    }
+    function over(){
+      dead=true;if(raf)cancelAnimationFrame(raf);
+      G.sfx.bad();
+      var rec=score>best;
+      if(rec){best=score;try{G.store.set('m6best',score)}catch(e){}}
+      hudPaint();
+      setTimeout(function(){G.sfx.win()},200);
+      panel=h('div','m6panel');
+      panel.appendChild(h('div','m6ptitle',rec?'رقم قياسي جديد!':'خبطت!'));
+      panel.appendChild(h('div','m6psub','النقاط: '+ad(score)+' · الطول: '+ad(sn.length)));
+      var b=btn('العب تاني','',function(){start()});b.className='m6go';
+      panel.appendChild(b);wrap.appendChild(panel);
+      try{panel.scrollIntoView({block:'center'})}catch(e){}
+    }
+    function turn(nx,ny){
+      if(dead)return;
+      if(nx===-dir.x&&ny===-dir.y)return;
+      next={x:nx,y:ny};
+    }
+    function start(){
+      dead=false;
+      if(raf)cancelAnimationFrame(raf);
+      if(panel&&panel.parentNode){panel.parentNode.removeChild(panel);panel=null}
+      score=0;speed=170;grow=0;lastT=0;
+      sn=[{x:7,y:7},{x:6,y:7},{x:5,y:7}];
+      dir={x:1,y:0};next={x:1,y:0};
+      placeFood();
+      var m=fitCanvas(cv);ctx=m.ctx;W=m.w;H=m.h;
+      cell=Math.min(W,H)/N;
+      W=H=cell*N;
+      cv.style.height=W+'px';
+      var m2=fitCanvas(cv);ctx=m2.ctx;W=m2.w;H=m2.h;cell=Math.min(W,H)/N;
+      hudPaint();draw();
+      raf=requestAnimationFrame(tickLoop);
+    }
+    function render(){
+      wrap=h('div','m6wrap');
+      var hud=h('div','m6hud');
+      scoreEl=h('div','m6pill','النقاط: ٠');
+      lenEl=h('div','m6pill','الطول: ٣');
+      bestEl=h('div','m6pill','الأفضل: '+ad(best));
+      kids(hud,[scoreEl,lenEl,bestEl]);
+      cv=document.createElement('canvas');cv.className='m6cv';
+      var pad=h('div','m6pad');
+      [['↑',0,-1],['←',-1,0],['↓',0,1],['→',1,0]].forEach(function(a){
+        var b=document.createElement('button');b.type='button';b.textContent=a[0];
+        b.onclick=function(){G.sfx.tap();turn(a[1],a[2])};
+        pad.appendChild(b);
+      });
+      var hint=h('div','m6psub','كّل واطول — كل ٤ أكلات السرعة تزيد');
+      kids(wrap,[hud,cv,pad,hint]);
+      show(wrap);
+      var sx=0,sy=0,sw=false;
+      cv.addEventListener('pointerdown',function(e){sx=e.clientX;sy=e.clientY;sw=true});
+      cv.addEventListener('pointerup',function(e){
+        if(!sw)return;sw=false;
+        var dx=e.clientX-sx,dy=e.clientY-sy;
+        if(Math.abs(dx)<16&&Math.abs(dy)<16)return;
+        if(Math.abs(dx)>Math.abs(dy))turn(dx>0?1:-1,0);else turn(0,dy>0?1:-1);
+      });
+      start();
+    }
+    render();
+    try{S.cleanup=function(){dead=true;if(raf)cancelAnimationFrame(raf)}}catch(e){}
+  };
+
+  (function(){
+    try{
+      GAMES.forEach(function(g){
+        if(g.id==='breakout'){g.run=function(){try{return G.brickB()}catch(e){toast('حصلت مشكلة، جرّب تاني')}};g.desc='اسحب المضرب وفرقع الطوب — ٣ قلوب ومستويات';}
+        if(g.id==='snake'){g.run=function(){try{return G.snakeB()}catch(e){toast('حصلت مشكلة، جرّب تاني')}};g.desc='كّل واطول واسرع — بالأسهم أو السحب';}
+      });
+    }catch(e){}
+  })();
+})();
+
+
 /* ---------- online ---------- */
   const Tick={i:null};
   OG.tavla={
@@ -16261,7 +16789,7 @@ window.addEventListener('load',function(){try{
 
 <script>
 (function(){
-  window.__BUILD='v239';
+  window.__BUILD='v240';
 (function(){try{
   if(!navigator.onLine)return;
   var last=0;try{last=parseInt(localStorage.getItem('gameya.warm')||'0',10)||0}catch(e){}
