@@ -2085,6 +2085,81 @@ window.ROZ_ICS={build:buildPrayerICS,download:downloadICS,name:icsFileName};
           'بالأيام: '+ad(days)+' يوم<br>عيد ميلادك الجاي بعد '+ad(left)+' يوم.';
       };
     } },
+  { id:'units', name:'محوّل وحدات', cat:'adawat',
+    icon:'<path d="M4 9h16M4 15h16M9 4v16M15 4v16"/>',
+    render:function(){
+      return '<div class="card"><div class="ttl">محوّل وحدات</div>'+
+        '<div class="row"><label>النوع</label><select id="uCat" style="flex:1">'+
+          '<option value="len">طول</option><option value="wt">وزن</option><option value="vol">حجم</option><option value="tmp">حرارة</option><option value="spd">سرعة</option></select></div>'+
+        '<div class="row"><label>القيمة</label><input id="uVal" type="number" inputmode="decimal" placeholder="اكتب رقم" style="flex:1"></div>'+
+        '<div class="row"><label>من</label><select id="uFrom" style="flex:1"></select></div>'+
+        '<div class="row"><label>لـ</label><select id="uTo" style="flex:1"></select></div>'+
+        '<button class="btn" id="uGo" style="width:100%;margin-top:8px">حوّل</button>'+
+        '<div id="uOut" class="muted" style="margin-top:10px;font-size:14px"></div></div>';
+    },
+    bind:function(){
+      var U={
+        len:{n:'طول',u:{'مليمتر':0.001,'سنتيمتر':0.01,'متر':1,'كيلومتر':1000,'بوصة':0.0254,'قدم':0.3048,'ميل':1609.344}},
+        wt:{n:'وزن',u:{'جرام':0.001,'كيلوجرام':1,'طن':1000,'رطل':0.45359237,'أونصة':0.028349523125}},
+        vol:{n:'حجم',u:{'مللي':0.001,'لتر':1,'كوب':0.24,'جالون':3.785411784}},
+        spd:{n:'سرعة',u:{'كم/ساعة':1,'م/ث':3.6,'ميل/ساعة':1.609344}}
+      };
+      var cat=document.getElementById('uCat'),from=document.getElementById('uFrom'),to=document.getElementById('uTo'),
+          val=document.getElementById('uVal'),out=document.getElementById('uOut'),go=document.getElementById('uGo');
+      if(!cat)return;
+      var ad=window.ROZ.ad;
+      function fill(){
+        var k=cat.value,opts='';
+        if(k==='tmp'){opts='<option>مئوية</option><option>فهرنهايت</option><option>كلفن</option>'}
+        else{Object.keys(U[k].u).forEach(function(n){opts+='<option>'+n+'</option>'})}
+        from.innerHTML=opts;to.innerHTML=opts;
+        if(to.options.length>1)to.selectedIndex=1;
+        out.textContent='';
+      }
+      cat.onchange=fill;fill();
+      go.onclick=function(){
+        var v=parseFloat(val.value);
+        if(isNaN(v)){out.textContent='اكتب رقم الأول.';return}
+        var k=cat.value,f=from.value,t=to.value,r;
+        if(k==='tmp'){
+          var c=f==='مئوية'?v:(f==='فهرنهايت'?(v-32)*5/9:v-273.15);
+          r=t==='مئوية'?c:(t==='فهرنهايت'?c*9/5+32:c+273.15);
+        }else{
+          var base=v*U[k].u[f];
+          r=base/U[k].u[t];
+        }
+        var txt=Math.abs(r)>=1000?r.toFixed(0):(Math.abs(r)>=1?r.toFixed(2):r.toFixed(4));
+        out.innerHTML='<b style="color:var(--gold2);font-size:17px">'+ad(txt)+' '+t+'</b><div style="font-size:12px;margin-top:4px">'+ad(v)+' '+f+' = '+ad(txt)+' '+t+'</div>';
+      };
+    } },
+  { id:'discount', name:'حاسبة خصم وفاتورة', cat:'adawat',
+    icon:'<path d="M5 19L19 5M8 7.5a1.5 1.5 0 1 1 0 .01M16 16.5a1.5 1.5 0 1 1 0 .01"/>',
+    render:function(){
+      return '<div class="card"><div class="ttl">حاسبة خصم وفاتورة</div>'+
+        '<div class="row"><label>السعر</label><input id="dPrice" type="number" inputmode="decimal" placeholder="٠" style="flex:1"></div>'+
+        '<div class="row"><label>الخصم %</label><input id="dOff" type="number" inputmode="decimal" placeholder="٠" style="flex:1"></div>'+
+        '<div class="row"><label>ضريبة %</label><input id="dTax" type="number" inputmode="decimal" placeholder="٠" style="flex:1"></div>'+
+        '<button class="btn" id="dGo" style="width:100%;margin-top:8px">احسب</button>'+
+        '<div id="dOut" class="muted" style="margin-top:10px"></div></div>';
+    },
+    bind:function(){
+      var p=document.getElementById('dPrice'),o=document.getElementById('dOff'),t=document.getElementById('dTax'),
+          g=document.getElementById('dGo'),out=document.getElementById('dOut');
+      if(!g)return;
+      var ad=window.ROZ.ad;
+      function money(n){return ad(n.toFixed(2).replace(/\.00$/,''))}
+      g.onclick=function(){
+        var price=parseFloat(p.value),off=parseFloat(o.value)||0,tax=parseFloat(t.value)||0;
+        if(isNaN(price)){out.textContent='اكتب السعر الأول.';return}
+        var disc=price*off/100, after=price-disc, taxv=after*tax/100, total=after+taxv;
+        out.innerHTML='<div style="font-size:13px;line-height:2">السعر: '+money(price)+'<br>'+
+          'الخصم ('+ad(off)+'%): −'+money(disc)+'<br>'+
+          'بعد الخصم: '+money(after)+'<br>'+
+          'الضريبة ('+ad(tax)+'%): +'+money(taxv)+'</div>'+
+          '<div style="margin-top:8px;font-size:18px;font-weight:900;color:var(--gold2)">الإجمالي: '+money(total)+'</div>'+
+          '<div style="font-size:12px;margin-top:4px">وفّرت: '+money(disc)+'</div>';
+      };
+    } },
   { id:'occasions', name:'المناسبات والأعياد', cat:'adawat',
     icon:'<path d="M12 4l2.2 4.6 5 .7-3.6 3.5.9 5-4.5-2.4-4.5 2.4.9-5L4.8 9.3l5-.7z"/>',
     render:function(){
