@@ -15358,8 +15358,8 @@ window.__COVERS=(window.__COVERS||{});
   '@keyframes m4hit{0%{transform:translateY(12%) scale(1)}45%{transform:translateY(12%) scale(.72)}100%{transform:translateY(105%) scale(.9)}}'+
   '.m4hole.bombhit{animation:m4shake .3s}'+
   '@keyframes m4shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}'+
-  '.m4pop{position:absolute;font-weight:900;font-size:18px;color:#7ef0c4;pointer-events:none;animation:m4rise .6s ease forwards}'+
-  '@keyframes m4rise{from{opacity:1;transform:translateY(0)}to{opacity:0;transform:translateY(-34px)}}'+
+  '.m4pop{position:absolute;z-index:6;font-weight:900;font-size:22px;color:#fff;text-shadow:0 2px 8px #000,0 0 14px #000000cc;pointer-events:none;animation:m4rise .7s ease forwards}'+
+  '@keyframes m4rise{from{opacity:1;transform:translateY(6px) scale(.9)}35%{opacity:1;transform:translateY(-10px) scale(1.1)}to{opacity:0;transform:translateY(-52px) scale(1)}}'+
   /* maze */
   '.m5maze{direction:ltr;touch-action:none;display:grid;gap:1px;background:#0b1420;border:1px solid #1e2b3c;border-radius:16px;padding:6px;margin:auto;width:100%}'+
   '.m5c{aspect-ratio:1/1;border-radius:2px}'+
@@ -15437,12 +15437,12 @@ window.__COVERS=(window.__COVERS||{});
         score=Math.max(0,score-2);
         G.sfx.bad();
         hh.el.classList.add('bombhit');
-        float('−٢','#fca5a5',hh.el);
+        float('−٢','#ffb4b4',hh.el);
         setTimeout(function(){hh.el.classList.remove('up','bombhit')},240);
       }else{
         score+=1;G.sfx.good();
         hh.el.classList.add('hit');
-        float('+١','#7ef0c4',hh.el);
+        float('+١','#ffffff',hh.el);
         setTimeout(function(){hh.el.classList.remove('up','hit')},220);
       }
       hudPaint();
@@ -16791,7 +16791,7 @@ window.addEventListener('load',function(){try{
 
 <script>
 (function(){
-  window.__BUILD='v241';
+  window.__BUILD='v242';
 (function(){try{
   if(!navigator.onLine)return;
   var last=0;try{last=parseInt(localStorage.getItem('gameya.warm')||'0',10)||0}catch(e){}
