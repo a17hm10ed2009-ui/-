@@ -17505,10 +17505,11 @@ G.crossB=function(names){
     {w:'تمر',r:0,c:1,dir:'d',clue:'فاكهة صفرا حلوة'},
     {w:'مرحبا',r:2,c:0,dir:'a',clue:'تحية لما تقابل حد'}
   ];
-  var N=6,sol={},inputs={},msg,checked;
+  var N=6,LET='ابتثجحخدذرزسشصضطظعغفقكلمنهوية';
+  var sol={},val={},focusK=null,msg;
   function key(r,c){return r+','+c}
   function build(){
-    sol={};inputs={};checked=false;msg='';
+    sol={};val={};focusK=null;msg='دوس على خانة وبعدين اكتب الحرف';
     W.forEach(function(x){
       for(var i=0;i<x.w.length;i++){
         var r=x.dir==='a'?x.r:x.r+i, c=x.dir==='a'?x.c+i:x.c;
@@ -17516,15 +17517,46 @@ G.crossB=function(names){
       }
     });
   }
+  function nextCell(k){
+    var parts=k.split(','),r=+parts[0],c=+parts[1];
+    for(var i=1;i<N*N;i++){
+      var cc=c+i; if(cc>=N)break;
+      var kk=key(r,cc); if(sol[kk])return kk;
+    }
+    for(var j=1;j<N*N;j++){
+      var rr=r+j; if(rr>=N)break;
+      for(var q=0;q<N;q++){var k2=key(rr,q);if(sol[k2])return k2}
+    }
+    return null;
+  }
+  function firstEmpty(){
+    var ks=Object.keys(sol);
+    for(var i=0;i<ks.length;i++)if(!val[ks[i]])return ks[i];
+    return ks[0];
+  }
+  function type(ch){
+    if(!focusK)focusK=firstEmpty();
+    if(!focusK)return;
+    val[focusK]=ch;G.sfx.tap();
+    var nx=nextCell(focusK);
+    if(nx)focusK=nx;
+    paint();
+  }
+  function back(){
+    if(!focusK)return;
+    if(val[focusK]){val[focusK]='';paint();return}
+    var parts=focusK.split(','),r=+parts[0],c=+parts[1];
+    for(var i=1;i<N*N;i++){
+      var cc=c-i; if(cc<0)break;
+      var kk=key(r,cc); if(sol[kk]){focusK=kk;val[kk]='';paint();return}
+    }
+  }
   function check(){
     var wrong=0,empty=0;
     Object.keys(sol).forEach(function(k){
-      var el=inputs[k];
-      if(!el)return;
-      var v=(el.value||'').trim();
+      var v=val[k]||'';
       if(!v){empty++;return}
-      if(v!==sol[k]){wrong++;el.style.background='#3b1418';el.style.borderColor='#ef4444'}
-      else{el.style.background='#0f2a22';el.style.borderColor='#2ee0b0'}
+      if(v!==sol[k])wrong++;
     });
     if(empty){msg='فيه '+ad(empty)+' خانة فاضية';G.sfx.bad()}
     else if(wrong){msg='فيه '+ad(wrong)+' حرف غلط';G.sfx.bad()}
@@ -17533,36 +17565,55 @@ G.crossB=function(names){
   }
   function paint(){
     var w=h('div');
-    w.style.cssText='display:flex;flex-direction:column;gap:10px;padding:4px 2px';
+    w.style.cssText='display:flex;flex-direction:column;justify-content:center;gap:10px;padding:4px 2px;min-height:calc(100vh - 170px)';
     if(msg)w.appendChild(h('div','mini',msg));
     var g=h('div');
-    g.style.cssText='display:grid;grid-template-columns:repeat('+N+',1fr);gap:5px;direction:rtl;max-width:330px;margin:0 auto;width:100%';
+    g.style.cssText='display:grid;grid-template-columns:repeat('+N+',1fr);gap:6px;direction:rtl;max-width:360px;margin:0 auto;width:100%';
     for(var r=0;r<N;r++)for(var c=0;c<N;c++)(function(r,c){
       var k=key(r,c);
       if(!sol[k]){
-        var b=h('div');b.style.cssText='aspect-ratio:1/1';g.appendChild(b);return;
+        var b=h('div');b.style.cssText='aspect-ratio:1/1;border-radius:8px;border:1px solid rgba(255,255,255,.06)';g.appendChild(b);return;
       }
-      var inp=document.createElement('input');
-      inp.maxLength=1;inp.value=(inputs[k]&&inputs[k].value)||'';
-      inp.style.cssText='width:100%;aspect-ratio:1/1;text-align:center;font-family:inherit;font-weight:900;font-size:20px;border-radius:8px;border:2px solid #2a3a4d;background:#16202e;color:#e2e8f0;padding:0';
-      inp.oninput=function(){inp.value=inp.value.slice(-1);inp.style.background='#16202e';inp.style.borderColor='#2a3a4d'};
-      inputs[k]=inp;g.appendChild(inp);
+      var v=val[k]||'';
+      var isF=focusK===k;
+      var cell=h('button',null,v);
+      cell.style.cssText='aspect-ratio:1/1;border-radius:9px;border:2px solid '+(isF?'#facc15':'#2a3a4d')+
+        ';background:'+(v?'#16202e':'#0f1720')+';color:#e2e8f0;font-family:inherit;font-weight:900;font-size:22px;padding:0'+
+        (isF?';box-shadow:0 0 0 3px #facc1533':'');
+      cell.onclick=function(){focusK=k;G.sfx.tap();paint()};
+      g.appendChild(cell);
     })(r,c);
     w.appendChild(g);
+    var kb=h('div');
+    kb.style.cssText='display:grid;grid-template-columns:repeat(8,1fr);gap:5px;max-width:360px;margin:6px auto 0;width:100%;direction:rtl';
+    LET.split('').forEach(function(ch){
+      var b=h('button',null,ch);
+      b.style.cssText='height:40px;border-radius:9px;border:1px solid #2a3a4d;background:#1b2634;color:#e2e8f0;font-family:inherit;font-weight:900;font-size:17px;padding:0';
+      b.onclick=function(){type(ch)};
+      kb.appendChild(b);
+    });
+    var del=h('button',null,'⌫');
+    del.style.cssText='height:40px;border-radius:9px;border:1px solid #2a3a4d;background:#3a1a22;color:#fca5a5;font-family:inherit;font-weight:900;font-size:17px;padding:0';
+    del.onclick=back;
+    kb.appendChild(del);
+    w.appendChild(kb);
     var cl=h('div');
-    cl.style.cssText='display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:800;color:#cbd5e1;margin-top:4px';
+    cl.style.cssText='display:flex;flex-direction:column;gap:5px;font-size:12.5px;font-weight:800;color:#cbd5e1;margin-top:6px';
     W.forEach(function(x,i){
       var d=h('div','mini',ad(i+1)+') '+(x.dir==='a'?'أفقي':'تحت')+' — '+x.clue+' ('+ad(x.w.length)+' حروف)');
       d.style.textAlign='start';cl.appendChild(d);
     });
     w.appendChild(cl);
-    w.appendChild(btn('تحقق','primary wide',check));
-    w.appendChild(btn('لعبة جديدة','wide',function(){build();paint()}));
+    var row=h('div','two');
+    row.appendChild(btn('تحقق','primary',check));
+    row.appendChild(btn('لعبة جديدة','ghost',function(){build();paint()}));
+    w.appendChild(row);
     w.appendChild(btn('اخرج','wide',goHome));
     show(w);
   }
   build();paint();
 };
+
 
 /* ---------- بنك الحظ ---------- */
 G.bankB=function(names){
@@ -19950,7 +20001,7 @@ window.addEventListener('load',function(){try{
 
 <script>
 (function(){
-  window.__BUILD='v330';
+  window.__BUILD='v332';
 (function(){try{
   if(!navigator.onLine)return;
   var last=0;try{last=parseInt(localStorage.getItem('gameya.warm')||'0',10)||0}catch(e){}
