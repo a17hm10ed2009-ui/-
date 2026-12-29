@@ -766,7 +766,7 @@ function otFetch(mm,dd,B){
       var t=e.text||'';
       if(BAD.test(t))return -10;
       if(GOOD.test(t))return 5;
-      if(POL.test(t))return -3;
+      if(POL.test(t))return -6;
       return 1;
     }
     var evAll=res[0].filter(function(e){return e.text}).map(function(e){return {e:e,s:score(e)}});
