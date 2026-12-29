@@ -12482,7 +12482,7 @@ G.snakeLocal=function(names){
 /* ---------- ٣٠. سوليتير كلوندايك ---------- */
 G.solitaireLocal=function(names){
   var SU=['♠','♥','♦','♣'],RED=[0,1,0,1];
-  var tab,fnd,stock,waste,sel,moves,ph,hist=[],t0=0,tiv=null;
+  var tab,fnd,stock,waste,sel,moves,ph,hist=[],t0=0,tiv=null,note='';
   function fmt(){
     var d=Math.max(0,Math.floor((Date.now()-t0)/1000));
     var m=Math.floor(d/60),ss=d%60;
@@ -12570,18 +12570,23 @@ G.solitaireLocal=function(names){
     var topRow=h('div');
     topRow.style.cssText='display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin:6px 0;direction:ltr';
     var st=slot(stock.length?('الرصيد '+ad(stock.length)):'فاضي',function(){
-      if(stock.length){push();var c=stock.pop();c.up=1;waste.push(c);sel=null;paint();return}
-      if(waste.length){push();stock=waste.reverse();stock.forEach(function(c){c.up=0});waste=[];paint();return}
+      if(stock.length){push();var c=stock.pop();c.up=1;waste.push(c);moves++;sel=null;note='';try{G.sfx.tap()}catch(e){};paint();return}
+      if(waste.length){push();stock=waste.reverse();stock.forEach(function(c){c.up=0});waste=[];moves++;sel=null;note='';paint();return}
       try{G.sfx.bad&&G.sfx.bad()}catch(e){}
       toast('مفيش ورق تاني');
     });
     topRow.appendChild(st);
     var wt=slot('','');
-    wt.style.cssText+=';padding:0;border:none;background:transparent';
+    wt.style.cssText+=';padding:0;border:none;background:transparent;position:relative';
     if(waste.length){
       var wc=cardBox(top(waste),'cursor:pointer');
       wc.onclick=function(){try{G.sfx.tap()}catch(e){};sel={k:'w',i:0,j:0};paint()};
       if(sel&&sel.k==='w')wc.style.outline='3px solid #fbbf24';
+      if(waste.length>1){
+        var chip=h('span',null,ad(waste.length));
+        chip.style.cssText='position:absolute;bottom:2px;right:2px;font-size:10px;font-weight:900;color:#0b1220;background:#7ee0c0;border-radius:7px;padding:0 5px;z-index:5';
+        wt.appendChild(chip);
+      }
       wt.appendChild(wc);
     }
     topRow.appendChild(wt);
@@ -12612,7 +12617,8 @@ G.solitaireLocal=function(names){
         col.appendChild(em);
       }
       tab[j].forEach(function(c,idx){
-        var bx=cardBox(c,'margin-top:'+(idx===0?'0':(c.up?'-34px':'-40px'))+';position:relative;z-index:'+idx);
+        var selHere=(sel&&sel.k==='t'&&sel.i===j&&sel.j===idx);
+        var bx=cardBox(c,'margin-top:'+(idx===0?'0':(c.up?'-34px':'-40px'))+';position:relative;z-index:'+idx+(selHere?';outline:3px solid #fbbf24;outline-offset:-2px':''));
         bx.onclick=function(){
           try{G.sfx.tap()}catch(e){}
           if(sel&&(sel.k==='w'||sel.k==='f'||(sel.k==='t'&&(sel.i!==j||sel.j!==idx)))){tryTab(j);return}
@@ -12625,6 +12631,7 @@ G.solitaireLocal=function(names){
       cols.appendChild(col);
     })(j);
     w.appendChild(cols);
+    window.__sol=function(){return {moves:moves,stock:stock.length,waste:waste.length,tab:tab.map(function(p){return p.length}),fnd:fnd.map(function(f){return f.length}),sel:sel}};
     function tryTab(j){ if(!sel)return; if(sel.k==='t'&&sel.i===j){sel=null;paint();return}
       var before=sel;push();
       if(!doMove(before,{k:'t',i:j})){hist.pop();try{G.sfx.bad&&G.sfx.bad()}catch(e){}}
@@ -12636,14 +12643,13 @@ G.solitaireLocal=function(names){
       else if(sel.k==='t'){if(sel.j!==tab[sel.i].length-1)return toast('الورقة دي مش الأخيرة في العمود');c=top(tab[sel.i])}
       else return;
       if(!c)return;
-      if(c.s!==s){try{G.sfx.bad&&G.sfx.bad()}catch(e){};return toast('مكان الأساس ده لنوع تاني')}
+      if(c.s!==s){try{G.sfx.bad&&G.sfx.bad()}catch(e){};note='الأساس ده لنوع تاني — جرّب الأساس اللي عليه '+SU[c.s];paint();return}
       var before=sel;push();
       if(!doMove(before,{k:'f',i:s})){hist.pop();try{G.sfx.bad&&G.sfx.bad()}catch(e){}}
       paint();
     }
-    w.appendChild(b1Bar('دوس على الورقة بعدين على المكان. الأساس بيتبني من A لـ K.'));
+    w.appendChild(b1Bar(note?note:'دوس على الورقة بعدين على المكان. الأساس بيتبني من A لـ K.'));
     w.appendChild(b1Row([btn('لعبة جديدة','sm',function(){reset();paint()}),btn('تراجع','sm',undo)]));
-    w.appendChild(btn('اخرج','wide',goHome));
     show(w);
   }
   reset();paint();
@@ -19024,7 +19030,7 @@ window.addEventListener('load',function(){try{
 
 <script>
 (function(){
-  window.__BUILD='v301';
+  window.__BUILD='v302';
 (function(){try{
   if(!navigator.onLine)return;
   var last=0;try{last=parseInt(localStorage.getItem('gameya.warm')||'0',10)||0}catch(e){}
