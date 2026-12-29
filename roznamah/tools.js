@@ -771,11 +771,8 @@ function otFetch(mm,dd,B){
     }
     var evAll=res[0].filter(function(e){return e.text}).map(function(e){return {e:e,s:score(e)}});
     evAll.sort(function(a,b){return b.s-a.s});
-    var violent=0,ev=[];
-    evAll.forEach(function(x){
-      if(x.s<=-10){if(violent>=1)return;violent++}
-      if(ev.length<8)ev.push(x.e);
-    });
+    var ev=evAll.filter(function(x){return x.s>=1}).slice(0,8).map(function(x){return x.e});
+    var noneLight=!ev.length;
     var bi=res[1].filter(function(e){return e.text}).slice(0,6);
     var de=res[2].filter(function(e){return e.text}).slice(0,6);
     if(!ev.length&&!bi.length&&!de.length){B.innerHTML='<div class="muted">مفيش محتوى متاح للتاريخ ده على ويكيبيديا.</div>';return}
@@ -792,7 +789,8 @@ function otFetch(mm,dd,B){
       if(!arr.length)return '';
       return '<div style="margin-top:14px;font-size:12.5px;font-weight:900;color:var(--muted)">'+title+'</div>'+arr.map(row).join('');
     }
-    B.innerHTML=sec('مواليد',bi)+sec('أحداث',ev)+sec('وفيات',de);
+    var evSec=ev.length?sec('أحداث',ev):'<div style="margin-top:14px;font-size:12.5px;font-weight:900;color:var(--muted)">أحداث</div><div class="muted" style="font-size:12.5px;line-height:1.9;padding:8px 0">مفيش أحداث ثقافية أو اكتشافات في اليوم ده على ويكيبيديا — شوف مواليد اليوم فوق.</div>';
+    B.innerHTML=sec('مواليد',bi)+evSec+sec('وفيات',de);
   });
 }
 
