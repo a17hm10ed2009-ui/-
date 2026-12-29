@@ -2013,6 +2013,57 @@ window.ROZ_ICS={build:buildPrayerICS,download:downloadICS,name:icsFileName};
         '<div class="muted" style="margin-top:10px;font-size:11px">المصدر: ويكيبيديا العربية. المحتوى للتعريف العام ومش بديل عن إسعاف محترف.</div></div>';
     },
     bind:function(){ faBind(); } },
+  { id:'sleepcalc', name:'حاسبة النوم', cat:'seha',
+    icon:'<path d="M20 14a8 8 0 1 1-9-9 6 6 0 0 0 9 9z"/>',
+    render:function(){
+      return '<div class="card"><div class="ttl">حاسبة النوم</div>'+
+        '<div class="muted">دورة النوم ٩٠ دقيقة تقريبًا. اختار إنت عايز تصحى امتى، ونقولك تنام امتى (بتحسب ٥ أو ٦ دورات + وقت الدخول في النوم).</div>'+
+        '<div class="row"><label>هتصحى الساعة</label><input id="slW" type="time" value="07:00" style="flex:1"></div>'+
+        '<button class="btn" id="slGo" style="width:100%;margin-top:8px">احسب</button>'+
+        '<div id="slOut" class="muted" style="margin-top:10px"></div></div>';
+    },
+    bind:function(){
+      var w=document.getElementById('slW'),g=document.getElementById('slGo'),o=document.getElementById('slOut');
+      if(!g)return;
+      var ad=window.ROZ.ad;
+      g.onclick=function(){
+        var v=w.value;if(!v){o.textContent='اختار وقت الصحيان.';return}
+        var p=v.split(':'),h=+p[0],m=+p[1];
+        var base=new Date();base.setHours(h,m,0,0);
+        var rows='';
+        [6,5,4].forEach(function(cy){
+          var t=new Date(base.getTime()-(cy*90+15)*60000);
+          var hh=t.getHours(),mm=t.getMinutes();
+          var h12=hh%12||12, suf=hh<12?'ص':'م';
+          rows+='<div style="display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--line2)">'+
+            '<div style="font-size:13px;font-weight:800">'+ad(cy)+' دورات نوم</div>'+
+            '<div style="font-size:14px;font-weight:900;color:var(--gold2)">'+ad(h12)+':'+ad(('0'+mm).slice(-2))+' '+suf+'</div></div>';
+        });
+        o.innerHTML=rows+'<div style="font-size:11.5px;margin-top:8px;line-height:1.8">الحساب تقديري على أساس ٩٠ دقيقة للدورة + ١٥ دقيقة للدخول في النوم. المصدر: دورات النوم (٩٠ دقيقة) — معلومات نوم عامة، ومش بديل عن استشارة طبيب لو عندك مشكلة نوم.</div>';
+      };
+    } },
+  { id:'watercalc', name:'حاسبة الماء اليومية', cat:'seha',
+    icon:'<path d="M12 3s6 6.5 6 10.5a6 6 0 0 1-12 0C6 9.5 12 3 12 3z"/>',
+    render:function(){
+      return '<div class="card"><div class="ttl">حاسبة الماء اليومية</div>'+
+        '<div class="muted">تقدير بسيط لاحتياجك من الماء في اليوم على أساس ٣٥ مل لكل كيلوجرام من وزن الجسم.</div>'+
+        '<div class="row"><label>الوزن (كجم)</label><input id="wcW" type="number" inputmode="decimal" placeholder="٧٠" style="flex:1"></div>'+
+        '<button class="btn" id="wcGo" style="width:100%;margin-top:8px">احسب</button>'+
+        '<div id="wcOut" class="muted" style="margin-top:10px"></div></div>';
+    },
+    bind:function(){
+      var w=document.getElementById('wcW'),g=document.getElementById('wcGo'),o=document.getElementById('wcOut');
+      if(!g)return;
+      var ad=window.ROZ.ad;
+      g.onclick=function(){
+        var kg=parseFloat(w.value);
+        if(isNaN(kg)||kg<=0){o.textContent='اكتب وزنك بالأرقام.';return}
+        var ml=Math.round(kg*35), cups=Math.round(ml/250);
+        o.innerHTML='<div style="font-size:18px;font-weight:900;color:var(--gold2)">'+ad(ml)+' مل في اليوم</div>'+
+          '<div style="font-size:13px;margin-top:6px">حوالي '+ad(cups)+' كوباية (٢٥٠ مل) موزّعة على اليوم.</div>'+
+          '<div style="font-size:11.5px;margin-top:8px;line-height:1.8">الحساب تقديري، وبيزيد في الجو الحار أو مع الرياضة. المصدر: قاعدة ٣٥ مل/كجم — إرشاد عام للسوائل، ومش بديل عن نصيحة طبيب خصوصًا في أمراض القلب أو الكلى.</div>';
+      };
+    } },
   { id:'fitness', name:'اللياقة البدنية', cat:'seha',
     icon:'<path d="M4 12h3l2-5 3 10 2-5h6"/>',
     render:function(){
