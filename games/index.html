@@ -11256,13 +11256,14 @@ G.warcardsLocal=function(names){
 /* ---------- ٨. نيم ---------- */
 G.nimLocal=function(names){
   var nm=[names[0]||'لاعب ١',names[1]||'لاعب ٢'];
-  var P,turn,ph,last;
-  function reset(){P=[3,5,7];turn=0;ph='play';last=''}
+  var P,turn,ph,last,sel={pi:-1,from:-1};
+  function reset(){P=[3,5,7];turn=0;ph='play';last='';sel={pi:-1,from:-1}}
   function left(){return P[0]+P[1]+P[2]}
   function take(pi,from){
     var n=P[pi]-from;
     if(n<=0)return;
     P[pi]=from;
+    sel={pi:-1,from:-1};
     last=nm[turn]+' خد '+ad(n)+' حجر';
     try{G.sfx.tap()}catch(e){}
     if(left()===0){ph='over';paint();return}
@@ -11282,12 +11283,20 @@ G.nimLocal=function(names){
       row.style.cssText='display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:4px 0 10px';
       for(var i=0;i<cnt;i++)(function(i){
         var b=h('button',null,'●');
-        b.style.cssText='width:34px;height:34px;border-radius:50%;border:1px solid #38bdf8;background:radial-gradient(circle at 35% 30%,#7dd3fc,#0369a1);color:transparent;font-size:0;padding:0';
-        b.onclick=function(){take(pi,i)};
+        var isSel=(sel.pi===pi&&sel.from===i), isCut=(sel.pi===pi&&i>=sel.from);
+        b.style.cssText='width:34px;height:34px;border-radius:50%;border:2px solid '+(isSel?'#facc15':'#38bdf8')+
+          ';background:radial-gradient(circle at 35% 30%,'+(isSel?'#fde68a,#f59e0b':'#7dd3fc,#0369a1')+')'+
+          ';color:transparent;font-size:0;padding:0;transition:transform .12s,opacity .12s'+
+          (isSel?';transform:scale(1.22);box-shadow:0 0 0 4px #facc1555':'')+(isCut&&!isSel?';opacity:.42':'');
+        b.onclick=function(){
+          if(sel.pi===pi&&sel.from===i){take(pi,i);return}
+          sel={pi:pi,from:i};try{G.sfx.tap()}catch(e){}paint();
+        };
         row.appendChild(b);
       })(i);
       w.appendChild(row);
     });
+    if(sel.pi>=0)w.appendChild(b1Bar('هتاخد '+ad(P[sel.pi]-sel.from)+' حجر من صف '+ad(sel.pi+1)+' — دوس على نفس الحجر تاني عشان تنفّذ'));
     w.appendChild(b1Bar('دوس على الحجر اللي عايز تاخده — هتاخده هو وكل اللي بعده من نفس الصف. آخر حجر في اللعبة بيكسب.'));
     w.appendChild(btn('اخرج','wide',goHome));
     show(w);
@@ -19131,7 +19140,7 @@ window.addEventListener('load',function(){try{
 
 <script>
 (function(){
-  window.__BUILD='v309';
+  window.__BUILD='v310';
 (function(){try{
   if(!navigator.onLine)return;
   var last=0;try{last=parseInt(localStorage.getItem('gameya.warm')||'0',10)||0}catch(e){}
