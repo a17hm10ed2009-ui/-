@@ -14392,8 +14392,8 @@ window.__COVERS=(window.__COVERS||{});
         for(let k=0;k<n;k++){
           const ck=h('span','bgck');
           ck.style.background=col;
-          ck.style.top=(v>0? (k*13)+'px' : 'auto');
-          ck.style.bottom=(v<0? (k*13)+'px' : 'auto');
+          if(p.row){ck.style.bottom=(k*13)+'px'}
+          else{ck.style.top=(k*13)+'px'}
           pt.appendChild(ck);
         }
         if(Math.abs(v)>5)pt.appendChild(h('span','bgn',ad(Math.abs(v))));
@@ -18867,7 +18867,7 @@ window.addEventListener('load',function(){try{
 
 <script>
 (function(){
-  window.__BUILD='v289';
+  window.__BUILD='v290';
 (function(){try{
   if(!navigator.onLine)return;
   var last=0;try{last=parseInt(localStorage.getItem('gameya.warm')||'0',10)||0}catch(e){}
