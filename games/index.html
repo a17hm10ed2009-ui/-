@@ -16689,8 +16689,10 @@ G.bingoB=function(names){
   function paint(){
     var w=b1Panel();
     if(ph==='over'){
+      const burst=h('div','em');
+      burst.innerHTML='<svg width="64" height="64" viewBox="0 0 64 64"><circle cx="32" cy="32" r="30" fill="#0f3d2e" stroke="#22d3a6" stroke-width="2"/><text x="32" y="39" text-anchor="middle" font-family="system-ui" font-size="15" font-weight="900" fill="#7ee0c0">BINGO</text></svg>';
       w.appendChild(stage('ok',[
-        h('div','em','🎉'),
+        burst,
         h('div','who','بينغو!'),
         h('div','hint','كمّلت خط كامل بعد '+ad(won||called.length)+' رقم')
       ]));
@@ -19022,7 +19024,7 @@ window.addEventListener('load',function(){try{
 
 <script>
 (function(){
-  window.__BUILD='v300';
+  window.__BUILD='v301';
 (function(){try{
   if(!navigator.onLine)return;
   var last=0;try{last=parseInt(localStorage.getItem('gameya.warm')||'0',10)||0}catch(e){}
