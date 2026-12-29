@@ -4864,7 +4864,7 @@ GAMES.push(
 {id:'twist',em:'👅',title:'اتحداك تقول',desc:'قول الجملة اللي بتلف اللسان ٣ مرات من غير غلطة',min:2,max:8,run:twistRun,badge:'٢+ لاعبين',rules:'كل لاعب بالدور يقول جملة صعبة ٣ مرات ورا بعض بسرعة. الجماعة تحكم لو غلط.',opts:[{k:'sec',label:'وقت الدور',def:20,ch:[[15,'١٥ ث'],[20,'٢٠ ث'],[30,'٣٠ ث']]},{k:'rounds',label:'أدوار كل لاعب',def:2,ch:[[1,'١'],[2,'٢'],[3,'٣']]}]},
 {id:'story',em:'📖',title:'حكاية بالتتابع',desc:'كمّلوا الحكاية جملة جملة بكلمات عشوائية',min:3,max:8,run:storyRun,rules:'بداية حكاية بتظهر، وكل لاعب يكمّلها بجملة لازم يدخل فيها كلمة عشوائية. الجماعة تدي نقطة للجملة الحلوة.',opts:[{k:'sec',label:'وقت الجملة',def:20,ch:[[15,'١٥ ث'],[20,'٢٠ ث'],[30,'٣٠ ث']]},{k:'rounds',label:'أدوار كل لاعب',def:2,ch:[[1,'١'],[2,'٢'],[3,'٣']]}]},
 {id:'timeline',em:'⏳',title:'ترتيب الأحداث',desc:'رتّب ٤ أحداث من الأقدم للأحدث',min:1,max:4,run:timelineRun,sect:'quick',badge:'١-٤ لاعبين',rules:'٤ أحداث تاريخية وتكنولوجية. رتبهم من الأقدم للأحدث. نقطة لكل مكان صح.',opts:[{k:'rounds',label:'أدوار كل لاعب',def:3,ch:[[2,'٢'],[3,'٣'],[5,'٥']]}]},
-{id:'typeen',em:'⌨️',title:'سرعة الكتابة',desc:'اكتب جمل إنجليزي بأسرع ما تقدر · English Typing',min:1,max:6,run:typeEnRun,sect:'quick',badge:'١-٦ لاعبين',rules:'اكتب كل جملة إنجليزي بالظبط. النتيجة = كلمة في الدقيقة × الدقة.',opts:[{k:'rounds',label:'أدوار كل لاعب',def:2,ch:[[1,'١'],[2,'٢'],[3,'٣']]}]},
+{id:'typeen',em:'⌨️',title:'سرعة الكتابة بالإنجليزي',desc:'اكتب جمل إنجليزي بأسرع ما تقدر · English Typing',min:1,max:6,run:typeEnRun,sect:'quick',badge:'١-٦ لاعبين',rules:'اكتب كل جملة إنجليزي بالظبط. النتيجة = كلمة في الدقيقة × الدقة.',opts:[{k:'rounds',label:'أدوار كل لاعب',def:2,ch:[[1,'١'],[2,'٢'],[3,'٣']]}]},
 
 {id:'breakout',em:'🧱',title:'حجر طوب',desc:'فرقع الطوب بالكرة والمضرب',min:1,max:1,run:breakoutRun,direct:1,sect:'quick',badge:'فردي'},
 {id:'odd',em:'🎨',title:'اللون المختلف',desc:'دوس على المربع اللي لونه مختلف',min:1,max:1,run:oddRun,direct:1,sect:'quick',badge:'فردي'},
@@ -12900,7 +12900,7 @@ G.unoLocal=function(names){
         if(c.c===4){wildIdx=i;paint();return}
         playCard(0,i);paint();
       });
-      if(!ok)el.style.filter='brightness(.55)';else el.style.boxShadow='0 0 0 3px #facc15';
+      if(!ok)el.style.filter='brightness(.55)';else if(who===0)el.style.boxShadow='0 0 0 3px #facc15';
       hb.appendChild(el);
     });
     w.appendChild(hb);
@@ -16371,8 +16371,8 @@ if(g.id==='snake'){g.run=function(){try{return G.snakeB()}catch(e){toast('حصل
 (function(){
   var CSS=''+
   '.l11wrap{display:flex;flex-direction:column;gap:8px;min-height:calc(100dvh - 175px)}'+
-  '.l11hud{display:flex;gap:7px;justify-content:space-between}'+
-  '.l11pill{background:#16202e;border:1px solid #2a3a4d;border-radius:13px;padding:6px 9px;font-size:12px;font-weight:900;color:#cbd5e1;white-space:nowrap}'+
+  '.l11hud{display:flex;flex-direction:column;gap:5px}'+
+  '.l11pill{background:#16202e;border:1px solid #2a3a4d;border-radius:13px;padding:7px 9px;font-size:12px;font-weight:900;color:#cbd5e1;white-space:normal;text-align:center;line-height:1.5}'+
   '.l11pill.act{border-color:#2ee0b0;color:#7ff0d0}'+
   '.l11board{position:relative;width:100%;aspect-ratio:1/1;max-height:56vh;margin:0 auto;display:grid;grid-template-columns:repeat(13,1fr);grid-template-rows:repeat(13,1fr);gap:2px;direction:ltr;background:#0b1620;border:1px solid #1f5540;border-radius:16px;padding:5px}'+
   '.l11c{background:#101a24;border-radius:4px;position:relative;display:flex;align-items:center;justify-content:center}'+
@@ -20049,7 +20049,7 @@ window.addEventListener('load',function(){try{
 
 <script>
 (function(){
-  window.__BUILD='v339';
+  window.__BUILD='v340';
 (function(){try{
   if(!navigator.onLine)return;
   var last=0;try{last=parseInt(localStorage.getItem('gameya.warm')||'0',10)||0}catch(e){}
