@@ -14408,8 +14408,8 @@ window.__COVERS=(window.__COVERS||{});
     }
     const bar=h('div','bgbar');
     const half=h('div','bgbarhalf');
-    if(st.bar[0])half.appendChild(h('span','bgbar1','● '+ad(st.bar[0])));
-    if(st.bar[1])half.appendChild(h('span','bgbar2','● '+ad(st.bar[1])));
+    if(st.bar[0]){const c=h('span','bgbarck');c.textContent=ad(st.bar[0]);half.appendChild(c)}
+    if(st.bar[1]){const c=h('span','bgbarck d');c.textContent=ad(st.bar[1]);half.appendChild(c)}
     bar.appendChild(half);
     if(onBar&&st.bar[st.turn]>0&&st.dice&&st.dice.length){bar.classList.add('barpick');bar.onclick=function(){onBar()}}
     f.appendChild(bar);
@@ -14435,8 +14435,9 @@ window.__COVERS=(window.__COVERS||{});
     border-left:2px solid #d9b25a;border-right:2px solid #d9b25a;border-radius:5px;z-index:6;
     display:flex;align-items:center;justify-content:center;padding:3px 0}
   .bgbarhalf{display:flex;flex-direction:column;gap:6px;align-items:center;justify-content:center}
-  .bgbar1,.bgbar2{font-size:11px;font-weight:800;color:#0b1220;background:#f7f3e8;border-radius:7px;padding:1px 5px;box-shadow:0 1px 3px #0008}
-  .bgbar2{background:#1b2230;color:#f7f3e8}
+  .bgbarck{width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:900;
+    background:#f7f3e8;color:#0b1220;border:2px solid #0009;box-shadow:0 2px 5px #0009,0 0 0 2px #d9b25a}
+  .bgbarck.d{background:#1b2230;color:#f7f3e8}
   .bgbar.barpick{cursor:pointer;outline:3px solid #facc15;box-shadow:0 0 14px #facc1588}
   .bgoff{font-size:10px;color:#9fb3c8;background:#0006;border-radius:6px;padding:1px 4px}
   .bgdice{display:flex;gap:8px;justify-content:center;margin:8px 0}
@@ -14454,8 +14455,8 @@ window.__COVERS=(window.__COVERS||{});
     function paint(){
       const wrap=h('div');
       const box=h('div','hud');
-      box.appendChild(h('div','pill'+(st.turn===0?' turn':''),nm[0]+' · خرج '+ad(st.off[0])+' · باقي '+ad(15-st.off[0])));
-      box.appendChild(h('div','pill'+(st.turn===1?' turn':''),nm[1]+' · خرج '+ad(st.off[1])+' · باقي '+ad(15-st.off[1])));
+      box.appendChild(h('div','pill'+(st.turn===0?' turn':''),nm[0]+' · خرج '+ad(st.off[0])+' · باقي '+ad(15-st.off[0])+(st.bar[0]?' · على البار '+ad(st.bar[0]):'')));
+      box.appendChild(h('div','pill'+(st.turn===1?' turn':''),nm[1]+' · خرج '+ad(st.off[1])+' · باقي '+ad(15-st.off[1])+(st.bar[1]?' · على البار '+ad(st.bar[1]):'')));
       wrap.appendChild(box);
       if(st.winner){
         wrap.appendChild(stage('ok',[h('div','who',nm[st.winner-1]+' كسب!'),h('div','hint','طلع كل قطعه بره اللوحة')]));
@@ -18871,7 +18872,7 @@ window.addEventListener('load',function(){try{
 
 <script>
 (function(){
-  window.__BUILD='v291';
+  window.__BUILD='v292';
 (function(){try{
   if(!navigator.onLine)return;
   var last=0;try{last=parseInt(localStorage.getItem('gameya.warm')||'0',10)||0}catch(e){}
