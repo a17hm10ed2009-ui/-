@@ -6192,7 +6192,7 @@ function svgAv(id,size){
   return svg;
 }
 function avCode(av){
-  av=av||{t:'emoji',v:'😎'};
+  av=av||{t:'svg',v:'a1'};
   if(av.t==='svg')return av.v;
   if(av.t==='photo')return 'p:'+av.v;
   return 'e:'+av.v;
@@ -6202,7 +6202,7 @@ function avatarNode(code,size){
   const d=document.createElement('span');
   d.className='avn';
   d.style.cssText='width:'+S+'px;height:'+S+'px;border-radius:50%;display:inline-grid;place-items:center;overflow:hidden;flex:0 0 auto;background:#0f1720;font-size:'+Math.round(S*.58)+'px';
-  code=code||'e:😎';
+  code=code||'a1';
   if(code.indexOf('p:')===0){const im=document.createElement('img');im.src=code.slice(2);im.alt='';im.style.cssText='width:100%;height:100%;object-fit:cover';d.appendChild(im)}
   else if(code.indexOf('e:')===0){d.textContent=code.slice(2)}
   else d.appendChild(svgAv(code,S));
@@ -6215,7 +6215,7 @@ function avatarNode(code,size){
    replace load()/save() here (same data shape); nothing else touches localStorage for the profile. */
 const ProfileStore=(function(){
   const KEY='games.profile.v1';
-  function norm(p){p=p||{};return {name:typeof p.name==='string'&&p.name?p.name:'أحمد',username:typeof p.username==='string'?p.username:'',avatar:p.avatar||{t:'emoji',v:'😎'},points:p.points||{},time:p.time||{},plays:p.plays||{},mastered:p.mastered||{}}}
+  function norm(p){p=p||{};var _av=p.avatar||{t:'svg',v:'a1'};if(_av.t==='emoji')_av={t:'svg',v:'a1'};return {name:typeof p.name==='string'&&p.name?p.name:'أحمد',username:typeof p.username==='string'?p.username:'',avatar:_av,points:p.points||{},time:p.time||{},plays:p.plays||{},mastered:p.mastered||{}}}
   return {
     load:function(){try{return norm(JSON.parse(localStorage.getItem(KEY)||'null'))}catch(e){return norm(null)}},
     save:function(p){try{localStorage.setItem(KEY,JSON.stringify(p));return true}catch(e){return false}}
@@ -6327,18 +6327,16 @@ const ProfileStore=(function(){
     const fi=h('input');fi.type='file';fi.accept='image/*';fi.style.display='none';
     fi.onchange=function(){const f=fi.files&&fi.files[0];if(!f)return;downscale(f,function(u){if(!u){toastP('مقدرتش أفتح الصورة دي');return}P.avatar={t:'photo',v:u};if(!save()){toastP('الذاكرة مليانة، جرّب صورة أصغر');P=ProfileStore.load()}renderProfile();renderCard()})};
     const row=h('div','two');row.style.marginTop='10px';
-    kids(row,[btn('📷 اختار صورة','primary',function(){fi.click()}),btn('إزالة الصورة','ghost',function(){P.avatar={t:'emoji',v:P.avatar.t==='emoji'?P.avatar.v:'😎'};save();renderProfile();renderCard()})]);
+    kids(row,[btn('اختار صورة','primary',function(){fi.click()}),btn('إزالة الصورة','ghost',function(){P.avatar={t:'svg',v:'a1'};save();renderProfile();renderCard()})]);
     head.appendChild(fi);head.appendChild(row);
     head.appendChild(h('div','optlabel','أو اختار شخصية'));
     const grid=h('div','pfgrid');
-    AV.forEach(function(e){const b=h('button',P.avatar.t==='emoji'&&P.avatar.v===e?'on':'',e);b.onclick=function(){P.avatar={t:'emoji',v:e};save();renderProfile();renderCard()};grid.appendChild(b)});
-    head.appendChild(grid);
     const grid2=h('div','pfgrid');grid2.style.marginTop='8px';
     AV_SET.forEach(function(a){const b=h('button',(P.avatar.t==='svg'&&P.avatar.v===a.id)?'on':'');b.appendChild(svgAv(a.id,40));b.onclick=function(){P.avatar={t:'svg',v:a.id};save();renderProfile();renderCard()};grid2.appendChild(b)});
     head.appendChild(grid2);scr.appendChild(head);
     const stats=h('div','panelbox');stats.appendChild(h('h3',null,'إحصائياتك'));
     const sg=h('div','pfstat');
-    [['⭐',ad(t.pt),'نقطة'],['⏱',fmtTime(t.tm),'وقت اللعب'],['🎮',ad(t.pl),'جلسة لعب']].forEach(function(x){const c=h('div','pfs');c.appendChild(h('div','pfsi',x[0]));c.appendChild(h('div','pfsv',x[1]));c.appendChild(h('div','pfsl',x[2]));sg.appendChild(c)});
+    [['',ad(t.pt),'نقطة'],['',fmtTime(t.tm),'وقت اللعب'],['',ad(t.pl),'جلسة لعب']].forEach(function(x){const c=h('div','pfs');c.appendChild(h('div','pfsi',x[0]));c.appendChild(h('div','pfsv',x[1]));c.appendChild(h('div','pfsl',x[2]));sg.appendChild(c)});
     stats.appendChild(sg);
     /* أرقام أعمق: كام لعبة جربتها واتقنتها، ومتوسط الجلسة، وأكتر لعبة بتلعبها */
     const playedKeys=Object.keys(P.plays).filter(function(k){return byKey[k]&&(P.plays[k]>0||(P.time[k]||0)>=20)});
@@ -18861,7 +18859,7 @@ window.addEventListener('load',function(){try{
 
 <script>
 (function(){
-  window.__BUILD='v283';
+  window.__BUILD='v284';
 (function(){try{
   if(!navigator.onLine)return;
   var last=0;try{last=parseInt(localStorage.getItem('gameya.warm')||'0',10)||0}catch(e){}
