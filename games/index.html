@@ -16598,7 +16598,8 @@ window.__COVERS=(window.__COVERS||{});
       var p=h('div','s5fly',txt);p.style.color=color;
       var fr=wrap.getBoundingClientRect(),hr=el.getBoundingClientRect();
       p.style.left=Math.round(hr.left-fr.left+hr.width/2-14)+'px';
-      p.style.top=Math.round(hr.top-fr.top-24)+'px';
+      p.style.top=Math.round(hr.top-fr.top-30)+'px';
+      p.style.background='#0b1622';p.style.border='1px solid #2ee0b0';p.style.borderRadius='9px';p.style.padding='1px 7px';p.style.fontSize='18px';
       p.style.position='absolute';
       wrap.appendChild(p);setTimeout(function(){if(p.parentNode)p.parentNode.removeChild(p)},800);
     }
@@ -17364,7 +17365,7 @@ window.addEventListener('load',function(){try{
 
 <script>
 (function(){
-  window.__BUILD='v248';
+  window.__BUILD='v249';
 (function(){try{
   if(!navigator.onLine)return;
   var last=0;try{last=parseInt(localStorage.getItem('gameya.warm')||'0',10)||0}catch(e){}
