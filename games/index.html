@@ -17807,7 +17807,7 @@ window.__COVERS=(window.__COVERS||{});
     function step(){
       if(dead)return;
       if(!over){
-        var prev=a;a+=0.045*(w/3.1);
+        var prev=a;a+=0.045*(w/3.1);try{window.__ropeA=a;window.__ropeW=w}catch(e){}
         if(a>Math.PI*2)a-=Math.PI*2;
         if(Math.floor(prev/Math.PI)!==Math.floor(a/Math.PI)){
           if(!passed)miss('فاتت عليك — دوس في الوقت');
@@ -18126,7 +18126,7 @@ window.addEventListener('load',function(){try{
 
 <script>
 (function(){
-  window.__BUILD='v257';
+  window.__BUILD='v258';
 (function(){try{
   if(!navigator.onLine)return;
   var last=0;try{last=parseInt(localStorage.getItem('gameya.warm')||'0',10)||0}catch(e){}
