@@ -16310,7 +16310,7 @@ if(g.id==='snake'){g.run=function(){try{return G.snakeB()}catch(e){toast('حصل
           else if(t.s==='lane'){var lc=LANE[p][t.i];el=cells[key(lc[0],lc[1])]}
           else if(t.s==='done'){el=cells['mid'];mini=true}
           if(!el)return;
-          var tk=h('div','l11tok'+(p===1?' ai':''),ad(k+1));
+          var tk=h('div','l11tok'+(p===1?' ai':''),(t.s==='base')?ad(k+1):'');
           if(mini){
             var di=dseen[p]++;tk.textContent='';
             tk.style.width='34%';tk.style.height='34%';
@@ -18658,7 +18658,7 @@ window.addEventListener('load',function(){try{
 
 <script>
 (function(){
-  window.__BUILD='v280';
+  window.__BUILD='v281';
 (function(){try{
   if(!navigator.onLine)return;
   var last=0;try{last=parseInt(localStorage.getItem('gameya.warm')||'0',10)||0}catch(e){}
