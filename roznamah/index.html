@@ -860,7 +860,7 @@ function markNow(){
 }
 
 /* ---------- الشبكات ---------- */
-function toolsOf(cat){return (window.ROZ_TOOLS||[]).filter(function(t){return t.cat===cat&&!t.soon})}
+function toolsOf(cat){return (window.ROZ_TOOLS||[]).filter(function(t){return t.cat===cat}).sort(function(a,b){return (a.soon?1:0)-(b.soon?1:0)})}
 function gridHTML(cat){
   var list=toolsOf(cat);
   if(!list.length)return '';
