@@ -16487,7 +16487,7 @@ if(g.id==='snake'){g.run=function(){try{return G.snakeB()}catch(e){toast('حصل
       pEl.textContent='نقطك: '+ad(scores.filter(function(x){return x!==undefined}).reduce(function(a,b){return a+b},0));
       paintScore();
       msgEl.textContent=phase==='aim'?'حرّك المؤشر وحدد القوة بعدين دوس «ارمي»':(phase==='roll'?'قدّر القوة ودوس «ارمي»':msgEl.textContent);
-      btnEl.disabled=dead||busy||phase==='power';
+      btnEl.disabled=dead||busy;
       btnEl.textContent=phase==='power'?'ثبّت!':'ارمي';
       powEl.style.width=(phase==='power'?power:0)+'%';
       aimEl.style.left=(50+aimVal/2)+'%';
@@ -18861,7 +18861,7 @@ window.addEventListener('load',function(){try{
 
 <script>
 (function(){
-  window.__BUILD='v282';
+  window.__BUILD='v283';
 (function(){try{
   if(!navigator.onLine)return;
   var last=0;try{last=parseInt(localStorage.getItem('gameya.warm')||'0',10)||0}catch(e){}
