@@ -5432,6 +5432,7 @@ GAMES.push({id:'shaddeh',em:'cards',title:'شدّة',desc:'٤ لاعبين وف�
 GAMES.push({id:'baloot',em:'cards',title:'بلوت',desc:'٣٢ ورقة، ٨ لكل لاعب، طرنيب وأكل — إنت ضد ٣ كمبيوتر',min:1,max:1,run:function(names){try{return G.balootB(names)}catch(e){toast('حصلت مشكلة، جرّب تاني')}},sect:'party',badge:'١ ضد ٣',rules:'بلوت ٣٢ ورقة (٧ لحد A)، ٨ ورقات لكل لاعب، فريقيْن. تختار الطرنيب، لازم تلعب من نفس نوع أول ورقة لو معاك، واللي ياخد الأكلة يبدأ اللي بعدها. الفريق اللي يجمع أكتر من ٤ أكلات من ٨ يكسب.'});
 GAMES.push({id:'rummy',em:'cards',title:'رمس',desc:'اجمع ٣+ نفس الرقم أو متتالية، وأول واحد يفضّي إيده يكسب',min:1,max:1,run:function(names){try{return G.rummyB(names)}catch(e){toast('حصلت مشكلة، جرّب تاني')}},sect:'party',badge:'١ ضد الكمبيوتر',rules:'٧ ورقات لكل لاعب. في دورك اسحب من الكوتشينة أو خد من المرمي، ونزّل مجموعات (٣+ نفس الرقم) أو متتاليات (٣+ نفس النوع ورا بعض)، وبعدها ارمي ورقة. أول واحد يفضّي إيده يكسب.'});
 GAMES.push({id:'million',em:'quiz',title:'من سيربح المليون',desc:'١٥ سؤال و٤ اختيارات — جائزة مليون في الآخر',min:1,max:1,run:function(names){try{return G.millionB(names)}catch(e){toast('حصلت مشكلة، جرّب تاني')}},sect:'quick',badge:'فردي',rules:'١٥ سؤال، كل سؤال ٤ اختيارات. الإجابة الغلط توقف اللعب وتاخد أقرب مبلغ مضمون (بعد سؤال ٥ أو ١٠). عندك مساعدة ٥٠:٥٠ مرة واحدة. لو كملت الـ١٥ خدت المليون.'});
+GAMES.push({id:'cross',em:'puzzle',title:'كلمات متقاطعة',desc:'شبكة كلمات وأسئلة — املأ الحروف صح',min:1,max:1,run:function(names){try{return G.crossB(names)}catch(e){toast('حصلت مشكلة، جرّب تاني')}},sect:'quick',badge:'فردي',rules:'شبكة ٦×٦ فيها ٤ كلمات (أفقي وتحت) وأسئلة لكل كلمة. اكتب الحروف في الخانات واضغط «تحقق» — الخانة الغلط بتحمرّ والصحيحة بتخضر.'});
 if((G.onlineKeys||[]).indexOf('p:tarneeb')<0)(G.onlineKeys=G.onlineKeys||[]).push('p:tarneeb');
 if((G.onlineKeys||[]).indexOf('p:chess')<0)(G.onlineKeys=G.onlineKeys||[]).push('p:chess');
 if((G.onlineKeys||[]).indexOf('p:dama')<0)(G.onlineKeys=G.onlineKeys||[]).push('p:dama');
@@ -13148,8 +13149,8 @@ G.concanLocal=function(names){
     if(msg)w.appendChild(b1Bar(msg));
     var dr=h('div');
     dr.style.cssText='display:flex;gap:6px;justify-content:center;align-items:center;margin:8px 0;direction:ltr';
-    var sk=h('button',null,''+ad(stock.length));
-    sk.style.cssText='height:54px;border-radius:8px;border:1px dashed rgba(255,255,255,.3);background:rgba(255,255,255,.05);color:#cbd5e1;font-weight:900;font-size:12px;padding:0 8px';
+    var sk=h('button',null,'اسحب من الكوتشينة ('+ad(stock.length)+')');
+    sk.style.cssText='height:54px;border-radius:14px;border:none;background:linear-gradient(160deg,#2ee0b0,#15a06a);color:#04170f;font-family:inherit;font-weight:900;font-size:15px;padding:0 16px;box-shadow:0 4px 12px #15a06a55';
     sk.onclick=function(){if(turn!==0||ph!=='play')return;drawFrom(0);paint()};
     dr.appendChild(sk);
     if(disc.length){
@@ -17495,6 +17496,73 @@ G.millionB=function(names){
   build();paint();
 };
 
+/* ---------- كلمات متقاطعة ---------- */
+G.crossB=function(names){
+  var W=[
+    {w:'كتاب',r:0,c:0,dir:'a',clue:'حاجة بتقراها وفيها ورق'},
+    {w:'كلمة',r:0,c:0,dir:'d',clue:'أصغر وحدة في الكلام'},
+    {w:'تمر',r:0,c:1,dir:'d',clue:'فاكهة صفرا حلوة'},
+    {w:'مرحبا',r:2,c:0,dir:'a',clue:'تحية لما تقابل حد'}
+  ];
+  var N=6,sol={},inputs={},msg,checked;
+  function key(r,c){return r+','+c}
+  function build(){
+    sol={};inputs={};checked=false;msg='';
+    W.forEach(function(x){
+      for(var i=0;i<x.w.length;i++){
+        var r=x.dir==='a'?x.r:x.r+i, c=x.dir==='a'?x.c+i:x.c;
+        sol[key(r,c)]=x.w[i];
+      }
+    });
+  }
+  function check(){
+    var wrong=0,empty=0;
+    Object.keys(sol).forEach(function(k){
+      var el=inputs[k];
+      if(!el)return;
+      var v=(el.value||'').trim();
+      if(!v){empty++;return}
+      if(v!==sol[k]){wrong++;el.style.background='#3b1418';el.style.borderColor='#ef4444'}
+      else{el.style.background='#0f2a22';el.style.borderColor='#2ee0b0'}
+    });
+    if(empty){msg='فيه '+ad(empty)+' خانة فاضية';G.sfx.bad()}
+    else if(wrong){msg='فيه '+ad(wrong)+' حرف غلط';G.sfx.bad()}
+    else{msg='حلّيتها كلها صح';G.sfx.win()}
+    paint();
+  }
+  function paint(){
+    var w=h('div');
+    w.style.cssText='display:flex;flex-direction:column;gap:10px;padding:4px 2px';
+    if(msg)w.appendChild(h('div','mini',msg));
+    var g=h('div');
+    g.style.cssText='display:grid;grid-template-columns:repeat('+N+',1fr);gap:5px;direction:rtl;max-width:330px;margin:0 auto;width:100%';
+    for(var r=0;r<N;r++)for(var c=0;c<N;c++)(function(r,c){
+      var k=key(r,c);
+      if(!sol[k]){
+        var b=h('div');b.style.cssText='aspect-ratio:1/1;border-radius:8px;background:#0b1119';g.appendChild(b);return;
+      }
+      var inp=document.createElement('input');
+      inp.maxLength=1;inp.value=(inputs[k]&&inputs[k].value)||'';
+      inp.style.cssText='width:100%;aspect-ratio:1/1;text-align:center;font-family:inherit;font-weight:900;font-size:20px;border-radius:8px;border:2px solid #2a3a4d;background:#16202e;color:#e2e8f0;padding:0';
+      inp.oninput=function(){inp.value=inp.value.slice(-1);inp.style.background='#16202e';inp.style.borderColor='#2a3a4d'};
+      inputs[k]=inp;g.appendChild(inp);
+    })(r,c);
+    w.appendChild(g);
+    var cl=h('div');
+    cl.style.cssText='display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:800;color:#cbd5e1;margin-top:4px';
+    W.forEach(function(x,i){
+      var d=h('div','mini',ad(i+1)+') '+(x.dir==='a'?'أفقي':'تحت')+' — '+x.clue+' ('+ad(x.w.length)+' حروف)');
+      d.style.textAlign='start';cl.appendChild(d);
+    });
+    w.appendChild(cl);
+    w.appendChild(btn('تحقق','primary wide',check));
+    w.appendChild(btn('لعبة جديدة','wide',function(){build();paint()}));
+    w.appendChild(btn('اخرج','wide',goHome));
+    show(w);
+  }
+  build();paint();
+};
+
 /* ---------- online ---------- */
   const Tick={i:null};
   OG.tavla={
@@ -19751,7 +19819,7 @@ window.addEventListener('load',function(){try{
 
 <script>
 (function(){
-  window.__BUILD='v325';
+  window.__BUILD='v327';
 (function(){try{
   if(!navigator.onLine)return;
   var last=0;try{last=parseInt(localStorage.getItem('gameya.warm')||'0',10)||0}catch(e){}
