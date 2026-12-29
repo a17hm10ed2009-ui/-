@@ -16279,9 +16279,24 @@ if(g.id==='snake'){g.run=function(){try{return G.snakeB()}catch(e){toast('حصل
         el.style.gridRow=String(rc[0]+1);el.style.gridColumn=String(rc[1]+1);
         cells[i]=el;boardEl.appendChild(el);
       });
+      var C0=[[1,1],[1,2],[2,1],[2,2]],C1=[[5,5],[5,6],[6,5],[6,6]];
+      [0,1].forEach(function(p){
+        var co=p===0?C0:C1;
+        co.forEach(function(rc,i){
+          var el2=h('div','l10cell '+(p===0?'start0':'start1'));
+          el2.style.gridRow=String(rc[0]+1);el2.style.gridColumn=String(rc[1]+1);
+          boardEl.appendChild(el2);
+          var kk=base[p][i];
+          if(kk!==undefined&&kk!==null){
+            var tt=h('div','l10tok'+(p===1?' ai':''),ad(kk+1));
+            if(turn===p&&phase==='move'&&canMove(p,kk)){tt.className+=' mv';tt.onclick=(function(x){return function(){pick(x)}})(kk)}
+            el2.appendChild(tt);
+          }
+        });
+      });
       var mid=h('div','l10mid');
-      mid.appendChild(h('b','',ad(done[0])+' — '+ad(done[1])));
-      mid.appendChild(h('span','','أنت — الخصم'));
+      mid.appendChild(h('b','',ad(die||0)));
+      mid.appendChild(h('span','','النرد'));
       boardEl.appendChild(mid);
       // tokens on track
       [0,1].forEach(function(p){
@@ -16294,13 +16309,6 @@ if(g.id==='snake'){g.run=function(){try{return G.snakeB()}catch(e){toast('حصل
         });
       });
       // base counters
-      [0,1].forEach(function(p){
-        if(!base[p].length)return;
-        var b=h('div','l10tok'+(p===1?' ai':''),ad(base[p].length));
-        b.style.width='38%';b.style.height='38%';b.style.opacity='.85';
-        var el=cells[cellIdx(p,0)];
-        if(el)el.appendChild(b);
-      });
       rollBtn.disabled=dead||busy||phase!=='roll'||turn!==0;
       rollBtn.textContent=turn===0?(phase==='roll'?'ارمي النرد':'دوس على قطعة تتحرك'):'دور الخصم…';
     }
@@ -18658,7 +18666,7 @@ window.addEventListener('load',function(){try{
 
 <script>
 (function(){
-  window.__BUILD='v271';
+  window.__BUILD='v272';
 (function(){try{
   if(!navigator.onLine)return;
   var last=0;try{last=parseInt(localStorage.getItem('gameya.warm')||'0',10)||0}catch(e){}
