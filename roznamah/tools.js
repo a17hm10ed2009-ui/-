@@ -1696,8 +1696,27 @@ window.ROZ_ICS={build:buildPrayerICS,download:downloadICS,name:icsFileName};
         }
       };
     } },
-  { id:'sadaqa', name:'صدقة جارية', cat:'islamiyat', soon:true,
-    icon:'<path d="M12 20s-7-4.3-7-9a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 4.7-7 9-7 9z"/>' },
+  { id:'sadaqa', name:'صدقة جارية', cat:'islamiyat',
+    icon:'<path d="M12 20s-7-4.3-7-9a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 4.7-7 9-7 9z"/>',
+    render:function(){
+      var items=[
+        ['سقاية ماء','سقاية الناس والحيوانات، وأي حاجة بتشرب منها'],
+        ['غرس شجرة','شجرة أو زرع بيثمر وحد يستفيد منه بعدك'],
+        ['علم ينتفع به','تعليم حد حاجة نافعة، أو كتاب/درس بيوصل لغيره'],
+        ['مصحف أو كتاب','مصحف في مسجد أو كتاب في مكتبة'],
+        ['وقف','حاجة بتفضل بتخدم الناس: مكان، أداة، خدمة'],
+        ['مساعدة محتاج','فلوس أو أكل أو دوا لحد محتاج من غير ما تعرّفه بنفسك'],
+        ['تربية ولد صالح','ولد بيدعو لك بعد ما تمشي']
+      ];
+      var h='<div class="card"><div style="font-size:13px;line-height:1.9;color:var(--muted);font-weight:800">الصدقة الجارية هي اللي أجرها بيستمر بعد الموت. دي أشهر صورها:</div>';
+      items.forEach(function(it){
+        h+='<div style="border-top:1px solid var(--line);margin-top:10px;padding-top:9px">'+
+           '<div style="font-weight:900;font-size:14.5px">'+it[0]+'</div>'+
+           '<div style="font-size:12.5px;color:var(--muted);font-weight:700;line-height:1.8;margin-top:3px">'+it[1]+'</div></div>';
+      });
+      h+='<div style="margin-top:14px;font-size:11.5px;line-height:1.7;color:var(--muted);border-top:1px dashed var(--line);padding-top:8px">المصدر: حديث «إذا مات ابن آدم انقطع عمله إلا من ثلاث: صدقة جارية، أو علم ينتفع به، أو ولد صالح يدعو له» — رواه مسلم (١٦٣١).</div></div>';
+      return h;
+    } },
 
   /* ---------- ثقافة (فيديوهات طبيب مستبعدة) ---------- */
   { id:'onthisday', name:'حدث في مثل هذا اليوم', cat:'thaqafa',
