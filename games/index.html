@@ -16823,9 +16823,9 @@ G.c4B=function(names){
   function paint(){
     var w=b1Panel();
     w.appendChild(b1Turn(ph==='over'?'كونكت ٤':(who===1?'دورك — الأحمر':'دور الكمبيوتر — الأصفر')));
-    w.appendChild(b1Bar('أنت '+ad(you)+' · الكمبيوتر '+ad(cpu)+(ph==='over'?' · '+msg:'')));
+    w.appendChild(b1Bar('أنت: '+(you||'0')+' · الكمبيوتر: '+(cpu||'0')+(ph==='over'?' · '+msg:'')));
     var head=h('div');
-    head.style.cssText='display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin:8px 0 6px;direction:ltr';
+    head.style.cssText='display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin:0 0 6px;padding:0 8px;box-sizing:border-box;direction:ltr;width:100%';
     for(var c=0;c<COLS;c++)(function(c){
       var b=h('button',null,'⬇');
       b.style.cssText='height:38px;border-radius:10px;border:1px solid '+(ph==='play'&&who===1?'#22d3a6':'#2b3f57')+';background:'+(ph==='play'&&who===1?'rgba(34,211,166,.18)':'rgba(255,255,255,.05)')+';color:#cfe3f7;font-size:16px;font-weight:900';
@@ -16858,7 +16858,7 @@ G.c4B=function(names){
       document.head.appendChild(st);
     }
     if(ph==='over'){
-      w.appendChild(stage('ok',[h('div','who',msg),h('div','hint','أنت '+ad(you)+' · الكمبيوتر '+ad(cpu))]));
+      w.appendChild(stage('ok',[h('div','who',msg),h('div','hint','أنت: '+(you||'0')+' · الكمبيوتر: '+(cpu||'0'))]));
       w.appendChild(btn('لعبة جديدة','primary wide big',function(){reset();paint()}));
     }else{
       w.appendChild(h('div','mini','دوس على السهم فوق العمود اللي عايز تنزّل فيه.'));
@@ -19123,7 +19123,7 @@ window.addEventListener('load',function(){try{
 
 <script>
 (function(){
-  window.__BUILD='v304';
+  window.__BUILD='v305';
 (function(){try{
   if(!navigator.onLine)return;
   var last=0;try{last=parseInt(localStorage.getItem('gameya.warm')||'0',10)||0}catch(e){}
