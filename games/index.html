@@ -12852,6 +12852,7 @@ G.unoLocal=function(names){
     paint();
   }
   function paint(){
+    if(who!==0&&wildIdx>=0)wildIdx=-1;
     var w=b1Panel();
     if(ph==='over'){
       w.appendChild(b1Over(winner===0?'كسبت!':('لاعب '+ad(winner+1)+' كسب'),'أونو',function(){reset();paint();setTimeout(aiTurn,900)},null,null));
@@ -20048,7 +20049,7 @@ window.addEventListener('load',function(){try{
 
 <script>
 (function(){
-  window.__BUILD='v338';
+  window.__BUILD='v339';
 (function(){try{
   if(!navigator.onLine)return;
   var last=0;try{last=parseInt(localStorage.getItem('gameya.warm')||'0',10)||0}catch(e){}
