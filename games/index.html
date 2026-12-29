@@ -14831,9 +14831,9 @@ window.__COVERS=(window.__COVERS||{});
   '.t3pad button{border-radius:12px;border:1px solid #2a3a4d;background:#16202e;color:#e2e8f0;font-family:inherit;font-weight:900;font-size:13px;padding:12px 2px}'+
   '.t3pad button:active{transform:scale(.95)}'+
   '.p3arena{position:relative;flex:1;background:linear-gradient(180deg,#0a1420,#060d16);border:1px solid #1e2b3c;border-radius:18px;overflow:hidden;touch-action:none;min-height:320px}'+
-  '.p3paddle{position:absolute;height:10px;border-radius:6px}'+
-  '.p3ball{position:absolute;width:14px;height:14px;border-radius:50%;background:#f8fafc;box-shadow:0 0 12px #f8fafc99}'+
-  '.p3msg{position:absolute;inset:0;display:grid;place-items:center;font-size:34px;font-weight:900;color:#e2e8f0;text-shadow:0 4px 18px #000}'+
+  '.p3paddle{position:absolute;z-index:3;height:10px;border-radius:6px}'+
+  '.p3ball{position:absolute;z-index:2;width:14px;height:14px;border-radius:50%;background:#f8fafc;box-shadow:0 0 12px #f8fafc99}'+
+  '.p3msg{position:absolute;inset:0;z-index:9;display:grid;place-items:center;font-size:34px;font-weight:900;color:#e2e8f0;text-shadow:0 4px 18px #000}'+
   '';
   function css(id){if(!document.getElementById(id)){var s=document.createElement('style');s.id=id;s.textContent=CSS;document.head.appendChild(s)}}
 
@@ -16261,7 +16261,7 @@ window.addEventListener('load',function(){try{
 
 <script>
 (function(){
-  window.__BUILD='v237';
+  window.__BUILD='v238';
 (function(){try{
   if(!navigator.onLine)return;
   var last=0;try{last=parseInt(localStorage.getItem('gameya.warm')||'0',10)||0}catch(e){}
