@@ -16986,7 +16986,9 @@ window.__COVERS=(window.__COVERS||{});
     cv=document.createElement('canvas');cv.className='h5cv';
     msgEl=h('div','h5msg','');
     kids(box,[cv,msgEl]);
-    var hint=h('div','h5hint','المضرب = الدايرة الملوّنة اللي تحت · الكورة = القرص الغامق اللي في النص — حرّكه بصباعك وسدد في الهدف اللي فوق');
+    var hint=h('div','h5hint','');
+    hint.appendChild(h('div','','المضرب بتاعك هو الدايرة الملوّنة اللي تحت'));
+    hint.appendChild(h('div','','الكورة هي القرص الغامق اللي في النص — حرّكه بصباعك وسدد في الهدف اللي فوق'));
     kids(wrap,[hud,box,hint]);
     show(wrap);
     ctx=cv.getContext('2d');
@@ -17044,13 +17046,14 @@ window.__COVERS=(window.__COVERS||{});
         pe.appendChild(h('i',''));
         pe.style.justifyContent='flex-start';
         var st=pegs[i];
-        for(var k=st.length-1;k>=0;k--){
+        for(var k=0;k<st.length;k++){
           var d=st[k];
           var w=Math.round(38+d*(52/(N-1||1)));
           var el=h('div','n5disc',ad(d+1));
           el.style.width=w+'px';
           el.style.background='linear-gradient(160deg,'+COL[d%COL.length]+',#ffffff55)';
           if(k===st.length-1)el.className='n5disc top';
+          else el.className='n5disc';
           pe.appendChild(el);
         }
       });
@@ -17365,7 +17368,7 @@ window.addEventListener('load',function(){try{
 
 <script>
 (function(){
-  window.__BUILD='v249';
+  window.__BUILD='v250';
 (function(){try{
   if(!navigator.onLine)return;
   var last=0;try{last=parseInt(localStorage.getItem('gameya.warm')||'0',10)||0}catch(e){}
