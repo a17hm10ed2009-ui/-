@@ -17539,7 +17539,7 @@ G.crossB=function(names){
     for(var r=0;r<N;r++)for(var c=0;c<N;c++)(function(r,c){
       var k=key(r,c);
       if(!sol[k]){
-        var b=h('div');b.style.cssText='aspect-ratio:1/1;border-radius:8px;background:#0b1119';g.appendChild(b);return;
+        var b=h('div');b.style.cssText='aspect-ratio:1/1';g.appendChild(b);return;
       }
       var inp=document.createElement('input');
       inp.maxLength=1;inp.value=(inputs[k]&&inputs[k].value)||'';
@@ -19819,7 +19819,7 @@ window.addEventListener('load',function(){try{
 
 <script>
 (function(){
-  window.__BUILD='v327';
+  window.__BUILD='v328';
 (function(){try{
   if(!navigator.onLine)return;
   var last=0;try{last=parseInt(localStorage.getItem('gameya.warm')||'0',10)||0}catch(e){}
