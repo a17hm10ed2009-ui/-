@@ -5986,7 +5986,7 @@ GAMES.push({id:'shutbox',em:'numbers',title:'اقفل الصندوق',desc:'ار
 GAMES.push({id:'farkle',em:'dice',title:'فاركل',desc:'٥ زهر، خاطر بالرمية أو سجّل نقطك',min:1,max:1,run:function(names){try{return G.farkleLocal(names)}catch(e){toast('حصلت مشكلة، جرّب تاني')}},sect:'quick',badge:'فردي',rules:'بتلعب بـ٥ زهر، الـ١ بـ١٠٠ والـ٥ بـ٥٠ وثلاثة زي بعض بقيمتهم (ثلاثة ١ بـ١٠٠٠)، دوس على الزهر اللي عايز تحتفظ بيه، بعدين يا بتسجّل النقط يا بترمي الباقي، لو الرمية الجديدة مفيهاش حاجة تنقط يبقى فاركل وراح عليك دورك، الهدف ٣٠٠٠ نقطة.'});
 GAMES.push({id:'basra',em:'cards',title:'بصرة',desc:'لعبة الورق المصرية — لمّ أوراق أكتر من الكمبيوتر',min:1,max:1,run:function(names){try{return G.basraLocal(names)}catch(e){toast('حصلت مشكلة، جرّب تاني')}},sect:'comp',badge:'ضد الكمبيوتر',rules:'٤ أوراق على الطاولة و٤ في إيدك، لو لعبت ورقة ليها نفس الرقم اللي على الطاولة بتاخدها، والجاك بياخد الطاولة كلها، و٧ الكبة بصرة بـ١٠ نقط زيادة، اللي معاه أوراق أكتر ياخد ٧ نقط وكل آس وجاك نقطة.'});
 GAMES.push({id:'solitaire',em:'cards',title:'سوليتير كلوندايك',desc:'رتّب الأوراق من A لـK في الأربع بيوت',min:1,max:1,run:function(names){try{return G.solitaireLocal(names)}catch(e){toast('حصلت مشكلة، جرّب تاني')}},sect:'quick',badge:'فردي',rules:'٧ أعمدة، الأعمدة بتبنى تنازلي بالألوان المتضادة (أحمر على أسود)، والبيوت الأربعة فوق بتبنى تصاعدي من A لـK بنفس النوع، دوس على الكوتشينة عشان تفتح اللي تحتها، والرصيد اللي فوق بيسحب منه ورقة ورا ورقة.'});
-GAMES.push({id:'go9',em:'disc4',title:'جو ٩×٩',desc:'حاصر الخصم وخد أرض أكتر',min:2,max:2,run:function(names){try{return G.go9Local(names)}catch(e){toast('حصلت مشكلة، جرّب تاني')}},sect:'comp',badge:'٢ لاعبين',rules:'بتحطوا الحجارة بالتناوب على تقاطعات اللوحة، الحجر أو المجموعة اللي مفيهاش نفس مفتوح بيتاكل، ممنوع تحط حجر يقفل نفسه وممنوع تعيد نفس الحركة (كو)، اللعبة بتخلص لما الاتنين يعملوا باص، واللي معاه حجارة وأرض أكتر يكسب (الأسود بياخد نص نقطة زيادة).'});
+GAMES.push({id:'go9',em:'disc4',title:'جو ٩×٩',desc:'حاصر الخصم وخد أرض أكتر',min:2,max:2,run:function(names,cfg){try{return G.go9Local(names,cfg)}catch(e){toast('حصلت مشكلة، جرّب تاني')}},opts:[MODE,LVL],sect:'comp',badge:'٢ لاعبين',rules:'بتحطوا الحجارة بالتناوب على تقاطعات اللوحة، الحجر أو المجموعة اللي مفيهاش نفس مفتوح بيتاكل، ممنوع تحط حجر يقفل نفسه وممنوع تعيد نفس الحركة (كو)، اللعبة بتخلص لما الاتنين يعملوا باص، واللي معاه حجارة وأرض أكتر يكسب (الأسود بياخد نص نقطة زيادة).'});
 GAMES.push({id:'snake',em:'grid9',title:'الثعبان',desc:'كّل واطول من غير ما تخبط',min:1,max:1,run:function(names){try{return G.snakeLocal(names)}catch(e){toast('حصلت مشكلة، جرّب تاني')}},sect:'quick',badge:'فردي',rules:'حرّك الثعبان بالأسهم، كل مربع أكل بيطوّله وبيزوّد نقطك، وكل ٤ أكلات السرعة تزيد، لو خبطت في الحيطة أو في نفسك تخلص، الهدف أطول طول ممكن.'});
 GAMES.push({id:'uno',em:'cards',title:'أونو',desc:'العب على اللون أو الرقم وابقى أول واحد يخلّص',min:1,max:1,run:function(names){try{return G.unoLocal(names)}catch(e){toast('حصلت مشكلة، جرّب تاني')}},sect:'party',badge:'ضد ٣ لاعبين',rules:'٧ ورقات لكل واحد، بتلعب ورقة على نفس اللون أو نفس الرقم، سكيب بيعدّي دور اللي بعده، ريفيرس بيقلب الاتجاه، +٢ و+٤ بيخلّوا اللي بعده يسحب، والورق الأسود بيختار اللون، أول واحد يخلص ورق يكسب.'});
 /* /BATCH3-PUSH */
@@ -12802,9 +12802,11 @@ G.basraLocal=function(names){
 };
 
 /* ---------- ٢٨. جو ٩×٩ ---------- */
-G.go9Local=function(names){
-  var nm=[names[0]||'لاعب ١',names[1]||'لاعب ٢'];
-  var N=9,bd,turn,passes,captured,ph,msg;
+G.go9Local=function(names,cfg){
+  cfg=cfg||{};
+  var cpuMode=(cfg.mode!=='two');
+  var nm=[names[0]||'لاعب ١',cpuMode?'الكمبيوتر':(names[1]||'لاعب ٢')];
+  var N=9,bd,turn,passes,captured,ph,msg,botBusy=false;
   function reset(){
     bd=[];for(var i=0;i<N*N;i++)bd.push(0);
     turn=1;passes=0;captured=[0,0];ph='play';msg='';
@@ -12869,6 +12871,67 @@ G.go9Local=function(names){
     for(var j=0;j<N*N;j++)if(bd[j])sc[bd[j]-1]++;
     return sc;
   }
+  function groupOn(st,i){
+    var col=st[i],seen={},queue=[i],out=[];seen[i]=1;
+    while(queue.length){
+      var x=queue.pop();out.push(x);
+      nbrs(x).forEach(function(y){if(!seen[y]&&st[y]===col){seen[y]=1;queue.push(y)}});
+    }
+    var libs=0,libSeen={};
+    out.forEach(function(x){nbrs(x).forEach(function(y){if(!st[y]&&!libSeen[y]){libSeen[y]=1;libs++}})});
+    return {stones:out,libs:libs};
+  }
+  function simPlace(state,i,pl){
+    var st=state.slice();
+    st[i]=pl;
+    if(!groupOn(st,i).libs)return {ok:false,st:st,took:0};
+    var opp=3-pl,dead=[],deadSeen={};
+    for(var k=0;k<N*N;k++){
+      if(st[k]!==opp||deadSeen[k])continue;
+      var g=groupOn(st,k);
+      g.stones.forEach(function(x){deadSeen[x]=1});
+      if(!g.libs)dead=dead.concat(g.stones);
+    }
+    dead.forEach(function(x){st[x]=0});
+    return {ok:true,st:st,took:dead.length};
+  }
+  function botMove(){
+    botBusy=false;
+    if(!cpuMode||ph!=='play'||turn!==2)return;
+    var empties=[];for(var i=0;i<N*N;i++)if(!bd[i])empties.push(i);
+    if(!empties.length){
+      passes++;msg='باص';
+      if(passes>=2){ph='over';paint();return}
+      turn=1;paint();return;
+    }
+    var lvl=cfg.lvl||'med',pick=-1;
+    if(lvl==='easy'){pick=empties[randIdx(empties.length)]}
+    else{
+      var best=-1e9;
+      empties.forEach(function(i){
+        var r=simPlace(bd,i,2);
+        if(!r.ok)return;
+        var sc=r.took*10,adjOwn=0,adjOpp=0;
+        nbrs(i).forEach(function(j){if(bd[j]===2)adjOwn++;else if(bd[j]===1)adjOpp++});
+        sc+=adjOwn*0.6+adjOpp*0.4;
+        var cr=Math.abs(Math.floor(i/N)-4)+Math.abs(i%N-4);
+        sc+=(8-cr)*0.15;
+        if(lvl==='hard'){
+          var bestOpp=0;
+          for(var j=0;j<N*N;j++){
+            if(r.st[j])continue;
+            var rr=simPlace(r.st,j,1);
+            if(rr.ok&&rr.took>bestOpp)bestOpp=rr.took;
+          }
+          sc-=bestOpp*8;
+        }
+        sc+=Math.random()*0.3;
+        if(sc>best){best=sc;pick=i}
+      });
+    }
+    if(pick<0)pick=empties[randIdx(empties.length)];
+    place(pick);
+  }
   function paint(){
     var w=b1Panel();
     if(ph==='over'){
@@ -12884,7 +12947,7 @@ G.go9Local=function(names){
       var v=bd[i];
       var bg=v===1?'#0b1220':(v===2?'#fbfcfe':'#dcb173');
       var bd2=v===1?'rgba(251,252,254,.85)':(v===2?'rgba(11,18,32,.85)':'rgba(90,58,12,.38)');
-      g.appendChild(b1Cell('','background:'+bg+';border:1px solid '+bd2+';border-radius:3px;aspect-ratio:1/1',function(){place(i)}));
+      g.appendChild(b1Cell('','background:'+bg+';border:1px solid '+bd2+';border-radius:3px;aspect-ratio:1/1',function(){if(cpuMode&&turn===2)return;place(i)}));
     })(i);
     w.appendChild(g);
     w.appendChild(b1Row([
@@ -12893,6 +12956,7 @@ G.go9Local=function(names){
     ]));
     w.appendChild(btn('اخرج','wide',goHome));
     show(w);
+    if(cpuMode&&ph==='play'&&turn===2&&!botBusy){botBusy=true;setTimeout(botMove,700)}
   }
   reset();paint();
 };
@@ -20647,7 +20711,7 @@ window.addEventListener('load',function(){try{
 
 <script>
 (function(){
-  window.__BUILD='v361';
+  window.__BUILD='v362';
 (function(){try{
   if(!navigator.onLine)return;
   var last=0;try{last=parseInt(localStorage.getItem('gameya.warm')||'0',10)||0}catch(e){}
