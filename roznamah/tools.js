@@ -1432,6 +1432,11 @@ window.ROZ_TOOLS=[
         '<div class="muted" style="margin-top:10px;font-size:11px">المصدر: التفسير الميسر عبر Quran.com. التفسير كلام بشر في معاني الآيات، ومش بديل عن قراءة أهل العلم.</div></div>';
     },
     bind:function(){ tfBind(); } },
+  { id:'tarf_azlam', name:'ألغاز', cat:'tarfeh', soon:true, icon:'<path d="M12 4a4 4 0 0 1 4 4c0 2-2 2.6-2 4.4V14h-4v-1.6C10 10.6 8 10 8 8a4 4 0 0 1 4-4z"/><path d="M10 17h4v3h-4z"/>' },
+  { id:'tarf_daqayeq', name:'دقائق', cat:'tarfeh', soon:true, icon:'<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>' },
+  { id:'tarf_kalima', name:'كلمة اليوم', cat:'tarfeh', soon:true, icon:'<path d="M5 5h14v10H9l-4 4z"/>' },
+  { id:'tarf_qasas', name:'قصص واقعية', cat:'tarfeh', soon:true, icon:'<path d="M4 5h7v14H4zM13 5h7v14h-7z"/>' },
+  { id:'tarf_suwar', name:'صور ومقالات', cat:'tarfeh', soon:true, icon:'<rect x="4" y="5" width="16" height="14" rx="2"/><path d="M4 15l4-4 4 4 3-3 5 5"/>' },
   { id:'irab', name:'إعراب القرآن الكريم', cat:'islamiyat', soon:true,
     icon:'<path d="M4 7h16M4 12h10M4 17h13"/>' },
   { id:'adhkar', name:'أدعية وأذكار', cat:'islamiyat',
