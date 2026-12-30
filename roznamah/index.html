@@ -269,6 +269,54 @@ html[data-dark="1"] .mnball{box-shadow:inset -18px 0 0 0 var(--card2),0 6px 18px
 .mnsub{font-size:11.5px;line-height:1.7;color:var(--muted);margin-top:4px}
 .mnrow{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-top:1px solid var(--line);font-size:12.5px}
 .mnrow b{color:var(--gold2);font-weight:900}
+.htiles{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
+.htile{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px 4px;display:flex;flex-direction:column;align-items:center;gap:6px;font-family:inherit;cursor:pointer}
+.htile .hi{width:34px;height:34px;border-radius:11px;display:flex;align-items:center;justify-content:center;background:var(--tint);border:1px solid var(--line)}
+.htile .hi svg{width:18px;height:18px;fill:none;stroke:var(--teal);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.htile .hn{font-size:10.5px;font-weight:800;color:var(--text);text-align:center;line-height:1.3}
+html[data-dark="1"] .htile{background:var(--card2);border-color:var(--line)}
+html[data-dark="1"] .htile .hi{background:var(--card)}
+.htitle{font-size:12px;font-weight:900;color:var(--muted);margin:16px 4px 0}
+.wtop{display:flex;align-items:baseline;gap:10px;margin-bottom:8px}
+.wpct{font-size:26px;font-weight:900;color:var(--gold2)}
+.wsub{font-size:11.5px;color:var(--muted);font-weight:700}
+.wbar2{height:8px;border-radius:99px;background:var(--field);overflow:hidden}
+.wbar2 i{display:block;height:100%;background:linear-gradient(90deg,#e6c169,#d9a316);border-radius:99px}
+html[data-dark="1"] .wbar2{background:var(--card2)}
+.wgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.wbit{display:flex;align-items:center;gap:8px;background:var(--field);border:1px solid var(--line);border-radius:12px;padding:10px 10px;font-family:inherit;font-size:12.5px;font-weight:800;color:var(--text);cursor:pointer}
+.wbit.on{border-color:var(--gold);background:var(--tintGold);color:var(--gold2)}
+.wdot{width:20px;height:20px;border-radius:50%;border:1.5px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:11px}
+.wbit.on .wdot{border-color:var(--gold);background:var(--gold);color:#3a2b06}
+.wstreak{margin-top:12px;font-size:12px;font-weight:800;color:var(--text)}
+.wstreak b{color:var(--gold2)}
+.wweek{display:flex;gap:6px;align-items:flex-end;height:70px}
+.wday{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:10.5px;color:var(--muted);font-weight:800}
+.wbar{width:100%;height:52px;background:var(--field);border-radius:8px;display:flex;align-items:flex-end;overflow:hidden}
+.wbar i{display:block;width:100%;background:linear-gradient(180deg,#e6c169,#d9a316)}
+html[data-dark="1"] .wbar{background:var(--card2)}
+.hjnav{display:flex;align-items:center;justify-content:space-between;margin:4px 0 10px}
+.hjmon{font-size:15px;font-weight:900;color:var(--gold2)}
+.hjbtn{width:36px;height:36px;border-radius:11px;border:1px solid var(--line);background:var(--field);color:var(--text);font-size:16px;font-weight:900;font-family:inherit;cursor:pointer}
+.hjgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.hjhead{text-align:center;font-size:10px;font-weight:900;color:var(--muted);padding:4px 0}
+.hjcell{aspect-ratio:1;border-radius:9px;background:var(--field);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-size:12.5px;font-weight:900;color:var(--text)}
+.hjcell span{font-size:9px;font-weight:700;color:var(--muted)}
+.hjcell.on{background:var(--gold);color:#3a2b06}
+.hjcell.on span{color:#5a4409}
+.hjcell.empty{background:transparent}
+html[data-dark="1"] .hjcell{background:var(--card2)}
+html[data-dark="1"] .hjcell.on{background:var(--gold);color:#3a2b06}
+.farmtop{margin-bottom:10px}
+.farmbig{font-size:22px;font-weight:900;color:var(--gold2)}
+.farmsub{font-size:11.5px;color:var(--muted);font-weight:800;margin-top:4px}
+.frow{display:flex;justify-content:space-between;padding:9px 0;border-top:1px solid var(--line);font-size:12.5px}
+.frow b{color:var(--gold2);font-weight:900}
+.ptable tr.on td{color:var(--gold2);font-weight:900}
+.hbox{background:var(--field);border:1px solid var(--line);border-radius:14px;padding:12px}
+html[data-dark="1"] .hbox{background:var(--card2)}
+.htext{font-size:13px;line-height:2;color:var(--text)}
+.href{font-size:11px;color:var(--muted);font-weight:800;margin-top:8px;border-top:1px dashed var(--line);padding-top:8px}
 .bdate{display:grid;grid-template-columns:1fr 1.4fr 1.1fr;gap:8px}
 .bdate select{width:100%;background:var(--field);border:1px solid var(--line);color:var(--text);border-radius:10px;padding:10px 6px;font-family:inherit;font-size:12.5px;font-weight:800}
 html[data-dark="1"] .bdate select{background:var(--card2);border-color:var(--line);color:var(--text)}
@@ -757,6 +805,11 @@ html[data-dark="1"] .day.fri{background:linear-gradient(180deg,var(--card),var(-
 <script src="./shoplist.js"></script>
 <script src="./weekplan.js"></script>
 <script src="./borj.js"></script>
+<script src="./ayahadith-data.js"></script>
+<script src="./ayahadith.js"></script>
+<script src="./worship.js"></script>
+<script src="./hijrical.js"></script>
+<script src="./farmcal.js"></script>
 <script src="./jsbarcode.min.js"></script>
 <script src="./barcode.js"></script>
 <script src="./settings.js"></script>
@@ -1151,6 +1204,15 @@ function nyeCardHTML(){
     '<div class="ayahbox"><div class="ayahtext">'+AYAH_NYE.text+'</div>'+
     '<div class="ayahref">سورة '+AYAH_NYE.surah+' · الآية '+ad(AYAH_NYE.num)+'</div></div></div>';
 }
+function homeTilesHTML(){
+  var ids=['qibla','worship','hijrical','farmcal','moon','ayahadith','names99'];
+  var h='<div class="htitle">الوصول السريع</div><div class="htiles">';
+  ids.forEach(function(id){
+    var t=findTool(id); if(!t)return;
+    h+='<button class="htile" data-tool="'+id+'"><span class="hi"><svg viewBox="0 0 24 24">'+(t.icon||'')+'</svg></span><span class="hn">'+t.name+'</span></button>';
+  });
+  return h+'</div>';
+}
 function renderView(){
   var v=document.getElementById('view'),cat=state.tab;
   var hero=document.getElementById('hero');
@@ -1177,7 +1239,7 @@ function renderView(){
     state.tool=null;
   }
   var html='';
-  if(cat==='taqwim')html+=viewCalCard();
+  if(cat==='taqwim')html+=viewCalCard()+homeTilesHTML();
   if(cat==='games')html+=gamesGridHTML();
   if(cat==='islamiyat')html+=nyeCardHTML();
   if(cat==='fav')html+=favHTML();
