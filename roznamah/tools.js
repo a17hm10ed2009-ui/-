@@ -1183,7 +1183,7 @@ function faBind(){
       parts[idx]='<div style="padding:10px 0;border-bottom:1px solid var(--line)">'+
         '<div style="font-size:13.5px;font-weight:900">'+it[1]+'</div>'+
         '<div style="font-size:12.5px;font-weight:700;line-height:1.95;color:var(--muted)">'+ex+'</div>'+
-        '<a href="'+lk+'" target="_blank" rel="noopener" style="font-size:11px;font-weight:800;color:var(--gold2)">اقرأ التفاصيل في ويكيبيديا</a></div>';
+        '<div style="font-size:11px;font-weight:800;color:var(--muted);margin-top:4px">المصدر: ويكيبيديا العربية — <a href="'+lk+'" target="_blank" rel="noopener" style="color:var(--gold2)">مقالة '+it[1]+'</a></div></div>';
       var html=parts.filter(Boolean).join('');
       if(html)B.innerHTML=html;
     })
@@ -1847,19 +1847,6 @@ window.ROZ_ICS={build:buildPrayerICS,download:downloadICS,name:icsFileName};
     icon:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 16l4-4 4 4 3-3 7 7"/><circle cx="8" cy="9" r="1.3"/>',
     render:function(){return window.ROZ_cardsHTML()},
     bind:function(){window.ROZ_bindCards(document.getElementById('view'))} },
-  { id:'dreams', name:'تفسير الأحلام', cat:'thaqafa',
-    icon:'<path d="M20 14a8 8 0 1 1-9-9 6 6 0 0 0 9 9z"/>',
-    render:function(){
-      return '<div class="card"><div class="ttl">تفسير الأحلام</div>'+
-        '<div class="muted">ده تراث شعبي مصري في تفسير الرموز، مش علم ومش فتوى، والحلم مبيغيّرش حاجة في الواقع.</div>'+
-        '<div style="background:var(--field);border:1px solid var(--line);border-radius:12px;padding:16px 14px;margin-top:10px">'+
-          '<div id="drW" style="font-size:19px;font-weight:900;text-align:center"></div>'+
-          '<div id="drM" style="font-size:14px;font-weight:700;line-height:2;text-align:center;margin-top:10px"></div>'+
-        '</div>'+
-        '<button class="btn" id="drNext" style="width:100%;margin-top:10px">رمز تاني</button>'+
-        '<div class="muted" id="drC" style="text-align:center;margin-top:8px;font-size:12px"></div></div>';
-    },
-    bind:function(){ drBind(); } },
   { id:'names', name:'معاني الأسماء', cat:'thaqafa',
     icon:'<circle cx="12" cy="8" r="3.4"/><path d="M5 20a7 7 0 0 1 14 0"/>',
     render:function(){
@@ -2041,15 +2028,6 @@ window.ROZ_ICS={build:buildPrayerICS,download:downloadICS,name:icsFileName};
         '<div class="muted" style="margin-top:10px;font-size:11px">المصدر: ويكيبيديا العربية</div></div>';
     },
     bind:function(){ wkList('mdL',MED); } },
-  { id:'firstaid', name:'الإسعافات الأولية', cat:'seha',
-    icon:'<path d="M12 6v12M6 12h12"/><rect x="4" y="4" width="16" height="16" rx="4"/>',
-    render:function(){
-      return '<div class="card"><div class="ttl">الإسعافات الأولية</div>'+
-        '<div class="muted">ملخصات من ويكيبيديا العربية لأهم حالات الطوارئ. في الحالات الخطيرة اتصل بالإسعاف فورًا.</div>'+
-        '<div id="faL" style="margin-top:6px"></div>'+
-        '<div class="muted" style="margin-top:10px;font-size:11px">المصدر: ويكيبيديا العربية. المحتوى للتعريف العام ومش بديل عن إسعاف محترف.</div></div>';
-    },
-    bind:function(){ faBind(); } },
   { id:'sleepcalc', name:'حاسبة النوم', cat:'seha',
     icon:'<path d="M20 14a8 8 0 1 1-9-9 6 6 0 0 0 9 9z"/>',
     render:function(){
@@ -2193,7 +2171,8 @@ window.ROZ_ICS={build:buildPrayerICS,download:downloadICS,name:icsFileName};
     icon:'<path d="M12 21V9"/><path d="M12 12c-4 0-6-2-6-6 4 0 6 2 6 6zM12 12c4 0 6-2 6-6-4 0-6 2-6 6z"/>',
     render:function(){
       return '<div class="card"><div class="ttl">موسوعة الأعشاب</div>'+
-        '<div class="muted">تعريف بأشهر الأعشاب من ويكيبيديا العربية. معلومات عامة، مش نصيحة طبية، ولو بتاخد دوا استشر دكتورك قبل الاستخدام.</div>'+
+        '<div class="faWarn">الأعشاب مش بديل عن دكتور، وفيه أعشاب بتتعارض مع الأدوية. استشر دكتورك أو الصيدلي قبل الاستخدام، وخصوصًا لو حامل أو بترضع أو عندك مرض مزمن أو بتاخد دوا بشكل منتظم.</div>'+
+        '<div class="muted">تعريف بأشهر الأعشاب. المصدر مكتوب تحت كل عشبة، والنص منقول منه زي ما هو.</div>'+
         '<div id="hbL" style="margin-top:6px"></div>'+
         '<div class="muted" style="margin-top:10px;font-size:11px">المصدر: ويكيبيديا العربية</div></div>';
     },
