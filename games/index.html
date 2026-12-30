@@ -2082,6 +2082,15 @@ function threeRun(names,cfg){
 /* ---------- 8. صراحة أو تحدي ---------- */
 const truthNext=bag(D.truth),dareNext=bag(D.dare);
 function tdRun(names,cfg){
+  cfg=cfg||{};
+  var isBot=(cfg.mode!=='two');
+  var BOTS={};
+  if(isBot){
+    var nb=Math.max(1,Math.min(4,parseInt(cfg.bots||'2',10)||2));
+    names=[(names&&names[0])||'إنت'];
+    for(var bi=0;bi<nb;bi++)names.push('الكمبيوتر '+(bi+1));
+    for(var bi2=1;bi2<names.length;bi2++)BOTS[bi2]=1;
+  }
   S.scores=names.map(function(){return 0});
   const turns=[];for(let r=0;r<cfg.rounds;r++)names.forEach(function(n,i){turns.push(i)});
   ttl.textContent='صراحة أو تحدي';
@@ -2089,6 +2098,11 @@ function tdRun(names,cfg){
   function turn(k){
     if(k>=turns.length)return finish(names,S.scores,{again:function(){tdRun(names,cfg)},winLabel:'أجرأ واحد: '});
     const p=turns[k];
+    if(BOTS[p]){
+      show(stage('',[h('div','em','✳'),h('div','hint','الدور على'),h('div','who',names[p]),h('div','hint','بيختار…')]),board(names,S.scores));
+      setTimeout(function(){q(k,p,Math.random()<0.5?0:1)},900);
+      return;
+    }
     show(stage('',[h('div','em','✳'),h('div','hint','الدور على'),h('div','who',names[p]),h('div','hint','اختار:')]),
       kids(h('div','two'),[btn('صراحة','blue big',function(){q(k,p,0)}),btn('تحدي','pink big',function(){q(k,p,1)})]),board(names,S.scores));
   }
@@ -2097,6 +2111,15 @@ function tdRun(names,cfg){
     const stq=stage(dare?'bad':'',[h('div','tag',dare?'تحدي':'صراحة'),h('div','who',names[p]),h('div','word',text)]);
     stq.style.minHeight='44vh';stq.style.display='flex';stq.style.flexDirection='column';stq.style.justifyContent='center';stq.style.alignItems='center';
     const qw=stq.querySelector('.word');qw.style.fontSize='32px';qw.style.lineHeight='1.5';
+    if(BOTS[p]){
+      show(stq,h('div','hint','الكمبيوتر '+(Math.random()<0.7?'عملها':'هرب')+'…'));
+      setTimeout(function(){
+        if(Math.random()<0.7){S.scores[p]++;try{G.sfx.good()}catch(e){}}
+        else{try{G.sfx.bad()}catch(e){}}
+        turn(k+1);
+      },1500);
+      return;
+    }
     show(stq,h('div','hint','الجماعة تحكم: نفّذ؟ جاوب بصدق؟'),
       kids(h('div','two'),[btn('عملها (+١)','good big',function(){S.scores[p]++;G.sfx.good();turn(k+1)}),btn('هرب','dang big',function(){G.sfx.bad();turn(k+1)})]));
   }
@@ -2197,7 +2220,7 @@ const GAMES=[
  opts:[{k:'rounds',label:'أدوار كل لاعب',def:3,ch:[[2,'٢'],[3,'٣'],[5,'٥']]}]},
 {id:'td',em:'🔥',title:'صراحة أو تحدي',desc:'جاوب بصراحة أو نفّذ التحدي',min:3,max:10,run:tdRun,
  rules:'اختار صراحة أو تحدي. لو جاوبت بصدق أو نفذت التحدي ياخد نقطة. كل الأسئلة والتحديات مناسبة وخفيفة.',
- opts:[{k:'rounds',label:'أدوار كل لاعب',def:3,ch:[[2,'٢'],[3,'٣'],[5,'٥']]}]},
+ opts:[{k:'mode',label:'طريقة اللعب',def:'cpu',ch:[['cpu','قصاد الكمبيوتر'],['two','كلهم لاعبين']]},{k:'bots',label:'عدد الكمبيوتر',def:'2',ch:[['1','واحد'],['2','اتنين'],['3','تلاتة']]},{k:'rounds',label:'أدوار كل لاعب',def:3,ch:[[2,'٢'],[3,'٣'],[5,'٥']]}]},
 {id:'bomb',em:'💣',title:'القنبلة',desc:'جاوب بسرعة وارمي الموبايل قبل ما تنفجر',min:3,max:10,run:bombRun,
  rules:'فتيل مخفي بوقت عشوائي. كل واحد يجاوب السؤال ويدوس «مرّر». اللي القنبلة تنفجر معاه يخسر قلب. ٣ قلوب وتخرج.',
  opts:[{k:'fuse',label:'طول الفتيل',def:'n',ch:[['q','قصير'],['n','عادي'],['l','طويل']]}]},
@@ -20388,7 +20411,7 @@ window.addEventListener('load',function(){try{
 
 <script>
 (function(){
-  window.__BUILD='v349';
+  window.__BUILD='v350';
 (function(){try{
   if(!navigator.onLine)return;
   var last=0;try{last=parseInt(localStorage.getItem('gameya.warm')||'0',10)||0}catch(e){}
