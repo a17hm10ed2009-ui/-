@@ -2128,7 +2128,15 @@ function tdRun(names,cfg){
 /* ---------- 9. القنبلة ---------- */
 const bombNext=bag(D.bomb);
 function bombRun(names,cfg){
-  const FZ={q:[8,22],n:[15,40],l:[25,60]}[cfg.fuse];
+  cfg=cfg||{};
+  var BOTS={};
+  if(cfg.mode==='cpu'){
+    var nb=Math.max(1,Math.min(4,parseInt(cfg.bots||'2',10)||2));
+    names=[(names&&names[0])||'إنت'];
+    for(var bi=0;bi<nb;bi++)names.push('الكمبيوتر '+(bi+1));
+    for(var bi2=1;bi2<names.length;bi2++)BOTS[bi2]=1;
+  }
+  const FZ={q:[8,22],n:[15,40],l:[25,60]}[cfg.fuse||'n'];
   const strikes=names.map(function(){return 0});
   ttl.textContent='القنبلة';
   function start(){
@@ -2139,10 +2147,13 @@ function bombRun(names,cfg){
     st.appendChild(h('div','lives','القلوب: ٣ من ٣'));
     function lives(){const l=st.querySelector('.lives');l.textContent='القلوب: '+ad(Math.max(0,3-strikes[holder]))+' من ٣'}
     lives();
-    show(st,btn('قولتها! مرّر','primary wide big',function(){
+    function pass(){
       holder=(holder+1)%names.length;who.textContent=names[holder];pr.textContent=bombNext();lives();G.sfx.good();vib(25);
       st.style.animation='none';void st.offsetWidth;st.style.animation='';
-    }),h('div','mini','اللي القنبلة تنفجر وهي معاه يخسر قلب. ٣ قلوب وتطلع بره.'));
+      if(BOTS[holder])setTimeout(function(){if(!document.body.contains(st))return;pass()},900+Math.random()*700);
+    }
+    show(st,btn('قولتها! مرّر','primary wide big',function(){pass()}),h('div','mini','اللي القنبلة تنفجر وهي معاه يخسر قلب. ٣ قلوب وتطلع بره.'));
+    if(BOTS[holder])setTimeout(function(){if(!document.body.contains(st))return;pass()},900+Math.random()*700);
     const fuse=(FZ[0]+Math.random()*(FZ[1]-FZ[0]))*1000;
     tInt=setInterval(function(){vib(15)},1000);
     tOut=setTimeout(function(){boom(holder)},fuse);
@@ -2223,7 +2234,7 @@ const GAMES=[
  opts:[{k:'mode',label:'طريقة اللعب',def:'cpu',ch:[['cpu','قصاد الكمبيوتر'],['two','كلهم لاعبين']]},{k:'bots',label:'عدد الكمبيوتر',def:'2',ch:[['1','واحد'],['2','اتنين'],['3','تلاتة']]},{k:'rounds',label:'أدوار كل لاعب',def:3,ch:[[2,'٢'],[3,'٣'],[5,'٥']]}]},
 {id:'bomb',em:'💣',title:'القنبلة',desc:'جاوب بسرعة وارمي الموبايل قبل ما تنفجر',min:3,max:10,run:bombRun,
  rules:'فتيل مخفي بوقت عشوائي. كل واحد يجاوب السؤال ويدوس «مرّر». اللي القنبلة تنفجر معاه يخسر قلب. ٣ قلوب وتخرج.',
- opts:[{k:'fuse',label:'طول الفتيل',def:'n',ch:[['q','قصير'],['n','عادي'],['l','طويل']]}]},
+ opts:[{k:'mode',label:'طريقة اللعب',def:'cpu',ch:[['cpu','قصاد الكمبيوتر'],['two','كلهم لاعبين']]},{k:'bots',label:'عدد الكمبيوتر',def:'2',ch:[['1','واحد'],['2','اتنين'],['3','تلاتة']]},{k:'fuse',label:'طول الفتيل',def:'n',ch:[['q','قصير'],['n','عادي'],['l','طويل']]}]},
 {id:'mf',em:'👀',title:'مين فينا؟',desc:'صوّتوا: مين أكتر واحد فينا…',min:3,max:10,run:mfRun,
  rules:'سؤال زي «مين فينا أكتر واحد بينسى؟». كل واحد يصوّت على لاعب تاني في السر. اللي ياخد أكتر أصوات ياخد اللقب.',
  opts:[{k:'rounds',label:'عدد الأسئلة',def:8,ch:[[6,'٦'],[8,'٨'],[12,'١٢']]}]}
@@ -20411,7 +20422,7 @@ window.addEventListener('load',function(){try{
 
 <script>
 (function(){
-  window.__BUILD='v350';
+  window.__BUILD='v351';
 (function(){try{
   if(!navigator.onLine)return;
   var last=0;try{last=parseInt(localStorage.getItem('gameya.warm')||'0',10)||0}catch(e){}
