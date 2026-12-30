@@ -1424,19 +1424,17 @@ window.ROZ_TOOLS=[
       return '<div class="card"><div class="ttl">تفسير القرآن</div>'+
         '<div class="muted">اختار سورة من السور القصيرة، وتشوف كل آية وتحتها تفسيرها الميسّر.</div>'+
         '<select id="tfS" style="margin-top:10px;width:100%;padding:11px 10px;border:1px solid var(--line);border-radius:10px;background:var(--field);font-family:inherit;font-size:13.5px;font-weight:700;color:inherit">'+
-          '<option value="1">1. الفاتحة</option><option value="93">93. الضحى</option><option value="94">94. الشرح</option>'+
-          '<option value="95">95. التين</option><option value="97">97. القدر</option><option value="99">99. الزلزلة</option>'+
-          '<option value="103">103. العصر</option><option value="105">105. الفيل</option><option value="106">106. قريش</option>'+
-          '<option value="107">107. الماعون</option><option value="108">108. الكوثر</option><option value="109">109. الكافرون</option>'+
-          '<option value="110">110. النصر</option><option value="111">111. المسد</option><option value="112" selected>112. الإخلاص</option>'+
-          '<option value="113">113. الفلق</option><option value="114">114. الناس</option>'+
+          '<option value="1">١الفاتحة</option><option value="93">٩٣الضحى</option><option value="94">٩٤الشرح</option>'+
+          '<option value="95">٩٥التين</option><option value="97">٩٧القدر</option><option value="99">٩٩الزلزلة</option>'+
+          '<option value="103">١٠٣العصر</option><option value="105">١٠٥الفيل</option><option value="106">١٠٦قريش</option>'+
+          '<option value="107">١٠٧الماعون</option><option value="108">١٠٨الكوثر</option><option value="109">١٠٩الكافرون</option>'+
+          '<option value="110">١١٠النصر</option><option value="111">١١١المسد</option><option value="112" selected>١١٢الإخلاص</option>'+
+          '<option value="113">١١٣الفلق</option><option value="114">١١٤الناس</option>'+
         '</select>'+
         '<div id="tfOut" style="margin-top:12px"></div>'+
         '<div class="muted" style="margin-top:10px;font-size:11px">المصدر: التفسير الميسر عبر Quran.com. التفسير كلام بشر في معاني الآيات، ومش بديل عن قراءة أهل العلم.</div></div>';
     },
     bind:function(){ tfBind(); } },
-  { id:'irab', name:'إعراب القرآن الكريم', cat:'islamiyat', soon:true,
-    icon:'<path d="M4 7h16M4 12h10M4 17h13"/>' },
   { id:'adhkar', name:'أدعية وأذكار', cat:'islamiyat',
     icon:'<path d="M12 4v3M7 8h10a3 3 0 0 1 0 6H7a3 3 0 0 1 0-6z"/><path d="M8 14v3a4 4 0 0 0 8 0v-3"/>',
     render:function(){
@@ -1657,7 +1655,7 @@ window.ROZ_TOOLS=[
         var q=QASAS[i];
         h+='<div style="padding:10px 0;border-bottom:1px solid var(--line)">'+
           '<div style="font-size:13.5px;font-weight:900">'+q.n+'</div>'+
-          '<div style="font-size:12.5px;font-weight:700;line-height:1.95;color:var(--muted)">'+q.x+'</div>'+
+          '<div style="font-size:12.5px;font-weight:700;line-height:1.95;color:var(--muted)">'+window.ROZ_adDigits(q.x)+'</div>'+
           '<a href="'+q.u+'" target="_blank" rel="noopener" style="display:inline-block;margin-top:6px;font-size:12px;font-weight:800;color:var(--gold2)">اقرأ التفاصيل في ويكيبيديا ←</a>'+
         '</div>';
       }
@@ -2328,7 +2326,7 @@ window.ROZ_ICS={build:buildPrayerICS,download:downloadICS,name:icsFileName};
           h+='<div style="margin-top:10px">';
           for(var i=0;i<d.time.length;i++){
             h+='<div style="display:flex;justify-content:space-between;gap:6px;font-size:12px;font-weight:800;padding:6px 0;border-top:1px solid var(--line2)">'+
-              '<span>'+d.time[i].slice(5)+'</span><span style="color:var(--muted)">'+wxText(d.weather_code[i])+'</span>'+
+              '<span>'+window.ROZ.ad(d.time[i].slice(8))+'/'+window.ROZ.ad(d.time[i].slice(5,7))+'</span><span style="color:var(--muted)">'+wxText(d.weather_code[i])+'</span>'+
               '<span>'+ad(Math.round(d.temperature_2m_min[i]))+'° / '+ad(Math.round(d.temperature_2m_max[i]))+'°</span></div>';
           }
           h+='</div>';
@@ -2514,8 +2512,8 @@ function nextOccasions(now){
   out.sort(function(a,b){return a.days-b.days});
   return out.slice(0,8).map(function(o){
     return {name:o.name,days:o.days,
-      date:AR_MONTHS[o.date.getMonth()]+' '+o.date.getDate(),
-      hijri:o.hijri?o.hijri+' هـ':''};
+      date:AR_MONTHS[o.date.getMonth()]+' '+window.ROZ.ad(o.date.getDate()),
+      hijri:o.hijri?window.ROZ.adDigits(o.hijri)+' هـ':''};
   });
 }
 function wxText(c){
