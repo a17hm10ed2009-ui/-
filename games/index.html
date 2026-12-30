@@ -1736,6 +1736,9 @@ function openSetup(def,pre){
   for(let i=0;i<n0;i++)vals.push(saved[i]||'');
   const cfg={};
   if(pre&&pre.cfg)Object.keys(pre.cfg).forEach(function(k){cfg[k]=pre.cfg[k]});
+  if(!(def.opts||[]).some(function(o){return o.k==='lvl'})){
+    try{cfg.lvl=JSON.parse(localStorage.getItem('games.diff')||'{}')[def.id]||'med'}catch(e){cfg.lvl='med'}
+  }
   const rows=h('div');
   function paint(){
     rows.innerHTML='';
@@ -5996,7 +5999,7 @@ GAMES.push({id:'basra',em:'cards',title:'بصرة',desc:'لعبة الورق ا�
 GAMES.push({id:'solitaire',em:'cards',title:'سوليتير كلوندايك',desc:'رتّب الأوراق من A لـK في الأربع بيوت',min:1,max:1,run:function(names){try{return G.solitaireLocal(names)}catch(e){toast('حصلت مشكلة، جرّب تاني')}},sect:'quick',badge:'فردي',rules:'٧ أعمدة، الأعمدة بتبنى تنازلي بالألوان المتضادة (أحمر على أسود)، والبيوت الأربعة فوق بتبنى تصاعدي من A لـK بنفس النوع، دوس على الكوتشينة عشان تفتح اللي تحتها، والرصيد اللي فوق بيسحب منه ورقة ورا ورقة.'});
 GAMES.push({id:'go9',em:'disc4',title:'جو ٩×٩',desc:'حاصر الخصم وخد أرض أكتر',min:2,max:2,run:function(names,cfg){try{return G.go9Local(names,cfg)}catch(e){toast('حصلت مشكلة، جرّب تاني')}},opts:[MODE,LVL],sect:'comp',badge:'٢ لاعبين',rules:'بتحطوا الحجارة بالتناوب على تقاطعات اللوحة، الحجر أو المجموعة اللي مفيهاش نفس مفتوح بيتاكل، ممنوع تحط حجر يقفل نفسه وممنوع تعيد نفس الحركة (كو)، اللعبة بتخلص لما الاتنين يعملوا باص، واللي معاه حجارة وأرض أكتر يكسب (الأسود بياخد نص نقطة زيادة).'});
 GAMES.push({id:'snake',em:'grid9',title:'الثعبان',desc:'كّل واطول من غير ما تخبط',min:1,max:1,run:function(names){try{return G.snakeLocal(names)}catch(e){toast('حصلت مشكلة، جرّب تاني')}},sect:'quick',badge:'فردي',rules:'حرّك الثعبان بالأسهم، كل مربع أكل بيطوّله وبيزوّد نقطك، وكل ٤ أكلات السرعة تزيد، لو خبطت في الحيطة أو في نفسك تخلص، الهدف أطول طول ممكن.'});
-GAMES.push({id:'uno',em:'cards',title:'أونو',desc:'العب على اللون أو الرقم وابقى أول واحد يخلّص',min:1,max:1,run:function(names){try{return G.unoLocal(names)}catch(e){toast('حصلت مشكلة، جرّب تاني')}},sect:'party',badge:'ضد ٣ لاعبين',rules:'٧ ورقات لكل واحد، بتلعب ورقة على نفس اللون أو نفس الرقم، سكيب بيعدّي دور اللي بعده، ريفيرس بيقلب الاتجاه، +٢ و+٤ بيخلّوا اللي بعده يسحب، والورق الأسود بيختار اللون، أول واحد يخلص ورق يكسب.'});
+GAMES.push({id:'uno',em:'cards',title:'أونو',desc:'العب على اللون أو الرقم وابقى أول واحد يخلّص',min:1,max:1,run:function(names,cfg){try{return G.unoLocal(names,cfg)}catch(e){toast('حصلت مشكلة، جرّب تاني')}},sect:'party',badge:'ضد ٣ لاعبين',rules:'٧ ورقات لكل واحد، بتلعب ورقة على نفس اللون أو نفس الرقم، سكيب بيعدّي دور اللي بعده، ريفيرس بيقلب الاتجاه، +٢ و+٤ بيخلّوا اللي بعده يسحب، والورق الأسود بيختار اللون، أول واحد يخلص ورق يكسب.'});
 /* /BATCH3-PUSH */
 /* BATCH4-PUSH */
 COLORS_EXTRA.hex=['#22d3a6','#0f766e','#04211c'];
@@ -10632,6 +10635,7 @@ window.__KW_THEMES=[{"id": "school", "name": "مدرسة", "scene": "<svg viewBo
     for(let i=0;i<nStart;i++)vals.push(savedNames[i]||'');
     const cfg={};
     (def.opts||[]).forEach(function(o){cfg[o.k]=o.def});
+    if(!(def.opts||[]).some(function(o){return o.k==='lvl'})){try{cfg.lvl=diffOf(def.id)||'med'}catch(e){cfg.lvl='med'}}
     const rowsWrap=h('div');
     function paintNames(){
       rowsWrap.innerHTML='';
@@ -13287,7 +13291,8 @@ G.solitaireLocal=function(names){
 };
 
 /* ---------- ٣١. أونو ---------- */
-G.unoLocal=function(names){
+G.unoLocal=function(names,cfg){
+  cfg=cfg||{};
   var COL=['#ef4444','#f59e0b','#22c55e','#3b82f6'];
   var CN=['أحمر','أصفر','أخضر','أزرق'];
   var hands,deck,disc,color,dir,who,ph,msg,winner,pending;
@@ -13332,6 +13337,7 @@ G.unoLocal=function(names){
   }
   function bestColor(p){
     var c=[0,0,0,0];hands[p].forEach(function(x){if(x.c<4)c[x.c]++});
+    if((cfg.lvl||'med')==='easy')return Math.floor(Math.random()*4);
     var bi=0;for(var i=1;i<4;i++)if(c[i]>c[bi])bi=i;return bi;
   }
   function playCard(p,idx){
@@ -13357,12 +13363,36 @@ G.unoLocal=function(names){
     if(who!==0&&ph!=='over')setTimeout(aiTurn,700);
   }
   var chosenColor=-1,wildIdx=-1;
+  function aiPick(p){
+    var hh=hands[p],lvl=cfg.lvl||'med',ok=[];
+    for(var i=0;i<hh.length;i++)if(playable(hh[i]))ok.push(i);
+    if(!ok.length)return -1;
+    if(lvl==='easy')return ok[Math.floor(Math.random()*ok.length)];
+    var nxt=(who+dir+4)%4,threat=hands[nxt].length;
+    function sc(i){
+      var c=hh[i],s=0,same=0,k;
+      if(c.c===4){s-=30;if(threat<=2)s+=55}
+      else{s+=10;for(k=0;k<hh.length;k++)if(hh[k].c===c.c)same++;s+=same*1.5}
+      if(c.r==='skip')s+=threat<=2?70:8;
+      else if(c.r==='d2')s+=threat<=2?80:10;
+      else if(c.r==='w4')s+=threat<=2?70:0;
+      else if(c.r==='rev')s+=4;
+      else if(typeof c.r==='number')s+=c.r*0.4;
+      if(lvl==='hard'&&c.c===4&&ok.length>1)s-=45;
+      return s+Math.random()*(lvl==='hard'?0.5:3);
+    }
+    var best=ok[0],bs=-1e9;
+    for(var j=0;j<ok.length;j++){var v=sc(ok[j]);if(v>bs){bs=v;best=ok[j]}}
+    return best;
+  }
   function aiTurn(){
     if(ph==='over'||who===0)return;
-    var h=hands[who],pick=-1;
-    for(var i=0;i<h.length;i++)if(playable(h[i])){pick=i;break}
-    if(pick<0){draw(who,1);for(var j=0;j<h.length;j++)if(playable(h[j])){pick=j;break}}
-    if(pick<0){msg='لاعب '+ad(who+1)+' سحب ومش لاقي يلعب';who=(who+dir+4)%4;paint();setTimeout(aiTurn,700);return}
+    var pick=aiPick(who);
+    if(pick<0){
+      draw(who,1);
+      pick=aiPick(who);
+      if(pick<0){msg='لاعب '+ad(who+1)+' سحب ومش لاقي يلعب';who=(who+dir+4)%4;paint();setTimeout(aiTurn,700);return}
+    }
     playCard(who,pick);
     paint();
   }
@@ -20931,7 +20961,7 @@ window.addEventListener('load',function(){try{
 
 <script>
 (function(){
-  window.__BUILD='v371';
+  window.__BUILD='v372';
 (function(){try{
   if(!navigator.onLine)return;
   var last=0;try{last=parseInt(localStorage.getItem('gameya.warm')||'0',10)||0}catch(e){}
