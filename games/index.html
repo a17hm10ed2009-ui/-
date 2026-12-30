@@ -1931,6 +1931,14 @@ function whoRun(names,cfg){
 /* ---------- 3. الكلمة الممنوعة ---------- */
 const tabooNext=bag(D.taboo);
 function tabooRun(names,cfg){
+  cfg=cfg||{};
+  var isBot=(cfg.mode!=='two'),BOTS={};
+  if(isBot){
+    var nb=Math.max(2,Math.min(4,parseInt(cfg.bots||'3',10)||3));
+    names=[(names&&names[0])||'إنت'];
+    for(var bi=0;bi<nb;bi++)names.push('الكمبيوتر '+(bi+1));
+    for(var bi2=1;bi2<names.length;bi2++)BOTS[bi2]=1;
+  }
   const A=[],B=[];names.forEach(function(n,i){(i%2?B:A).push(i)});
   const tn=['فريق ١ ('+A.map(function(i){return names[i]}).join('، ')+')','فريق ٢ ('+B.map(function(i){return names[i]}).join('، ')+')'];
   const ts=[0,0];const turns=[];
@@ -1941,8 +1949,28 @@ function tabooRun(names,cfg){
   function turn(k){
     if(k>=turns.length)return finish(tn,ts,{again:function(){tabooRun(names,cfg)},sub:'كل لاعب وصف '+ad(cfg.rounds)+' مرة'});
     const t=turns[k][0],p=turns[k][1];
+    if(BOTS[p])return botTurn(k,t,p);
     const st=passStage(names[p],'إنت الواصف من '+(t?'فريق ٢':'فريق ١')+'. فريقك يخمّن، والفريق التاني يراقب ويقول «ممنوعة!» لو قلت كلمة من الممنوعة.','🗣️');
     show(st,boardT(),btn('أنا جاهز — ابدأ','primary wide big',function(){play(k,t,p)}));
+  }
+  function botTurn(k,t,p){
+    let sc=0,card=tabooNext(),left=6;
+    const w=h('div','word',''),tg=h('div','taboo'),feed=h('div','hint','بيوصف…'),cnt=h('div','tag','نقاط الدور: '+ad(0));
+    feed.style.fontWeight='700';
+    w.style.fontSize='40px';
+    const st=stage('',[h('div','hint','الدور على '+names[p]),h('div','hint','بيوصف لفريق '+(t?'٢':'١')+' من غير ما يقول الكلمات الحمرا'),w,tg,feed,cnt]);
+    function paint(){w.textContent=card[0];tg.innerHTML='';card[1].forEach(function(x){tg.appendChild(h('span',null,x))});cnt.textContent='نقاط الدور: '+ad(sc)}
+    paint();
+    show(st,boardT(),h('div','hint','اتفرج — فريقك هو اللي بيراقب ويقول «ممنوعة!» لو قال كلمة محرّمة.'));
+    const tick=setInterval(function(){
+      if(left<=0){clearInterval(tick);ts[t]+=sc;return done(k,t,p,sc)}
+      left--;
+      const r=Math.random();
+      if(r<0.62){sc++;feed.textContent='فريقه خمّن: «'+card[0]+'» ✓';try{G.sfx.good()}catch(e){}}
+      else if(r<0.76){sc--;feed.textContent='ممنوعة! قال كلمة محرّمة';try{G.sfx.bad()}catch(e){}}
+      else{feed.textContent='تخطي'}
+      card=tabooNext();paint();
+    },1100);
   }
   function play(k,t,p){
     const tb=timerBox(cfg.sec);let sc=0,card=tabooNext();
@@ -2240,7 +2268,7 @@ const GAMES=[
        {k:'rounds',label:'عدد الجولات',def:1,ch:[[1,'جولة'],[2,'جولتين']]}]},
 {id:'taboo',em:'🚫',title:'الكلمة الممنوعة',desc:'وصّف الكلمة من غير الكلمات الممنوعة',min:4,max:10,run:tabooRun,
  rules:'فريقين. الواصف يوصف الكلمة لفريقه من غير ما يقول الكلمة ولا الكلمات الحمرا. الفريق التاني يراقب. صح = +١، ممنوعة = −١.',
- opts:[{k:'sec',label:'وقت الدور',def:60,ch:[[45,'٤٥ ث'],[60,'٦٠ ث'],[90,'٩٠ ث']]},
+ opts:[{k:'mode',label:'طريقة اللعب',def:'cpu',ch:[['cpu','قصاد الكمبيوتر'],['two','كلهم لاعبين']]},{k:'bots',label:'عدد الكمبيوتر',def:'3',ch:[['2','اتنين'],['3','تلاتة'],['4','أربعة']]},{k:'sec',label:'وقت الدور',def:60,ch:[[45,'٤٥ ث'],[60,'٦٠ ث'],[90,'٩٠ ث']]},
        {k:'rounds',label:'كل لاعب يوصف',def:1,ch:[[1,'مرة'],[2,'مرتين']]}]},
 {id:'wyr',em:'🤷',title:'لو خيّروك',desc:'اختار واحد من اتنين وشوف الجماعة راحوا فين',min:3,max:10,run:wyrRun,
  rules:'كل واحد بيختار في السر، وبعدين النتيجة بتظهر. الأقلية (اللي اختار حاجة مختلفة) بتاخد نقطة!',
@@ -20449,7 +20477,7 @@ window.addEventListener('load',function(){try{
 
 <script>
 (function(){
-  window.__BUILD='v352';
+  window.__BUILD='v353';
 (function(){try{
   if(!navigator.onLine)return;
   var last=0;try{last=parseInt(localStorage.getItem('gameya.warm')||'0',10)||0}catch(e){}
