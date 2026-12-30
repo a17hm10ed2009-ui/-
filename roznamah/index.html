@@ -251,8 +251,8 @@ body{margin:0;overflow-x:hidden;background:linear-gradient(180deg,var(--bg) 0%,v
 }
 body{font-family:"Noto Naskh Arabic","Segoe UI",Tahoma,system-ui,-apple-system,sans-serif;
   font-feature-settings:"kern" 1;letter-spacing:0;background:
-   radial-gradient(1200px 600px at 50% -10%, #ffffff 0%, rgba(255,255,255,0) 60%),
-   linear-gradient(180deg,#eaf4f7 0%,#f6f3e9 60%,#fbf8ef 100%) fixed}
+   radial-gradient(1200px 600px at 50% -10%, var(--bg3) 0%, transparent 60%),
+   linear-gradient(180deg,var(--bg) 0%,var(--bg2) 60%,var(--bg3) 100%) fixed}
 .app{padding:14px 14px calc(96px + env(safe-area-inset-bottom))}
 
 /* --- الهيدر --- */
@@ -702,15 +702,19 @@ html[data-dark="1"] .day.fri{background:linear-gradient(180deg,var(--card),var(-
 <script src="./tools.js"></script>
 <script src="./games.js"></script>
 <script src="./settings.js"></script>
+<script src="./settings2.js"></script>
 <script src="./cards.js"></script>
 <script src="./gif.js"></script>
 <script>
 (function(){
 "use strict";
 var AR='٠١٢٣٤٥٦٧٨٩';
-function ad(n){return String(n).replace(/[0-9]/g,function(d){return AR[+d]})}
+function ad(n){var _s=String(n);var _p=window.ROZ_PREF;if(_p&&_p.nums==='lat')return _s;return _s.replace(/[0-9]/g,function(d){return AR[+d]})}
 function p2(n){return (n<10?'0':'')+n}
-function fmtHM(mins){mins=((mins%1440)+1440)%1440;var h=Math.floor(mins/60),m=Math.round(mins%60);if(m===60){h++;m=0}return ad(p2(h%24))+':'+ad(p2(m))}
+function fmtHM(mins){mins=((mins%1440)+1440)%1440;var h=Math.floor(mins/60),m=Math.round(mins%60);if(m===60){h++;m=0}
+  var _pr=window.ROZ_PREF||{};var _H=h%24;
+  if(_pr.time===12){var _ap=_H<12?'ص':'م';var _h12=_H%12;if(_h12===0)_h12=12;return ad(_h12)+':'+ad(p2(m))+' '+_ap}
+  return ad(p2(_H))+':'+ad(p2(m))}
 
 /* ---------- مدن ---------- */
 var CITIES=[
@@ -730,6 +734,7 @@ var CITY=(function(){try{var c=JSON.parse(localStorage.getItem(KEY)||'null');if(
 
 /* ---------- حساب المواقيت (الهيئة المصرية العامة للمساحة) ---------- */
 var FAJR=19.5, ISHA=17.5, ASR_F=1;
+function asrFactor(){var p=window.ROZ_PREF;return (p&&p.asr==='hanafi')?2:1}
 var dsin=function(d){return Math.sin(d*Math.PI/180)}, dcos=function(d){return Math.cos(d*Math.PI/180)},
     dtan=function(d){return Math.tan(d*Math.PI/180)}, darcsin=function(x){return Math.asin(x)*180/Math.PI},
     darccos=function(x){return Math.acos(x)*180/Math.PI}, darctan2=function(y,x){return Math.atan2(y,x)*180/Math.PI},
@@ -766,8 +771,9 @@ function prayerTimes(y,m,d,lat,lng,tz){
   t.sunrise=refineAt([0.833,6/24],-1);
   t.maghrib=refineAt([0.833,18/24],1);
   t.isha=refineAt([MM.isha,18/24],1);
-  t.asr=asrTime(ASR_F,13/24);
-  t.asr=asrTime(ASR_F,t.asr);
+  var _af=asrFactor();
+  t.asr=asrTime(_af,13/24);
+  t.asr=asrTime(_af,t.asr);
   var probe=new Date(Date.UTC(y,m-1,d,12,0,0));
   var off=tzOffsetHours(probe,tz);
   var out={};
@@ -783,13 +789,13 @@ var TZ='Africa/Cairo';
 function nowLocal(){return new Date()}
 function hijriParts(d){
   try{var f=new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura',{day:'numeric',month:'long',year:'numeric'});
-    return f.format(d)}catch(e){return ''}
+    return f.format(window.ROZ_hijriDate?window.ROZ_hijriDate(d):d)}catch(e){return ''}
 }
 function hijriNum(d){
-  try{var f=new Intl.DateTimeFormat('en-u-ca-islamic-umalqura',{day:'numeric'});return +f.format(d)}catch(e){return 0}
+  try{var f=new Intl.DateTimeFormat('en-u-ca-islamic-umalqura',{day:'numeric'});return +f.format(window.ROZ_hijriDate?window.ROZ_hijriDate(d):d)}catch(e){return 0}
 }
 function hijriMonthYear(d){
-  try{var f=new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura',{month:'long',year:'numeric'});return f.format(d)}catch(e){return ''}
+  try{var f=new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura',{month:'long',year:'numeric'});return f.format(window.ROZ_hijriDate?window.ROZ_hijriDate(d):d)}catch(e){return ''}
 }
 function gregFmt(d){try{return new Intl.DateTimeFormat('ar-EG',{weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(d)}catch(e){return d.toDateString()}}
 
@@ -810,11 +816,12 @@ function renderHeader(){
   (function(){
     function put(id,v){var el=document.getElementById(id);if(el)el.textContent=v}
     var gy,gm,gd,hy,hm;
+    var _hd=window.ROZ_hijriDate?window.ROZ_hijriDate(d):d;
     try{gy=new Intl.DateTimeFormat('en-GB',{year:'numeric'}).format(d)}catch(e){gy=''}
     try{gm=new Intl.DateTimeFormat('ar-EG',{month:'long'}).format(d)}catch(e){gm=''}
     try{gd=new Intl.DateTimeFormat('en-GB',{day:'numeric'}).format(d)}catch(e){gd=''}
-    try{hy=new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura',{year:'numeric'}).format(d).replace(/[^0-9٠-٩]/g,'')}catch(e){hy=''}
-    try{hm=new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura',{month:'long'}).format(d)}catch(e){hm=''}
+    try{hy=new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura',{year:'numeric'}).format(_hd).replace(/[^0-9٠-٩]/g,'')}catch(e){hy=''}
+    try{hm=new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura',{month:'long'}).format(_hd)}catch(e){hm=''}
     put('yG',gy);put('mG',gm);put('dG',ad(+gd||''));
     put('yH',hy);put('mH',hm);put('dH',ad(hijriNum(d)));
   })();
@@ -824,8 +831,10 @@ function renderHeader(){
 function renderPrayerRow(){
   var t=state.times||computeDay(nowLocal());
   var h='';
+  var _iq=+(window.ROZ_PREF&&window.ROZ_PREF.iqama)||0;
   ORDER.forEach(function(k){
-    h+='<div class="pcell" data-k="'+k+'"><div class="pn">'+NAMES[k]+'</div><div class="pt">'+fmtHM(t[k])+'</div></div>';
+    var _i2=(_iq&&k!=='sunrise')?'<div class="pi">'+fmtHM(t[k]+_iq)+'</div>':'';
+    h+='<div class="pcell" data-k="'+k+'"><div class="pn">'+NAMES[k]+'</div><div class="pt">'+fmtHM(t[k])+'</div>'+_i2+'</div>';
   });
   var el=document.getElementById('prow');if(el)el.innerHTML=h;
 }
