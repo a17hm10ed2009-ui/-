@@ -23,7 +23,7 @@ function html(){
       '<div class="zline"><span>الزاوية بالدرجات</span><b id="mlDeg">—</b></div>'+
       '<div class="zline"><span>النسبة</span><b id="mlRatio">—</b></div>'+
     '</div>'+
-    '<div class="muted" style="margin-top:10px">ميزان الميلان بيقيس ميل الموبايل نفسه على السطح. حاسبة الميل بتحسب من الارتفاع والمسافة: النسبة = الارتفاع ÷ المسافة × ١٠٠، والزاوية = قوس ظل النسبة.</div></div>';
+    '<div class="muted" style="margin-top:10px">ميزان الميلان بيقيس ميل الموبايل نفسه على السطح. حاسبة الميل بتحسب من الارتفاع والمسافة: نسبة الميل هي الارتفاع مقسوم على المسافة مضروب في مئة، والزاوية هي قوس ظل النسبة.</div></div>';
 }
 function bind(){
   var seg=document.getElementById('mlSeg');
@@ -47,7 +47,7 @@ function bind(){
     var pct=r/d*100,deg=Math.atan(r/d)*180/Math.PI;
     p.textContent=f1(pct)+'٪';
     g.textContent=f1(deg)+'°';
-    ra.textContent='١ : '+f1(d/Math.abs(r||1));
+    ra.innerHTML='<span dir="ltr" style="unicode-bidi:isolate">١ : '+f1(d/Math.abs(r||1))+'</span>';
   }
   if(rise)rise.addEventListener('input',calcRun);
   if(run)run.addEventListener('input',calcRun);
