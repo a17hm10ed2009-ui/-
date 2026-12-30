@@ -8,6 +8,13 @@ function ad(n){return String(n).replace(/[0-9]/g,function(d){return AR[+d]})}
 var KEY='roznamah.shop';
 function load(){try{var v=JSON.parse(localStorage.getItem(KEY)||'[]');return Array.isArray(v)?v:[]}catch(e){return []}}
 function save(l){try{localStorage.setItem(KEY,JSON.stringify(l))}catch(e){}}
+function plur(n,one,two,few,many){
+  if(n===1)return one;
+  if(n===2)return two;
+  if(n>=3&&n<=10)return ad(n)+' '+few;
+  if(n>=11&&n<=99)return ad(n)+' '+many;
+  return ad(n)+' '+one.replace(/^صنف واحد$/,'صنف');
+}
 function html(){
   var l=load(),done=l.filter(function(x){return x.done}).length;
   return '<div class="card"><div class="ttl">قائمة التسوق</div>'+
@@ -33,12 +40,12 @@ function bind(){
         return '<div class="shitem'+(x.done?' on':'')+'">'+
           '<button class="shchk" data-t="'+i+'">'+(x.done?'✓':'')+'</button>'+
           '<span class="shnm">'+x.name+'</span>'+
-          (x.qty>1?'<span class="shq">'+ad(x.qty)+'</span>':'')+
+          '<span class="shq">'+ad(x.qty)+'</span>'+
           '<button class="shdel" data-d="'+i+'">✕</button></div>';
       }).join('');
     }
     var done=l.filter(function(x){return x.done}).length;
-    stat.textContent=l.length?('فيه '+ad(l.length)+' صنف · اتشطب '+ad(done)):'';
+    stat.textContent=l.length?('فيه '+plur(l.length,'صنف واحد','صنفين','أصناف','صنفًا')+' · '+(done?('اتشطب '+plur(done,'صنف واحد','صنفين','أصناف','صنفًا')):'مفيش حاجة اتشطبت')):'';
     [].forEach.call(list.querySelectorAll('[data-t]'),function(b){
       b.onclick=function(){var l2=load();var i=+b.getAttribute('data-t');l2[i].done=!l2[i].done;save(l2);paint()};
     });
