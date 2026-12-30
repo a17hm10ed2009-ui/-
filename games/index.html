@@ -1787,6 +1787,14 @@ function openSetup(def,pre){
 /* ---------- 1. الجاسوس ---------- */
 const spyBags={};let spyCatBag=null;
 function spyRun(names,cfg){
+  cfg=cfg||{};
+  var BOTS={};
+  if(cfg.mode==='cpu'){
+    var nb=Math.max(1,Math.min(4,parseInt(cfg.bots||'2',10)||2));
+    names=[(names&&names[0])||'إنت'];
+    for(var bi=0;bi<nb;bi++)names.push('الكمبيوتر '+(bi+1));
+    for(var bi2=1;bi2<names.length;bi2++)BOTS[bi2]=1;
+  }
   S.scores=names.map(function(){return 0});
   let round=0;
   function newRound(){
@@ -1800,11 +1808,17 @@ function spyRun(names,cfg){
     ttl.textContent='الجاسوس — جولة '+ad(round);
     reveal(0);
     function reveal(i){
+      if(BOTS[i]){role(i);return}
       const st=passStage(names[i],'اتأكد إن محدش شايف الشاشة غيرك، وبعدين دوس.','🕵️');
       show(st,btn('أنا '+names[i]+' — اكشف دوري','primary wide big',function(){role(i)}));
       st.appendChild(h('div','tag','لاعب '+ad(i+1)+' من '+ad(names.length)));
     }
     function role(i){
+      if(BOTS[i]){
+        if(i+1<names.length)setTimeout(function(){reveal(i+1)},350);
+        else setTimeout(discuss,350);
+        return;
+      }
       const isSpy=i===spy;
       const st=isSpy
         ?stage('spy',[h('div','em','◉'),h('div','who','إنت الجاسوس!'),h('div','hint','مش عارف الكلمة. اسمع كويس وحاول تندمج من غير ما حد يكشفك.'),h('div','tag','الفئة: '+cat)])
@@ -1818,16 +1832,29 @@ function spyRun(names,cfg){
       const st=stage('',[h('div','em','▭'),h('div','who','النقاش'),
         h('div','hint','كل واحد بالدور يسأل واحد تاني سؤال عن الكلمة (من غير ما يقولها). يبدأ: '+names[randIdx(names.length)]),
         h('div','hint','الجاسوس يحاول يعرف الكلمة، والباقي يدوّر مين مش فاهم.')]);
+      var bq=Object.keys(BOTS)[0];
+      if(bq!=null)st.appendChild(h('div','hint','الكمبيوتر بيسأل: إيه أول حاجة تيجي في بالك عن الكلمة؟'));
       show(tb.node,st,btn('خلصنا — نصوّت','primary wide big',vote));
       countdown(total,tb,function(){vib([200,80,200]);vote()});
     }
+    function castVote(my){
+      var votes={};votes[0]=my;
+      for(var b=1;b<names.length;b++){
+        var opts=[];for(var k=0;k<names.length;k++)if(k!==b)opts.push(k);
+        votes[b]=opts[Math.floor(Math.random()*opts.length)];
+      }
+      var cnt={};Object.keys(votes).forEach(function(k){var v=votes[k];cnt[v]=(cnt[v]||0)+1});
+      var best=-1,bestN=-1;Object.keys(cnt).forEach(function(k){if(cnt[k]>bestN){bestN=cnt[k];best=+k}});
+      result(best,votes);
+    }
     function vote(){
       const list=h('div','plist');
-      names.forEach(function(n,i){list.appendChild(btn(n,'big',function(){result(i)}))});
+      var solo=Object.keys(BOTS).length>0;
+      names.forEach(function(n,i){list.appendChild(btn(n,'big',function(){solo?castVote(i):result(i)}))});
       list.appendChild(btn('مفيش اتفاق','ghost wide',function(){result(-1)}));
       show(stage('hot',[h('div','em','▤'),h('div','who','مين الجاسوس؟'),h('div','hint','اتفقوا مع بعض واختاروا الشخص اللي هتتهموه.')]),list);
     }
-    function result(sel){
+    function result(sel,votes){
       const caught=sel===spy;
       const lines=h('ul','kl');
       lines.appendChild(h('li',null,'الجاسوس: '+names[spy]));
@@ -2204,7 +2231,7 @@ const R3=[[2,'٢'],[3,'٣'],[5,'٥']];
 const GAMES=[
 {id:'spy',em:'🕵️',title:'الجاسوس',desc:'الكل بياخد نفس الكلمة إلا واحد. مين الجاسوس؟',min:3,max:10,run:spyRun,
  rules:'كل لاعب بيشوف دوره في السر: كلمة مشتركة، أو إنه الجاسوس. اتناقشوا من غير ما تقولوا الكلمة، وبعدين صوّتوا. الجاسوس بيكسب لو اتخفى.',
- opts:[{k:'cat',label:'الفئة',def:'عشوائي',ch:[['عشوائي','عشوائي']].concat(Object.keys(D.spy).map(function(k){return [k,k]}))},
+ opts:[{k:'mode',label:'طريقة اللعب',def:'cpu',ch:[['cpu','قصاد الكمبيوتر'],['two','كلهم لاعبين']]},{k:'bots',label:'عدد الكمبيوتر',def:'2',ch:[['1','واحد'],['2','اتنين'],['3','تلاتة']]},{k:'cat',label:'الفئة',def:'عشوائي',ch:[['عشوائي','عشوائي']].concat(Object.keys(D.spy).map(function(k){return [k,k]}))},
        {k:'min',label:'وقت النقاش',def:4,ch:[[2,'دقيقتين'],[4,'٤ دقايق'],[6,'٦ دقايق']]}]},
 {id:'who',em:'🤔',title:'من أنا؟',desc:'اسم على جبهتك والباقي يوصفوه لك',min:3,max:10,run:whoRun,
  rules:'حط الموبايل على جبهتك. الباقيين يمثلوا ويوصفوا الاسم اللي على الشاشة من غير ما ينطقوه. دوس لما تعرف أو عدّي.',
@@ -20422,7 +20449,7 @@ window.addEventListener('load',function(){try{
 
 <script>
 (function(){
-  window.__BUILD='v351';
+  window.__BUILD='v352';
 (function(){try{
   if(!navigator.onLine)return;
   var last=0;try{last=parseInt(localStorage.getItem('gameya.warm')||'0',10)||0}catch(e){}
