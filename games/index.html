@@ -1966,8 +1966,8 @@ function tabooRun(names,cfg){
       if(left<=0){clearInterval(tick);ts[t]+=sc;return done(k,t,p,sc)}
       left--;
       const r=Math.random();
-      if(r<0.62){sc++;feed.textContent='فريقه خمّن: «'+card[0]+'» ✓';try{G.sfx.good()}catch(e){}}
-      else if(r<0.76){sc--;feed.textContent='ممنوعة! قال كلمة محرّمة';try{G.sfx.bad()}catch(e){}}
+      if(r<0.72){sc++;feed.textContent='فريقه خمّن: «'+card[0]+'» ✓';try{G.sfx.good()}catch(e){}}
+      else if(r<0.79){sc--;feed.textContent='ممنوعة! قال كلمة محرّمة';try{G.sfx.bad()}catch(e){}}
       else{feed.textContent='تخطي'}
       card=tabooNext();paint();
     },1100);
@@ -20477,7 +20477,7 @@ window.addEventListener('load',function(){try{
 
 <script>
 (function(){
-  window.__BUILD='v353';
+  window.__BUILD='v354';
 (function(){try{
   if(!navigator.onLine)return;
   var last=0;try{last=parseInt(localStorage.getItem('gameya.warm')||'0',10)||0}catch(e){}
