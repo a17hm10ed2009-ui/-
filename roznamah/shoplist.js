@@ -47,8 +47,9 @@ function html(){
       '<button class="shchip" id="shClear">امسح اللي اتشطب</button>'+
     '</div>'+
     '<div class="shwrap"><table class="shtab"><thead><tr>'+
-      '<th class="c-nm">الصنف</th><th class="c-qty">الكمية</th><th class="c-cat">القسم</th><th class="c-ok">تم؟</th><th class="c-x"></th>'+
+      '<th class="c-nm">الصنف</th><th class="c-qty">الكمية</th><th class="c-cat">القسم</th><th class="c-ok">تم؟</th><th class="c-x">حذف</th>'+
     '</tr></thead><tbody id="shBody"></tbody></table></div>'+
+    '<div class="shundo" id="shUndo" hidden></div>'+
     '<div class="muted" style="margin-top:10px">القائمة محفوظة على جهازك وبتفضل بعد ما تقفل التطبيق.</div></div>';
 }
 function bind(){
@@ -58,6 +59,21 @@ function bind(){
       sortB=document.getElementById('shSort'),clr=document.getElementById('shClear');
   if(!body)return;
   if(window.ROZ_numInput)window.ROZ_numInput(qty);
+  var undoItem=null,undoTimer=null;
+  var undoBar=document.getElementById('shUndo');
+  function showUndo(name){
+    if(!undoBar)return;
+    undoBar.hidden=false;
+    undoBar.innerHTML='<span>اتمسح «'+name+'»</span><button id="shUndoBtn">رجّعه</button>';
+    var b=document.getElementById('shUndoBtn');
+    if(b)b.onclick=function(){
+      if(!undoItem)return;
+      var l2=load();l2.splice(Math.min(undoItem.index,l2.length),0,undoItem.item);save(l2);
+      undoItem=null;undoBar.hidden=true;clearTimeout(undoTimer);paint();
+    };
+    clearTimeout(undoTimer);
+    undoTimer=setTimeout(function(){undoBar.hidden=true;undoItem=null},5000);
+  }
   function paint(){
     var l=order(load());
     if(!l.length){
@@ -85,7 +101,12 @@ function bind(){
       b.onclick=function(){var l2=load();var i=+b.getAttribute('data-t');l2[i].done=!l2[i].done;save(l2);paint()};
     });
     [].forEach.call(body.querySelectorAll('[data-d]'),function(b){
-      b.onclick=function(){var l2=load();var i=+b.getAttribute('data-d');l2.splice(i,1);save(l2);paint()};
+      b.onclick=function(){
+        var l2=load(),i=+b.getAttribute('data-d');
+        var gone=l2[i]; if(!gone)return;
+        undoItem={item:gone,index:i};
+        l2.splice(i,1);save(l2);paint();showUndo(gone.name);
+      };
     });
     [].forEach.call(body.querySelectorAll('[data-p]'),function(b){
       b.onclick=function(){var l2=load();var i=+b.getAttribute('data-p');l2[i].qty=Math.min(99,l2[i].qty+1);save(l2);paint()};
