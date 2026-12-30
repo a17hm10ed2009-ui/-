@@ -11291,7 +11291,7 @@ G.dotsLocal=function(names,cfg){
       show(w);return;
     }
     w.appendChild(b1Turn('دور '+nm[turn]));
-    w.appendChild(b1Bar(nm.map(function(n,i){return n+': '+ad(sc[i])}).join(' · ')));
+    w.appendChild(b1Bar(nm.map(function(n,i){return n+': '+ad(sc[i])}).join('   —   ')));
     var g=h('div');
     g.style.cssText='display:grid;grid-template-columns:10px 1fr 10px 1fr 10px 1fr 10px 1fr 10px;grid-template-rows:10px 1fr 10px 1fr 10px 1fr 10px 1fr 10px;gap:0;margin:10px auto;width:100%;max-width:320px;aspect-ratio:1/1';
     function dot(){var d=h('div');d.style.cssText='border-radius:50%;background:#94a3b8;align-self:center;justify-self:center;width:9px;height:9px';return d}
@@ -20647,7 +20647,7 @@ window.addEventListener('load',function(){try{
 
 <script>
 (function(){
-  window.__BUILD='v359';
+  window.__BUILD='v360';
 (function(){try{
   if(!navigator.onLine)return;
   var last=0;try{last=parseInt(localStorage.getItem('gameya.warm')||'0',10)||0}catch(e){}
