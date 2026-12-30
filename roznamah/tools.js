@@ -1330,7 +1330,7 @@ function wkList(boxId,items){
         parts.push('<div style="padding:10px 0;border-bottom:1px solid var(--line)">'+
           '<div style="font-size:13.5px;font-weight:900">'+it[1]+'</div>'+
           '<div style="font-size:12.5px;font-weight:700;line-height:1.95;color:var(--muted)">'+ex+'</div>'+
-          '<a href="'+lk+'" target="_blank" rel="noopener" style="font-size:11px;font-weight:800;color:var(--gold2)">اقرأ التفاصيل في ويكيبيديا</a></div>');
+          '<div style="font-size:10.5px;font-weight:800;color:var(--muted);margin-top:4px">المصدر: ويكيبيديا العربية — <a href="'+lk+'" target="_blank" rel="noopener" style="color:var(--gold2)">مقالة '+it[1]+'</a></div></div>');
       }
       setTimeout(next,120);
     })
