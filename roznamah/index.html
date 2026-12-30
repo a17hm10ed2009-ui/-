@@ -255,6 +255,15 @@ body{font-family:"Noto Naskh Arabic","Segoe UI",Tahoma,system-ui,-apple-system,s
    linear-gradient(180deg,var(--bg) 0%,var(--bg2) 60%,var(--bg3) 100%) fixed}
 .app{padding:14px 14px calc(96px + env(safe-area-inset-bottom))}
 
+.shitem{display:flex;align-items:center;gap:9px;padding:9px 10px;border:1px solid var(--line);border-radius:12px;background:var(--field);margin-bottom:7px}
+.shitem.on .shnm{text-decoration:line-through;opacity:.55}
+.shchk{width:26px;height:26px;flex:0 0 26px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--accent);font-weight:900;cursor:pointer}
+.shitem.on .shchk{background:var(--accent);color:#fff;border-color:var(--accent)}
+.shnm{flex:1;font-size:13.5px;font-weight:800;color:var(--text)}
+.shq{font-size:11px;font-weight:900;color:var(--gold2);background:var(--card2);border:1px solid var(--line);border-radius:8px;padding:2px 7px}
+.shdel{border:none;background:transparent;color:var(--muted);font-size:15px;font-weight:900;cursor:pointer;padding:0 2px}
+html[data-dark="1"] .shitem{background:var(--card2);border-color:var(--line)}
+html[data-dark="1"] .shchk{background:var(--card);border-color:var(--line)}
 .mlbub{width:150px;height:150px;border-radius:50%;margin:6px auto 12px;position:relative;border:2px solid var(--line);background:var(--field);display:flex;align-items:center;justify-content:center;overflow:hidden}
 .mlbub .mlcross{position:absolute;inset:0}
 .mlbub .mlcross:before,.mlbub .mlcross:after{content:'';position:absolute;background:var(--line)}
@@ -722,6 +731,7 @@ html[data-dark="1"] .day.fri{background:linear-gradient(180deg,var(--card),var(-
 <script src="./merath.js"></script>
 <script src="./tools2.js"></script>
 <script src="./mailan.js"></script>
+<script src="./shoplist.js"></script>
 <script src="./jsbarcode.min.js"></script>
 <script src="./barcode.js"></script>
 <script src="./settings.js"></script>
