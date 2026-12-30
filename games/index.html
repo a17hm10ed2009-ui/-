@@ -2447,7 +2447,16 @@ function codeRun(names,cfg){
 
 /* ---- المافيا ---- */
 function mafiaRun(names,cfg){
+  cfg=cfg||{};
   ttl.textContent='المافيا';
+  var BOTS={};
+  if(cfg.mode!=='two'){
+    var nb=Math.max(4,Math.min(9,parseInt(cfg.bots||'5',10)||5));
+    names=[(names&&names[0])||'إنت'];
+    for(var bi=0;bi<nb;bi++)names.push('الكمبيوتر '+(bi+1));
+    for(var bi2=1;bi2<names.length;bi2++)BOTS[bi2]=1;
+  }
+  const cpuMode=!!BOTS[1];
   const n=names.length;
   const nm=n<=6?1:(n<=9?2:3);
   const roles=[];for(let i=0;i<nm;i++)roles.push('mafia');roles.push('doctor');roles.push('detective');
@@ -2459,6 +2468,8 @@ function mafiaRun(names,cfg){
   function cnt(){let m=0,o=0;roles.forEach(function(r,i){if(alive[i]){if(r==='mafia')m++;else o++}});return [m,o]}
   function win(){const c=cnt();if(c[0]===0)return 'citizens';if(c[0]>=c[1])return 'mafia';return null}
   function reveal(i){
+    if(i>=n)return night(1);
+    if(BOTS[i])return reveal(i+1);
     show(passStage(names[i],'اتأكد إن محدش شايف الشاشة.','🎩'),btn('أنا '+names[i]+' — اكشف دوري','primary wide big',function(){
       const mates=roles[i]==='mafia'?names.filter(function(x,j){return roles[j]==='mafia'&&j!==i}):[];
       show(stage(roles[i]==='mafia'?'bad':'ok',[h('div','hint','دورك'),h('div','who',RN[roles[i]]),h('div','hint',RD[roles[i]]),mates.length?h('div','tag','زملاؤك: '+mates.join('، ')):null]),
@@ -2476,12 +2487,32 @@ function mafiaRun(names,cfg){
     show(stage('',[h('div','em','◐'),h('div','who','الليل نزل'),h('div','hint','الكل يقفل عينيه ومحدش يفتح غير لما أقول. اللي هيفتح عينه هو بس اللي يمسك الموبايل.')]),
       btn('ابدأ','primary wide big',mafiaStep));
     function sleep(txt,fn){show(stage('',[h('div','em','▭'),h('div','who',txt),h('div','hint','قفّلوا عينيكم تاني.')]),btn('كمّل','primary wide big',fn))}
-    function mafiaStep(){pickList('المافيا تفتح عينها','اتفقوا بالإشارة واختاروا اللي هتقتلوه.',-1,function(i){kill=i;sleep('المافيا تنام',docStep)})}
-    function docStep(){pickList('الدكتور يفتح عينه','اختار اللي هتحميه الليلة.',-1,function(i){save=i;sleep('الدكتور ينام',detStep)})}
-    function detStep(){pickList('المخبر يفتح عينه','اختار اللي عاوز تتأكد منه.',-1,function(i){
-      const r=roles[i]==='mafia';
-      show(stage(r?'bad':'ok',[h('div','em',r?'🎩':'🙂'),h('div','who',names[i]+': '+(r?'مافيا!':'مش مافيا')),h('div','hint','افتكر ده.')]),btn('فهمت','primary wide big',function(){sleep('المخبر ينام',morning)}));
-    })}
+    function botPick(ok,exclude){
+      const c=[];names.forEach(function(x,i){if(alive[i]&&i!==exclude&&ok(i))c.push(i)});
+      return c.length?c[randIdx(c.length)]:-1;
+    }
+    function botStep(who,hint,next){
+      show(stage('',[h('div','em','◐'),h('div','who',who),h('div','hint',hint)]));
+      setTimeout(next,1500);
+    }
+    function mafiaStep(){
+      if(!BOTS[0]&&roles[0]==='mafia')return pickList('المافيا تفتح عينها','اتفقوا بالإشارة واختاروا اللي هتقتلوه.',-1,function(i){kill=i;sleep('المافيا تنام',docStep)});
+      kill=botPick(function(i){return roles[i]!=='mafia'},-1);
+      botStep('المافيا فتحت عينها','بصّوا على بعض بالإشارة واختاروا مين هيقتلوه…',function(){sleep('المافيا تنام',docStep)});
+    }
+    function docStep(){
+      if(!BOTS[0]&&roles[0]==='doctor')return pickList('الدكتور يفتح عينه','اختار اللي هتحميه الليلة.',-1,function(i){save=i;sleep('الدكتور ينام',detStep)});
+      save=botPick(function(){return true},-1);
+      botStep('الدكتور فتح عينه','بيختار مين يحميه الليلة…',function(){sleep('الدكتور ينام',detStep)});
+    }
+    function detStep(){
+      if(!BOTS[0]&&roles[0]==='detective')return pickList('المخبر يفتح عينه','اختار اللي عاوز تتأكد منه.',-1,function(i){
+        const r=roles[i]==='mafia';
+        show(stage(r?'bad':'ok',[h('div','em',r?'🎩':'🙂'),h('div','who',names[i]+': '+(r?'مافيا!':'مش مافيا')),h('div','hint','افتكر ده.')]),btn('فهمت','primary wide big',function(){sleep('المخبر ينام',morning)}));
+      });
+      botPick(function(){return true},-1);
+      botStep('المخبر فتح عينه','بيتأكد من واحد…',function(){sleep('المخبر ينام',morning)});
+    }
     function morning(){
       let msg;
       if(kill>=0&&kill!==save&&alive[kill]){alive[kill]=false;msg=''+names[kill]+' اتقتل الليلة! كان '+RN[roles[kill]]}
@@ -2494,10 +2525,39 @@ function mafiaRun(names,cfg){
       countdown(cfg.min*60,tb,function(){vib([200,80,200]);vote()});
     }
     function vote(){
+      if(cpuMode)return cpuVote();
       const list=h('div','plist');
       names.forEach(function(x,i){if(alive[i])list.appendChild(btn(x,'big',function(){out(i)}))});
       list.appendChild(btn('مفيش اتفاق','ghost wide',function(){night(d+1)}));
       show(stage('hot',[h('div','em','▤'),h('div','who','مين هيتطرد؟'),h('div','hint','اتفقوا واختاروا.')]),list);
+    }
+    function cpuVote(){
+      const al=[];names.forEach(function(x,i){if(alive[i])al.push(i)});
+      const list=h('div','plist');
+      al.forEach(function(i){if(i!==0)list.appendChild(btn(names[i],'big',function(){cast(i)}))});
+      list.appendChild(btn('امتنع','ghost wide',function(){cast(-1)}));
+      show(stage('hot',[h('div','em','▤'),h('div','who','مين هيتطرد؟'),h('div','hint','صوّت إنت الأول، وبعدها الكمبيوتر يصوّت.')]),list);
+      function cast(my){
+        const votes={};if(my>=0)votes[my]=1;
+        const feed=h('div','stack');
+        al.forEach(function(i){
+          if(i===0)return;
+          const cand=al.filter(function(j){return j!==i&&!(roles[i]==='mafia'&&roles[j]==='mafia')});
+          const t=cand.length?cand[randIdx(cand.length)]:-1;
+          if(t>=0)votes[t]=(votes[t]||0)+1;
+          feed.appendChild(h('div','hint',names[i]+' صوّت لـ '+(t>=0?names[t]:'امتنع')));
+        });
+        let best=-1,bc=0,ntie=0;
+        Object.keys(votes).forEach(function(k){const v=votes[k];if(v>bc){bc=v;best=+k;ntie=0}else if(v===bc)ntie++});
+        show(stage('hot',[h('div','em','▤'),h('div','who','التصويت'),h('div','hint',my>=0?'إنت صوّتت لـ '+names[my]:'إنت امتنعت')]),feed,
+          btn('شوف النتيجة','primary wide big',function(){
+            if(best<0||ntie>0){
+              show(stage('',[h('div','em','▭'),h('div','who','مفيش اتفاق'),h('div','hint','الأصوات اتقسمت ومحدش اتطرد.')]),btn('الليلة اللي بعدها','primary wide big',function(){night(d+1)}));
+              return;
+            }
+            out(best);
+          }));
+      }
     }
     function out(i){
       alive[i]=false;const w=win();
@@ -2927,7 +2987,7 @@ GAMES.push(
  rules:'شبكة ٢٥ كلمة. قائد كل فريق يعرف الكلمات بتاعة فريقه ويدي تلميح بكلمة واحدة ورقم. الفريق يخمّن. الفريق اللي يلاقي كلماته الأول يكسب، وكرت الجاسوس معناه خسارة فورية. الفرق بتتقسم بالترتيب والقائد بيتحدد عشوائيًا.',opts:[]},
 {id:'mafia',em:'🎩',title:'المافيا',desc:'ليل ونهار: المافيا بتقتل والمواطنين بتدوّر',min:5,max:12,run:mafiaRun,badge:'٥+ لاعبين',
  rules:'الموبايل هو الراوي. كل لاعب يشوف دوره في السر (مافيا، دكتور، مخبر، مواطن). بالليل المافيا تقتل والدكتور يحمي والمخبر يتأكد، وبالنهار تناقشوا وصوّتوا.',
- opts:[{k:'min',label:'وقت النقاش',def:3,ch:[[2,'دقيقتين'],[3,'٣ دقايق'],[5,'٥ دقايق']]}]},
+ opts:[{k:'mode',label:'طريقة اللعب',def:'cpu',ch:[['cpu','قصاد الكمبيوتر'],['two','كلهم لاعبين']]},{k:'bots',label:'عدد الكمبيوتر',def:'5',ch:[['4','٤'],['5','٥'],['6','٦'],['7','٧']]},{k:'min',label:'وقت النقاش',def:3,ch:[[2,'دقيقتين'],[3,'٣ دقايق'],[5,'٥ دقايق']]}]},
 {id:'lett',em:'✍️',title:'حرف وكلمة',desc:'كلمة لكل فئة تبدأ بنفس الحرف، وأسرع واحد يكسب',min:2,max:8,run:lettRun,badge:'٢+ لاعبين',
  rules:'حرف عشوائي وخمس فئات (اسم، حيوان، أكل أو نبات، جماد، بلد). كل لاعب يكتب إجاباته على ورقة. بعد الوقت صححوا: ٥ نقط للكلمة الصح و١٠ لو محدش جابها.',
  opts:[{k:'sec',label:'وقت الجولة',def:60,ch:[[45,'٤٥ ث'],[60,'٦٠ ث'],[90,'٩٠ ث']]},{k:'rounds',label:'عدد الجولات',def:5,ch:[[3,'٣'],[5,'٥'],[8,'٨']]}]},
@@ -20477,7 +20537,7 @@ window.addEventListener('load',function(){try{
 
 <script>
 (function(){
-  window.__BUILD='v354';
+  window.__BUILD='v355';
 (function(){try{
   if(!navigator.onLine)return;
   var last=0;try{last=parseInt(localStorage.getItem('gameya.warm')||'0',10)||0}catch(e){}
