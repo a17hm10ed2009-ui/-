@@ -34,20 +34,22 @@ function html(){
   var rows=SIGNS.map(function(s){
     return '<tr data-b="'+s[0]+'"><td class="nm">'+s[0]+'</td><td class="muted">'+range(s)+'</td></tr>';
   }).join('');
+  var dOpts='',yOpts='',mOpts='';
+  for(var dd=1;dd<=31;dd++) dOpts+='<option value="'+dd+'">'+ad(dd)+'</option>';
+  for(var mm=0;mm<12;mm++) mOpts+='<option value="'+(mm+1)+'">'+MON[mm]+'</option>';
+  for(var yy=new Date().getFullYear();yy>=1930;yy--) yOpts+='<option value="'+yy+'">'+ad(yy)+'</option>';
   return '<div class="card"><div class="ttl">البرج من تاريخ الميلاد</div>'+
-   '<div class="row"><label>تاريخ الميلاد</label><input type="date" id="bDate" style="max-width:170px"></div>'+
-   '<button class="btn" id="bGo" style="width:100%;margin-top:8px">اعرف برجك</button>'+
-   '<div id="bOut" style="margin-top:12px"></div>'+
+   '<div class="bdate"><select id="bD">'+dOpts+'</select><select id="bM">'+mOpts+'</select><select id="bY">'+yOpts+'</select></div>'+
    '<div class="ttl" style="font-size:13px;margin:16px 0 6px">البروج والتواريخ</div>'+
    '<table class="ptable">'+rows+'</table>'+
    '<div class="muted" style="margin-top:10px">البرج بيتحدد من تاريخ الميلاد الميلادي على التقسيم الفلكي المعتاد (البروج الاستوائية).</div></div>';
 }
 function bind(){
-  var go=document.getElementById('bGo'); if(!go)return;
-  var inp=document.getElementById('bDate'), out=document.getElementById('bOut');
+  var D=document.getElementById('bD'), M=document.getElementById('bM'), Y=document.getElementById('bY');
+  var out=document.getElementById('bOut'); if(!D||!out)return;
+  D.value=String(new Date().getDate()); M.value=String(new Date().getMonth()+1); Y.value=String(new Date().getFullYear()-20);
   function show(){
-    var v=inp.value; if(!v){out.innerHTML='<div class="muted">اختار تاريخ الميلاد الأول.</div>';return}
-    var parts=v.split('-'), d=new Date(+parts[0],+parts[1]-1,+parts[2]);
+    var d=new Date(+Y.value,+M.value-1,+D.value);
     if(isNaN(d.getTime())){out.innerHTML='<div class="muted">التاريخ مش صحيح.</div>';return}
     var s=signOf(d);
     out.innerHTML='<div class="bcard"><div class="bname">'+s[0]+'</div>'+
@@ -56,8 +58,8 @@ function bind(){
       '<div class="brow"><span>الكوكب الحاكم</span><b>'+s[6]+'</b></div>'+
       '<div class="bmeta" style="margin-top:6px">'+ad(d.getDate())+' '+MON[d.getMonth()]+' '+ad(d.getFullYear())+'</div></div>';
   }
-  go.onclick=show;
-  inp.onchange=show;
+  [D,M,Y].forEach(function(el){el.onchange=show});
+  show();
 }
 window.ROZ_TOOLS.push({id:'borj',name:'البروج',cat:'thaqafa',
   icon:'<path d="M12 3l2.6 6.1 6.4.5-4.9 4.2 1.5 6.2L12 16.8 6.4 20l1.5-6.2L3 9.6l6.4-.5z"/>',
