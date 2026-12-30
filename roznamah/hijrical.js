@@ -39,7 +39,7 @@ function html(){
     return '<div class="card"><div class="ttl">التقويم العبادي</div><div class="muted">الشهر ده بعيد عن النطاق المحسوب. ارجع للشهر الحالي.</div><button class="btn" id="hjToday" style="width:100%;margin-top:8px">الشهر الحالي</button></div>';
   }
   var cells='', firstDow=mm.first.getDay();
-  var pad=(firstDow+1)%7; /* الأسبوع يبدأ بالسبت */
+  var pad=firstDow; /* العمود الأول = الأحد (getDay=0) */
   for(var i=0;i<pad;i++)cells+='<div class="hjcell empty"></div>';
   for(var d=1;d<=mm.days;d++){
     var gd=new Date(mm.first); gd.setDate(mm.first.getDate()+(d-1));
