@@ -18379,9 +18379,62 @@ G.bankB=function(names){
   const styleEl=document.createElement('style');styleEl.textContent=CSS;document.head.appendChild(styleEl);
   G.chessCore={fresh:fresh,legal:legal,apply:apply,inCheck:inCheck,status:status};
 
-  G.chessLocal=function(names){
-    const nm=names||['لاعب ١','لاعب ٢'];
-    let S=fresh();let sel=null;
+  G.chessLocal=function(names,cfg){
+    cfg=cfg||{};
+    const isBot=(cfg.mode!=='two'),lvl=cfg.lvl||'med';
+    const nm=isBot?[(names&&names[0])||'لاعب ١','الكمبيوتر']:(names||['لاعب ١','لاعب ٢']);
+    let S=fresh();let sel=null;let botBusy=false;
+    const VAL={p:100,n:320,b:330,r:500,q:900,k:20000};
+    function evalB(b){
+      let sc=0;
+      for(let i=0;i<64;i++){
+        const c=b[i];if(!c)continue;
+        const v=VAL[c.toLowerCase()]||0;
+        if(c===c.toUpperCase())sc+=v;else sc-=v;
+      }
+      return sc;
+    }
+    function search(b,p,depth,alpha,beta){
+      const ms=legal(b,p);
+      if(!ms.length)return p===1?-99000:99000;
+      if(depth<=0)return evalB(b);
+      let best=p===1?-1e9:1e9;
+      for(let k=0;k<ms.length;k++){
+        const nb=apply(b,ms[k].from,ms[k].to);
+        const sc=search(nb,-p,depth-1,alpha,beta);
+        if(p===1){if(sc>best)best=sc;if(best>alpha)alpha=best}
+        else{if(sc<best)best=sc;if(best<beta)beta=best}
+        if(beta<=alpha)break;
+      }
+      return best;
+    }
+    function botPick(){
+      const ms=legal(S.b,S.turn);
+      if(!ms.length)return null;
+      if(lvl==='easy')return ms[Math.floor(Math.random()*ms.length)];
+      const depth=lvl==='hard'?3:2;
+      let best=null,bestSc=S.turn===1?-1e9:1e9;
+      for(let k=0;k<ms.length;k++){
+        const nb=apply(S.b,ms[k].from,ms[k].to);
+        const sc=search(nb,-S.turn,depth-1,-1e9,1e9);
+        if(S.turn===1?(sc>bestSc):(sc<bestSc)){bestSc=sc;best=ms[k]}
+      }
+      return best||ms[0];
+    }
+    function botTurn(){
+      if(!isBot||S.winner||S.turn!==-1||botBusy)return;
+      botBusy=true;
+      setTimeout(function(){
+        botBusy=false;
+        if(S.winner||S.turn!==-1)return;
+        const m=botPick();if(!m)return;
+        const nb=apply(S.b,m.from,m.to);
+        const ns=status(nb,1);
+        S={b:nb,turn:1,winner:ns.over?2:0,turnAt:Date.now(),last:[m.from,m.to],reason:ns.over?(ns.check?'كش مات':'الخصم مفيش عنده نقلات'):''};
+        sel=null;try{G.sfx.tap()}catch(e){}
+        paint();
+      },lvl==='hard'?900:650);
+    }
     function paint(){
       const wrap=h('div');
       const box=h('div','hud');
@@ -18410,6 +18463,7 @@ G.bankB=function(names){
         paint();
       });
       wrap.appendChild(g);
+      botTurn();
       if(!mv.length)wrap.appendChild(h('div','hint','مفيش حركة'));
       wrap.appendChild(btn('اخرج','wide',function(){goHome()}));
       show(wrap);
@@ -20285,7 +20339,7 @@ window.addEventListener('load',function(){try{
 
 <script>
 (function(){
-  window.__BUILD='v346';
+  window.__BUILD='v347';
 (function(){try{
   if(!navigator.onLine)return;
   var last=0;try{last=parseInt(localStorage.getItem('gameya.warm')||'0',10)||0}catch(e){}
