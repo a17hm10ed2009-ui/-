@@ -13,7 +13,7 @@ function sub(a,b){return F(a.n*b.d-b.n*a.d,a.d*b.d)}
 function isZero(a){return a.n===0}
 function gt(a,b){return a.n*b.d>b.n*a.d}
 function frac(f){return ad(f.n)+'/'+ad(f.d)}
-function pct(f){var v=f.n*100/f.d;return ad(v.toFixed(1))+'٪'}
+function pct(f){var v=f.n*100/f.d;return ad(v.toFixed(1).replace('.','٫'))+'٪'}
 
 var HEIRS=[
   ['husband','الزوج',1],
