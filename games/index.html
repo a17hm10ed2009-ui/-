@@ -3664,7 +3664,13 @@ function onDraw(){
     for(k in (s.votes||{})){var v=s.votes[k];counts[v]=(counts[v]||0)+1}
     var rows=[];
     for(i=0;i<s.players.length;i++)rows.push(counts[i]||0);
-    var rb=[onHdr('النتيجة','الجاسوس اتكشف.'),stage('ok',[h('div','em','◉'),h('div','who','الجاسوس: '+spy.name),h('div','hint','الكلمة كانت: '+(s.word||'—'))]),onPlayerRows(names,rows)];
+    var topCount=0,top=-1,tied=false;
+    for(i=0;i<s.players.length;i++){var ci=counts[i]||0;if(ci>topCount){topCount=ci;top=i;tied=false}else if(ci===topCount&&ci>0){tied=true}}
+    var caught=(topCount>0&&!tied&&top===s.spy);
+    var head=caught?'الجاسوس اتكشف.':(tied?'تصويت متعادل — الجاسوس هرب.':'الجاسوس هرب.');
+    var sub=caught?'أغلب الأصوات على الجاسوس':(tied?'الأصوات اتساوت، فمفيش حد اتكشف':'أغلب الأصوات كانت على حد بريء');
+    var rb=[onHdr('النتيجة',head),stage(caught?'ok':'bad',[h('div','em','◉'),h('div','who',caught?('الجاسوس: '+spy.name):('الجاسوس كان: '+spy.name)),h('div','hint','الكلمة كانت: '+(s.word||'—')+' · '+sub)]),onPlayerRows(names,rows)];
+    if(ON.host&&tied)rb.push(btn('تصويت تاني','primary wide big',function(){ON.state.phase='vote';ON.state.votes={};onBroadcast()}));
     if(ON.host)rb.push(btn('جولة تانية','primary wide big',function(){onStartRound()}));
     else rb.push(onNote('مستنيين اللي عمل الغرفة يبدأ جولة تانية'));
     rb.push(btn('اطلع من الغرفة','ghost wide',function(){
@@ -20049,7 +20055,7 @@ window.addEventListener('load',function(){try{
 
 <script>
 (function(){
-  window.__BUILD='v340';
+  window.__BUILD='v341';
 (function(){try{
   if(!navigator.onLine)return;
   var last=0;try{last=parseInt(localStorage.getItem('gameya.warm')||'0',10)||0}catch(e){}
