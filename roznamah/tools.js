@@ -1064,10 +1064,11 @@ function cuBind(){
 function caBind(){
   var b=document.getElementById('caGo');
   if(!b)return;
+  ['caW','caH','caA'].forEach(function(id){window.ROZ_numInput(document.getElementById(id))});
   b.onclick=function(){
-    var w=parseFloat(document.getElementById('caW').value)||0;
-    var h=parseFloat(document.getElementById('caH').value)||0;
-    var a=parseFloat(document.getElementById('caA').value)||0;
+    var w=window.ROZ_numVal(document.getElementById('caW'));
+    var h=window.ROZ_numVal(document.getElementById('caH'));
+    var a=window.ROZ_numVal(document.getElementById('caA'));
     var male=document.getElementById('caM').checked;
     var act=parseFloat(document.getElementById('caAct').value)||1.375;
     var out=document.getElementById('caOut');
@@ -1109,9 +1110,10 @@ function prBind(){
 function pdBind(){
   var b=document.getElementById('pdGo');
   if(!b)return;
+  window.ROZ_numInput(document.getElementById('pdC'));
   b.onclick=function(){
     var v=document.getElementById('pdD').value;
-    var cyc=parseInt(document.getElementById('pdC').value,10)||28;
+    var cyc=window.ROZ_numVal(document.getElementById('pdC'))||28;
     var out=document.getElementById('pdOut');
     if(!v){out.innerHTML='<div class="muted">اختار أول يوم في آخر دورة.</div>';return}
     var d=new Date(v+'T00:00:00');
@@ -1133,9 +1135,10 @@ function pdBind(){
 function ftBind(){
   var b=document.getElementById('ftGo');
   if(!b)return;
+  ['ftW','ftH'].forEach(function(id){window.ROZ_numInput(document.getElementById(id))});
   b.onclick=function(){
-    var w=parseFloat(document.getElementById('ftW').value)||0;
-    var h=parseFloat(document.getElementById('ftH').value)||0;
+    var w=window.ROZ_numVal(document.getElementById('ftW'));
+    var h=window.ROZ_numVal(document.getElementById('ftH'));
     var out=document.getElementById('ftOut');
     if(!w||!h){out.innerHTML='<div class="muted">اكتب الوزن والطول الأول.</div>';return}
     var m=h/100, bmi=w/(m*m);
@@ -1432,11 +1435,6 @@ window.ROZ_TOOLS=[
         '<div class="muted" style="margin-top:10px;font-size:11px">المصدر: التفسير الميسر عبر Quran.com. التفسير كلام بشر في معاني الآيات، ومش بديل عن قراءة أهل العلم.</div></div>';
     },
     bind:function(){ tfBind(); } },
-  { id:'tarf_azlam', name:'ألغاز', cat:'tarfeh', soon:true, icon:'<path d="M12 4a4 4 0 0 1 4 4c0 2-2 2.6-2 4.4V14h-4v-1.6C10 10.6 8 10 8 8a4 4 0 0 1 4-4z"/><path d="M10 17h4v3h-4z"/>' },
-  { id:'tarf_daqayeq', name:'دقائق', cat:'tarfeh', soon:true, icon:'<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>' },
-  { id:'tarf_kalima', name:'كلمة اليوم', cat:'tarfeh', soon:true, icon:'<path d="M5 5h14v10H9l-4 4z"/>' },
-  { id:'tarf_qasas', name:'قصص واقعية', cat:'tarfeh', soon:true, icon:'<path d="M4 5h7v14H4zM13 5h7v14h-7z"/>' },
-  { id:'tarf_suwar', name:'صور ومقالات', cat:'tarfeh', soon:true, icon:'<rect x="4" y="5" width="16" height="14" rx="2"/><path d="M4 15l4-4 4 4 3-3 5 5"/>' },
   { id:'irab', name:'إعراب القرآن الكريم', cat:'islamiyat', soon:true,
     icon:'<path d="M4 7h16M4 12h10M4 17h13"/>' },
   { id:'adhkar', name:'أدعية وأذكار', cat:'islamiyat',
@@ -2086,16 +2084,17 @@ window.ROZ_ICS={build:buildPrayerICS,download:downloadICS,name:icsFileName};
     render:function(){
       return '<div class="card"><div class="ttl">حاسبة الماء اليومية</div>'+
         '<div class="muted">تقدير بسيط لاحتياجك من الماء في اليوم على أساس ٣٥ مل لكل كيلوجرام من وزن الجسم.</div>'+
-        '<div class="row"><label>الوزن (كجم)</label><input id="wcW" type="number" inputmode="decimal" placeholder="٧٠" style="flex:1"></div>'+
+        '<div class="row"><label>الوزن (كجم)</label><input id="wcW" data-num="1" inputmode="decimal" placeholder="٧٠" style="flex:1"></div>'+
         '<button class="btn" id="wcGo" style="width:100%;margin-top:8px">احسب</button>'+
         '<div id="wcOut" class="muted" style="margin-top:10px"></div></div>';
     },
     bind:function(){
       var w=document.getElementById('wcW'),g=document.getElementById('wcGo'),o=document.getElementById('wcOut');
       if(!g)return;
+      window.ROZ_numInput(w);
       var ad=window.ROZ.ad;
       g.onclick=function(){
-        var kg=parseFloat(w.value);
+        var kg=window.ROZ_numVal(w);
         if(isNaN(kg)||kg<=0){o.textContent='اكتب وزنك بالأرقام.';return}
         var ml=Math.round(kg*35), cups=Math.round(ml/250);
         o.innerHTML='<div style="font-size:18px;font-weight:900;color:var(--gold2)">'+ad(ml)+' مل في اليوم</div>'+
@@ -2109,8 +2108,8 @@ window.ROZ_ICS={build:buildPrayerICS,download:downloadICS,name:icsFileName};
       return '<div class="card"><div class="ttl">اللياقة البدنية</div>'+
         '<div class="muted">مؤشر كتلة الجسم والوزن الصحي والمياه اليومية.</div>'+
         '<div style="display:flex;gap:8px;margin-top:10px">'+
-          '<input id="ftW" inputmode="decimal" placeholder="الوزن كجم" style="flex:1 1 0;min-width:0;width:0;box-sizing:border-box;padding:11px 8px;border:1px solid var(--line);border-radius:10px;background:var(--field);font-family:inherit;font-size:13px;font-weight:700;text-align:right;color:inherit">'+
-          '<input id="ftH" inputmode="decimal" placeholder="الطول سم" style="flex:1 1 0;min-width:0;width:0;box-sizing:border-box;padding:11px 8px;border:1px solid var(--line);border-radius:10px;background:var(--field);font-family:inherit;font-size:13px;font-weight:700;text-align:right;color:inherit">'+
+          '<input id="ftW" data-num="1" inputmode="decimal" placeholder="الوزن كجم" style="flex:1 1 0;min-width:0;width:0;box-sizing:border-box;padding:11px 8px;border:1px solid var(--line);border-radius:10px;background:var(--field);font-family:inherit;font-size:13px;font-weight:700;text-align:right;color:inherit">'+
+          '<input id="ftH" data-num="1" inputmode="decimal" placeholder="الطول سم" style="flex:1 1 0;min-width:0;width:0;box-sizing:border-box;padding:11px 8px;border:1px solid var(--line);border-radius:10px;background:var(--field);font-family:inherit;font-size:13px;font-weight:700;text-align:right;color:inherit">'+
         '</div>'+
         '<button class="btn" id="ftGo" style="width:100%;margin-top:12px">احسب</button>'+
         '<div id="ftOut" style="margin-top:12px"></div>'+
@@ -2125,7 +2124,7 @@ window.ROZ_ICS={build:buildPrayerICS,download:downloadICS,name:icsFileName};
         '<div style="font-size:12.5px;font-weight:900;margin-top:12px">أول يوم في آخر دورة <span style="font-weight:700;color:var(--muted)">(يوم / شهر / سنة)</span></div>'+
         '<input type="date" id="pdD" lang="ar-EG" style="margin-top:6px;width:100%;box-sizing:border-box;padding:11px 10px;border:1px solid var(--line);border-radius:10px;background:var(--field);font-family:inherit;font-size:14px;font-weight:700;color:inherit">'+
         '<div style="font-size:12.5px;font-weight:900;margin-top:10px">طول الدورة (يوم)</div>'+
-        '<input id="pdC" inputmode="numeric" value="28" style="margin-top:6px;width:100%;box-sizing:border-box;padding:11px 10px;border:1px solid var(--line);border-radius:10px;background:var(--field);font-family:inherit;font-size:14px;font-weight:700;text-align:right;color:inherit">'+
+        '<input id="pdC" data-num="1" inputmode="numeric" value="28" style="margin-top:6px;width:100%;box-sizing:border-box;padding:11px 10px;border:1px solid var(--line);border-radius:10px;background:var(--field);font-family:inherit;font-size:14px;font-weight:700;text-align:right;color:inherit">'+
         '<button class="btn" id="pdGo" style="width:100%;margin-top:12px">احسب</button>'+
         '<div id="pdOut" style="margin-top:12px"></div>'+
         '<div class="muted" style="margin-top:8px;font-size:11px">حساب تقديري على أساس طول الدورة، ومش بديل عن دكتور.</div></div>';
@@ -2147,15 +2146,18 @@ window.ROZ_ICS={build:buildPrayerICS,download:downloadICS,name:icsFileName};
     icon:'<path d="M12 20s-7-4.3-7-9a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 4.7-7 9-7 9z"/>',
     render:function(){
       return '<div class="card"><div class="ttl">حساب كتلة الجسم</div>'+
-        '<div class="row"><label>الوزن (كجم)</label><input id="bmiW" inputmode="decimal" value="70"></div>'+
-        '<div class="row"><label>الطول (سم)</label><input id="bmiH" inputmode="decimal" value="170"></div>'+
+        '<div class="row"><label>الوزن (كجم)</label><input id="bmiW" data-num="1" inputmode="decimal" value="70"></div>'+
+        '<div class="row"><label>الطول (سم)</label><input id="bmiH" data-num="1" inputmode="decimal" value="170"></div>'+
         '<button class="btn" id="bmiGo" style="width:100%;margin-top:6px">احسب</button>'+
-        '<div id="bmiOut" class="muted" style="margin-top:10px"></div></div>';
+        '<div id="bmiOut" class="muted" style="margin-top:10px"></div>'+
+        '<div class="muted" style="margin-top:8px;font-size:11px">المؤشر تقديري ومش بديل عن دكتور، ومش دقيق مع الأطفال أو الرياضيين أو الحوامل.</div></div>';
     },
     bind:function(){
       var b=document.getElementById('bmiGo');if(!b)return;
+      window.ROZ_numInput(document.getElementById('bmiW'));
+      window.ROZ_numInput(document.getElementById('bmiH'));
       b.onclick=function(){
-        var w=+(document.getElementById('bmiW').value||0),h=+(document.getElementById('bmiH').value||0)/100;
+        var w=window.ROZ_numVal(document.getElementById('bmiW')),h=window.ROZ_numVal(document.getElementById('bmiH'))/100;
         var o=document.getElementById('bmiOut');
         if(!w||!h){o.textContent='اكتب الوزن والطول.';return}
         var v=w/(h*h),t=v<18.5?'نقص في الوزن':v<25?'وزن طبيعي':v<30?'زيادة في الوزن':'سمنة';
@@ -2168,9 +2170,9 @@ window.ROZ_ICS={build:buildPrayerICS,download:downloadICS,name:icsFileName};
       return '<div class="card"><div class="ttl">السعرات الحرارية</div>'+
         '<div class="muted">احسب احتياجك اليومي من السعرات على معادلة Mifflin-St Jeor.</div>'+
         '<div style="display:flex;gap:8px;margin-top:10px">'+
-          '<input id="caW" inputmode="decimal" placeholder="الوزن كجم" style="flex:1 1 0;min-width:0;width:0;box-sizing:border-box;padding:11px 8px;border:1px solid var(--line);border-radius:10px;background:var(--field);font-family:inherit;font-size:13px;font-weight:700;text-align:right;color:inherit">'+
-          '<input id="caH" inputmode="decimal" placeholder="الطول سم" style="flex:1 1 0;min-width:0;width:0;box-sizing:border-box;padding:11px 8px;border:1px solid var(--line);border-radius:10px;background:var(--field);font-family:inherit;font-size:13px;font-weight:700;text-align:right;color:inherit">'+
-          '<input id="caA" inputmode="numeric" placeholder="السن" style="flex:1 1 0;min-width:0;width:0;box-sizing:border-box;padding:11px 8px;border:1px solid var(--line);border-radius:10px;background:var(--field);font-family:inherit;font-size:13px;font-weight:700;text-align:right;color:inherit">'+
+          '<input id="caW" data-num="1" inputmode="decimal" placeholder="الوزن كجم" style="flex:1 1 0;min-width:0;width:0;box-sizing:border-box;padding:11px 8px;border:1px solid var(--line);border-radius:10px;background:var(--field);font-family:inherit;font-size:13px;font-weight:700;text-align:right;color:inherit">'+
+          '<input id="caH" data-num="1" inputmode="decimal" placeholder="الطول سم" style="flex:1 1 0;min-width:0;width:0;box-sizing:border-box;padding:11px 8px;border:1px solid var(--line);border-radius:10px;background:var(--field);font-family:inherit;font-size:13px;font-weight:700;text-align:right;color:inherit">'+
+          '<input id="caA" data-num="1" inputmode="numeric" placeholder="السن" style="flex:1 1 0;min-width:0;width:0;box-sizing:border-box;padding:11px 8px;border:1px solid var(--line);border-radius:10px;background:var(--field);font-family:inherit;font-size:13px;font-weight:700;text-align:right;color:inherit">'+
         '</div>'+
         '<div style="display:flex;gap:14px;align-items:center;margin-top:10px;font-size:13px;font-weight:800">'+
           '<label><input type="radio" name="caS" id="caM" checked> راجل</label>'+
@@ -2205,9 +2207,6 @@ window.ROZ_ICS={build:buildPrayerICS,download:downloadICS,name:icsFileName};
         '<div class="muted" style="margin-top:10px;font-size:11px">المصدر: ويكيبيديا العربية</div></div>';
     },
     bind:function(){ wkList('bdL',BODY); } },
-  { id:'meds', name:'موسوعة الدواء', cat:'seha', soon:true,
-    icon:'<rect x="3" y="9" width="18" height="6" rx="3" transform="rotate(-45 12 12)"/><path d="M12 12l4-4"/>' },
-
   /* ---------- تقويم ---------- */
   { id:'calendar', name:'التقويم الشهري', cat:'taqwim', builtin:true,
     icon:'<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4M16 3v4M4 10h16"/>' },
