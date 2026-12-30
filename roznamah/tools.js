@@ -2513,7 +2513,7 @@ function nextOccasions(now){
   return out.slice(0,8).map(function(o){
     return {name:o.name,days:o.days,
       date:AR_MONTHS[o.date.getMonth()]+' '+window.ROZ.ad(o.date.getDate()),
-      hijri:o.hijri?window.ROZ.adDigits(o.hijri)+' هـ':''};
+      hijri:o.hijri?window.ROZ_adDigits(o.hijri)+' هـ':''};
   });
 }
 function wxText(c){
