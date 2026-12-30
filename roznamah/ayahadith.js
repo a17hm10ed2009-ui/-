@@ -16,7 +16,7 @@ function html(){
     '<button class="btn ghost" id="nextAyah" style="width:100%;margin-top:10px">آية تانية</button>'+
     '<div class="ttl" style="font-size:13px;margin:16px 0 6px">حديث</div>'+
     '<div class="hbox"><div class="htext">'+h.text+'</div>'+
-    '<div class="href">'+h.ref+' — '+(h.grade||'')+'</div></div>'+
+    '<div class="href"><b>المرجع:</b> '+h.ref+'<br><b>الدرجة:</b> '+(h.grade||'—')+(h.attribution?('<br><b>رواه:</b> '+h.attribution):'')+'</div></div>'+
     '<button class="btn ghost" id="nextHadith" style="width:100%;margin-top:10px">حديث تاني</button>'+
     '<div class="muted" style="margin-top:12px">الآيات بالرسم العثماني من api.alquran.cloud. الأحاديث من الموسوعة الحديثية hadeethenc.com بنصها ودرجتها وإسنادها زي ما هم منشورين.</div></div>';
 }
