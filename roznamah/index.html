@@ -787,17 +787,18 @@ var NAMES={fajr:'الفجر',sunrise:'الشمس',dhuhr:'الظهر',asr:'الع
 var ORDER=['fajr','sunrise','dhuhr','asr','maghrib','isha'];
 var TZ='Africa/Cairo';
 function nowLocal(){return new Date()}
+function conv(s){var p=window.ROZ_PREF;if(!p||p.nums!=='lat')return s;return String(s).replace(/[\u0660-\u0669]/g,function(c){return String(c.charCodeAt(0)-0x0660)})}
 function hijriParts(d){
   try{var f=new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura',{day:'numeric',month:'long',year:'numeric'});
-    return f.format(window.ROZ_hijriDate?window.ROZ_hijriDate(d):d)}catch(e){return ''}
+    return conv(f.format(window.ROZ_hijriDate?window.ROZ_hijriDate(d):d))}catch(e){return ''}
 }
 function hijriNum(d){
   try{var f=new Intl.DateTimeFormat('en-u-ca-islamic-umalqura',{day:'numeric'});return +f.format(window.ROZ_hijriDate?window.ROZ_hijriDate(d):d)}catch(e){return 0}
 }
 function hijriMonthYear(d){
-  try{var f=new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura',{month:'long',year:'numeric'});return f.format(window.ROZ_hijriDate?window.ROZ_hijriDate(d):d)}catch(e){return ''}
+  try{var f=new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura',{month:'long',year:'numeric'});return conv(f.format(window.ROZ_hijriDate?window.ROZ_hijriDate(d):d))}catch(e){return ''}
 }
-function gregFmt(d){try{return new Intl.DateTimeFormat('ar-EG',{weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(d)}catch(e){return d.toDateString()}}
+function gregFmt(d){try{return conv(new Intl.DateTimeFormat('ar-EG',{weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(d))}catch(e){return d.toDateString()}}
 
 /* ---------- الحالة ---------- */
 var state={tab:'taqwim',times:null,dayKey:''};
