@@ -543,6 +543,41 @@ body{font-family:"Noto Naskh Arabic","Segoe UI",Tahoma,system-ui,-apple-system,s
   text-shadow:0 1px 0 #fff;padding:2px;cursor:pointer;z-index:2}
 .gi .fav.on{color:#e8b21a;text-shadow:0 1px 2px rgba(160,120,20,.35)}
 .brandrow{cursor:pointer}
+/* --- كارت الروزنامة الكبير --- */
+.toprow{display:flex;gap:7px;justify-content:flex-start;margin:0 0 10px}
+.chip2{display:flex;align-items:center;gap:6px;padding:8px 12px;border-radius:14px;border:1px solid rgba(29,107,98,.45);
+  background:var(--card);color:var(--tealD,#12615a);font-family:inherit;font-weight:900;font-size:12px;cursor:pointer}
+.chip2 svg{width:16px;height:16px}
+.bigcal{--bcline:#1d6b62;background:#fbf7e6;border:2px solid var(--bcline);border-radius:18px;overflow:hidden;
+  box-shadow:0 16px 32px -26px rgba(16,45,40,.75);
+  background-image:radial-gradient(circle at 18% 22%,rgba(29,107,98,.07) 0 2px,transparent 3px),
+                   radial-gradient(circle at 72% 62%,rgba(29,107,98,.055) 0 2px,transparent 3px);
+  background-size:30px 30px,38px 38px}
+.bcrow{display:flex;border-top:1px solid var(--bcline)}
+.bcrow:first-child{border-top:0}
+.bccell{flex:1;border:0;background:none;font-family:inherit;padding:10px 6px;text-align:center;color:#12615a;
+  font-weight:900;font-size:13.5px;display:flex;flex-direction:column;gap:2px;cursor:pointer}
+.bcrow.two .bccell+.bccell{border-right:1px solid var(--bcline)}
+.bcsub{font-size:9.5px;font-weight:700;color:#5f8a82}
+.bcrow.three{align-items:center}
+.bcyear{width:56px;text-align:center;font-size:13px;font-weight:900;color:#12615a;padding:10px 0}
+.bcart{flex:1;display:flex;justify-content:center;padding:4px 0;color:#12615a}
+.bcart svg{width:52px;height:52px}
+.bcrow.two .bccell.flat{font-size:15px;cursor:default}
+.bcrow.nums .bcnum{flex:1;text-align:center;font-size:44px;font-weight:900;color:#12615a;line-height:1.15;padding:2px 0 6px}
+.bcrow.nums .bcnum+.bcnum{border-right:1px solid var(--bcline)}
+.bcrow.citysel{align-items:center;justify-content:space-between;padding:7px 10px}
+.bcity{border:0;background:none;font-family:inherit;font-weight:900;font-size:15px;color:#12615a;cursor:pointer}
+.carrow{font-size:19px;color:#12615a;font-weight:900;padding:0 6px}
+.bcpray{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--bcline)}
+.bcpray .pcell{border:0;border-top:1px solid var(--bcline);border-right:1px solid var(--bcline);border-radius:0;
+  background:transparent;box-shadow:none;padding:8px 4px}
+.bcpray .pcell:nth-child(1),.bcpray .pcell:nth-child(2),.bcpray .pcell:nth-child(3){border-top:0}
+.bcpray .pcell:nth-child(3n){border-right:0}
+.bcpray .pcell .pn{font-size:11px;color:#4f7a72}
+.bcpray .pcell .pt{font-size:14px;font-weight:900;color:#12615a}
+.bcpray .pcell.now{background:rgba(29,107,98,.12)}
+.underhero{text-align:center;font-size:11.5px;font-weight:800;color:var(--muted);margin:8px 0 2px}
 </style>
 </head>
 <body>
@@ -578,18 +613,37 @@ body{font-family:"Noto Naskh Arabic","Segoe UI",Tahoma,system-ui,-apple-system,s
 
 <div class="app">
   <div class="hero" id="hero">
-    <div class="hrow">
-      <div class="brandrow"><span class="brandmark"><svg viewBox="0 0 24 24"><path d="M4 20V11l8-6 8 6v9"/><path d="M9.5 20v-5.2a2.5 2.5 0 0 1 5 0V20"/></svg></span><div class="brand">روزنمكس</div></div>
-      <div class="sp"></div>
-      <button class="citychip" id="setBtn" aria-label="الإعدادات"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 3v2.2M12 18.8V21M4.4 7.6l1.9 1.1M17.7 15.3l1.9 1.1M4.4 16.4l1.9-1.1M17.7 8.7l1.9-1.1"/></svg></button>
-      <button class="citychip" id="cityBtn"><span id="cityName">بني سويف</span><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M6 9l6 6 6-6"/></svg></button>
+    <div class="hrow toprow">
+      <button class="chip2" id="profBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8.5" r="3.6"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/></svg><span>حسابي</span></button>
+      <button class="chip2" id="notifBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 16V11a6 6 0 1 1 12 0v5l1.5 2.2H4.5z"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/></svg><span>الإشعارات</span></button>
+      <button class="chip2" id="setBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 3v2.2M12 18.8V21M4.4 7.6l1.9 1.1M17.7 15.3l1.9 1.1M4.4 16.4l1.9-1.1M17.7 8.7l1.9-1.1"/></svg><span>الإعدادات</span></button>
     </div>
-    <div class="hijriWrap">
-      <div class="orn"><svg viewBox="0 0 150 16" fill="none"><path d="M2 8h52M96 8h52" stroke="#c99a35" stroke-width="1.4" stroke-linecap="round" opacity=".55"/><path d="M75 2l5.4 6-5.4 6-5.4-6z" fill="#c99a35"/><circle cx="60" cy="8" r="1.7" fill="#c99a35" opacity=".8"/><circle cx="90" cy="8" r="1.7" fill="#c99a35" opacity=".8"/></svg></div>
-      <div class="hijri" id="hijriDate">—</div>
-      <div class="greg" id="gregDate">—</div>
+    <div class="bigcal">
+      <div class="bcrow two">
+        <button class="bccell" id="cityBtn"><span id="cityName">بني سويف</span><span class="bcsub">اختر مدينتك الحالية</span></button>
+        <button class="bccell" id="goDate"><span>الذهاب إلى تاريخ محدد</span><span class="bcsub">افتح التقويم على يوم معيّن</span></button>
+      </div>
+      <div class="bcrow three">
+        <div class="bcyear" id="yG">2026</div>
+        <div class="bcart"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.2l3.4 3.6v1.7H8.6V5.8zM6.4 8.6h11.2A2.4 2.4 0 0 1 20 11v9.4h-4.3v-4.8a3.7 3.7 0 0 0-7.4 0v4.8H4V11a2.4 2.4 0 0 1 2.4-2.4z"/></svg></div>
+        <div class="bcyear" id="yH">١٤٤٨</div>
+      </div>
+      <div class="bcrow two">
+        <div class="bccell flat" id="mG">ديسمبر</div>
+        <div class="bccell flat" id="mH">رجب</div>
+      </div>
+      <div class="bcrow two nums">
+        <div class="bcnum" id="dG">٣٠</div>
+        <div class="bcnum" id="dH">٢١</div>
+      </div>
+      <div class="bcrow citysel">
+        <span class="carrow">‹</span>
+        <button class="bcity" id="cityBtn2"><span id="cityName2">بني سويف</span></button>
+        <span class="carrow">›</span>
+      </div>
+      <div class="bcpray" id="prow"></div>
     </div>
-    <div class="prow" id="prow"></div>
+    <div class="underhero"><span id="hijriDate">—</span> · <span id="gregDate">—</span></div>
     <div class="countline">باقي على <b id="nextName">—</b><span class="t" id="countdown">--:--:--</span></div>
   </div>
   <div id="view"></div>
@@ -716,6 +770,17 @@ function renderHeader(){
   var cn=document.getElementById('cityName');if(cn)cn.textContent=CITY.name;
   document.getElementById('hijriDate').textContent=hijriParts(d);
   document.getElementById('gregDate').textContent=gregFmt(d);
+  (function(){
+    function put(id,v){var el=document.getElementById(id);if(el)el.textContent=v}
+    var gy,gm,gd,hy,hm;
+    try{gy=new Intl.DateTimeFormat('en-GB',{year:'numeric'}).format(d)}catch(e){gy=''}
+    try{gm=new Intl.DateTimeFormat('ar-EG',{month:'long'}).format(d)}catch(e){gm=''}
+    try{gd=new Intl.DateTimeFormat('en-GB',{day:'numeric'}).format(d)}catch(e){gd=''}
+    try{hy=new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura',{year:'numeric'}).format(d).replace(/[^0-9٠-٩]/g,'')}catch(e){hy=''}
+    try{hm=new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura',{month:'long'}).format(d)}catch(e){hm=''}
+    put('yG',gy);put('mG',gm);put('dG',ad(+gd||''));
+    put('yH',hy);put('mH',hm);put('dH',ad(hijriNum(d)));
+  })();
   renderPrayerRow();
   tick();
 }
@@ -821,7 +886,7 @@ function viewCalCard(){
   var gy=new Intl.DateTimeFormat('ar-EG',{year:'numeric'}).format(first);
   var hm=hijriMonthYear(first)+' — '+hijriMonthYear(new Date(y,m,days));
   var off=!(today.getFullYear()===y&&today.getMonth()===m);
-  return '<div class="card"><div class="calhead">'+
+  return '<div class="card" id="calCard"><div class="calhead">'+
       '<button class="btn ghost cnav" id="calPrev" aria-label="الشهر السابق">›</button>'+
       '<div class="calt"><div class="calt-m">'+gm+'</div><div class="calt-y">'+gy+'</div></div>'+
       '<button class="btn ghost cnav" id="calNext" aria-label="الشهر الجاي">‹</button></div>'+
@@ -1019,6 +1084,52 @@ function bindCity(){
   document.getElementById('cityBtn').onclick=function(){sheet.hidden=false};
   var br=document.querySelector('.brandrow');
   if(br)br.onclick=function(){state.tab='taqwim';state.tool=null;renderBar();renderView();window.scrollTo(0,0)};
+  var cb2=document.getElementById('cityBtn2');
+  if(cb2)cb2.onclick=function(){sheet.hidden=false};
+  var nb=document.getElementById('notifBtn');
+  if(nb)nb.onclick=function(){
+    state.tool='settings';renderView();window.scrollTo(0,0);
+    setTimeout(function(){
+      var cards=document.querySelectorAll('#view .card');
+      for(var i=0;i<cards.length;i++){
+        var t=cards[i].querySelector('.ttl');
+        if(t&&t.textContent.trim()==='الإشعارات'){cards[i].scrollIntoView({block:'center'});break}
+      }
+    },60);
+  };
+  var pb=document.getElementById('profBtn');
+  if(pb)pb.onclick=function(){
+    var ov=document.createElement('div');
+    ov.style.cssText='position:fixed;inset:0;background:rgba(8,25,22,.45);z-index:200;display:flex;align-items:flex-end';
+    var box=document.createElement('div');
+    box.style.cssText='width:100%;background:var(--card);border-radius:20px 20px 0 0;padding:16px 14px calc(16px + env(safe-area-inset-bottom));color:var(--text)';
+    var favN=favGet().length;
+    box.innerHTML='<div style="font-size:17px;font-weight:900;margin-bottom:10px">حسابي</div>'+
+      '<div class="card" style="margin:0 0 10px"><div class="row" style="display:flex;justify-content:space-between;padding:7px 0;font-weight:800"><span>المدينة</span><span>'+CITY.name+'</span></div>'+
+      '<div class="row" style="display:flex;justify-content:space-between;padding:7px 0;font-weight:800"><span>المفضلة</span><span>'+ad(favN)+' عنصر</span></div>'+
+      '<div class="row" style="display:flex;justify-content:space-between;padding:7px 0;font-weight:800"><span>مواقيت اليوم</span><span>'+fmtHM((state.times||computeDay(nowLocal())).fajr)+' — '+fmtHM((state.times||computeDay(nowLocal())).isha)+'</span></div></div>'+
+      '<button class="btn" id="profGoSet" style="width:100%">الإعدادات</button>'+
+      '<button class="btn ghost" id="profClose" style="width:100%;margin-top:8px">إغلاق</button>';
+    ov.appendChild(box);document.body.appendChild(ov);
+    function close(){document.body.removeChild(ov)}
+    box.querySelector('#profClose').onclick=close;
+    box.querySelector('#profGoSet').onclick=function(){close();state.tool='settings';renderView();window.scrollTo(0,0)};
+    ov.onclick=function(e){if(e.target===ov)close()};
+  };
+  var gd2=document.getElementById('goDate');
+  if(gd2)gd2.onclick=function(){
+    var inp=document.createElement('input');inp.type='date';inp.style.cssText='position:fixed;left:-9999px';
+    document.body.appendChild(inp);
+    inp.onchange=function(){
+      var v=inp.value;document.body.removeChild(inp);
+      if(!v)return;
+      var dt=new Date(v+'T12:00:00');if(isNaN(dt.getTime()))return;
+      calRef=dt;calSel=dt.getDate();
+      state.tab='taqwim';state.tool=null;renderBar();renderView();
+      setTimeout(function(){var c=document.getElementById('calCard');if(c)c.scrollIntoView({block:'center'})},80);
+    };
+    try{inp.showPicker()}catch(e){inp.click()}
+  };
   document.getElementById('cityClose').onclick=function(){sheet.hidden=true};
   document.getElementById('manualBtn').onclick=function(){var m=document.getElementById('manualBox');m.hidden=!m.hidden};
   document.getElementById('manualSave').onclick=function(){
