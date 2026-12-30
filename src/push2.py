@@ -19,6 +19,7 @@ FILES=[
  ('roznamah/mailan.js','/workspace/g/roznamah/mailan.js'),
  ('roznamah/shoplist.js','/workspace/g/roznamah/shoplist.js'),
  ('roznamah/weekplan.js','/workspace/g/roznamah/weekplan.js'),
+ ('roznamah/borj.js','/workspace/g/roznamah/borj.js'),
  ('roznamah/barcode.js','/workspace/g/roznamah/barcode.js'),
  ('roznamah/jsbarcode.min.js','/workspace/g/roznamah/jsbarcode.min.js'),
  ('roznamah/cards.js','/workspace/g/roznamah/cards.js'),
