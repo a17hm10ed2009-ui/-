@@ -33,7 +33,7 @@ function html(){
     return '<button class="wbit'+on+'" data-w="'+p[0]+'"><span class="wdot">'+(day[p[0]]?'✓':'')+'</span>'+p[1]+'</button>';
   }).join('');
   var week='',d2=new Date();
-  for(var i=6;i>=0;i--){
+  for(var i=0;i<=6;i++){
     var dd=new Date(); dd.setDate(dd.getDate()-i);
     var c=doneCount(w[key(dd)]);
     week+='<div class="wday"><div class="wbar"><i style="height:'+Math.round(c/5*100)+'%"></i></div><span>'+ad(c)+'</span></div>';
