@@ -528,6 +528,22 @@ body{font-family:"Noto Naskh Arabic","Segoe UI",Tahoma,system-ui,-apple-system,s
 .adnv{font-size:17px;font-weight:900;color:var(--tealD);margin-top:4px}
 .adnh{font-size:11px;font-weight:800;color:var(--gold2);margin-top:3px}
 </style>
+<style id="navv2">
+.bar{background:var(--card);border-top:0;border-radius:22px 22px 0 0;padding:7px 5px calc(6px + env(safe-area-inset-bottom));
+  box-shadow:0 -16px 34px -24px rgba(16,45,40,.6);gap:1px}
+.bar::before{display:none}
+.bt{color:var(--muted);gap:4px;padding:5px 0 3px;border-radius:16px;font-size:10px;font-weight:800;background:none}
+.bt .icwrap{width:30px;height:30px;border-radius:11px;display:flex;align-items:center;justify-content:center;
+  transition:transform .16s ease,background .16s ease}
+.bt .icwrap svg{width:19px;height:19px;display:block}
+.bt.on{color:var(--tabc);background:none}
+.bt.on .icwrap{background:var(--tabtint);transform:translateY(-2px) scale(1.06)}
+.bt.on::before{display:none}
+.gi .fav{position:absolute;top:5px;right:6px;font-size:13px;line-height:1;color:rgba(20,60,50,.16);
+  text-shadow:0 1px 0 #fff;padding:2px;cursor:pointer;z-index:2}
+.gi .fav.on{color:#e8b21a;text-shadow:0 1px 2px rgba(160,120,20,.35)}
+.brandrow{cursor:pointer}
+</style>
 </head>
 <body>
 
@@ -727,7 +743,22 @@ function tick(){
 }
 
 /* ---------- التبويبات ---------- */
-var TABS=[['islamiyat','إسلاميات'],['thaqafa','ثقافة'],['seha','صحة'],['tarfeh','ترفيه'],['taqwim','تقويم'],['adawat','أدوات']];
+var TABS=[['islamiyat','إسلاميات'],['thaqafa','ثقافة'],['seha','صحة'],['adawat','أدوات'],['tarfeh','ترفيه'],['games','ألعاب'],['fav','مفضلة'],['taqwim','تقويم']];
+var TABCOLOR={islamiyat:'#0f7a6a',thaqafa:'#7b5cff',seha:'#e0475a',adawat:'#e0902b',tarfeh:'#c9a227',games:'#8a4fff',fav:'#e8b21a',taqwim:'#0f7a6a'};
+var FICONS={
+ islamiyat:'<path d="M12 2.2l3.4 3.6v1.7H8.6V5.8zM6.4 8.6h11.2A2.4 2.4 0 0 1 20 11v9.4h-4.3v-4.8a3.7 3.7 0 0 0-7.4 0v4.8H4V11a2.4 2.4 0 0 1 2.4-2.4z"/>',
+ thaqafa:'<path d="M4 4.5h5.2V20H4zM10.6 4.5h5.2V20h-5.2zM17.2 5.6l2.5.7-3.7 13.6-2.5-.7z"/>',
+ seha:'<path d="M12 21s-7.5-4.7-7.5-10A4.4 4.4 0 0 1 12 7.6 4.4 4.4 0 0 1 19.5 11c0 5.3-7.5 10-7.5 10z"/>',
+ adawat:'<path d="M9 4h6a2 2 0 0 1 2 2v1h3.5A1.5 1.5 0 0 1 22 8.5V19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8.5A1.5 1.5 0 0 1 3.5 7H7V6a2 2 0 0 1 2-2zm0 3h6V6H9z"/>',
+ tarfeh:'<path d="M12 2l1.9 5.3L19 9.2l-5.1 1.9L12 16.4l-1.9-5.3L5 9.2l5.1-1.9zM18.4 14.6l.9 2.3 2.3.9-2.3.9-.9 2.3-.9-2.3-2.3-.9 2.3-.9z"/>',
+ games:'<path d="M7.2 8h9.6a4.8 4.8 0 0 1 4.7 5.7l-.5 2.5A2.8 2.8 0 0 1 16 17.9L14.8 16H9.2L8 17.9a2.8 2.8 0 0 1-5-1.7l-.5-2.5A4.8 4.8 0 0 1 7.2 8z"/>',
+ fav:'<path d="M12 3.2l2.8 5.6 6.2.9-4.5 4.4 1.1 6.1L12 17.3l-5.6 2.9 1.1-6.1L3 9.7l6.2-.9z"/>',
+ taqwim:'<path d="M6 2h2v2h8V2h2v2h2.5A1.5 1.5 0 0 1 22 5.5v15A1.5 1.5 0 0 1 20.5 22h-17A1.5 1.5 0 0 1 2 20.5v-15A1.5 1.5 0 0 1 3.5 4H6z"/>'
+};
+function hexA(h,a){var n=parseInt(String(h).replace('#',''),16);return 'rgba('+((n>>16)&255)+','+((n>>8)&255)+','+(n&255)+','+a+')'}
+function favGet(){try{return JSON.parse(localStorage.getItem('roznamah.fav')||'[]')}catch(e){return[]}}
+function favHas(id){return favGet().indexOf(id)>-1}
+function favToggle(id){var a=favGet(),i=a.indexOf(id);if(i<0)a.push(id);else a.splice(i,1);try{localStorage.setItem('roznamah.fav',JSON.stringify(a))}catch(e){}return a}
 var ICONS={
  islamiyat:'<path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z"/>',
  thaqafa:'<path d="M4 5h7v14H4zM13 5h7v14h-7z"/>',
@@ -744,9 +775,13 @@ function tabTitle(cat){
 function renderBar(){
   var bar=document.getElementById('bar');bar.innerHTML='';
   TABS.forEach(function(t){
+    if(t[0]==='taqwim')return;
+    var c=TABCOLOR[t[0]]||'#0f7a6a';
     var b=document.createElement('button');
     b.className='bt'+(state.tab===t[0]&&!state.tool?' on':'');
-    b.innerHTML='<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">'+ICONS[t[0]]+'</svg><span>'+t[1]+'</span>';
+    b.style.setProperty('--tabc',c);
+    b.style.setProperty('--tabtint',hexA(c,.16));
+    b.innerHTML='<span class="icwrap"><svg viewBox="0 0 24 24" fill="'+c+'" stroke="none">'+(FICONS[t[0]]||'')+'</svg></span><span>'+t[1]+'</span>';
     b.onclick=function(){state.tab=t[0];state.tool=null;renderBar();renderView();window.scrollTo(0,0)};
     bar.appendChild(b);
   });
@@ -870,6 +905,7 @@ function gridHTML(cat){
   h+='<div class="grid">';
   list.forEach(function(t){
     h+='<button class="gi'+(t.soon?' off':'')+'" data-tool="'+t.id+'">'+
+      '<span class="fav'+(favHas(t.id)?' on':'')+'" data-fav="'+t.id+'">★</span>'+
       '<span class="tile"><svg viewBox="0 0 24 24">'+(t.icon||'')+'</svg></span>'+
       '<span class="nm">'+t.name+'</span>'+(t.soon?'<span class="tag">قريبًا</span>':'')+'</button>';
   });
@@ -880,8 +916,30 @@ function gamesGridHTML(){
   var h='<div class="sec">ألعاب روزنمكس<span class="ccount">'+ad(list.length)+' لعبة</span></div><div class="grid">';
   list.forEach(function(g){
     h+='<button class="gi'+(g.soon?' off':'')+'" data-game="'+g.id+'">'+
+      '<span class="fav'+(favHas(g.id)?' on':'')+'" data-fav="'+g.id+'">★</span>'+
       '<span class="tile"><svg viewBox="0 0 24 24">'+(g.icon||'')+'</svg></span>'+
       '<span class="nm">'+g.name+'</span>'+(g.soon?'<span class="tag">قريبًا</span>':'')+'</button>';
+  });
+  return h+'</div>';
+}
+function favHTML(){
+  var ids=favGet(),list=[];
+  ids.forEach(function(id){
+    var t=(window.ROZ_TOOLS||[]).filter(function(x){return x.id===id})[0];
+    var g=(window.ROZ_GAMES||[]).filter(function(x){return x.id===id})[0];
+    if(t)list.push({id:id,name:t.name,icon:t.icon,kind:'tool',soon:t.soon});
+    else if(g)list.push({id:id,name:g.name,icon:g.icon,kind:'game',soon:g.soon});
+  });
+  var h='<div class="cathead"><span class="chi" style="background:linear-gradient(180deg,#f0c14b,#d9a316)"><svg viewBox="0 0 24 24">'+FICONS.fav+'</svg></span>'+
+    '<div><div class="ct">المفضلة</div><div class="cs">اللي حفظته بضغطة النجمة</div></div>'+
+    '<span class="ccount">'+ad(list.length)+'</span></div>';
+  if(!list.length)return h+'<div class="card"><div class="muted">لسه مفيش حاجة في المفضلة. دوس على النجمة ★ في أي أداة أو لعبة وهتلاقيها هنا.</div></div>';
+  h+='<div class="grid">';
+  list.forEach(function(t){
+    h+='<button class="gi" '+(t.kind==='game'?'data-game':'data-tool')+'="'+t.id+'">'+
+      '<span class="fav on" data-fav="'+t.id+'">★</span>'+
+      '<span class="tile"><svg viewBox="0 0 24 24">'+(t.icon||'')+'</svg></span>'+
+      '<span class="nm">'+t.name+'</span></button>';
   });
   return h+'</div>';
 }
@@ -939,13 +997,15 @@ function renderView(){
   }
   var html='';
   if(cat==='taqwim')html+=viewCalCard();
-  if(cat==='tarfeh')html+=gamesGridHTML();
-  html+=gridHTML(cat);
+  if(cat==='games')html+=gamesGridHTML();
+  if(cat==='fav')html+=favHTML();
+  if(cat!=='fav')html+=gridHTML(cat);
   if(!html)html='<div class="card"><div class="muted">مفيش حاجة هنا لسه.</div></div>';
   v.innerHTML=html;
   if(cat==='taqwim')bindCal();
   [].forEach.call(v.querySelectorAll('[data-tool]'),function(b){b.onclick=function(){state.tool=b.getAttribute('data-tool');renderView();window.scrollTo(0,0)}});
   [].forEach.call(v.querySelectorAll('[data-game]'),function(b){b.onclick=function(){state.tool=b.getAttribute('data-game');renderView();window.scrollTo(0,0)}});
+  [].forEach.call(v.querySelectorAll('[data-fav]'),function(b){b.onclick=function(e){e.stopPropagation();favToggle(b.getAttribute('data-fav'));renderView();window.scrollTo(0,0)}});
 }
 /* ---------- المدينة ---------- */
 function bindCity(){
@@ -957,6 +1017,8 @@ function bindCity(){
     list.appendChild(b);
   });
   document.getElementById('cityBtn').onclick=function(){sheet.hidden=false};
+  var br=document.querySelector('.brandrow');
+  if(br)br.onclick=function(){state.tab='taqwim';state.tool=null;renderBar();renderView();window.scrollTo(0,0)};
   document.getElementById('cityClose').onclick=function(){sheet.hidden=true};
   document.getElementById('manualBtn').onclick=function(){var m=document.getElementById('manualBox');m.hidden=!m.hidden};
   document.getElementById('manualSave').onclick=function(){
