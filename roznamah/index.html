@@ -255,6 +255,13 @@ body{font-family:"Noto Naskh Arabic","Segoe UI",Tahoma,system-ui,-apple-system,s
    linear-gradient(180deg,var(--bg) 0%,var(--bg2) 60%,var(--bg3) 100%) fixed}
 .app{padding:14px 14px calc(96px + env(safe-area-inset-bottom))}
 
+.mlbub{width:150px;height:150px;border-radius:50%;margin:6px auto 12px;position:relative;border:2px solid var(--line);background:var(--field);display:flex;align-items:center;justify-content:center;overflow:hidden}
+.mlbub .mlcross{position:absolute;inset:0}
+.mlbub .mlcross:before,.mlbub .mlcross:after{content:'';position:absolute;background:var(--line)}
+.mlbub .mlcross:before{left:50%;top:8%;bottom:8%;width:1px}
+.mlbub .mlcross:after{top:50%;left:8%;right:8%;height:1px}
+.mlbub .mldot{width:38px;height:38px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#8fe0c4,#0f7a6a);box-shadow:0 3px 10px rgba(15,122,106,.35);transition:transform .12s linear}
+html[data-dark="1"] .mlbub{background:var(--card2);border-color:var(--line)}
 .nyecard{border-color:rgba(201,162,39,.45)!important}
 .nyehead{font-size:12.5px;font-weight:900;color:var(--gold2);margin-bottom:7px}
 .nyetext{font-size:15px;line-height:1.95;font-weight:800;color:var(--textStrong)}
@@ -711,8 +718,12 @@ html[data-dark="1"] .day.fri{background:linear-gradient(180deg,var(--card),var(-
 <script src="./duas.js"></script>
 <script src="./tools.js"></script>
 <script src="./games.js"></script>
+<script src="./num.js"></script>
 <script src="./merath.js"></script>
 <script src="./tools2.js"></script>
+<script src="./mailan.js"></script>
+<script src="./jsbarcode.min.js"></script>
+<script src="./barcode.js"></script>
 <script src="./settings.js"></script>
 <script src="./settings2.js"></script>
 <script src="./cards.js"></script>
