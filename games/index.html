@@ -15844,7 +15844,7 @@ window.__COVERS=(window.__COVERS||{});
         if(g.id==='tug'){g.run=function(){try{return G.tugB()}catch(e){toast('حصلت مشكلة، جرّب تاني')}};g.desc='دوس أسرع من صاحبك واسحب العلامة لناحيتك'}
         if(g.id==='slide'){g.run=function(){try{return G.slideB()}catch(e){toast('حصلت مشكلة، جرّب تاني')}};g.desc='رتّب الأرقام من ١ لـ٨ — ٣×٣ أو ٤×٤'}
         if(g.id==='gomoku'){g.run=function(names,cfg){try{return G.gomokuB(cfg)}catch(e){toast('حصلت مشكلة، جرّب تاني')}};g.desc='حط أقراصك واعمل خمسة على خط واحد'}
-        if(g.id==='othello'){g.run=function(){try{return G.othelloB()}catch(e){toast('حصلت مشكلة، جرّب تاني')}};g.desc='اقلب أقراص الخصم وحاصرها بين أقراصك'}
+        if(g.id==='othello'){g.run=function(names,cfg){try{return G.othelloB(cfg)}catch(e){toast('حصلت مشكلة، جرّب تاني')}};g.desc='اقلب أقراص الخصم وحاصرها بين أقراصك'}
         if(g.id==='hanoi'){g.run=function(){try{return G.hanoiB()}catch(e){toast('حصلت مشكلة، جرّب تاني')}};g.desc='انقل الأقراص للعمود التالت — ٤ أو ٥ أقراص'}
         if(g.id==='hockey'){g.run=function(){try{return G.hockeyB()}catch(e){toast('حصلت مشكلة، جرّب تاني')}};g.desc='هوكي هواء — حرّك مضربك وسدد، الأول لـ٥'}
         if(g.id==='shutbox'){g.run=function(){try{return G.shutB()}catch(e){toast('حصلت مشكلة، جرّب تاني')}};g.desc='ارمي الزهر واقفل أرقام مجموعها الرمية — اقفل التسعة كلهم'}
@@ -19459,7 +19459,9 @@ G.bankB=function(names){
   '.r6pbtn{border:none;border-radius:15px;padding:12px 18px;font-family:inherit;font-weight:900;font-size:16px;background:linear-gradient(160deg,#2ee0b0,#15a06a);color:#04170f;margin-top:11px}';
   function css(id){if(!document.getElementById(id)){var s=document.createElement('style');s.id=id;s.textContent=CSS;document.head.appendChild(s)}}
   var D8=[[0,1],[1,0],[0,-1],[-1,0],[1,1],[1,-1],[-1,1],[-1,-1]];
-  G.othelloB=function(){
+  G.othelloB=function(cfg){
+    cfg=cfg||{};
+    var isBot=(cfg.mode!=='two'),lvl=cfg.lvl||'med',botBusy=false;
     css('r6css');
     var b=[],turn=1,dead=false,panel=null,wrap,board,msg,turnEl,barD,barL,cntEl,lastIdx=-1,passed=false;
     function idx(r,c){return r*8+c}
@@ -19481,7 +19483,7 @@ G.bankB=function(names){
     function counts(){var d=0,l=0;b.forEach(function(v){if(v===1)d++;else if(v===2)l++});return {d:d,l:l}}
     function paint(flipSet){
       var co=counts();
-      turnEl.textContent=dead?'خلصت':'دور '+ad(turn);
+      turnEl.textContent=dead?'خلصت':((isBot&&turn===2)?'دور الكمبيوتر':'دور '+ad(turn));
       turnEl.className='r6pill'+(dead?'':' act');
       cntEl.textContent='داكن '+ad(co.d)+' · فاتح '+ad(co.l);
       var tot=co.d+co.l||1;
@@ -19499,6 +19501,43 @@ G.bankB=function(names){
         cell.onclick=(function(x){return function(){place(x)}})(i);
         board.appendChild(cell);
       }
+    }
+    var WT=(function(){var w=[];for(var r=0;r<8;r++)for(var c=0;c<8;c++){
+      var v=1;
+      if((r===0||r===7)&&(c===0||c===7))v=30;
+      else if(r===0||r===7||c===0||c===7)v=8;
+      else if((r===1||r===6)&&(c===1||c===6))v=-14;
+      else if(r===1||r===6||c===1||c===6)v=-4;
+      w.push(v)}return w})();
+    function botPick(){
+      var ms=legal(2);
+      if(!ms.length)return -1;
+      if(lvl==='easy')return ms[Math.floor(Math.random()*ms.length)];
+      var best=-1,bestSc=-1e9;
+      for(var k=0;k<ms.length;k++){
+        var i=ms[k],f=flips(i,2);
+        var sc=f.length+WT[i];
+        if(lvl==='hard'){
+          var save=b.slice();
+          b[i]=2;f.forEach(function(x){b[x]=2});
+          var opp=legal(1),worst=0;
+          for(var q=0;q<opp.length;q++){var of=flips(opp[q],1).length;if(of>worst)worst=of}
+          b=save;
+          sc=sc*0.6-worst*1.4+WT[i]*0.8;
+        }
+        if(sc>bestSc){bestSc=sc;best=i}
+      }
+      return best;
+    }
+    function botTurn(){
+      if(!isBot||dead||turn!==2||botBusy)return;
+      botBusy=true;
+      setTimeout(function(){
+        botBusy=false;
+        if(dead||turn!==2)return;
+        var k=botPick();if(k<0)return;
+        place(k);
+      },lvl==='easy'?520:720);
     }
     function place(i){
       if(dead||b[i])return;
@@ -19519,6 +19558,7 @@ G.bankB=function(names){
         paint();return;
       }
       passed=false;paint();
+      if(turn===2)botTurn();
     }
     function over(){
       dead=true;G.sfx.win();
@@ -20214,7 +20254,7 @@ window.addEventListener('load',function(){try{
 
 <script>
 (function(){
-  window.__BUILD='v344';
+  window.__BUILD='v345';
 (function(){try{
   if(!navigator.onLine)return;
   var last=0;try{last=parseInt(localStorage.getItem('gameya.warm')||'0',10)||0}catch(e){}
