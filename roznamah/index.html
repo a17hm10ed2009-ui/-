@@ -1027,6 +1027,7 @@ function renderBar(){
 }
 /* ---------- واجهة عامة للأدوات ---------- */
 window.ROZ={ad:ad,CITY:CITY,qiblaBearing:null,dayTimes:function(d){return computeDay(d)},tz:TZ};
+window.ROZ_adDigits=function(s){return String(s==null?'':s).replace(/[0-9]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'[+d]})};
 window.ROZ_numVal=function(el){if(!el)return 0;if(el.__val)return el.__val();var v=String(el.value||'').replace(/[٠-٩]/g,function(c){return String(c.charCodeAt(0)-0x0660)});return parseFloat(v)||0};
 window.ROZ_goTool=function(id){state.tool=id;state.tab=(function(){var t='taqwim';var l=(window.ROZ_TOOLS||[]).concat(window.ROZ_GAMES||[]);for(var i=0;i<l.length;i++)if(l[i].id===id)t=l[i].cat||t;return t})();state.tab=state.tab||'taqwim';renderBar();renderView();window.scrollTo(0,0)};
 function qiblaBearing(lat,lng){
