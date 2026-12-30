@@ -13450,8 +13450,8 @@ G.hexLocal=function(names,cfg){
       w.appendChild(b1Over('كسب '+nm[winner-1],'وصل بين الجهتين',function(){reset();paint()},null,null));
       show(w);return;
     }
-    w.appendChild(b1Turn('دور '+nm[turn-1]));
-    w.appendChild(b1Bar(nm[0]+': وصّل فوق بـتحت · '+nm[1]+': وصّل يمين بـشمال'));
+    w.appendChild(b1Turn('دور '+nm[turn-1]+(turn===1?' (الأخضر)':' (الأحمر)')));
+    w.appendChild(b1Bar(nm[0]+' (الأخضر): وصّل فوق بـتحت · '+nm[1]+' (الأحمر): وصّل يمين بـشمال'));
     var HW=100/(1.5*N-0.5);
     var box=h('div');
     box.style.cssText='position:relative;width:100%;max-width:330px;margin:8px auto;direction:ltr';
@@ -20765,7 +20765,7 @@ window.addEventListener('load',function(){try{
 
 <script>
 (function(){
-  window.__BUILD='v364';
+  window.__BUILD='v365';
 (function(){try{
   if(!navigator.onLine)return;
   var last=0;try{last=parseInt(localStorage.getItem('gameya.warm')||'0',10)||0}catch(e){}
