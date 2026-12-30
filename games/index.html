@@ -12418,7 +12418,7 @@ G.sevenhalfLocal=function(names,cfg){
   function reset(){
     deck=[];
     for(var s=0;s<4;s++){
-      for(var v=1;v<=7;v++)deck.push({v:v,label:String(v)});
+      for(var v=1;v<=7;v++)deck.push({v:v,label:ad(v)});
       ['J','Q','K'].forEach(function(f){deck.push({v:0.5,label:f})});
     }
     for(var i=deck.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=deck[i];deck[i]=deck[j];deck[j]=t}
@@ -12426,13 +12426,23 @@ G.sevenhalfLocal=function(names,cfg){
     turn=0;ph='play';last='';
   }
   function fmt(n){return n===Math.floor(n)?ad(n):ad(Math.floor(n))+'.٥'}
+  function mixBar(parts){
+    var d=h('div');
+    d.style.cssText='font-size:12.5px;font-weight:800;color:#a9bccf;text-align:center;margin:6px 0 2px;line-height:1.75';
+    parts.forEach(function(p){
+      var sp=h('span',null,p.t);
+      if(p.ltr){sp.setAttribute('dir','ltr');sp.style.unicodeBidi='isolate';sp.style.display='inline-block'}
+      d.appendChild(sp);
+    });
+    return d;
+  }
   function draw(){
     if(!deck.length){endRound();return}
     var c=deck.pop();
     cards[turn].push(c);tot[turn]=Math.round((tot[turn]+c.v)*10)/10;
-    last=nm[turn]+' سحب '+c.label+' · المجموع '+fmt(tot[turn]);
+    last=[{t:nm[turn]+' سحب '},{t:c.label,ltr:true},{t:' · المجموع '+fmt(tot[turn])}];
     try{G.sfx.tap()}catch(e){}
-    if(tot[turn]>7.5){out[turn]=1;last+=' — زاد عن ٧.٥ وخسر';next()}
+    if(tot[turn]>7.5){out[turn]=1;last.push({t:' — زاد عن ٧.٥ وخسر'});next()}
     else paint();
   }
   function next(){
@@ -12481,7 +12491,7 @@ G.sevenhalfLocal=function(names,cfg){
       draw();
       if(ph!=='over'&&turn!==0)setTimeout(botStep,900);
     }else{
-      out[turn]=2;last=nm[turn]+' وقف عند '+fmt(tot[turn]);next();
+      out[turn]=2;last=[{t:nm[turn]+' وقف عند '+fmt(tot[turn])}];next();
     }
   }
   function endRound(){ph='over';paint()}
@@ -12510,7 +12520,11 @@ G.sevenhalfLocal=function(names,cfg){
       w.appendChild(box);show(w);return;
     }
     w.appendChild(b1Turn('دور '+nm[turn]));
-    w.appendChild(b1Bar('الأوراق: '+(cards[turn].length?cards[turn].map(function(c){return c.label}).join(' + '):'لسه مفيش')+' = '+fmt(tot[turn])+(deck.length?' · باقي في الكوتشينة '+ad(deck.length):' · الكوتشينة خلصت')));
+    w.appendChild(mixBar([
+      {t:'الأوراق: '},
+      {t:(cards[turn].length?cards[turn].map(function(c){return c.label}).join(' + '):'لسه مفيش')+' = '+fmt(tot[turn]),ltr:true},
+      {t:(deck.length?' · باقي في الكوتشينة '+ad(deck.length):' · الكوتشينة خلصت')}
+    ]));
     var crow=h('div');crow.style.cssText='display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:6px 0 10px;min-height:70px;align-items:center';
     if(!cards[turn].length){
       for(var bi=0;bi<3;bi++){
@@ -12527,7 +12541,7 @@ G.sevenhalfLocal=function(names,cfg){
       crow.appendChild(cd);
     });
     w.appendChild(crow);
-    if(last)w.appendChild(b1Bar(last));
+    if(last)w.appendChild(mixBar(last));
     var sb=h('div');sb.style.cssText='margin:8px 0';
     nm.forEach(function(n,i){
       var r=h('div');
@@ -12552,7 +12566,7 @@ G.sevenhalfLocal=function(names,cfg){
     w.appendChild(b1Bar('الهدف تقرب من ٧.٥ من غير ما تزوّد · الأرقام بقيمتها والصور (J,Q,K) بنص'));
     var act=h('div');act.style.cssText='margin-top:auto;padding-top:10px;display:flex;flex-direction:column;gap:8px';
     act.appendChild(btn('اسحب ورقة','primary wide big',draw));
-    act.appendChild(btn('أقف','wide',function(){out[turn]=2;last=nm[turn]+' وقف عند '+fmt(tot[turn]);next()}));
+    act.appendChild(btn('أقف','wide',function(){out[turn]=2;last=[{t:nm[turn]+' وقف عند '+fmt(tot[turn])}];next()}));
     act.appendChild(btn('اخرج','wide',goHome));
     w.appendChild(act);
     show(w);
@@ -13457,7 +13471,8 @@ G.unoLocal=function(names,cfg){
     var nxt=(who+dir+4)%4;
     if(drawN)draw(nxt,drawN);
     who=(nxt+(skip?dir:0)+4)%4;
-    msg=(p===0?'انت لعبت ':(p===3?'لاعب ٤ لعب ':'لاعب '+(p+1)+' لعب '))+(typeof c.r==='number'?CN[c.c]+' '+c.r:c.r);
+    var RN={skip:'سكيب',rev:'ريفيرس',d2:'+٢',wild:'ورقة ملوّنة',w4:'+٤'};
+    msg=(p===0?'انت لعبت ':(p===3?'لاعب ٤ لعب ':'لاعب '+ad(p+1)+' لعب '))+(typeof c.r==='number'?CN[c.c]+' '+ad(c.r):RN[c.r]);
     if(drawN){
       if(nxt===0)msg='عليك +'+ad(drawN)+' — سحبت '+ad(drawN)+' وعدّى دورك';
       else msg='عليه +'+ad(drawN)+' — لاعب '+ad(nxt+1)+' سحب '+ad(drawN)+' وعدّى دوره';
@@ -21064,7 +21079,7 @@ window.addEventListener('load',function(){try{
 
 <script>
 (function(){
-  window.__BUILD='v375';
+  window.__BUILD='v376';
 (function(){try{
   if(!navigator.onLine)return;
   var last=0;try{last=parseInt(localStorage.getItem('gameya.warm')||'0',10)||0}catch(e){}
