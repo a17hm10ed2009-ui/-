@@ -255,6 +255,16 @@ body{font-family:"Noto Naskh Arabic","Segoe UI",Tahoma,system-ui,-apple-system,s
    linear-gradient(180deg,var(--bg) 0%,var(--bg2) 60%,var(--bg3) 100%) fixed}
 .app{padding:14px 14px calc(96px + env(safe-area-inset-bottom))}
 
+.nyecard{border-color:rgba(201,162,39,.45)!important}
+.nyehead{font-size:12.5px;font-weight:900;color:var(--gold2);margin-bottom:7px}
+.nyetext{font-size:15px;line-height:1.95;font-weight:800;color:var(--textStrong)}
+.ayahbox{margin-top:12px;border:1px solid var(--line);border-radius:14px;background:var(--field);padding:12px 13px 10px}
+.ayahtext{font-size:16px;line-height:2.15;font-weight:700;color:var(--text);direction:rtl;text-align:justify;unicode-bidi:isolate}
+.ayahref{margin-top:9px;font-size:11.5px;font-weight:900;color:var(--gold2)}
+html[data-dark="1"] .ayahbox{background:var(--card2);border-color:var(--line)}
+html[data-dark="1"] .nyecard{border-color:rgba(230,193,105,.45)!important}
+html[data-dark="1"] .cathead .ct,html[data-dark="1"] .qtoprow .qt,html[data-dark="1"] .qrow .qs,html[data-dark="1"] .zline b,html[data-dark="1"] .calinfo b{color:var(--textStrong)}
+html[data-dark="1"] .ccount{background:var(--card2);border-color:var(--line);color:var(--gold2)}
 /* --- الهيدر --- */
 .hero{border-radius:var(--r3);padding:14px 15px 15px;box-shadow:var(--sh2);border-color:#e6efe9}
 .brand{font-size:13px;letter-spacing:.6px;opacity:.95}
@@ -1082,6 +1092,17 @@ function viewToolDetail(t){
 }
 
 /* ---------- الرسم ---------- */
+/* ---------- كارت ليلة رأس السنة في رجب — نص المستخدم + آية التوبة ٣٦ ---------- */
+var NYE_TEXT='ليلة رأس السنة في شهر رجب المبارك، وكل أعمالنا الحسنات والسيئات تضاف في هذا الشهر، فمش مجرد ليلة تضيع على أعمالك.';
+/* نص الآية بالرسم العثماني من api.alquran.cloud (edition: quran-uthmani) — اتسحب ٣٠ ديسمبر ٢٠٢٦ */
+var AYAH_NYE={surah:'التوبة',num:36,text:"إِنَّ عِدَّةَ ٱلشُّهُورِ عِندَ ٱللَّهِ ٱثْنَا عَشَرَ شَهْرًۭا فِى كِتَٰبِ ٱللَّهِ يَوْمَ خَلَقَ ٱلسَّمَٰوَٰتِ وَٱلْأَرْضَ مِنْهَآ أَرْبَعَةٌ حُرُمٌۭ ۚ ذَٰلِكَ ٱلدِّينُ ٱلْقَيِّمُ ۚ فَلَا تَظْلِمُوا۟ فِيهِنَّ أَنفُسَكُمْ ۚ وَقَٰتِلُوا۟ ٱلْمُشْرِكِينَ كَآفَّةًۭ كَمَا يُقَٰتِلُونَكُمْ كَآفَّةًۭ ۚ وَٱعْلَمُوٓا۟ أَنَّ ٱللَّهَ مَعَ ٱلْمُتَّقِينَ"};
+function nyeCardHTML(){
+  return '<div class="card nyecard">'+
+    '<div class="nyehead">ليلة رأس السنة في رجب</div>'+
+    '<div class="nyetext">'+NYE_TEXT+'</div>'+
+    '<div class="ayahbox"><div class="ayahtext">'+AYAH_NYE.text+'</div>'+
+    '<div class="ayahref">سورة '+AYAH_NYE.surah+' · الآية '+ad(AYAH_NYE.num)+'</div></div></div>';
+}
 function renderView(){
   var v=document.getElementById('view'),cat=state.tab;
   var hero=document.getElementById('hero');
@@ -1110,6 +1131,7 @@ function renderView(){
   var html='';
   if(cat==='taqwim')html+=viewCalCard();
   if(cat==='games')html+=gamesGridHTML();
+  if(cat==='islamiyat')html+=nyeCardHTML();
   if(cat==='fav')html+=favHTML();
   if(cat!=='fav')html+=gridHTML(cat);
   if(!html)html='<div class="card"><div class="muted">مفيش حاجة هنا لسه.</div></div>';
