@@ -148,6 +148,10 @@ body{margin:0;overflow-x:hidden;background:linear-gradient(180deg,var(--bg) 0%,v
 .citylist{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .citylist button{border:1px solid var(--line);background:var(--field);color:var(--text);border-radius:12px;font-family:inherit;font-size:12.5px;font-weight:800;padding:11px 8px;cursor:pointer}
 .citylist button.on{border-color:var(--gold);color:var(--gold2);background:var(--tintGold)}
+.ayahbox{margin-top:12px;border:1px solid var(--line);border-radius:14px;background:var(--field);padding:12px 13px 10px}
+.ayahtext{font-size:16px;line-height:2.15;font-weight:700;color:var(--text);direction:rtl;text-align:justify;unicode-bidi:isolate}
+.ayahref{margin-top:9px;font-size:11.5px;font-weight:900;color:var(--gold2)}
+html[data-dark="1"] .ayahbox{background:var(--card2);border-color:var(--line)}
 .qibla-dial{width:206px;height:206px;border-radius:50%;border:2px solid var(--line);margin:8px auto;position:relative;background:radial-gradient(circle at 50% 40%,var(--cardHi),var(--tint))}
 .qibla-dial .n{position:absolute;top:8px;left:50%;transform:translateX(-50%);font-size:12px;color:var(--muted);font-weight:900}
 .qibla-needle{position:absolute;left:50%;top:50%;width:4px;height:86px;background:var(--gold);border-radius:2px;transform-origin:50% 100%;transform:translate(-50%,-100%) rotate(0deg)}
@@ -356,14 +360,6 @@ html[data-dark="1"] .shchk{background:var(--card);border-color:var(--line)}
 .mlbub .mlcross:after{top:50%;left:8%;right:8%;height:1px}
 .mlbub .mldot{width:38px;height:38px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#8fe0c4,#0f7a6a);box-shadow:0 3px 10px rgba(15,122,106,.35);transition:transform .12s linear}
 html[data-dark="1"] .mlbub{background:var(--card2);border-color:var(--line)}
-.nyecard{border-color:rgba(201,162,39,.45)!important}
-.nyehead{font-size:12.5px;font-weight:900;color:var(--gold2);margin-bottom:7px}
-.nyetext{font-size:15px;line-height:1.95;font-weight:800;color:var(--textStrong)}
-.ayahbox{margin-top:12px;border:1px solid var(--line);border-radius:14px;background:var(--field);padding:12px 13px 10px}
-.ayahtext{font-size:16px;line-height:2.15;font-weight:700;color:var(--text);direction:rtl;text-align:justify;unicode-bidi:isolate}
-.ayahref{margin-top:9px;font-size:11.5px;font-weight:900;color:var(--gold2)}
-html[data-dark="1"] .ayahbox{background:var(--card2);border-color:var(--line)}
-html[data-dark="1"] .nyecard{border-color:rgba(230,193,105,.45)!important}
 html[data-dark="1"] .cathead .ct,html[data-dark="1"] .qtoprow .qt,html[data-dark="1"] .qrow .qs,html[data-dark="1"] .zline b,html[data-dark="1"] .calinfo b{color:var(--textStrong)}
 html[data-dark="1"] .ccount{background:var(--card2);border-color:var(--line);color:var(--gold2)}
 /* --- الهيدر --- */
@@ -1211,26 +1207,6 @@ function viewToolDetail(t){
 }
 
 /* ---------- الرسم ---------- */
-/* ---------- كارت ليلة رأس السنة في رجب — نص المستخدم + آية التوبة ٣٦ ---------- */
-var NYE_TEXT='ليلة رأس السنة في شهر رجب المبارك، وكل أعمالنا الحسنات والسيئات تضاف في هذا الشهر، فمش مجرد ليلة تضيع على أعمالك.';
-/* نص الآية بالرسم العثماني من api.alquran.cloud (edition: quran-uthmani) — اتسحب ٣٠ ديسمبر ٢٠٢٦ */
-var AYAH_NYE={surah:'التوبة',num:36,text:"إِنَّ عِدَّةَ ٱلشُّهُورِ عِندَ ٱللَّهِ ٱثْنَا عَشَرَ شَهْرًۭا فِى كِتَٰبِ ٱللَّهِ يَوْمَ خَلَقَ ٱلسَّمَٰوَٰتِ وَٱلْأَرْضَ مِنْهَآ أَرْبَعَةٌ حُرُمٌۭ ۚ ذَٰلِكَ ٱلدِّينُ ٱلْقَيِّمُ ۚ فَلَا تَظْلِمُوا۟ فِيهِنَّ أَنفُسَكُمْ ۚ وَقَٰتِلُوا۟ ٱلْمُشْرِكِينَ كَآفَّةًۭ كَمَا يُقَٰتِلُونَكُمْ كَآفَّةًۭ ۚ وَٱعْلَمُوٓا۟ أَنَّ ٱللَّهَ مَعَ ٱلْمُتَّقِينَ"};
-function nyeCardHTML(){
-  return '<div class="card nyecard">'+
-    '<div class="nyehead">ليلة رأس السنة في رجب</div>'+
-    '<div class="nyetext">'+NYE_TEXT+'</div>'+
-    '<div class="ayahbox"><div class="ayahtext">'+AYAH_NYE.text+'</div>'+
-    '<div class="ayahref">سورة '+AYAH_NYE.surah+' · الآية '+ad(AYAH_NYE.num)+'</div></div></div>';
-}
-function homeTilesHTML(){
-  var ids=['qibla','worship','hijrical','farmcal','moon','ayahadith','names99'];
-  var h='<div class="htitle">الوصول السريع</div><div class="htiles">';
-  ids.forEach(function(id){
-    var t=findTool(id); if(!t)return;
-    h+='<button class="htile" data-tool="'+id+'"><span class="hi"><svg viewBox="0 0 24 24">'+(t.icon||'')+'</svg></span><span class="hn">'+t.name+'</span></button>';
-  });
-  return h+'</div>';
-}
 function renderView(){
   var v=document.getElementById('view'),cat=state.tab;
   var hero=document.getElementById('hero');
@@ -1260,7 +1236,6 @@ function renderView(){
   if(cat==='taqwim')html+=viewCalCard();
   if(cat==='games')html+=gamesGridHTML();
   if(cat==='tarfeh')html+=gamesGridHTML();
-  if(cat==='islamiyat')html+=nyeCardHTML();
   if(cat==='fav')html+=favHTML();
   if(cat!=='fav')html+=gridHTML(cat);
   if(cat==='taqwim')html+=homeTilesHTML();
