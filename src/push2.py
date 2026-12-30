@@ -17,6 +17,7 @@ FILES=[
  ('roznamah/merath.js','/workspace/g/roznamah/merath.js'),
  ('roznamah/tools2.js','/workspace/g/roznamah/tools2.js'),
  ('roznamah/mailan.js','/workspace/g/roznamah/mailan.js'),
+ ('roznamah/shoplist.js','/workspace/g/roznamah/shoplist.js'),
  ('roznamah/barcode.js','/workspace/g/roznamah/barcode.js'),
  ('roznamah/jsbarcode.min.js','/workspace/g/roznamah/jsbarcode.min.js'),
  ('roznamah/cards.js','/workspace/g/roznamah/cards.js'),
