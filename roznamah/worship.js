@@ -44,7 +44,7 @@ function html(){
     '<div class="wgrid">'+rows+'</div>'+
     '<div class="ttl" style="font-size:13px;margin:14px 0 6px">كمان النهاردة</div>'+
     '<div class="wgrid">'+ex+'</div>'+
-    '<div class="wstreak">أطول سلسلة متتابعة: <b>'+ad(streak())+' يوم</b> — اليوم بيتحسب كامل لما تسجل الصلوات الخمس.</div>'+
+    '<div class="wstreak">السلسلة الحالية: <b>'+ad(streak())+' يوم</b> — اليوم بيتحسب كامل لما تسجل الصلوات الخمس.</div>'+
     '<div class="ttl" style="font-size:13px;margin:14px 0 6px">آخر ٧ أيام</div>'+
     '<div class="wweek">'+week+'</div>'+
     '<div class="muted" style="margin-top:10px">كل حاجة محفوظة على جهازك بس، مفيش سيرفر بيستقبل حاجة.</div></div>';
