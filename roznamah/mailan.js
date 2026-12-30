@@ -8,11 +8,11 @@ function ad(n){return String(n).replace(/[0-9]/g,function(d){return AR[+d]})}
 function f1(v){return ad((Math.round(v*10)/10).toFixed(1).replace('.','٫'))}
 function html(){
   return '<div class="card"><div class="ttl">الميلان</div>'+
-    '<div class="seg" id="mlSeg" style="margin-bottom:10px"><button data-m="lvl" class="on">ميزان الميلان</button><button data-m="calc">حاسبة الميل</button></div>'+
+    '<div class="seg" id="mlSeg" dir="rtl" style="margin-bottom:10px"><button data-m="lvl" style="order:1" class="on">ميزان الميلان</button><button data-m="calc" style="order:2">حاسبة الميل</button></div>'+
     '<div id="mlLevel">'+
       '<div class="mlbub"><div class="mlcross"></div><div class="mldot" id="mlDot"></div></div>'+
-      '<div class="zline"><span>الميل الأمامي/الخلفي</span><b id="mlBeta">—</b></div>'+
-      '<div class="zline"><span>الميل الجانبي</span><b id="mlGamma">—</b></div>'+
+      '<div class="zline"><span>الميل الأمامي/الخلفي</span><b id="mlBeta">٠٫٠°</b></div>'+
+      '<div class="zline"><span>الميل الجانبي</span><b id="mlGamma">٠٫٠°</b></div>'+
       '<button class="btn ghost" id="mlStart" style="width:100%;margin-top:8px">شغّل الحساس</button>'+
       '<div class="muted" id="mlMsg" style="margin-top:8px">حط الموبايل على السطح اللي عايز تقيسه ودوس «شغّل الحساس». لو الجهاز مش فيه حساس أو الإذن مرفوض، استخدم حاسبة الميل.</div>'+
     '</div>'+
@@ -59,6 +59,7 @@ function bind(){
     var beta=e.beta,gamma=e.gamma;
     if(beta===null&&gamma===null)return;
     if(timer){clearTimeout(timer);timer=null}
+    bEl.setAttribute('data-live','1');
     bEl.textContent=f1(beta||0)+'°';
     gEl.textContent=f1(gamma||0)+'°';
     var cx=Math.max(-1,Math.min(1,(gamma||0)/45)),cy=Math.max(-1,Math.min(1,(beta||0)/45));
@@ -79,7 +80,7 @@ function bind(){
       msg.textContent='مستني قراية من الحساس… حرّك الموبايل شوية.';
       timer=setTimeout(function(){
         if(!started)return;
-        if(bEl.textContent==='—')fail('مفيش قراية من الحساس (يمكن الإذن مرفوض أو الجهاز مش فيه حساس) — استخدم حاسبة الميل.');
+        if(bEl.getAttribute('data-live')!=='1')fail('مفيش قراية من الحساس (يمكن الإذن مرفوض أو الجهاز مش فيه حساس) — استخدم حاسبة الميل.');
       },2500);
     }
     if(typeof DeviceOrientationEvent.requestPermission==='function'){
