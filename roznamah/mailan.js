@@ -47,7 +47,8 @@ function bind(){
     var pct=r/d*100,deg=Math.atan(r/d)*180/Math.PI;
     p.textContent=f1(pct)+'٪';
     g.textContent=f1(deg)+'°';
-    ra.innerHTML='<span dir="ltr" style="unicode-bidi:isolate">١ : '+f1(d/Math.abs(r||1))+'</span>';
+    ra.setAttribute('dir','ltr');ra.style.unicodeBidi='isolate';
+    ra.textContent='١ : '+f1(d/Math.abs(r||1));
   }
   if(rise)rise.addEventListener('input',calcRun);
   if(run)run.addEventListener('input',calcRun);
