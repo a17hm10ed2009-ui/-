@@ -40,6 +40,7 @@ function html(){
   for(var yy=new Date().getFullYear();yy>=1930;yy--) yOpts+='<option value="'+yy+'">'+ad(yy)+'</option>';
   return '<div class="card"><div class="ttl">البرج من تاريخ الميلاد</div>'+
    '<div class="bdate"><select id="bD">'+dOpts+'</select><select id="bM">'+mOpts+'</select><select id="bY">'+yOpts+'</select></div>'+
+   '<div id="bOut" style="margin-top:12px"></div>'+
    '<div class="ttl" style="font-size:13px;margin:16px 0 6px">البروج والتواريخ</div>'+
    '<table class="ptable">'+rows+'</table>'+
    '<div class="muted" style="margin-top:10px">البرج بيتحدد من تاريخ الميلاد الميلادي على التقسيم الفلكي المعتاد (البروج الاستوائية).</div></div>';
