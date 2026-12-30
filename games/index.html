@@ -5952,7 +5952,7 @@ COLORS_EXTRA.warcards=['#ef4444','#7f1d1d','#fff'];
 COLORS_EXTRA.nim=['#22d3ee','#0e7490','#04222b'];
 GICON.ships='target';GICON.othello='disc4';GICON.gomoku='grid9';GICON.mancala='numbers';
 GICON.dots='grid9';GICON.yatzy='dice';GICON.warcards='cards';GICON.nim='numbers';
-GAMES.push({id:'ships',em:'target',title:'معركة السفن',desc:'رتّب سفنك واضرب على شبكة الخصم لحد ما تغرّقها',min:2,max:2,run:function(names){try{return G.shipsLocal(names)}catch(e){toast('حصلت مشكلة، جرّب تاني')}},sect:'party',badge:'٢ لاعبين',rules:'كل واحد بيرتّب ٥ سفن على شبكة ٨×٨ من غير ما التاني يشوف، بعد كده بتضربوا بالتناوب على شبكة بعض، الإصابة بتبان والضربة الفاضية بتبان نقطة، أول واحد يغرّق الخمس سفن بتوع التاني يكسب.'});
+GAMES.push({id:'ships',em:'target',title:'معركة السفن',desc:'رتّب سفنك واضرب على شبكة الخصم لحد ما تغرّقها',min:2,max:2,run:function(names,cfg){try{return G.shipsLocal(names,cfg)}catch(e){toast('حصلت مشكلة، جرّب تاني')}},opts:[MODE,LVL],sect:'party',badge:'ضد الكمبيوتر',rules:'كل واحد بيرتّب ٥ سفن على شبكة ٨×٨ من غير ما التاني يشوف، بعد كده بتضربوا بالتناوب على شبكة بعض، الإصابة بتبان والضربة الفاضية بتبان نقطة، أول واحد يغرّق الخمس سفن بتوع التاني يكسب.'});
 GAMES.push({id:'othello',em:'disc4',title:'ريفيرسي',desc:'اقلب أقراص الخصم وحاصرها بين أقراصك',min:2,max:2,run:function(names){try{return G.othelloLocal(names)}catch(e){toast('حصلت مشكلة، جرّب تاني')}},sect:'quick',badge:'٢ لاعبين',rules:'الداكن بيبدأ، بتحط قرص في مربع يخلّي قرص أو أكتر من الخصم محصور بين قرشين بتوعك، الأقراص المحصورة بتقلب لونك، لو مفيش حركة مسموحة دورك بيتعدّى، اللعبة بتخلص لما مفيش حركة للاتنين واللي عنده أقراص أكتر يكسب.'});
 GAMES.push({id:'gomoku',em:'grid9',title:'خمسة في صف',desc:'حط أقراصك واعمل خمسة على خط واحد',min:2,max:2,run:function(names,cfg){try{return G.gomokuLocal(names,cfg)}catch(e){toast('حصلت مشكلة، جرّب تاني')}},sect:'quick',badge:'٢ لاعبين',opts:[{k:'mode',label:'طريقة اللعب',def:'cpu',ch:[['cpu','قصاد الروبوت'],['two','على نفس الموبايل']]},{k:'lvl',label:'مستوى الروبوت',def:'med',ch:[['easy','سهل'],['med','متوسط'],['hard','صعب']]}],rules:'اللاعبين بيلعبوا بالتناوب على شبكة ١١×١١، أول واحد يعمل خمسة أقراص على خط واحد أفقي أو رأسي أو مائل يكسب.'});
 GAMES.push({id:'mancala',em:'numbers',title:'المنقلة',desc:'وزّع الحجارة وخد اللي قصادك في المخزن',min:2,max:2,run:function(names,cfg){try{return G.mancalaLocal(names,cfg)}catch(e){toast('حصلت مشكلة، جرّب تاني')}},opts:[MODE,LVL],sect:'quick',badge:'٢ لاعبين',rules:'كل لاعب عنده ٦ حفر و٤ حجارة في كل حفرة، بتختار حفرة من بتوعك والحجارة بتتوزّع واحد واحد، لو آخر حجر وقع في مخزنك بتلعب تاني، لو وقع في حفرة فاضية من بتوعك بتاخد الحجارة اللي قصادها، اللعبة بتخلص لما ناحية تفضى واللي عنده حجارة أكتر في مخزنه يكسب.'});
@@ -10884,8 +10884,10 @@ function b1Over(title,sub,again,names,scores){
 }
 
 /* ---------- ١. معركة السفن ---------- */
-G.shipsLocal=function(names){
-  var nm=[names[0]||'لاعب ١',names[1]||'لاعب ٢'];
+G.shipsLocal=function(names,cfg){
+  cfg=cfg||{};
+  var cpu=(cfg.mode!=='two'),lvl=cfg.lvl||'med',botMsg='',busy=false;
+  var nm=[names[0]||'لاعب ١',cpu?'الكمبيوتر':(names[1]||'لاعب ٢')];
   var N=8,SH=[5,4,3,3,2],TOT=17;
   function mk(){var o={g:[],hit:[],i:0,hor:true};for(var j=0;j<N*N;j++){o.g.push(-1);o.hit.push(0)}return o}
   var P=[mk(),mk()],ph='place',turn=0;
@@ -10908,6 +10910,55 @@ G.shipsLocal=function(names){
       var hor=Math.random()<0.5,idx=Math.floor(Math.random()*N*N);
       put(b,idx,hor);
     }
+  }
+  function botPick(){
+    var pb=P[0],cand=[],j,k;
+    for(j=0;j<N*N;j++)if(!pb.hit[j])cand.push(j);
+    if(!cand.length)return -1;
+    if(lvl==='easy')return cand[Math.floor(Math.random()*cand.length)];
+    var tg=[];
+    for(j=0;j<N*N;j++){
+      if(!pb.hit[j]||pb.g[j]<0)continue;
+      if(remain(pb,pb.g[j])===0)continue;
+      var r=Math.floor(j/N),c=j%N;
+      [[r-1,c],[r+1,c],[r,c-1],[r,c+1]].forEach(function(q){
+        if(q[0]<0||q[0]>=N||q[1]<0||q[1]>=N)return;
+        k=q[0]*N+q[1];
+        if(!pb.hit[k]&&tg.indexOf(k)<0)tg.push(k);
+      });
+    }
+    if(tg.length)return tg[Math.floor(Math.random()*tg.length)];
+    if(lvl==='med'){
+      var par=cand.filter(function(x){return (Math.floor(x/N)+x%N)%2===0});
+      var pool=par.length?par:cand;
+      return pool[Math.floor(Math.random()*pool.length)];
+    }
+    var W=[];for(j=0;j<N*N;j++)W.push(0);
+    for(var si=0;si<SH.length;si++){
+      if(remain(pb,si)===0)continue;
+      var L=SH[si];
+      for(j=0;j<N*N;j++){
+        var rr=Math.floor(j/N),cc=j%N,okh=true,okv=true,q2;
+        if(cc+L<=N){for(k=0;k<L;k++){q2=j+k;if(pb.hit[q2]&&pb.g[q2]<0){okh=false;break}}if(okh)for(k=0;k<L;k++){q2=j+k;if(!pb.hit[q2])W[q2]++}}
+        if(rr+L<=N){for(k=0;k<L;k++){q2=j+k*N;if(pb.hit[q2]&&pb.g[q2]<0){okv=false;break}}if(okv)for(k=0;k<L;k++){q2=j+k*N;if(!pb.hit[q2])W[q2]++}}
+      }
+    }
+    var best=cand[0],bw=-1;
+    cand.forEach(function(x){if(W[x]>bw){bw=W[x];best=x}});
+    return best;
+  }
+  function botShoot(){
+    var pb=P[0],k=botPick();
+    if(k<0){busy=false;return}
+    pb.hit[k]=1;
+    var hit=pb.g[k]>=0,id=pb.g[k];
+    if(hit){
+      if(remain(pb,id)===0){botMsg='الكمبيوتر ضرب وغرّق سفينة!';try{G.sfx.bad&&G.sfx.bad()}catch(e){}}
+      else{botMsg='الكمبيوتر ضرب — إصابة';try{G.sfx.bad&&G.sfx.bad()}catch(e){}}
+    }else{botMsg='الكمبيوتر ضرب — في البحر';try{G.sfx.good&&G.sfx.good()}catch(e){}}
+    busy=false;
+    if(allDead(pb)){turn=1;ph='over';paint();return}
+    turn=0;paint();
   }
   function paint(){
     var w=b1Panel();
@@ -10942,7 +10993,8 @@ G.shipsLocal=function(names){
         btn('امسح','sm',function(){P[turn]=mk();paint()})
       ]));
       if(b.i>=SH.length){
-        w.appendChild(btn('خلصت — سلّم الموبايل','primary wide big',function(){
+        w.appendChild(btn(cpu?'خلصت — ابدأ المعركة':'خلصت — سلّم الموبايل','primary wide big',function(){
+          if(cpu){auto(P[1]);turn=0;ph='battle';botMsg='';paint();return}
           if(turn===0){turn=1;ph='pass'}else{turn=0;ph='battle'}
           paint();
         }));
@@ -10951,14 +11003,15 @@ G.shipsLocal=function(names){
     }
     /* battle */
     var me=P[turn],op=P[1-turn];
-    w.appendChild(b1Turn('دور '+nm[turn]+' · اضرب على شبكة '+nm[1-turn]));
+    w.appendChild(b1Turn(cpu?'دورك · اضرب على شبكة الكمبيوتر':('دور '+nm[turn]+' · اضرب على شبكة '+nm[1-turn])));
     w.appendChild(b1Bar('سفنك الباقية: '+ad(alive(me))+' من '+ad(SH.length)+' · مربعات الخصم المتبقية: '+ad(remain(op,0)+remain(op,1)+remain(op,2)+remain(op,3)+remain(op,4))));
+    if(cpu&&botMsg)w.appendChild(b1Bar(botMsg));
     var gb=b1Grid(N);
     for(var k=0;k<N*N;k++)(function(k){
       var shot=op.hit[k],hitS=shot&&op.g[k]>=0;
       var ex=shot?(hitS?'background:#f43f5e;border-color:#f43f5e;color:#fff':'background:rgba(255,255,255,.02);border-color:rgba(255,255,255,.06);color:#4b5b69'):'';
       gb.appendChild(b1Cell(shot?(hitS?'✸':'•'):'',ex,function(){
-        if(op.hit[k])return;
+        if(busy||op.hit[k])return;
         op.hit[k]=1;
         var hit=op.g[k]>=0;
         if(hit){
@@ -10970,10 +11023,21 @@ G.shipsLocal=function(names){
           try{G.sfx.bad&&G.sfx.bad()}catch(e){}
         }
         if(allDead(op)){turn=1-turn;ph='over';paint();return}
+        if(cpu){busy=true;botMsg='الكمبيوتر بيضرب…';paint();setTimeout(botShoot,800);return}
         turn=1-turn;ph='pass2';paint();
       }));
     })(k);
     w.appendChild(gb);
+    if(cpu){
+      w.appendChild(b1Bar('شبكتك — الضربات اللي نزلت عليها'));
+      var gm=b1Grid(N);
+      for(var kk=0;kk<N*N;kk++)(function(kk){
+        var sh=me.hit[kk],hs=sh&&me.g[kk]>=0;
+        var ex2=sh?(hs?'background:#f43f5e;border-color:#f43f5e;color:#fff':'background:rgba(255,255,255,.02);border-color:rgba(255,255,255,.06);color:#4b5b69'):(me.g[kk]>=0?'background:rgba(34,211,166,.35);border-color:#22d3a6':'');
+        gm.appendChild(b1Cell(sh?(hs?'✸':'•'):'',ex2,null));
+      })(kk);
+      w.appendChild(gm);
+    }
     w.appendChild(btn('اخرج','wide',goHome));
     show(w);
   }
@@ -20961,7 +21025,7 @@ window.addEventListener('load',function(){try{
 
 <script>
 (function(){
-  window.__BUILD='v372';
+  window.__BUILD='v373';
 (function(){try{
   if(!navigator.onLine)return;
   var last=0;try{last=parseInt(localStorage.getItem('gameya.warm')||'0',10)||0}catch(e){}
