@@ -3121,6 +3121,9 @@ function sudokuRun(){
 
 /* ---- ثعبان وسلم ---- */
 function snlRun(names,cfg){
+  cfg=cfg||{};
+  var cpuMode=(cfg.mode!=='two');
+  if(cpuMode)names=[(names&&names[0])||'لاعب ١','الكمبيوتر'];
   ttl.textContent='ثعبان وسلم';
   const J={4:14,9:31,21:42,28:84,36:44,51:67,71:91,80:100};
   const Sn={16:6,47:26,49:11,56:53,62:19,64:60,87:24,93:73,95:75,98:78};
@@ -3145,7 +3148,7 @@ function snlRun(names,cfg){
     }
   }
   const die=h('div','who','🎲');die.style.cssText='font-size:54px;text-align:center;margin:8px 0';
-  const rollBtn=btn('ارمي النرد','primary wide big',roll);
+  const rollBtn=btn('ارمي النرد','primary wide big',function(){if(cpuMode&&turn===1)return;roll()});
   function roll(){
     if(busy)return;busy=true;let k=0;const faces=['⚀','⚁','⚂','⚃','⚄','⚅'];
     const iv=setInterval(function(){if(dead)return clearInterval(iv);die.textContent=faces[randIdx(6)];if(++k>8){clearInterval(iv);const v=1+randIdx(6);die.textContent=faces[v-1]+' '+ad(v);move(v)}},70);
@@ -3169,8 +3172,13 @@ function snlRun(names,cfg){
     info.textContent='';next(v6());
   }
   let last6=false;function v6(){return false}
-  function next(again){busy=false;if(!again)turn=(turn+1)%names.length;paint();rollBtn.textContent='ارمي النرد — '+names[turn]}
-  show(hu,bd,die,rollBtn,info);S.cleanup=function(){dead=true};paint();rollBtn.textContent='ارمي النرد — '+names[0];
+  function next(again){
+    busy=false;if(!again)turn=(turn+1)%names.length;paint();
+    rollBtn.textContent='ارمي النرد — '+names[turn];
+    if(cpuMode&&turn===1&&!dead)setTimeout(function(){if(!dead&&turn===1)roll()},900);
+  }
+  show(hu,bd,die,rollBtn,info);S.cleanup=function(){dead=true};paint();rollBtn.textContent='ارمي النرد — '+names[turn];
+  if(cpuMode&&turn===1)setTimeout(function(){if(!dead&&turn===1)roll()},900);
 }
 
 /* ---- حجر ورقة مقص بطولة ---- */
@@ -3399,7 +3407,7 @@ GAMES.push(
  rules:'بطولة. كل مباراة أفضل من ٣ أو ٥. كل لاعب يختار في السر وبعدين النتيجة تظهر. اللي يكسب يكمّل للدور اللي بعده لحد البطل.',opts:[{k:'bo',label:'المباراة',def:2,ch:[[2,'أفضل من ٣'],[3,'أفضل من ٥']]}]},
 {id:'duel',em:'⚔️',title:'اتحدى صاحبك',desc:'سؤال وإجابات، الأسرع على نفس الشاشة يكسب',min:2,max:2,run:duelRun,sect:'quick',badge:'لاعبين',
  rules:'واحد فوق وواحد تحت. الشاشة بتعرض سؤال والاتنين يدوسوا على الإجابة. أول واحد يجاوب صح ياخد نقطة، والغلط بيقفل عليك السؤال.',opts:[{k:'rounds',label:'عدد الأسئلة',def:10,ch:[[8,'٨'],[10,'١٠'],[15,'١٥']]}]},
-{id:'snl',em:'🐍',title:'ثعبان وسلم',desc:'ارمي النرد واطلع السلالم وخلّي بالك من الثعابين',min:2,max:4,run:snlRun,sect:'quick',badge:'٢-٤ لاعبين',
+{id:'snl',em:'🐍',title:'ثعبان وسلم',desc:'ارمي النرد واطلع السلالم وخلّي بالك من الثعابين',min:2,max:4,run:snlRun,opts:[MODE,LVL],sect:'quick',badge:'٢-٤ لاعبين',
  rules:'الأول يوصل الخانة ١٠٠ يكسب. السلم بيطلعك والثعبان بينزلك. لازم رقم مظبوط عشان توصل للآخر.',opts:[]},
 {id:'sdk',em:'🧩',title:'سودوكو',desc:'املا الشبكة بالأرقام ١ لـ ٩ من غير تكرار',min:1,max:1,run:sudokuRun,direct:1,sect:'quick',badge:'فردي'},
 {id:'type',em:'⌨️',title:'سرعة الكتابة',desc:'اكتب الجملة العربية بأسرع ما تقدر',min:1,max:6,run:typeRun,sect:'quick',badge:'١-٦ لاعبين',
@@ -16297,7 +16305,7 @@ window.__COVERS=(window.__COVERS||{});
     try{
       GAMES.forEach(function(g){
         if(g.id==='rope'){g.run=function(){try{return G.ropeB()}catch(e){toast('حصلت مشكلة، جرّب تاني')}};g.desc='دوس لما الحبل يقرّب من رجلك — السرعة بتزيد'}
-        if(g.id==='snl'){g.run=function(){try{return G.snlB()}catch(e){toast('حصلت مشكلة، جرّب تاني')}};g.desc='ارمي الزهر واطلع السلالم — أول واحد يوصل ١٠٠'}
+        if(g.id==='snl'){g.run=function(names,cfg){try{return G.snlB(cfg)}catch(e){toast('حصلت مشكلة، جرّب تاني')}};g.desc='ارمي الزهر واطلع السلالم — أول واحد يوصل ١٠٠'}
         if(g.id==='tug'){g.run=function(){try{return G.tugB()}catch(e){toast('حصلت مشكلة، جرّب تاني')}};g.desc='دوس أسرع من صاحبك واسحب العلامة لناحيتك'}
         if(g.id==='slide'){g.run=function(){try{return G.slideB()}catch(e){toast('حصلت مشكلة، جرّب تاني')}};g.desc='رتّب الأرقام من ١ لـ٨ — ٣×٣ أو ٤×٤'}
         if(g.id==='gomoku'){g.run=function(names,cfg){try{return G.gomokuB(cfg)}catch(e){toast('حصلت مشكلة، جرّب تاني')}};g.desc='حط أقراصك واعمل خمسة على خط واحد'}
@@ -20144,7 +20152,10 @@ G.bankB=function(names){
   var FACE={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
   var LAD={3:22,8:30,28:52,36:57,50:69,62:81,71:90};
   var SNK={17:7,54:34,64:60,87:24,93:73,99:78};
-  G.snlB=function(){
+  G.snlB=function(cfg){
+    cfg=cfg||{};
+    var cpuMode=(cfg.mode!=='two');
+    function nmOf(p){return (cpuMode&&p===2)?'الكمبيوتر':'لاعب '+ad(p)}
     css('b7css');
     var pos={1:0,2:0},turn=1,busy=false,dead=false,panel=null,wrap,board,msg,die,go,p1El,p2El,tok1,tok2,cellEl={};
     function setFace(n){var ds=die.children,f=FACE[n]||[];for(var i=0;i<9;i++)ds[i].className=(f.indexOf(i)>=0?'on':'')}
@@ -20166,7 +20177,7 @@ G.bankB=function(names){
     }
     function paint(){
       p1El.textContent='لاعب ١: '+ad(pos[1]);
-      p2El.textContent='لاعب ٢: '+ad(pos[2]);
+      p2El.textContent=(cpuMode?'الكمبيوتر: ':'لاعب ٢: ')+ad(pos[2]);
       p1El.className='b7pill'+(turn===1?' p1':'');
       p2El.className='b7pill'+(turn===2?' p2':'');
       placeTokens();
@@ -20179,14 +20190,15 @@ G.bankB=function(names){
         if(i>=to){clearInterval(t);cb&&cb()}
       },110);
     }
-    function roll(){
+    function roll(auto){
+      if(cpuMode&&turn===2&&!auto)return;
       if(busy||dead)return;
       busy=true;go.disabled=true;
       var n=1,t=setInterval(function(){n=1+Math.floor(Math.random()*6);setFace(n)},70);
       die.className='b7die roll';G.sfx.tap();
       setTimeout(function(){
         clearInterval(t);n=1+Math.floor(Math.random()*6);setFace(n);die.className='b7die';
-        msg.textContent='لاعب '+ad(turn)+' رمى '+ad(n);
+        msg.textContent=nmOf(turn)+' رمى '+ad(n);
         var target=pos[turn]+n;
         if(target>100)target=pos[turn];
         step(turn,pos[turn],target,function(){
@@ -20203,6 +20215,7 @@ G.bankB=function(names){
           if(n!==6){turn=turn===1?2:1}
           else msg.textContent='رميت ٦ — العب تاني';
           paint();busy=false;go.disabled=false;
+          if(cpuMode&&turn===2&&!dead)setTimeout(function(){if(!dead&&turn===2&&!busy)roll(true)},800);
         });
       },520);
     }
@@ -20765,7 +20778,7 @@ window.addEventListener('load',function(){try{
 
 <script>
 (function(){
-  window.__BUILD='v365';
+  window.__BUILD='v366';
 (function(){try{
   if(!navigator.onLine)return;
   var last=0;try{last=parseInt(localStorage.getItem('gameya.warm')||'0',10)||0}catch(e){}
