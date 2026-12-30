@@ -273,6 +273,49 @@ html[data-dark="1"] .mnball{box-shadow:inset -18px 0 0 0 var(--card2),0 6px 18px
 .mnsub{font-size:11.5px;line-height:1.7;color:var(--muted);margin-top:4px}
 .mnrow{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-top:1px solid var(--line);font-size:12.5px}
 .mnrow b{color:var(--gold2);font-weight:900}
+.shsum{display:flex;flex-wrap:wrap;gap:8px;align-items:baseline;margin:2px 0 10px;font-size:11.5px;font-weight:800;color:var(--muted)}
+.shsum b{font-size:15px;font-weight:900;color:var(--gold2)}
+.shdone{color:var(--muted);opacity:.9}
+.shsep{color:var(--muted);opacity:.6;font-weight:900}
+.shadd{display:grid;grid-template-columns:1fr 52px 92px;gap:6px;align-items:center}
+.shadd input,.shadd select{width:100%;box-sizing:border-box;background:var(--field);border:1px solid var(--line);border-radius:10px;padding:10px 8px;font-family:inherit;font-size:12.5px;font-weight:800;color:var(--text)}
+.shadd .shqin{text-align:center}
+.shadd .btn{grid-column:1 / -1;margin-top:2px}
+.shtools{display:flex;gap:6px;margin:10px 0 8px;flex-wrap:wrap}
+.shchip{background:var(--field);border:1px solid var(--line);color:var(--text);border-radius:99px;padding:7px 11px;font-family:inherit;font-size:11px;font-weight:900;cursor:pointer}
+.shchip.on{border-color:var(--gold);background:var(--tintGold);color:var(--gold2)}
+html[data-dark="1"] .shchip,html[data-dark="1"] .shadd input,html[data-dark="1"] .shadd select{background:var(--card2);border-color:var(--line);color:var(--text)}
+.shwrap{max-height:62vh;overflow:auto;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+html[data-dark="1"] .shwrap{background:var(--card2)}
+.shtab{width:100%;border-collapse:collapse;table-layout:fixed}
+.shtab th{position:sticky;top:0;z-index:2;background:var(--tint);color:var(--muted);font-size:10.5px;font-weight:900;padding:9px 4px;text-align:right;border-bottom:1px solid var(--line)}
+html[data-dark="1"] .shtab th{background:var(--card);color:var(--muted)}
+.shtab td{padding:7px 4px;border-bottom:1px solid var(--line);vertical-align:middle}
+.shtab .c-nm{width:auto}
+.shtab .c-qty{width:86px}
+.shtab .c-cat{width:88px}
+.shtab .c-ok{width:42px;text-align:center}
+.shtab .c-x{width:30px;text-align:center}
+.shrow.on .shnm{text-decoration:line-through;color:var(--muted)}
+.shrow.on td{background:rgba(0,0,0,.02)}
+html[data-dark="1"] .shrow.on td{background:rgba(255,255,255,.03)}
+.shnm{background:none;border:0;font-family:inherit;font-size:12.5px;font-weight:800;color:var(--text);text-align:right;padding:4px 2px;cursor:text;width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.shedit{width:100%;box-sizing:border-box;font-family:inherit;font-size:12.5px;font-weight:800;padding:5px 4px;border:1px solid var(--gold);border-radius:8px;background:var(--field);color:var(--text)}
+.shq{display:flex;align-items:center;justify-content:space-between;gap:2px}
+.shq span{font-size:12.5px;font-weight:900;color:var(--gold2);min-width:14px;text-align:center}
+.shqbtn{width:22px;height:22px;border-radius:7px;border:1px solid var(--line);background:var(--field);color:var(--text);font-family:inherit;font-size:12px;font-weight:900;line-height:1;cursor:pointer;padding:0}
+html[data-dark="1"] .shqbtn{background:var(--card);border-color:var(--line)}
+.shsel{width:100%;box-sizing:border-box;font-family:inherit;font-size:10.5px;font-weight:800;padding:5px 2px;border:1px solid var(--line);border-radius:8px;background:var(--field);color:var(--text)}
+html[data-dark="1"] .shsel{background:var(--card);border-color:var(--line)}
+.shchk{width:24px;height:24px;border-radius:50%;border:1.5px solid var(--line);background:var(--field);color:var(--muted);font-size:12px;font-weight:900;cursor:pointer;transition:transform .15s ease,background .15s ease}
+.shchk.on{background:var(--gold);border-color:var(--gold);color:#3a2b06;transform:scale(1.06)}
+.shdel{background:none;border:0;color:var(--muted);font-size:13px;font-weight:900;cursor:pointer;padding:2px}
+.sh-empty td{text-align:center;color:var(--muted);font-size:12px;font-weight:800;padding:22px 8px}
+@media (max-width:360px){
+  .shtab .c-qty{width:74px}
+  .shtab .c-cat{width:74px}
+  .shnm{font-size:11.5px}
+}
 .faWarn{background:rgba(217,163,22,.12);border:1px solid var(--gold);border-radius:12px;padding:10px 12px;font-size:11.5px;font-weight:800;line-height:1.8;color:var(--gold2);margin:6px 0 10px}
 .faSec{border:1px solid var(--line);border-radius:14px;margin-top:10px;overflow:hidden;background:var(--field)}
 html[data-dark="1"] .faSec{background:var(--card2)}
