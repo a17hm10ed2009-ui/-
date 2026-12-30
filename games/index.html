@@ -12570,8 +12570,8 @@ G.morrisLocal=function(names,cfg){
       w.appendChild(b1Over('كسب '+nm[winner-1],'الطاحونة اتحسمت',function(){reset();paint()},nm,[cnt(1),cnt(2)]));
       show(w);return;
     }
-    w.appendChild(b1Turn('دور '+nm[turn-1]+' — '+(ph==='place'?'حط قطعة':(ph==='move'?'حرّك قطعة':'اختار قطعة من الخصم تطلعها'))));
-    w.appendChild(b1Bar((turn===1?'قطعك: ':(cpuMode?'قطع الكمبيوتر: ':'قطع '+nm[1]+': '))+ad(hand[turn-1])+' في إيدك · '+ad(cnt(turn))+' على اللوحة'));
+    w.appendChild(b1Turn('دور '+nm[turn-1]+' — '+(ph==='place'?'حط قطعة':(ph==='move'?'حرّك قطعة':(turn===2?'بيشيل قطعة منك':'اختار قطعة من الخصم تطلعها')))));
+    w.appendChild(b1Bar((turn===1?'قطعك: ':(cpuMode?'قطع الكمبيوتر: ':'قطع '+nm[1]+': '))+ad(hand[turn-1])+(turn===1?' في إيدك':' في إيده')+' · '+ad(cnt(turn))+' على اللوحة'));
     if(msg)w.appendChild(b1Bar(msg));
 
     var box=h('div');
@@ -12614,7 +12614,7 @@ G.morrisLocal=function(names,cfg){
     if(ph==='place'){
       if(b[i])return toast('المكان ده مشغول');
       b[i]=turn;hand[turn-1]--;
-      if(inMill(i,turn)&&removable(3-turn).length){ph='remove';msg='عملت طاحونة! اختار قطعة من الخصم تطلعها';paint();return}
+      if(inMill(i,turn)&&removable(3-turn).length){ph='remove';msg=(turn===2?'الكمبيوتر عمل طاحونة! هيشيل قطعة منك':'عملت طاحونة! اختار قطعة من الخصم تطلعها');paint();return}
       var p0=turn;after(p0);msg='';paint();return;
     }
     if(ph==='move'){
@@ -12627,7 +12627,7 @@ G.morrisLocal=function(names,cfg){
       if(b[i])return toast('المكان ده مشغول');
       if(ADJ[sel].indexOf(i)<0)return toast('الحركة بالخطوط بس، لازم المكان يكون جنب القطعة');
       b[sel]=0;b[i]=turn;var moved=i;sel=moved;
-      if(inMill(moved,turn)&&removable(3-turn).length){ph='remove';msg='عملت طاحونة! اختار قطعة من الخصم تطلعها';paint();return}
+      if(inMill(moved,turn)&&removable(3-turn).length){ph='remove';msg=(turn===2?'الكمبيوتر عمل طاحونة! هيشيل قطعة منك':'عملت طاحونة! اختار قطعة من الخصم تطلعها');paint();return}
       var p1=turn;after(p1);msg='';paint();return;
     }
   }
@@ -20931,7 +20931,7 @@ window.addEventListener('load',function(){try{
 
 <script>
 (function(){
-  window.__BUILD='v370';
+  window.__BUILD='v371';
 (function(){try{
   if(!navigator.onLine)return;
   var last=0;try{last=parseInt(localStorage.getItem('gameya.warm')||'0',10)||0}catch(e){}
