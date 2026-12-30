@@ -111,10 +111,14 @@ function calc(h){
     total=add(total,out.mother);
   }
 
-  // عول: لو الفروض أكتر من واحد
+  // عول: لو الفروض أكتر من واحد — بنعرض بمقام أصل المسألة
   if(gt(total,F(1,1))){
-    notes.push('الحالة فيها عول: مجموع الفروض '+frac(total)+' من التركة، فاتقسمت على أساس '+frac(total)+'.');
-    for(var k2 in out)if(out[k2]&&typeof out[k2]==='object')out[k2]=mul(out[k2],F(total.d,total.n));
+    var L=1,keys=[];
+    for(var ka in out){if(out[ka]&&typeof out[ka]==='object'){keys.push(ka);L=L*out[ka].d/gcd(L,out[ka].d)}}
+    var nums={},S=0;
+    keys.forEach(function(k){var f=out[k];var n=f.n*(L/f.d);nums[k]=n;S+=n});
+    keys.forEach(function(k){out[k]={n:nums[k],d:S}});
+    notes.push('الحالة فيها عول: أصل المسألة '+ad(L)+' واترفع لـ'+ad(S)+' لأن مجموع الفروض '+ad(S)+'/'+ad(L)+' من التركة، فكل نصيب اتقسم على '+ad(S)+'.');
     total=F(1,1);
   }
 
@@ -161,12 +165,12 @@ function calc(h){
 }
 
 function row(id,label){
-  return '<div class="row"><label>'+label+'</label><input id="mr_'+id+'" inputmode="numeric" value="0"></div>';
+  return '<div class="row"><label>'+label+'</label><input id="mr_'+id+'" data-num="1" inputmode="numeric" value="0"></div>';
 }
 function html(){
   var rows=HEIRS.map(function(h){return row(h[0],h[1])}).join('');
   return '<div class="card"><div class="ttl">حاسبة الميراث</div>'+
-    '<div class="row"><label>قيمة التركة (اختياري)</label><input id="mr_estate" inputmode="numeric" value="0"></div>'+
+    '<div class="row"><label>قيمة التركة (اختياري)</label><input id="mr_estate" data-num="1" inputmode="numeric" value="0"></div>'+
     '<div class="muted" style="margin:10px 0 4px">اكتب عدد كل وارث موجود، وسيب الباقي صفر.</div>'+
     rows+
     '<button class="btn" id="mrCalc" style="width:100%;margin-top:10px">احسب الأنصبة</button>'+
@@ -175,9 +179,12 @@ function html(){
 }
 function bind(){
   var b=document.getElementById('mrCalc');if(!b)return;
+  var estEl=document.getElementById('mr_estate');
+  if(window.ROZ_numInput)window.ROZ_numInput(estEl);
+  HEIRS.forEach(function(x){var e=document.getElementById('mr_'+x[0]);if(window.ROZ_numInput)window.ROZ_numInput(e)});
   b.onclick=function(){
-    var h={},est=+(document.getElementById('mr_estate').value||0);
-    HEIRS.forEach(function(x){h[x[0]]=parseInt(document.getElementById('mr_'+x[0]).value||'0',10)||0});
+    var h={},est=estEl&&estEl.__val?estEl.__val():(+(estEl&&estEl.value)||0);
+    HEIRS.forEach(function(x){var e=document.getElementById('mr_'+x[0]);h[x[0]]=Math.max(0,Math.round(e&&e.__val?e.__val():(parseInt(e.value||'0',10)||0)))});
     var out=document.getElementById('mrOut');
     var r=calc(h);
     if(r.error){out.className='zout on';out.innerHTML='<div class="zres">'+r.error+'</div>';return}
