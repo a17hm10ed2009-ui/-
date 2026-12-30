@@ -13,6 +13,7 @@ FILES=[
  ('roznamah/games.js','/workspace/g/roznamah/games.js'),
  ('roznamah/settings.js','/workspace/g/roznamah/settings.js'),
  ('roznamah/settings2.js','/workspace/g/roznamah/settings2.js'),
+ ('roznamah/merath.js','/workspace/g/roznamah/merath.js'),
  ('roznamah/cards.js','/workspace/g/roznamah/cards.js'),
  ('roznamah/gif.js','/workspace/g/roznamah/gif.js'),
  ('roznamah/quran.js','/workspace/g/roznamah/quran.js'),
