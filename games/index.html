@@ -3407,7 +3407,7 @@ GAMES.push(
  rules:'بطولة. كل مباراة أفضل من ٣ أو ٥. كل لاعب يختار في السر وبعدين النتيجة تظهر. اللي يكسب يكمّل للدور اللي بعده لحد البطل.',opts:[{k:'bo',label:'المباراة',def:2,ch:[[2,'أفضل من ٣'],[3,'أفضل من ٥']]}]},
 {id:'duel',em:'⚔️',title:'اتحدى صاحبك',desc:'سؤال وإجابات، الأسرع على نفس الشاشة يكسب',min:2,max:2,run:duelRun,sect:'quick',badge:'لاعبين',
  rules:'واحد فوق وواحد تحت. الشاشة بتعرض سؤال والاتنين يدوسوا على الإجابة. أول واحد يجاوب صح ياخد نقطة، والغلط بيقفل عليك السؤال.',opts:[{k:'rounds',label:'عدد الأسئلة',def:10,ch:[[8,'٨'],[10,'١٠'],[15,'١٥']]}]},
-{id:'snl',em:'🐍',title:'ثعبان وسلم',desc:'ارمي النرد واطلع السلالم وخلّي بالك من الثعابين',min:2,max:4,run:snlRun,opts:[MODE,LVL],sect:'quick',badge:'٢-٤ لاعبين',
+{id:'snl',em:'🐍',title:'ثعبان وسلم',desc:'ارمي النرد واطلع السلالم وخلّي بالك من الثعابين',min:2,max:4,run:snlRun,opts:[MODE],sect:'quick',badge:'٢-٤ لاعبين',
  rules:'الأول يوصل الخانة ١٠٠ يكسب. السلم بيطلعك والثعبان بينزلك. لازم رقم مظبوط عشان توصل للآخر.',opts:[]},
 {id:'sdk',em:'🧩',title:'سودوكو',desc:'املا الشبكة بالأرقام ١ لـ ٩ من غير تكرار',min:1,max:1,run:sudokuRun,direct:1,sect:'quick',badge:'فردي'},
 {id:'type',em:'⌨️',title:'سرعة الكتابة',desc:'اكتب الجملة العربية بأسرع ما تقدر',min:1,max:6,run:typeRun,sect:'quick',badge:'١-٦ لاعبين',
@@ -20778,7 +20778,7 @@ window.addEventListener('load',function(){try{
 
 <script>
 (function(){
-  window.__BUILD='v366';
+  window.__BUILD='v367';
 (function(){try{
   if(!navigator.onLine)return;
   var last=0;try{last=parseInt(localStorage.getItem('gameya.warm')||'0',10)||0}catch(e){}
