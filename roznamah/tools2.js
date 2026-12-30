@@ -29,7 +29,7 @@ function html(){
     '<div class="row"><label>القيمة</label><input id="atVal" inputmode="decimal" value="1"></div>'+
     '<div class="row"><label>الوحدة</label><select id="atUnit">'+opts+'</select></div>'+
     '<div id="atAll" style="margin-top:10px">'+rows+'</div>'+
-    '<div class="muted" style="margin-top:10px">التحويل بيتم على أساس المتر: ١ بوصة = ٢٫٥٤ سم، ١ قدم = ٣٠٫٤٨ سم، ١ ميل = ١٦٠٩٫٣٤٤ متر.</div></div>';
+    '<div class="muted" style="margin-top:10px">التحويل على أساس المتر: البوصة ٢٫٥٤ سنتيمتر، والقدم ٣٠٫٤٨ سنتيمتر، والميل ١٦٠٩٫٣٤٤ متر.</div></div>';
 }
 function bind(){
   var v=document.getElementById('atVal'),u=document.getElementById('atUnit');
