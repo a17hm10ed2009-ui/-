@@ -2369,7 +2369,9 @@ window.ROZ_ICS={build:buildPrayerICS,download:downloadICS,name:icsFileName};
         '<div><div style="font-size:15px;font-weight:900;color:var(--teal)">'+names[p.idx]+'</div>'+
         '<div class="muted">نسبة الإضاءة: '+window.ROZ.ad(d)+'٪</div>'+
         '<div class="muted">عمر القمر: '+window.ROZ.ad(Math.floor(p.age))+' يوم</div></div></div>'+
-        '<div class="muted" style="margin-top:9px">حساب فلكي بسيط (الشهر القمري ٢٩٫٥٣ يوم) من لحظة القمر الجديد، مش رصد فلكي. التاريخ الهجري الرسمي في مصر بيتحدد بالرؤية.</div></div>';
+        '<table class="ptable" style="margin-top:12px"><tr><td class="nm">المحاق الجاي</td><td>'+(p.nextNew?moonDate(p.nextNew):'—')+'</td></tr>'+
+        '<tr><td class="nm">البدر الجاي</td><td>'+(p.nextFull?moonDate(p.nextFull):'—')+'</td></tr></table>'+
+        '<div class="muted" style="margin-top:9px">حساب فلكي على الجهاز من زاوية القمر والشمس، والتوقيت بتوقيت جهازك. التاريخ الهجري الرسمي في مصر بيتحدد بالرؤية.</div></div>';
     },
     bind:function(){
       var cv=document.getElementById('moonCv');if(!cv)return;
@@ -2451,15 +2453,40 @@ window.ROZ_ICS={build:buildPrayerICS,download:downloadICS,name:icsFileName};
     } }
 ];
 
-/* حساب طور القمر: من لحظة قمر جديد معروفة (٦ يناير ٢٠٠٠) والشهر القمري ٢٩٫٥٣٠٥٨٨٨٥٣ يوم */
+function moonDate(d){return window.ROZ.ad(d.getDate())+'/'+window.ROZ.ad(d.getMonth()+1)+' — '+window.ROZ.ad(d.getHours())+':'+window.ROZ.ad(('0'+d.getMinutes()).slice(-2))}
+/* حساب طور القمر من زاوية القمر ناقص الشمس (٠ محاق، ٠٫٢٥ تربيع أول، ٠٫٥ بدر، ٠٫٧٥ تربيع أخير) */
+function moonCycle(d){
+  var R=Math.PI/180;
+  var t=d.getTime()/86400000+2440587.5-2451545.0;
+  var Lm=218.316+13.176396*t+6.289*Math.sin((134.963+13.064993*t)*R);
+  var Ls=280.460+0.9856474*t+1.915*Math.sin((357.529+0.98560028*t)*R);
+  var a=((Lm-Ls)%360+360)%360;
+  return a/360;
+}
+function moonNext(from,target){
+  var t=from.getTime(),step=3600000,prev=moonCycle(from);
+  for(var i=1;i<24*40;i++){
+    var c=moonCycle(new Date(t+i*step));
+    var dPrev=((target-prev)%1+1)%1, dCur=((target-c)%1+1)%1;
+    if(dCur>dPrev){
+      var lo=t+(i-1)*step, hi=t+i*step;
+      for(var k=0;k<20;k++){
+        var mid=(lo+hi)/2;
+        if((((target-moonCycle(new Date(mid)))%1+1)%1)>(((target-moonCycle(new Date(lo)))%1+1)%1)) lo=mid; else hi=mid;
+      }
+      return new Date(Math.round((lo+hi)/2/60000)*60000);
+    }
+    prev=c;
+  }
+  return null;
+}
 function moonPhase(d){
   var syn=29.530588853;
-  var epoch=Date.UTC(2000,0,6,18,14,0);
-  var days=(d.getTime()-epoch)/86400000;
-  var phase=((days/syn)%1+1)%1;
+  var phase=moonCycle(d);
   var idx=Math.round(phase*8)%8;
   var illum=(1-Math.cos(2*Math.PI*phase))/2;
-  return {phase:phase,idx:idx,illum:illum,age:phase*syn};
+  return {phase:phase,idx:idx,illum:illum,age:phase*syn,
+          nextNew:moonNext(d,0),nextFull:moonNext(d,0.5)};
 }
 
 /* ---------- تحويل التاريخ والمناسبات ---------- */
