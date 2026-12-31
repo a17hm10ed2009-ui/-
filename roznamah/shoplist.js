@@ -81,8 +81,10 @@ function html(){
     '<div class="shtools">'+
       '<button class="shchip" id="shSort">ترتيب حسب القسم</button>'+
       '<button class="shchip" id="shClear">امسح اللي اتشطب</button>'+
-      '<button class="shchip shpchip" id="shPresetR">تجهيزات رمضان</button>'+
-      '<button class="shchip shpchip" id="shPresetE">تجهيزات العيد</button>'+
+      '<div class="shprerow">'+
+        '<button class="shchip shpchip" id="shPresetR">تجهيزات رمضان</button>'+
+        '<button class="shchip shpchip" id="shPresetE">تجهيزات العيد</button>'+
+      '</div>'+
     '</div>'+
     '<div class="shpend" id="shPend" hidden>'+
       '<div class="shpendq" id="shPendQ"></div>'+
