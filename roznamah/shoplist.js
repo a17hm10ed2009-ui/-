@@ -8,6 +8,26 @@ function ad(n){return String(n).replace(/[0-9]/g,function(d){return AR[+d]})}
 var KEY='roznamah.shop';
 var CATS=['بقالة','خضار وفاكهة','لحوم ودواجن','منظفات','أخرى'];
 var SHORT={'بقالة':'بقالة','خضار وفاكهة':'خضار','لحوم ودواجن':'لحوم','منظفات':'منظفات','أخرى':'أخرى'};
+/* قوائم تجهيز جاهزة — بلا أسعار، المستخدم بيحطها */
+var PRESETS={
+  ramadan:{name:'تجهيزات رمضان',items:[
+    ['أرز',3,'بقالة'],['سكر',2,'بقالة'],['زيت',2,'بقالة'],['مكرونة',3,'بقالة'],['شاي',1,'بقالة'],
+    ['قمر الدين',2,'بقالة'],['تمر',2,'بقالة'],['عرق سوس',1,'بقالة'],['جوز هند',1,'بقالة'],
+    ['كنافة',1,'بقالة'],['قطايف',1,'بقالة'],
+    ['ليمون',1,'خضار وفاكهة'],['بصل',2,'خضار وفاكهة'],['طماطم',2,'خضار وفاكهة'],
+    ['لحمة',2,'لحوم ودواجن'],['فراخ',2,'لحوم ودواجن'],
+    ['فانوس رمضان',2,'أخرى'],['زينة رمضان',1,'أخرى']
+  ]},
+  eid:{name:'تجهيزات العيد',items:[
+    ['دقيق',2,'بقالة'],['سكر',3,'بقالة'],['سمنة',1,'بقالة'],['جوز هند',1,'بقالة'],
+    ['مكسرات',1,'بقالة'],['شوكولاتة',2,'بقالة'],['مشروبات',4,'بقالة'],
+    ['لحمة',3,'لحوم ودواجن'],['فراخ',2,'لحوم ودواجن'],['سجق',1,'لحوم ودواجن'],['بسطرمة',1,'لحوم ودواجن'],
+    ['فاكهة',3,'خضار وفاكهة'],['طماطم',1,'خضار وفاكهة'],['بصل',1,'خضار وفاكهة'],
+    ['صابون غسيل',1,'منظفات'],['كلور',1,'منظفات'],
+    ['كحك وبسكوت',2,'أخرى'],['أكياس هدايا',1,'أخرى']
+  ]}
+};
+function normName(s){return String(s||'').replace(/\s+/g,' ').trim().toLowerCase()}
 function lat(s){return String(s==null?'':s).replace(/[٠-٩]/g,function(c){return String(c.charCodeAt(0)-0x0660)}).replace(/٫/g,'.')}
 function parseNum(s){
   var v=lat(s).replace(/[^\d.]/g,'');
@@ -61,6 +81,16 @@ function html(){
     '<div class="shtools">'+
       '<button class="shchip" id="shSort">ترتيب حسب القسم</button>'+
       '<button class="shchip" id="shClear">امسح اللي اتشطب</button>'+
+      '<button class="shchip shpchip" id="shPresetR">تجهيزات رمضان</button>'+
+      '<button class="shchip shpchip" id="shPresetE">تجهيزات العيد</button>'+
+    '</div>'+
+    '<div class="shpend" id="shPend" hidden>'+
+      '<div class="shpendq" id="shPendQ"></div>'+
+      '<div class="shpendb">'+
+        '<button class="btn" id="shPendRep">استبدل اللي موجود</button>'+
+        '<button class="btn ghost" id="shPendAdd">ضيف عليهم</button>'+
+        '<button class="btn ghost" id="shPendCan">إلغاء</button>'+
+      '</div>'+
     '</div>'+
     '<div class="shwrap"><table class="shtab"><thead><tr>'+
       '<th class="c-nm">الصنف</th><th class="c-qty">الكمية</th><th class="c-pr">السعر</th><th class="c-tot">الإجمالي</th><th class="c-ok">تم؟</th><th class="c-x">حذف</th>'+
@@ -101,6 +131,56 @@ function bind(){
     clearTimeout(undoTimer);
     undoTimer=setTimeout(function(){undoBar.hidden=true;undoItem=null},5000);
   }
+  /* ---------- القوائم الجاهزة ---------- */
+  var pend=document.getElementById('shPend'),pendQ=document.getElementById('shPendQ'),pendKey=null;
+  function showPresetUndo(name,prev){
+    if(!undoBar)return;
+    undoBar.hidden=false;
+    undoBar.innerHTML='<span>اتحمّلت «'+name+'»</span><button id="shPreUndo">تراجع</button>';
+    var b=document.getElementById('shPreUndo');
+    if(b)b.onclick=function(){save(prev);undoBar.hidden=true;clearTimeout(undoTimer);paint()};
+    clearTimeout(undoTimer);
+    undoTimer=setTimeout(function(){undoBar.hidden=true},7000);
+  }
+  function applyPreset(k,mode){
+    var p=PRESETS[k];if(!p)return;
+    var cur=load(),prev=cur.slice();
+    var addItems=p.items.map(function(it){return {name:it[0],qty:it[1],price:null,cat:it[2],done:false}});
+    var next,added=0;
+    if(mode==='replace'){next=addItems;added=addItems.length}
+    else{
+      var have={};cur.forEach(function(x){have[normName(x.name)]=1});
+      var fresh=addItems.filter(function(x){return !have[normName(x.name)]});
+      next=cur.concat(fresh);added=fresh.length;
+    }
+    save(next);paint();
+    if(pend)pend.hidden=true;pendKey=null;
+    if(mode!=='replace'&&!added){
+      if(undoBar){
+        undoBar.hidden=false;
+        undoBar.innerHTML='<span>«'+p.name+'» موجودة كلها في القايمة بالفعل</span>';
+        clearTimeout(undoTimer);
+        undoTimer=setTimeout(function(){undoBar.hidden=true},4000);
+      }
+      return;
+    }
+    showPresetUndo(p.name,prev);
+  }
+  function askPreset(k){
+    var p=PRESETS[k];if(!p)return;
+    var cur=load();
+    if(!cur.length){applyPreset(k,'replace');return}
+    pendKey=k;
+    pendQ.innerHTML='القايمة فيها '+ad(cur.length)+' صنف. تحب تعمل إيه مع «'+p.name+'»؟';
+    pend.hidden=false;
+  }
+  var bR=document.getElementById('shPresetR'),bE=document.getElementById('shPresetE');
+  if(bR)bR.onclick=function(){askPreset('ramadan')};
+  if(bE)bE.onclick=function(){askPreset('eid')};
+  var pRep=document.getElementById('shPendRep'),pAdd=document.getElementById('shPendAdd'),pCan=document.getElementById('shPendCan');
+  if(pRep)pRep.onclick=function(){if(pendKey)applyPreset(pendKey,'replace')};
+  if(pAdd)pAdd.onclick=function(){if(pendKey)applyPreset(pendKey,'append')};
+  if(pCan)pCan.onclick=function(){if(pend)pend.hidden=true;pendKey=null};
   function totals(){
     var l=load(),all=0,left=0,anyPriced=false,anyLeftPriced=false;
     l.forEach(function(x){
