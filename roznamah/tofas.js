@@ -285,8 +285,8 @@ function htmlHome(){
   h+='<div class="card"><div class="ttl">المصادر وملاحظات</div>'+
      '<div class="muted" style="font-size:11.5px">'+
      '• الشكل ('+ad(20)+' سؤال / '+ad(40)+' دقيقة) على نمط محاكاة TOFAS المنشورة: '+
-     '<a href="https://prime.it-nagy.com/tofas" target="_blank" rel="noopener" style="color:var(--accent)">prime.it-nagy.com/tofas</a> — '+
-     'وصفحة التقييم الرسمية: <a href="https://sprixportal.jp/lp/programming/index.html" target="_blank" rel="noopener" style="color:var(--accent)">sprixportal.jp</a>.<br>'+
+     '<a href="https://prime.it-nagy.com/tofas" target="_blank" rel="noopener" style="color:var(--accent);direction:ltr;unicode-bidi:isolate;display:inline-block;white-space:nowrap">prime.it-nagy.com/tofas</a> — '+
+     'وصفحة التقييم الرسمية: <a href="https://sprixportal.jp/lp/programming/index.html" target="_blank" rel="noopener" style="color:var(--accent);direction:ltr;unicode-bidi:isolate;display:inline-block;white-space:nowrap">sprixportal.jp</a>.<br>'+
      '• الموضوعات من منهج «برمجة وذكاء اصطناعي» — الصف الثاني الثانوي، البكالوريا المصرية ('+ad(7)+' فصول / '+ad(23)+' درس): '+
      'تكنولوجيا المعلومات والمجتمع، الأمن السيبراني، تطبيقات الويب، جمع البيانات وتنقيتها، التحليل والتواصل، التعلم الآلي والذكاء الاصطناعي.<br>'+
      '• كل الأسئلة مكتوبة من الأول على المنهج، مش منقولة من امتحان ولا من كتاب إجابات، ومفيش فيها أي تسريب لامتحان حقيقي.<br>'+
