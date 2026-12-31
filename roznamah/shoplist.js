@@ -123,7 +123,7 @@ function bind(){
           '<td class="c-nm"><button class="shnm" data-edit="'+i+'">'+x.name+'</button>'+
             '<select class="shsel" data-c="'+i+'">'+CATS.map(function(c){return '<option value="'+c+'"'+(c===x.cat?' selected':'')+'>'+SHORT[c]+'</option>'}).join('')+'</select></td>'+
           '<td class="c-qty"><div class="shq"><button class="shqbtn" data-m="'+i+'">−</button><span>'+ad(x.qty)+'</span><button class="shqbtn" data-p="'+i+'">+</button></div></td>'+
-          '<td class="c-pr"><button class="shprice" data-pr="'+i+'">'+fmtNum(x.price)+'</button></td>'+
+          '<td class="c-pr"><button class="shprice'+(x.price==null?' empty':'')+'" data-pr="'+i+'">'+fmtNum(x.price)+'</button></td>'+
           '<td class="c-tot"><span class="shtotv">'+fmtNum(line)+'</span></td>'+
           '<td class="c-ok"><button class="shchk'+(x.done?' on':'')+'" data-t="'+i+'">'+(x.done?'✓':'')+'</button></td>'+
           '<td class="c-x"><button class="shdel" data-d="'+i+'">✕</button></td></tr>';
