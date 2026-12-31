@@ -720,6 +720,10 @@ html[data-dark="1"] .ccount{background:var(--card2);border-color:var(--line);col
 .calinfo{margin-top:10px;border:1px dashed #e4dcc6;border-radius:12px;padding:10px 11px;display:flex;flex-direction:column;gap:3px;
   background:linear-gradient(180deg,#fdfbf3,#f7f3e6);font-size:11.5px;font-weight:800;color:var(--muted);text-align:center;line-height:1.6}
 .calinfo b{font-size:12.5px;color:var(--ink)}
+html[data-dark="1"] .calinfo{background:linear-gradient(180deg,var(--card),var(--bg2));border-color:var(--line);color:var(--text)}
+html[data-dark="1"] .calinfo b{color:var(--textStrong)}
+html[data-dark="1"] .day.today{background:linear-gradient(180deg,#f7dc9f,#e9c274);border-color:#e2b455}
+html[data-dark="1"] .day.today .g,html[data-dark="1"] .day.today .h{color:#3a2a05}
 .callegend{display:flex;gap:14px;justify-content:center;margin-top:9px;font-size:10px;font-weight:800;color:var(--muted)}
 .callegend span{display:flex;align-items:center;gap:5px}
 .callegend .lg{width:10px;height:10px;border-radius:4px;display:block;border:1px solid var(--line)}
