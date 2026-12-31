@@ -28,6 +28,13 @@ function codeHTML(s){
     return m;
   });
 }
+
+/* تفسير الغلط: مصفوفة x مرتبة على الاختيارات الغلط بس (بدون الصح) */
+function wrongWhy(q,pick){
+  if(pick==null||pick===q.c)return '';
+  var wi=(pick>q.c)?pick-1:pick;
+  return q.x&&q.x[wi]!=null?q.x[wi]:'';
+}
 var MON=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
 function dstr(ts){var d=new Date(ts);return ad(d.getDate())+' '+MON[d.getMonth()]}
 var LET=['أ','ب','ج','د'];
@@ -321,7 +328,7 @@ function htmlExam(){
        '<div class="muted" style="color:var(--text)">'+rich(q.w)+'</div>';
     if(pick!=null&&pick!==q.c){
       h+='<div style="font-size:12.5px;font-weight:900;color:var(--danger);margin:10px 0 5px">ليه اختيارك غلط</div>'+
-         '<div class="muted" style="color:var(--text)">'+rich(q.x[pick])+'</div>';
+         '<div class="muted" style="color:var(--text)">'+rich(wrongWhy(q,pick))+'</div>';
     }
     h+='</div>';
   }
@@ -378,7 +385,7 @@ function htmlResult(){
     h+='<div style="margin-top:8px;padding:9px 10px;background:var(--tint);border:1px solid var(--line);border-radius:11px">'+
        '<div style="font-size:11.5px;font-weight:900;color:var(--accent);margin-bottom:3px">ليه الصح صح</div>'+
        '<div style="font-size:12.5px;line-height:1.8;color:var(--text)">'+rich(q.w)+'</div>'+
-       (pick!=null&&pick!==q.c?'<div style="font-size:11.5px;font-weight:900;color:var(--danger);margin:8px 0 3px">ليه اختيارك غلط</div><div style="font-size:12.5px;line-height:1.8;color:var(--text)">'+rich(q.x[pick])+'</div>':'')+
+       (pick!=null&&pick!==q.c?'<div style="font-size:11.5px;font-weight:900;color:var(--danger);margin:8px 0 3px">ليه اختيارك غلط</div><div style="font-size:12.5px;line-height:1.8;color:var(--text)">'+rich(wrongWhy(q,pick))+'</div>':'')+
        '</div>';
     h+='</div>';
   }
