@@ -4,6 +4,24 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>روزنمكس — مواقيت الصلاة والتقويم الهجري</title>
+<script>/* المظهر قبل أول رسم — عشان مفيش فلاش غامق ثم فاتح */
+(function(){try{
+ var P=JSON.parse(localStorage.getItem('roznamah.prefs')||'null')||{};
+ var S=JSON.parse(localStorage.getItem('roznamah.settings')||'null')||{};
+ var L={bg:'#e6f1f6',card:'#fffdf5',accent:'#157f6f',text:'#142f2b',muted:'#5f7f79',line:'#d3e6df'};
+ var D={bg:'#08251f',card:'#0d3a31',accent:'#4ed3a8',text:'#f2f7f4',muted:'#9db8b1',line:'#2a5a4e'};
+ var t;
+ if(P.mode==='device'){t=(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)?D:L}
+ else{t={bg:S.bg||L.bg,card:S.card||L.card,accent:S.accent||L.accent,text:S.text||(P.mode==='dark'?D.text:L.text),muted:S.muted||'',line:S.line||''}}
+ var r=document.documentElement.style;
+ if(t.bg)r.setProperty('--bg',t.bg);
+ if(t.card)r.setProperty('--card',t.card);
+ if(t.accent)r.setProperty('--accent',t.accent);
+ if(t.text)r.setProperty('--text',t.text);
+ if(t.muted)r.setProperty('--muted',t.muted);
+ if(t.line)r.setProperty('--line',t.line);
+}catch(e){}})();
+</script>
 <meta name="description" content="روزنمكس: مواقيت الصلاة اليوم في مصر محسوبة على طريقة الهيئة المصرية العامة للمساحة، التاريخ الهجري والميلادي، التقويم الشهري، اتجاه القبلة، عدّاد التسبيح وحاسبة الزكاة. تعمل بدون إنترنت.">
 <meta name="theme-color" content="#e6f1f6">
 <link rel="canonical" href="https://a17hm10ed2009-ui.github.io/-/roznamah/">
