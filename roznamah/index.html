@@ -294,8 +294,8 @@ html[data-dark="1"] .shchip,html[data-dark="1"] .shadd input,html[data-dark="1"]
 .shwrap{max-height:52vh;overflow:auto;border:1px solid var(--line);border-radius:12px;background:var(--card);margin-bottom:2px}
 html[data-dark="1"] .shwrap{background:var(--card2)}
 .shtab{width:100%;border-collapse:collapse;table-layout:fixed}
-.shtab th{position:sticky;top:0;z-index:2;background:var(--tint);color:var(--muted);font-size:9px;font-weight:800;letter-spacing:-.2px;white-space:nowrap;padding:9px 2px;text-align:right;border-bottom:1px solid var(--line)}
-html[data-dark="1"] .shtab th{background:var(--card);color:var(--muted)}
+.shtab th{position:sticky;top:0;z-index:9;background:var(--card);background-clip:padding-box;color:var(--muted);font-size:9px;font-weight:800;letter-spacing:-.2px;white-space:nowrap;padding:9px 2px;text-align:right;border-bottom:1px solid var(--line);box-shadow:0 1px 0 var(--line),0 6px 10px rgba(0,0,0,.06)}
+html[data-dark="1"] .shtab th{background:var(--card2);color:var(--muted);box-shadow:0 1px 0 var(--line),0 6px 10px rgba(0,0,0,.5)}
 .shtab td{padding:6px 3px;border-bottom:1px solid var(--line);vertical-align:middle}
 .shtab .c-nm{width:auto}
 .shtab .c-qty{width:58px}
