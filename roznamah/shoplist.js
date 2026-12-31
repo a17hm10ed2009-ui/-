@@ -122,7 +122,7 @@ function bind(){
       body.innerHTML=l.map(function(x,i){
         var line=(x.price==null?null:x.price*x.qty);
         return '<tr class="shrow'+(x.done?' on':'')+'" data-row="'+i+'">'+
-          '<td class="c-nm"><button class="shnm" data-edit="'+i+'">'+x.name+'</button>'+
+          '<td class="c-nm"><button class="shnm" data-edit="'+i+'"><span class="shnmt">'+x.name+'</span></button>'+
             '<select class="shsel" data-c="'+i+'">'+CATS.map(function(c){return '<option value="'+c+'"'+(c===x.cat?' selected':'')+'>'+SHORT[c]+'</option>'}).join('')+'</select></td>'+
           '<td class="c-qty"><div class="shq"><button class="shqbtn" data-m="'+i+'">−</button><span>'+ad(x.qty)+'</span><button class="shqbtn" data-p="'+i+'">+</button></div></td>'+
           '<td class="c-pr"><button class="shprice'+(x.price==null?' empty':'')+'" data-pr="'+i+'">'+fmtNum(x.price)+'</button></td>'+
