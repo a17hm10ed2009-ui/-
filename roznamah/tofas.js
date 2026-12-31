@@ -13,22 +13,30 @@ function mmss(sec){if(sec<0)sec=0;var m=Math.floor(sec/60),s=sec%60;return ad(p2
 function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
 /* نص عربي فيه قطع كود: بلف كل قطعة كود في عزل LTR عشان ميتقلبش */
 var CODE_RX=/[A-Za-z0-9_$<>=\-+*\/%&|!().\[\]]{2,}/g;
+function isolateLTR(f){return '<span dir="ltr" style="unicode-bidi:isolate;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.94em">'+esc(f)+'</span>'}
 function rich(s){
-  var e=esc(s);
-  return e.replace(CODE_RX,function(m){
-    if(!/[A-Za-z<>=&|]/.test(m))return m;
-    return '<span dir="ltr" style="unicode-bidi:isolate;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.94em">'+m+'</span>';
-  });
+  s=String(s==null?'':s);
+  var out='',last=0,m;CODE_RX.lastIndex=0;
+  while((m=CODE_RX.exec(s))){
+    out+=esc(s.slice(last,m.index));
+    var f=m[0];
+    out+=(/[A-Za-z<>=&|]/.test(f))?isolateLTR(f):esc(f);
+    last=m.index+f.length;
+  }
+  return out+esc(s.slice(last));
 }
 /* بلوك كود: النص العربي اللي جوه علامات تنصيص بيتلف في عزل RTL عشان التنصيص يبان صح */
 function codeHTML(s){
-  var e=esc(s);
-  return e.replace(/&quot;([^&]*?)&quot;/g,function(m,inner){
-    if(/[\u0600-\u06FF]/.test(inner))return '<span dir="rtl" style="unicode-bidi:isolate">&quot;'+inner+'&quot;</span>';
-    return m;
-  });
+  s=String(s==null?'':s);
+  var out='',last=0,rx=/"[^"]*"|'[^']*'/g,m;
+  while((m=rx.exec(s))){
+    out+=esc(s.slice(last,m.index));
+    var f=m[0];
+    out+=(/[\u0600-\u06FF]/.test(f))?'<span dir="rtl" style="unicode-bidi:isolate">'+esc(f)+'</span>':esc(f);
+    last=m.index+f.length;
+  }
+  return out+esc(s.slice(last));
 }
-
 /* تفسير الغلط: مصفوفة x مرتبة على الاختيارات الغلط بس (بدون الصح) */
 function wrongWhy(q,pick){
   if(pick==null||pick===q.c)return '';
