@@ -12,7 +12,7 @@ function p2(n){return (n<10?'0':'')+n}
 function mmss(sec){if(sec<0)sec=0;var m=Math.floor(sec/60),s=sec%60;return ad(p2(m))+':'+ad(p2(s))}
 function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
 /* نص عربي فيه قطع كود: بلف كل قطعة كود في عزل LTR عشان ميتقلبش */
-var CODE_RX=/[A-Za-z0-9_$<>=\-+*\/%&|!().\[\]]{2,}/g;
+var CODE_RX=/(?:[A-Za-z][A-Za-z0-9_.]*[ \u00A0]+){1,3}[A-Za-z][A-Za-z0-9_.]*|[A-Za-z0-9_$<>=\-+*\/%&|!().\[\]]{2,}/g;
 function isolateLTR(f){return '<span dir="ltr" style="unicode-bidi:isolate;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.94em">'+esc(f)+'</span>'}
 function rich(s){
   s=String(s==null?'':s);
