@@ -1865,7 +1865,7 @@ window.ROZ_ICS={build:buildPrayerICS,download:downloadICS,name:icsFileName};
     render:function(){
       return '<div class="card"><div class="ttl">القاموس</div>'+
         '<div class="muted">معاني الكلمات العربية، اكتب كلمة أو جزء منها.</div>'+
-        '<input id="dcQ" placeholder="اكتب كلمة…" style="margin-top:10px;width:100%;box-sizing:border-box;padding:12px 13px;border:1px solid var(--line);border-radius:12px;font-family:inherit;font-size:15px;font-weight:800;background:#fff;color:var(--text)">'+
+        '<input id="dcQ" placeholder="اكتب كلمة…" style="margin-top:10px;width:100%;box-sizing:border-box;padding:12px 13px;border:1px solid var(--line);border-radius:12px;font-family:inherit;font-size:15px;font-weight:800;background:var(--field);color:var(--text)">'+
         '<div id="dcL" style="margin-top:10px"></div>'+
         '<div class="muted" id="dcC" style="text-align:center;margin-top:10px;font-size:12px"></div></div>';
     },
@@ -1875,7 +1875,7 @@ window.ROZ_ICS={build:buildPrayerICS,download:downloadICS,name:icsFileName};
     render:function(){
       return '<div class="card"><div class="ttl">موسوعة الموبايلات</div>'+
         '<div class="muted">مواصفات أشهر الموبايلات: الشاشة، المعالج، البطارية، الكاميرا.</div>'+
-        '<input id="mbQ" placeholder="اكتب ماركة أو موديل…" style="margin-top:10px;width:100%;box-sizing:border-box;padding:12px 13px;border:1px solid var(--line);border-radius:12px;font-family:inherit;font-size:15px;font-weight:800;background:#fff;color:var(--text)">'+
+        '<input id="mbQ" placeholder="اكتب ماركة أو موديل…" style="margin-top:10px;width:100%;box-sizing:border-box;padding:12px 13px;border:1px solid var(--line);border-radius:12px;font-family:inherit;font-size:15px;font-weight:800;background:var(--field);color:var(--text)">'+
         '<div id="mbL" style="margin-top:10px"></div>'+
         '<div class="muted" id="mbC" style="text-align:center;margin-top:10px;font-size:12px"></div></div>';
     },
