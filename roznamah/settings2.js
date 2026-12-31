@@ -27,16 +27,31 @@ window.ROZ_PREF=P;
 var LIGHT={bg:'#e6f1f6',card:'#fffdf5',accent:'#157f6f',text:'#142f2b',muted:'#5f7f79',line:'#d3e6df'};
 var DARK={bg:'#08251f',card:'#0d3a31',accent:'#4ed3a8',text:'#f2f7f4',muted:'#9db8b1',line:'#2a5a4e'};
 function mq(){try{return window.matchMedia('(prefers-color-scheme: dark)')}catch(e){return null}}
-function applyMode(){
-  var m=P.mode;
-  if(m==='device'){var q=mq();m=(q&&q.matches)?'dark':'light'}
+function paintTheme(m){
   var t=(m==='dark')?DARK:LIGHT,SET=window.ROZ_SET;
   if(!SET)return;
   SET.bg=t.bg;SET.card=t.card;SET.accent=t.accent;SET.text=t.text;SET.muted=t.muted;SET.line=t.line;
   if(window.ROZ_applyColors)window.ROZ_applyColors();
   try{localStorage.setItem('roznamah.settings',JSON.stringify(SET))}catch(e){}
 }
+/* الوضع بيلوّن بس لما المستخدم يختار «حسب الجهاز».
+   لو مختار بريست ألوان، البريست هو اللي يكسب ومحدش يكتب فوقه. */
+function applyMode(){
+  if(P.mode!=='device')return;
+  var q=mq();paintTheme((q&&q.matches)?'dark':'light');
+}
+function syncModeUI(){
+  [].forEach.call(document.querySelectorAll('[data-mode]'),function(x){
+    x.classList.toggle('on',x.getAttribute('data-mode')===P.mode);
+  });
+}
 window.ROZ_applyMode=applyMode;
+window.ROZ_syncModeUI=syncModeUI;
+/* بينادى من كارت الألوان: اختيار بريست يظبط الوضع عشان يفضل ثابت بعد الريلواد */
+window.ROZ_setPresetMode=function(id){
+  P.mode=(id==='dark')?'dark':'light';save();
+  if(window.ROZ_syncModeUI)window.ROZ_syncModeUI();
+};
 (function(){var q=mq();if(q&&q.addEventListener)q.addEventListener('change',function(){if(P.mode==='device')applyMode()})})();
 
 /* ---------- التاريخ الهجري المزحزح ---------- */
@@ -181,8 +196,10 @@ function bindNew(root){
   if(name)name.onchange=function(){P.name=name.value.trim();save()};
   [].forEach.call(root.querySelectorAll('[data-mode]'),function(b){
     b.onclick=function(){
-      P.mode=b.getAttribute('data-mode');save();applyMode();
-      [].forEach.call(root.querySelectorAll('[data-mode]'),function(x){x.classList.toggle('on',x===b)});
+      P.mode=b.getAttribute('data-mode');save();
+      if(P.mode==='device')applyMode(); else paintTheme(P.mode);
+      syncModeUI();
+      if(window.ROZ_syncPresetUI)window.ROZ_syncPresetUI();
     };
   });
   [].forEach.call(root.querySelectorAll('[data-home]'),function(c){
