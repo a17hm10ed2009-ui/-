@@ -291,7 +291,7 @@ html[data-dark="1"] .mnball{box-shadow:inset -18px 0 0 0 var(--card2),0 6px 18px
 .shchip{background:var(--field);border:1px solid var(--line);color:var(--text);border-radius:99px;padding:7px 11px;font-family:inherit;font-size:11px;font-weight:900;cursor:pointer}
 .shchip.on{border-color:var(--gold);background:var(--tintGold);color:var(--gold2)}
 html[data-dark="1"] .shchip,html[data-dark="1"] .shadd input,html[data-dark="1"] .shadd select{background:var(--card2);border-color:var(--line);color:var(--text)}
-.shwrap{max-height:62vh;overflow:auto;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+.shwrap{max-height:52vh;overflow:auto;border:1px solid var(--line);border-radius:12px;background:var(--card);margin-bottom:2px}
 html[data-dark="1"] .shwrap{background:var(--card2)}
 .shtab{width:100%;border-collapse:collapse;table-layout:fixed}
 .shtab th{position:sticky;top:0;z-index:2;background:var(--tint);color:var(--muted);font-size:9px;font-weight:800;letter-spacing:-.2px;white-space:nowrap;padding:9px 2px;text-align:right;border-bottom:1px solid var(--line)}
@@ -333,7 +333,8 @@ html[data-dark="1"] .shprice.empty{color:#9aa8a2}
 .shprice:active{border-color:var(--gold);border-style:solid}
 .shpedit{width:100%;box-sizing:border-box;font-family:inherit;font-size:11.5px;font-weight:900;text-align:center;padding:4px 2px;border:1px solid var(--gold);border-radius:7px;background:var(--field);color:var(--text)}
 .shtotv{font-size:11.5px;font-weight:900;color:var(--text)}
-.shtot{margin-top:10px;border:1px solid var(--line);border-radius:12px;background:var(--field);padding:10px 12px}
+.shtot{margin-top:10px;border:1px solid var(--line);border-radius:12px;background:var(--field);padding:10px 12px;position:sticky;bottom:6px;z-index:5;box-shadow:0 -6px 16px rgba(0,0,0,.08)}
+html[data-dark="1"] .shtot{box-shadow:0 -6px 16px rgba(0,0,0,.45)}
 html[data-dark="1"] .shtot{background:var(--card2)}
 .shtr{display:flex;justify-content:space-between;align-items:baseline;padding:4px 0;font-size:12px;font-weight:800;color:var(--muted)}
 .shtr b{font-size:16px;font-weight:900;color:var(--gold2)}
