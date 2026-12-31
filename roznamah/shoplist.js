@@ -113,7 +113,7 @@ function bind(){
     var leftTxt=(!anyPriced?'—':(anyLeftPriced?fmtNum(left):'٠'));
     var note=(anyPriced&&!anyLeftPriced)?'<span class="shnote">كله متشطب</span>':'';
     tot.innerHTML='<div class="shtr"><span>إجمالي القائمة</span><b>'+allTxt+'</b></div>'+
-      '<div class="shtr"><span>إجمالي اللي فاضل</span><span class="shleftwrap">'+note+'<b class="left">'+leftTxt+'</b></span></div>';
+      '<div class="shtr"><span class="shlbl">إجمالي اللي فاضل'+note+'</span><b class="left">'+leftTxt+'</b></div>';
   }
   function paint(){
     var l=order(load());
