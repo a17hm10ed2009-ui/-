@@ -179,6 +179,7 @@ function bindSettings(root){
   }
   var bg=root.querySelector('#colBg'),cd=root.querySelector('#colCard'),ac=root.querySelector('#colAccent');
   function onPick(){SET.bg=bg.value;SET.card=cd.value;SET.accent=ac.value;SET.text='';SET.muted='';SET.line='';save();applyColors();repaintWarn();
+    if(window.ROZ_PREF&&window.ROZ_PREF.mode==='device'&&window.ROZ_setPresetMode)window.ROZ_setPresetMode(isDark(SET.bg)?'dark':'light');
     [].forEach.call(root.querySelectorAll('[data-p]'),function(x){x.classList.remove('on')})}
   if(bg)bg.oninput=onPick;if(cd)cd.oninput=onPick;if(ac)ac.oninput=onPick;
   [].forEach.call(root.querySelectorAll('[data-p]'),function(b){
@@ -189,6 +190,7 @@ function bindSettings(root){
       SET.bg=p.bg;SET.card=p.card;SET.accent=p.accent;
       SET.text=p.text||'';SET.muted=p.muted||'';SET.line=p.line||'';
       save();applyColors();
+      if(window.ROZ_setPresetMode)window.ROZ_setPresetMode(id);
       if(bg)bg.value=p.bg;if(cd)cd.value=p.card;if(ac)ac.value=p.accent;
       [].forEach.call(root.querySelectorAll('[data-p]'),function(x){x.classList.toggle('on',x===b)});
       repaintWarn();
@@ -199,6 +201,8 @@ function bindSettings(root){
     SET.bg=DEF.bg;SET.card=DEF.card;SET.accent=DEF.accent;
     SET.text='';SET.muted='';SET.line='';
     save();applyColors();
+    if(window.ROZ_setPresetMode)window.ROZ_setPresetMode('light');
+    [].forEach.call(root.querySelectorAll('[data-p]'),function(x){x.classList.toggle('on',x.getAttribute('data-p')==='light')});
     if(bg)bg.value=DEF.bg;if(cd)cd.value=DEF.card;if(ac)ac.value=DEF.accent;
     repaintWarn();
   };
@@ -317,5 +321,12 @@ function bindAlerts(root){
 }
 window.ROZ_settingsHTML=settingsHTML;
 window.ROZ_bindSettings=bindSettings;
+window.ROZ_syncPresetUI=function(){
+  [].forEach.call(document.querySelectorAll('[data-p]'),function(x){
+    var id=x.getAttribute('data-p'),p=null;
+    PRESETS.forEach(function(y){if(y.id===id)p=y});
+    if(p)x.classList.toggle('on',SET.bg===p.bg&&SET.card===p.card&&SET.accent===p.accent);
+  });
+};
 applyColors();
 })();
