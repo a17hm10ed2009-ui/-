@@ -294,16 +294,16 @@ html[data-dark="1"] .shchip,html[data-dark="1"] .shadd input,html[data-dark="1"]
 .shwrap{max-height:62vh;overflow:auto;border:1px solid var(--line);border-radius:12px;background:var(--card)}
 html[data-dark="1"] .shwrap{background:var(--card2)}
 .shtab{width:100%;border-collapse:collapse;table-layout:fixed}
-.shtab th{position:sticky;top:0;z-index:2;background:var(--tint);color:var(--muted);font-size:9.5px;font-weight:900;padding:9px 3px;text-align:right;border-bottom:1px solid var(--line)}
+.shtab th{position:sticky;top:0;z-index:2;background:var(--tint);color:var(--muted);font-size:9px;font-weight:800;letter-spacing:-.2px;white-space:nowrap;padding:9px 2px;text-align:right;border-bottom:1px solid var(--line)}
 html[data-dark="1"] .shtab th{background:var(--card);color:var(--muted)}
 .shtab td{padding:6px 3px;border-bottom:1px solid var(--line);vertical-align:middle}
 .shtab .c-nm{width:auto}
-.shtab .c-qty{width:64px}
-.shtab .c-pr{width:52px;text-align:center}
-.shtab .c-tot{width:52px;text-align:center}
+\.shtab .c-qty{width:62px}
+\.shtab .c-pr{width:54px;text-align:center}
+\.shtab .c-tot{width:56px;text-align:center}
 .shtab .c-cat{width:88px}
-.shtab .c-ok{width:34px;text-align:center}
-.shtab .c-x{width:30px;text-align:center;border-right:1px solid var(--line);padding-right:5px}
+\.shtab .c-ok{width:32px;text-align:center}
+.shtab .c-x{width:26px;text-align:center;border-right:1px solid var(--line);padding-right:4px}
 .shtab th.c-x{font-size:9.5px;font-weight:800;opacity:.8}
 .shrow.on .shnm{text-decoration:line-through;color:var(--muted)}
 .shrow.on td{background:rgba(0,0,0,.02)}
@@ -340,9 +340,12 @@ html[data-dark="1"] .shtot{background:var(--card2)}
 .shtr b.left{color:var(--teal)}
 .sh-empty td{text-align:center;color:var(--muted);font-size:12px;font-weight:800;padding:22px 8px}
 @media (max-width:360px){
-  .shtab .c-qty{width:58px}
+  .shtab .c-qty{width:54px}
   .shtab .c-pr{width:46px}
-  .shtab .c-tot{width:46px}
+  .shtab .c-tot{width:48px}
+  .shtab .c-ok{width:30px}
+  .shtab .c-x{width:24px}
+  .shtab th{font-size:8.5px}
   .shnm{font-size:11.5px}
 }
 .faWarn{background:rgba(217,163,22,.12);border:1px solid var(--gold);border-radius:12px;padding:10px 12px;font-size:11.5px;font-weight:800;line-height:1.8;color:var(--gold2);margin:6px 0 10px}
