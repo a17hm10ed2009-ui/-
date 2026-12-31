@@ -102,15 +102,17 @@ function bind(){
     undoTimer=setTimeout(function(){undoBar.hidden=true;undoItem=null},5000);
   }
   function totals(){
-    var l=load(),all=0,left=0,anyAll=false,anyLeft=false;
+    var l=load(),all=0,left=0,anyPriced=false,anyLeftPriced=false;
     l.forEach(function(x){
       if(x.price==null)return;
       var s=x.price*x.qty;
-      all+=s;anyAll=true;
-      if(!x.done){left+=s;anyLeft=true}
+      all+=s;anyPriced=true;
+      if(!x.done){left+=s;anyLeftPriced=true}
     });
-    tot.innerHTML='<div class="shtr"><span>إجمالي القائمة</span><b>'+(anyAll?fmtNum(all):'—')+'</b></div>'+
-      '<div class="shtr"><span>إجمالي اللي فاضل</span><b class="left">'+(anyLeft?fmtNum(left):'—')+'</b></div>';
+    var allTxt=anyPriced?fmtNum(all):'—';
+    var leftTxt=(!anyPriced?'—':(anyLeftPriced?fmtNum(left):'٠'));
+    tot.innerHTML='<div class="shtr"><span>إجمالي القائمة</span><b>'+allTxt+'</b></div>'+
+      '<div class="shtr"><span>إجمالي اللي فاضل</span><b class="left">'+leftTxt+'</b></div>';
   }
   function paint(){
     var l=order(load());
