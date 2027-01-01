@@ -100,7 +100,8 @@ function html(){
     '.shwhd{display:flex;align-items:center;gap:8px;flex-wrap:wrap}'+
     '.shwnm{background:none;border:0;padding:0;font:inherit;font-weight:900;font-size:13.5px;color:var(--accent);cursor:pointer}'+
     '.shwnm2{font-weight:900;font-size:12.5px;color:var(--muted)}'+
-    '.shwcnt{font-size:11.5px;font-weight:800;color:var(--muted)}'+
+    '.shwcnt{font-size:11.5px;font-weight:800;color:var(--muted)}
+    .shwsum{font-size:12px;font-weight:900;color:var(--gold2);white-space:nowrap}'+
     '.shwadd{min-height:32px;font-size:11.5px}'+
     '.shwdel{background:none;border:0;padding:4px 2px;min-height:0;font-size:11px;font-weight:800;color:var(--muted);text-decoration:underline}'+
     '.shwedit,.shwnew{font:inherit;font-size:13px;padding:6px 9px;border-radius:9px;border:1px solid var(--line);background:var(--field);color:var(--text);min-width:120px}'+
@@ -297,9 +298,13 @@ function bind(){
       groups.concat([other]).forEach(function(g){
         if(g.who===''&&!g.items.length)return;
         var tot=g.items.length,rem=g.items.filter(function(x){return !x.done}).length;
+        var remSum=0,anyPriced=false;
+        g.items.forEach(function(x){if(!x.done&&x.price!=null){remSum+=x.price*x.qty;anyPriced=true}});
+        var remTxt=anyPriced?fmtNum(remSum):'—';
         out+='<tr class="shwho"><td colspan="6"><div class="shwhd">'+
           (g.who?'<button class="shwnm" data-wr="'+he(g.who)+'">'+he(g.who)+'</button>':'<span class="shwnm2">من غير فرد</span>')+
           '<span class="shwcnt">'+(tot?(rem?'فاضل '+ad(rem)+' من '+ad(tot):'خلص كله · '+ad(tot)):'مفيش أصناف')+'</span>'+
+          '<span class="shwsum" title="إجمالي اللي فاضل على الفرد">'+remTxt+'</span>'+
           (g.who?'<button class="shchip shwadd" data-wa="'+he(g.who)+'">+ صنف</button><button class="shchip shwdel" data-wd="'+he(g.who)+'">شيل الفرد</button>':'')+
           '</div></td></tr>';
         g.items.forEach(function(x){out+=rowHTML(x)});
