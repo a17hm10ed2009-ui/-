@@ -105,6 +105,8 @@ function html(){
     '.shwadd{min-height:32px;font-size:11.5px}'+
     '.shwdel{background:none;border:0;padding:4px 2px;min-height:0;font-size:11px;font-weight:800;color:var(--muted);text-decoration:underline}'+
     '.shwedit,.shwnew{font:inherit;font-size:13px;padding:6px 9px;border-radius:9px;border:1px solid var(--line);background:var(--field);color:var(--text);min-width:120px}'+
+    '.shinl{display:inline-flex;align-items:center;gap:6px}'+
+    '.shok{min-height:34px;font-size:12px;font-weight:900}'+
     '</style>'+
     '<div class="card"><div class="ttl">قائمة التسوق</div>'+
     '<div class="shsum" id="shSum"></div>'+
@@ -231,7 +233,8 @@ function bind(){
     var cur=load();
     if(!cur.length){applyPreset(k,'replace');return}
     pendKey=k;
-    pendQ.innerHTML='القايمة فيها '+ad(cur.length)+' صنف. تحب تعمل إيه مع «'+p.name+'»؟';
+    pendQ.innerHTML='القايمة فيها '+ad(cur.length)+' صنف. تحب تعمل إيه مع «'+p.name+'»؟'+
+      ((p.people&&p.people.length)?'<div class="muted" style="font-size:11.5px;margin-top:4px">«ضيف عليهم» بيسيب أصنافك القديمة زي ما هي تحت «من غير فرد». «استبدل» بيمسحها وبيبدأ بالقايمة الجديدة.</div>':'');
     pend.hidden=false;
   }
   var bR=document.getElementById('shPresetR'),bE=document.getElementById('shPresetE');
@@ -285,7 +288,16 @@ function bind(){
     if(!raw.length){
       body.innerHTML='<tr class="sh-empty"><td colspan="6">القائمة فاضية — ضيف أول صنف من فوق.</td></tr>';
     }else if(!shown.length){
-      body.innerHTML='<tr class="sh-empty"><td colspan="6">مفيش أصناف على «'+he(whoFilter||'')+'» لسه — ضيف من فوق.</td></tr>';
+      var hdr='';
+      if(whoFilter){
+        hdr='<tr class="shwho"><td colspan="6"><div class="shwhd">'+
+          '<button class="shwnm" data-wr="'+he(whoFilter)+'">'+he(whoFilter)+'</button>'+
+          '<span class="shwcnt">مفيش أصناف</span>'+
+          '<button class="shchip shwadd" data-wa="'+he(whoFilter)+'">+ صنف</button>'+
+          '<button class="shchip shwdel" data-wd="'+he(whoFilter)+'">شيل الفرد</button>'+
+          '</div></td></tr>';
+      }
+      body.innerHTML=hdr+'<tr class="sh-empty"><td colspan="6">'+(whoFilter?'ضيف أول صنف لـ «'+he(whoFilter)+'» من الزرار اللي فوق.':'مفيش أصناف لسه — ضيف أول صنف من فوق.')+'</td></tr>';
     }else{
       var groups=[];
       people.forEach(function(w){groups.push({who:w,items:[]})});
@@ -379,8 +391,8 @@ function bind(){
       });
       var pa=document.getElementById('shPersonAdd');
       if(pa)pa.onclick=function(){
-        pa.outerHTML='<input class="shwnew" id="shPersonNew" placeholder="اسم الفرد">';
-        var ei=document.getElementById('shPersonNew');
+        pa.outerHTML='<span class="shinl"><input class="shwnew" id="shPersonNew" placeholder="اسم الفرد"><button class="shchip shok" id="shPersonOk">ضيف</button></span>';
+        var ei=document.getElementById('shPersonNew'),ok=document.getElementById('shPersonOk');
         if(!ei)return;
         ei.focus();
         function commit(){
@@ -390,8 +402,8 @@ function bind(){
           if(ps.indexOf(v)<0){ps.push(v);savePeople(ps)}
           whoFilter=v;saveFilter();paint();
         }
-        ei.onblur=commit;
-        ei.onkeydown=function(e){if(e.key==='Enter'){ei.onblur=null;commit()}if(e.key==='Escape'){paint()}};
+        if(ok)ok.onclick=commit;
+        ei.onkeydown=function(e){if(e.key==='Enter'){commit()}if(e.key==='Escape'){paint()}};
       };
     }
     [].forEach.call(body.querySelectorAll('[data-wr]'),function(b){
@@ -401,7 +413,9 @@ function bind(){
         var ei=body.querySelector('.shwedit');
         if(!ei)return;
         ei.focus();ei.select();
+        var done=false;
         function commit(){
+          if(done)return;done=true;
           var v=(ei.value||'').replace(/\s+/g,' ').trim();
           if(!v||v===old){paint();return}
           var ps=loadPeople(),ix=ps.indexOf(old);
@@ -419,8 +433,8 @@ function bind(){
     [].forEach.call(body.querySelectorAll('[data-wa]'),function(b){
       b.onclick=function(){
         var who=b.getAttribute('data-wa');
-        b.outerHTML='<input class="shwnew" placeholder="اسم الصنف">';
-        var ei=body.querySelector('.shwnew');
+        b.outerHTML='<span class="shinl"><input class="shwnew" id="shItemNew" placeholder="اسم الصنف"><button class="shchip shok" id="shItemOk">ضيف</button></span>';
+        var ei=document.getElementById('shItemNew'),ok=document.getElementById('shItemOk');
         if(!ei)return;
         ei.focus();
         function commit(){
@@ -431,8 +445,8 @@ function bind(){
           l3.push({name:v,qty:1,price:null,cat:'أخرى',done:false,who:who});
           save(l3);paint();
         }
-        ei.onblur=commit;
-        ei.onkeydown=function(e){if(e.key==='Enter'){ei.onblur=null;commit()}if(e.key==='Escape'){paint()}};
+        if(ok)ok.onclick=commit;
+        ei.onkeydown=function(e){if(e.key==='Enter'){commit()}if(e.key==='Escape'){paint()}};
       };
     });
     [].forEach.call(body.querySelectorAll('[data-wd]'),function(b){
