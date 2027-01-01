@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="roznamah-build" content="120">
 <title>روزنمكس — مواقيت الصلاة والتقويم الهجري</title>
 <script>/* المظهر قبل أول رسم — عشان مفيش فلاش غامق ثم فاتح */
 (function(){try{
@@ -926,7 +927,7 @@ html[data-dark="1"] .day.fri{background:linear-gradient(180deg,var(--card),var(-
 <script src="./merath.js"></script>
 <script src="./tools2.js"></script>
 <script src="./mailan.js"></script>
-<script src="./shoplist.js?v=119"></script>
+<script src="./shoplist.js?v=120"></script>
 <script src="./weekplan.js"></script>
 <script src="./borj.js"></script>
 <script src="./ayahadith-data.js"></script>
@@ -938,7 +939,7 @@ html[data-dark="1"] .day.fri{background:linear-gradient(180deg,var(--card),var(-
 <script src="./firstaid.js"></script>
 <script src="./jsbarcode.min.js"></script>
 <script src="./barcode.js"></script>
-<script src="./settings.js"></script>
+<script src="./settings.js?v=120"></script>
 <script src="./settings2.js"></script>
 <script src="./cards.js"></script>
 <script src="./gif.js"></script>
@@ -1463,7 +1464,15 @@ window.ROZ_recompute=function(){state.times=computeDay(nowLocal());state.dayKey=
 var _sb=document.getElementById('setBtn');if(_sb)_sb.onclick=function(){state.tool='settings';renderView();window.scrollTo(0,0)};
 renderBar();bindCity();renderHeader();renderView();
 setInterval(tick,1000);
-if('serviceWorker' in navigator){try{navigator.serviceWorker.register('./sw.js')}catch(e){}}
+if('serviceWorker' in navigator){try{
+  navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(function(reg){try{reg.update()}catch(e){}}).catch(function(){});
+  var _reloaded=false;
+  navigator.serviceWorker.addEventListener('controllerchange',function(){
+    if(_reloaded)return;_reloaded=true;
+    try{if(sessionStorage.getItem('roz.sw.reloaded')==='1')return;sessionStorage.setItem('roz.sw.reloaded','1')}catch(e){}
+    location.reload();
+  });
+}catch(e){}}
 })();
 </script>
 
