@@ -6,6 +6,7 @@
 var AR='٠١٢٣٤٥٦٧٨٩';
 function ad(n){return String(n).replace(/[0-9]/g,function(d){return AR[+d]})}
 var KEY='roznamah.shop';
+var PKEY='roznamah.shop.people';
 var CATS=['بقالة','خضار وفاكهة','لحوم ودواجن','منظفات','أخرى'];
 var SHORT={'بقالة':'بقالة','خضار وفاكهة':'خضار','لحوم ودواجن':'لحوم','منظفات':'منظفات','أخرى':'أخرى'};
 /* قوائم تجهيز جاهزة — بلا أسعار، المستخدم بيحطها */
@@ -18,15 +19,21 @@ var PRESETS={
     ['لحمة',2,'لحوم ودواجن'],['فراخ',2,'لحوم ودواجن'],
     ['فانوس رمضان',2,'أخرى'],['زينة رمضان',1,'أخرى']
   ]},
-  eid:{name:'تجهيزات العيد',items:[
-    ['دقيق',2,'بقالة'],['سكر',3,'بقالة'],['سمنة',1,'بقالة'],['جوز هند',1,'بقالة'],
-    ['مكسرات',1,'بقالة'],['شوكولاتة',2,'بقالة'],['مشروبات',4,'بقالة'],
-    ['لحمة',3,'لحوم ودواجن'],['فراخ',2,'لحوم ودواجن'],['سجق',1,'لحوم ودواجن'],['بسطرمة',1,'لحوم ودواجن'],
-    ['فاكهة',3,'خضار وفاكهة'],['طماطم',1,'خضار وفاكهة'],['بصل',1,'خضار وفاكهة'],
-    ['صابون غسيل',1,'منظفات'],['كلور',1,'منظفات'],
-    ['كحك وبسكوت',2,'أخرى'],['أكياس هدايا',1,'أخرى']
-  ]}
+  eid:{name:'تجهيزات العيد',
+    people:[
+      {who:'أنا',items:[['هدوم العيد',1,'أخرى'],['جزمة',1,'أخرى'],['برفان',1,'أخرى']]},
+      {who:'أختي',items:[['هدوم العيد',1,'أخرى'],['جزمة',1,'أخرى'],['شنطة',1,'أخرى']]}
+    ],
+    items:[
+      ['دقيق',2,'بقالة'],['سكر',3,'بقالة'],['سمنة',1,'بقالة'],['جوز هند',1,'بقالة'],
+      ['مكسرات',1,'بقالة'],['شوكولاتة',2,'بقالة'],['مشروبات',4,'بقالة'],
+      ['لحمة',3,'لحوم ودواجن'],['فراخ',2,'لحوم ودواجن'],['سجق',1,'لحوم ودواجن'],['بسطرمة',1,'لحوم ودواجن'],
+      ['فاكهة',3,'خضار وفاكهة'],['طماطم',1,'خضار وفاكهة'],['بصل',1,'خضار وفاكهة'],
+      ['صابون غسيل',1,'منظفات'],['كلور',1,'منظفات'],
+      ['كحك وبسكوت',2,'أخرى'],['أكياس هدايا',1,'أخرى']
+    ]}
 };
+function he(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
 function normName(s){return String(s||'').replace(/\s+/g,' ').trim().toLowerCase()}
 function lat(s){return String(s==null?'':s).replace(/[٠-٩]/g,function(c){return String(c.charCodeAt(0)-0x0660)}).replace(/٫/g,'.')}
 function parseNum(s){
@@ -50,11 +57,28 @@ function load(){
     if(!Array.isArray(v))return [];
     return v.map(function(x){
       var pr=(x.price==null||x.price==='')?null:(isFinite(+x.price)?+x.price:null);
-      return {name:String(x.name||''),qty:Math.max(1,+x.qty||1),price:pr,cat:(CATS.indexOf(x.cat)>=0?x.cat:'بقالة'),done:!!x.done};
+      return {name:String(x.name||''),qty:Math.max(1,+x.qty||1),price:pr,cat:(CATS.indexOf(x.cat)>=0?x.cat:'بقالة'),done:!!x.done,who:String(x.who||'')};
     });
   }catch(e){return []}
 }
 function save(l){try{localStorage.setItem(KEY,JSON.stringify(l))}catch(e){}}
+function loadPeople(){
+  try{
+    var v=JSON.parse(localStorage.getItem(PKEY)||'[]');
+    if(!Array.isArray(v))return [];
+    var out=[];
+    v.forEach(function(x){var n=String(x==null?'':x).replace(/\s+/g,' ').trim();if(n&&out.indexOf(n)<0)out.push(n)});
+    return out;
+  }catch(e){return []}
+}
+function savePeople(p){try{localStorage.setItem(PKEY,JSON.stringify(p))}catch(e){}}
+/* أي فرد موجود على صنف ومالوش اسم في القايمة، نضيفه */
+function ensurePeople(){
+  var p=loadPeople(),l=load(),changed=false;
+  l.forEach(function(x){if(x.who&&p.indexOf(x.who)<0){p.push(x.who);changed=true}});
+  if(changed)savePeople(p);
+  return p;
+}
 var sortByCat=false;
 function order(l){
   if(!sortByCat)return l;
@@ -69,7 +93,19 @@ function order(l){
 function cnt(n,one,two,few,many){return n===1?one:n===2?two:(n>=3&&n<=10?ad(n)+' '+few:ad(n)+' '+many)}
 function html(){
   var opts=CATS.map(function(c){return '<option>'+c+'</option>'}).join('');
-  return '<div class="card"><div class="ttl">قائمة التسوق</div>'+
+  return '<style>'+
+    '.shpeople{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 10px}'+
+    '.shpeople .shchip{min-height:36px}'+
+    '.shwho td{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:7px 9px}'+
+    '.shwhd{display:flex;align-items:center;gap:8px;flex-wrap:wrap}'+
+    '.shwnm{background:none;border:0;padding:0;font:inherit;font-weight:900;font-size:13.5px;color:var(--accent);cursor:pointer}'+
+    '.shwnm2{font-weight:900;font-size:12.5px;color:var(--muted)}'+
+    '.shwcnt{font-size:11.5px;font-weight:800;color:var(--muted)}'+
+    '.shwadd{min-height:32px;font-size:11.5px}'+
+    '.shwdel{margin-inline-start:auto;font-size:11px;min-height:30px;color:var(--muted)}'+
+    '.shwedit,.shwnew{font:inherit;font-size:13px;padding:6px 9px;border-radius:9px;border:1px solid var(--line);background:var(--field);color:var(--text);min-width:120px}'+
+    '</style>'+
+    '<div class="card"><div class="ttl">قائمة التسوق</div>'+
     '<div class="shsum" id="shSum"></div>'+
     '<div class="shadd">'+
       '<input id="shNew" placeholder="اسم الصنف">'+
@@ -78,6 +114,7 @@ function html(){
       '<select id="shCat">'+opts+'</select>'+
       '<button class="btn" id="shAdd">ضيف</button>'+
     '</div>'+
+    '<div class="shpeople" id="shPeople"></div>'+
     '<div class="shtools">'+
       '<button class="shchip" id="shSort">ترتيب حسب القسم</button>'+
       '<button class="shchip" id="shClear">امسح اللي اتشطب</button>'+
@@ -140,20 +177,39 @@ function bind(){
     undoBar.hidden=false;
     undoBar.innerHTML='<span>اتحمّلت «'+name+'»</span><button id="shPreUndo">تراجع</button>';
     var b=document.getElementById('shPreUndo');
-    if(b)b.onclick=function(){save(prev);undoBar.hidden=true;clearTimeout(undoTimer);paint()};
+    if(b)b.onclick=function(){save(prev);savePeople(prevPeople);undoBar.hidden=true;clearTimeout(undoTimer);paint()};
     clearTimeout(undoTimer);
     undoTimer=setTimeout(function(){undoBar.hidden=true},7000);
+  }
+  var whoFilter=null;
+  var prevPeople=[];
+  function presetPeople(p){var out=[];(p.people||[]).forEach(function(g){if(g&&g.who&&out.indexOf(g.who)<0)out.push(g.who)});return out}
+  function presetItems(p){
+    var out=[];
+    (p.items||[]).forEach(function(it){out.push({name:it[0],qty:it[1],price:null,cat:it[2],done:false,who:''})});
+    (p.people||[]).forEach(function(g){
+      (g.items||[]).forEach(function(it){out.push({name:it[0],qty:it[1],price:null,cat:it[2],done:false,who:g.who})});
+    });
+    return out;
   }
   function applyPreset(k,mode){
     var p=PRESETS[k];if(!p)return;
     var cur=load(),prev=cur.slice();
-    var addItems=p.items.map(function(it){return {name:it[0],qty:it[1],price:null,cat:it[2],done:false}});
+    prevPeople=loadPeople();
+    var addItems=presetItems(p);
     var next,added=0;
-    if(mode==='replace'){next=addItems;added=addItems.length}
-    else{
-      var have={};cur.forEach(function(x){have[normName(x.name)]=1});
-      var fresh=addItems.filter(function(x){return !have[normName(x.name)]});
+    if(mode==='replace'){
+      next=addItems;added=addItems.length;
+      var merged=loadPeople(),pp=presetPeople(p);
+      pp.forEach(function(w){if(merged.indexOf(w)<0)merged.push(w)});
+      savePeople(merged);
+    }else{
+      var have={};cur.forEach(function(x){have[normName(x.name)+'|'+(x.who||'')]=1});
+      var fresh=addItems.filter(function(x){return !have[normName(x.name)+'|'+(x.who||'')]});
       next=cur.concat(fresh);added=fresh.length;
+      var pp2=presetPeople(p),p2=loadPeople(),ch=false;
+      pp2.forEach(function(w){if(p2.indexOf(w)<0){p2.push(w);ch=true}});
+      if(ch)savePeople(p2);
     }
     save(next);paint();
     if(pend)pend.hidden=true;pendKey=null;
@@ -197,29 +253,67 @@ function bind(){
     tot.innerHTML='<div class="shtr"><span>إجمالي القائمة</span><b>'+allTxt+'</b></div>'+
       '<div class="shtr"><span class="shlbl">إجمالي اللي فاضل'+note+'</span><b class="left">'+leftTxt+'</b></div>';
   }
+  function rowHTML(x){
+    var i=x.__i,line=(x.price==null?null:x.price*x.qty);
+    return '<tr class="shrow'+(x.done?' on':'')+'" data-row="'+i+'">'+
+      '<td class="c-nm"><button class="shnm" data-edit="'+i+'"><span class="shnmt">'+he(x.name)+'</span></button>'+
+        '<select class="shsel" data-c="'+i+'">'+CATS.map(function(c){return '<option value="'+c+'"'+(c===x.cat?' selected':'')+'>'+SHORT[c]+'</option>'}).join('')+'</select></td>'+
+      '<td class="c-qty"><div class="shq"><button class="shqbtn" data-m="'+i+'">−</button><span>'+ad(x.qty)+'</span><button class="shqbtn" data-p="'+i+'">+</button></div></td>'+
+      '<td class="c-pr"><button class="shprice'+(x.price==null?' empty':'')+'" data-pr="'+i+'">'+fmtNum(x.price)+'</button></td>'+
+      '<td class="c-tot"><span class="shtotv">'+fmtNum(line)+'</span></td>'+
+      '<td class="c-ok"><button class="shchk'+(x.done?' on':'')+'" data-t="'+i+'">'+(x.done?'✓':'')+'</button></td>'+
+      '<td class="c-x"><button class="shdel" data-d="'+i+'">✕</button></td></tr>';
+  }
   function paint(){
-    var l=order(load());
-    if(!l.length){
+    var people=ensurePeople();
+    var raw=load();
+    raw.forEach(function(x,i){x.__i=i});
+    var l=order(raw);
+    var chips=document.getElementById('shPeople');
+    if(chips){
+      var h='<button class="shchip'+(whoFilter===null?' on':'')+'" data-who="__all">الكل</button>';
+      people.forEach(function(w){
+        h+='<button class="shchip'+(whoFilter===w?' on':'')+'" data-who="'+he(w)+'">'+he(w)+'</button>';
+      });
+      h+='<button class="shchip" id="shPersonAdd">+ فرد</button>';
+      chips.innerHTML=h;
+    }
+    var shown=l.filter(function(x){return whoFilter===null||(x.who||'')===whoFilter});
+    if(!raw.length){
       body.innerHTML='<tr class="sh-empty"><td colspan="6">القائمة فاضية — ضيف أول صنف من فوق.</td></tr>';
+    }else if(!shown.length){
+      body.innerHTML='<tr class="sh-empty"><td colspan="6">مفيش أصناف على «'+he(whoFilter||'')+'» لسه — ضيف من فوق.</td></tr>';
     }else{
-      body.innerHTML=l.map(function(x,i){
-        var line=(x.price==null?null:x.price*x.qty);
-        return '<tr class="shrow'+(x.done?' on':'')+'" data-row="'+i+'">'+
-          '<td class="c-nm"><button class="shnm" data-edit="'+i+'"><span class="shnmt">'+x.name+'</span></button>'+
-            '<select class="shsel" data-c="'+i+'">'+CATS.map(function(c){return '<option value="'+c+'"'+(c===x.cat?' selected':'')+'>'+SHORT[c]+'</option>'}).join('')+'</select></td>'+
-          '<td class="c-qty"><div class="shq"><button class="shqbtn" data-m="'+i+'">−</button><span>'+ad(x.qty)+'</span><button class="shqbtn" data-p="'+i+'">+</button></div></td>'+
-          '<td class="c-pr"><button class="shprice'+(x.price==null?' empty':'')+'" data-pr="'+i+'">'+fmtNum(x.price)+'</button></td>'+
-          '<td class="c-tot"><span class="shtotv">'+fmtNum(line)+'</span></td>'+
-          '<td class="c-ok"><button class="shchk'+(x.done?' on':'')+'" data-t="'+i+'">'+(x.done?'✓':'')+'</button></td>'+
-          '<td class="c-x"><button class="shdel" data-d="'+i+'">✕</button></td></tr>';
-      }).join('');
+      var groups=[];
+      people.forEach(function(w){groups.push({who:w,items:[]})});
+      var other={who:'',items:[]};
+      shown.forEach(function(x){
+        var g=null;
+        for(var gi=0;gi<groups.length;gi++)if(groups[gi].who===(x.who||'')){g=groups[gi];break}
+        if(!g)g=other;
+        g.items.push(x);
+      });
+      var out='';
+      groups.concat([other]).forEach(function(g){
+        if(g.who===''&&!g.items.length)return;
+        var tot=g.items.length,rem=g.items.filter(function(x){return !x.done}).length;
+        out+='<tr class="shwho"><td colspan="6"><div class="shwhd">'+
+          (g.who?'<button class="shwnm" data-wr="'+he(g.who)+'">'+he(g.who)+'</button>':'<span class="shwnm2">من غير فرد</span>')+
+          '<span class="shwcnt">'+(tot?(rem?'فاضل '+ad(rem)+' من '+ad(tot):'خلص كله · '+ad(tot)):'مفيش أصناف')+'</span>'+
+          (g.who?'<button class="shchip shwadd" data-wa="'+he(g.who)+'">+ صنف</button><button class="shchip shwdel" data-wd="'+he(g.who)+'">شيل الفرد</button>':'')+
+          '</div></td></tr>';
+        g.items.forEach(function(x){out+=rowHTML(x)});
+      });
+      body.innerHTML=out;
     }
     var all=load(),done=all.filter(function(x){return x.done}).length,left=all.length-done;
     var leftTxt=left===0?'خلصت كل حاجة':'فاضل '+cnt(left,'صنف واحد','صنفين','أصناف','صنفًا');
+    var ppl=loadPeople().length;
     sum.innerHTML=all.length
       ? '<b>'+leftTxt+'</b><span class="shsep">·</span>'+
         '<span>'+cnt(all.length,'صنف واحد في القائمة','صنفين في القائمة','أصناف في القائمة','صنفًا في القائمة')+'</span>'+
-        (done?('<span class="shsep">·</span><span class="shdone">اتشطب '+cnt(done,'صنف واحد','صنفين','أصناف','صنفًا')+'</span>'):'')
+        (done?('<span class="shsep">·</span><span class="shdone">اتشطب '+cnt(done,'صنف واحد','صنفين','أصناف','صنفًا')+'</span>'):'')+
+        (ppl?('<span class="shsep">·</span><span>'+cnt(ppl,'فرد واحد','فردين','أفراد','فردًا')+'</span>'):'')
       : '<b>مفيش أصناف لسه</b><span>ابدأ بكتابة اسم الصنف من فوق</span>';
     totals();
     [].forEach.call(body.querySelectorAll('[data-t]'),function(b){
@@ -270,6 +364,88 @@ function bind(){
         ei.onkeydown=function(e){if(e.key==='Enter'){ei.onblur=null;commit()}if(e.key==='Escape'){paint()}};
       };
     });
+    /* ---------- الأفراد ---------- */
+    var chipsEl=document.getElementById('shPeople');
+    if(chipsEl){
+      [].forEach.call(chipsEl.querySelectorAll('[data-who]'),function(b){
+        b.onclick=function(){var v=b.getAttribute('data-who');whoFilter=(v==='__all')?null:v;paint()};
+      });
+      var pa=document.getElementById('shPersonAdd');
+      if(pa)pa.onclick=function(){
+        pa.outerHTML='<input class="shwnew" id="shPersonNew" placeholder="اسم الفرد">';
+        var ei=document.getElementById('shPersonNew');
+        if(!ei)return;
+        ei.focus();
+        function commit(){
+          var v=(ei.value||'').replace(/\s+/g,' ').trim();
+          if(!v){paint();return}
+          var ps=loadPeople();
+          if(ps.indexOf(v)<0){ps.push(v);savePeople(ps)}
+          whoFilter=v;paint();
+        }
+        ei.onblur=commit;
+        ei.onkeydown=function(e){if(e.key==='Enter'){ei.onblur=null;commit()}if(e.key==='Escape'){paint()}};
+      };
+    }
+    [].forEach.call(body.querySelectorAll('[data-wr]'),function(b){
+      b.onclick=function(){
+        var old=b.getAttribute('data-wr');
+        b.outerHTML='<input class="shwedit" value="'+he(old)+'">';
+        var ei=body.querySelector('.shwedit');
+        if(!ei)return;
+        ei.focus();ei.select();
+        function commit(){
+          var v=(ei.value||'').replace(/\s+/g,' ').trim();
+          if(!v||v===old){paint();return}
+          var ps=loadPeople(),ix=ps.indexOf(old);
+          if(ix>=0){if(ps.indexOf(v)>=0)ps.splice(ix,1);else ps[ix]=v}
+          else if(ps.indexOf(v)<0)ps.push(v);
+          savePeople(ps);
+          var l3=load();l3.forEach(function(x){if((x.who||'')===old)x.who=v});save(l3);
+          if(whoFilter===old)whoFilter=v;
+          paint();
+        }
+        ei.onblur=commit;
+        ei.onkeydown=function(e){if(e.key==='Enter'){ei.onblur=null;commit()}if(e.key==='Escape'){paint()}};
+      };
+    });
+    [].forEach.call(body.querySelectorAll('[data-wa]'),function(b){
+      b.onclick=function(){
+        var who=b.getAttribute('data-wa');
+        b.outerHTML='<input class="shwnew" placeholder="اسم الصنف">';
+        var ei=body.querySelector('.shwnew');
+        if(!ei)return;
+        ei.focus();
+        function commit(){
+          var v=(ei.value||'').trim();
+          if(!v){paint();return}
+          var l3=load();
+          if(l3.some(function(x){return normName(x.name)===normName(v)&&(x.who||'')===who})){paint();return}
+          l3.push({name:v,qty:1,price:null,cat:'أخرى',done:false,who:who});
+          save(l3);paint();
+        }
+        ei.onblur=commit;
+        ei.onkeydown=function(e){if(e.key==='Enter'){ei.onblur=null;commit()}if(e.key==='Escape'){paint()}};
+      };
+    });
+    [].forEach.call(body.querySelectorAll('[data-wd]'),function(b){
+      b.onclick=function(){
+        var who=b.getAttribute('data-wd');
+        var prevP=loadPeople(),prevL=load();
+        savePeople(prevP.filter(function(w){return w!==who}));
+        var l3=load();l3.forEach(function(x){if((x.who||'')===who)x.who=''});save(l3);
+        if(whoFilter===who)whoFilter=null;
+        paint();
+        if(undoBar){
+          undoBar.hidden=false;
+          undoBar.innerHTML='<span>اتشال «'+he(who)+'» — أصنافه بقت تحت «من غير فرد»</span><button id="shWhoUndo">تراجع</button>';
+          var ub=document.getElementById('shWhoUndo');
+          if(ub)ub.onclick=function(){savePeople(prevP);save(prevL);undoBar.hidden=true;clearTimeout(undoTimer);paint()};
+          clearTimeout(undoTimer);
+          undoTimer=setTimeout(function(){undoBar.hidden=true},6000);
+        }
+      };
+    });
   }
   moneyInput(price,null);
   add.onclick=function(){
@@ -277,7 +453,7 @@ function bind(){
     if(!name)return;
     var q=Math.max(1,Math.round(qty.__val?qty.__val():(parseFloat(qty.value)||1)));
     var pr=parseNum(price.value);
-    var l=load();l.push({name:name,qty:q,price:pr,cat:cat.value||'بقالة',done:false});save(l);
+    var l=load();l.push({name:name,qty:q,price:pr,cat:cat.value||'بقالة',done:false,who:whoFilter||''});save(l);
     inp.value='';price.value='';price.dataset.v='';
     if(qty.__num){qty.dataset.v='1';qty.dispatchEvent(new Event('input'))}else qty.value='1';
     paint();inp.focus();
