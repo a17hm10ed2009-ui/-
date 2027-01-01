@@ -926,7 +926,7 @@ html[data-dark="1"] .day.fri{background:linear-gradient(180deg,var(--card),var(-
 <script src="./merath.js"></script>
 <script src="./tools2.js"></script>
 <script src="./mailan.js"></script>
-<script src="./shoplist.js?v=116"></script>
+<script src="./shoplist.js?v=117"></script>
 <script src="./weekplan.js"></script>
 <script src="./borj.js"></script>
 <script src="./ayahadith-data.js"></script>
@@ -1321,7 +1321,17 @@ function viewToolDetail(t){
 }
 
 /* ---------- الرسم ---------- */
+function ROZ_saveRoute(){
+  try{
+    var r={tool:state.tool||null,tab:state.tab||null};
+    localStorage.setItem('roznamah.route',JSON.stringify(r));
+    var h=state.tool?('tool='+state.tool):(state.tab||'');
+    if(h&&(location.hash||'').replace('#','')!==h){try{history.replaceState(null,'','#'+h)}catch(e){}}
+  }catch(e){}
+}
+window.ROZ_saveRoute=ROZ_saveRoute;
 function renderView(){
+  ROZ_saveRoute();
   var v=document.getElementById('view'),cat=state.tab;
   var hero=document.getElementById('hero');
   if(hero)hero.hidden=!(cat==='taqwim'&&!state.tool);
@@ -1432,6 +1442,22 @@ function bindCity(){
   if(_h.indexOf('tool=')===0){var _id=_h.slice(5),_t=findTool(_id);if(_t){state.tool=_id;if(_t.cat)state.tab=_t.cat;return}}
   if(_h==='tool=settings'||_h==='settings'){state.tool='settings';return}
   for(var _i=0;_i<TABS.length;_i++)if(TABS[_i][0]===_h){state.tab=_h;return}})();
+/* استرجاع آخر شاشة بعد الريفريش أو قفل التطبيق */
+(function(){
+  try{
+    if((location.hash||'').replace('#',''))return;
+    var r=JSON.parse(localStorage.getItem('roznamah.route')||'null');
+    if(!r||typeof r!=='object')return;
+    if(r.tool&&(findTool(r.tool)||r.tool==='settings')){
+      state.tool=r.tool;
+      var t=r.tab||'taqwim',l=(window.ROZ_TOOLS||[]).concat(window.ROZ_GAMES||[]);
+      for(var i=0;i<l.length;i++)if(l[i].id===r.tool)t=l[i].cat||t;
+      state.tab=t||'taqwim';
+      return;
+    }
+    if(r.tab){for(var j=0;j<TABS.length;j++)if(TABS[j][0]===r.tab){state.tool=null;state.tab=r.tab;return}}
+  }catch(e){}
+})();
 window.ROZ_times=function(){return state.times};
 window.ROZ_recompute=function(){state.times=computeDay(nowLocal());state.dayKey=todayKey(nowLocal());renderPrayerRow();renderView()};
 var _sb=document.getElementById('setBtn');if(_sb)_sb.onclick=function(){state.tool='settings';renderView();window.scrollTo(0,0)};
