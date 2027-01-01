@@ -198,10 +198,40 @@ def req(u,m='GET',data=None):
 import hashlib
 def blobsha(b):
     return hashlib.sha1(b'blob %d\x00'%len(b)+b).hexdigest()
+# --- build stamp: every push versions the changed roznamah modules with the sw CACHE number ---
+import re as _re
+_sw=open('/workspace/g/roznamah/sw.js',encoding='utf-8').read()
+_m=_re.search(r"const CACHE='roznamah-v(\d+)'",_sw)
+if not _m: raise SystemExit('PUSH BLOCKED: cannot read CACHE version from roznamah/sw.js')
+BUILD=_m.group(1)
+CHANGED=[]
+for _p,_l in FILES:
+    if not (_p.startswith('roznamah/') and _p.endswith('.js')): continue
+    if _p=='roznamah/sw.js': continue
+    _b=open(_l,'rb').read()
+    _cur=req('https://api.github.com/repos/%s/contents/%s'%(REPO,_p))
+    if not _cur or _cur.get('sha')!=blobsha(_b): CHANGED.append(os.path.basename(_p))
+STAMP=set(CHANGED)|{'shoplist.js'}
+print('build v'+BUILD,'| versioned modules:',', '.join(sorted(STAMP)))
+
+TEXT=('.html','.js','.json','.webmanifest','.md','.txt','.xml','.css','.svg')
+def stamp(path,body):
+    if not path.lower().endswith(TEXT): return body
+    t=body.decode('utf-8')
+    if path.endswith('roznamah/index.html'):
+        for _n in STAMP:
+            t=_re.sub(r'src="\./%s(\?v=[^"]*)?"'%_re.escape(_n),'src="./%s?v=%s"'%(_n,BUILD),t)
+    if '__BUILD__' in t:
+        t=t.replace('__BUILD__',BUILD)
+    if path.endswith('roznamah/index.html'):
+        if '__BUILD__' in t: raise SystemExit('PUSH BLOCKED: __BUILD__ left in index.html')
+        if 'shoplist.js?v='+BUILD not in t: raise SystemExit('PUSH BLOCKED: shoplist.js not versioned in index.html')
+    return t.encode('utf-8')
+
 for path,local in FILES:
     url='https://api.github.com/repos/%s/contents/%s'%(REPO,path)
     cur=req(url)
-    body=open(local,'rb').read()
+    body=stamp(path,open(local,'rb').read())
     if cur and cur.get('sha')==blobsha(body):
         print(path,'-> unchanged'); continue
     data={'message':MSG,'content':base64.b64encode(body).decode(),'branch':'main'}
