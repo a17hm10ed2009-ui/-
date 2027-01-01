@@ -182,7 +182,8 @@ function bind(){
     clearTimeout(undoTimer);
     undoTimer=setTimeout(function(){undoBar.hidden=true},7000);
   }
-  var whoFilter=null;
+  var whoFilter=(function(){try{var v=localStorage.getItem('roznamah.shop.filter');return v?String(v):null}catch(e){return null}})();
+  function saveFilter(){try{if(whoFilter)localStorage.setItem('roznamah.shop.filter',whoFilter);else localStorage.removeItem('roznamah.shop.filter')}catch(e){}}
   var prevPeople=[];
   function presetPeople(p){var out=[];(p.people||[]).forEach(function(g){if(g&&g.who&&out.indexOf(g.who)<0)out.push(g.who)});return out}
   function presetItems(p){
@@ -267,6 +268,7 @@ function bind(){
   }
   function paint(){
     var people=ensurePeople();
+    if(whoFilter!==null&&people.indexOf(whoFilter)<0){whoFilter=null;saveFilter()}
     var raw=load();
     raw.forEach(function(x,i){x.__i=i});
     var l=order(raw);
@@ -303,7 +305,7 @@ function bind(){
         var remTxt=anyPriced?fmtNum(remSum):'—';
         out+='<tr class="shwho"><td colspan="6"><div class="shwhd">'+
           (g.who?'<button class="shwnm" data-wr="'+he(g.who)+'">'+he(g.who)+'</button>':'<span class="shwnm2">من غير فرد</span>')+
-          '<span class="shwcnt">'+(tot?(rem?'فاضل '+ad(rem)+' من '+ad(tot):'خلص كله · '+ad(tot)):'مفيش أصناف')+'</span>'+
+          '<span class="shwcnt">'+(tot?(rem?'فاضل <span dir="ltr" style="unicode-bidi:isolate;font-variant-numeric:tabular-nums">'+ad(rem)+' / '+ad(tot)+'</span>':'خلص كله · <span dir="ltr" style="unicode-bidi:isolate">'+ad(tot)+'</span>'):'مفيش أصناف')+'</span>'+
           '<span class="shwsum" title="إجمالي اللي فاضل على الفرد">'+remTxt+'</span>'+
           (g.who?'<button class="shchip shwadd" data-wa="'+he(g.who)+'">+ صنف</button><button class="shchip shwdel" data-wd="'+he(g.who)+'">شيل الفرد</button>':'')+
           '</div></td></tr>';
@@ -373,7 +375,7 @@ function bind(){
     var chipsEl=document.getElementById('shPeople');
     if(chipsEl){
       [].forEach.call(chipsEl.querySelectorAll('[data-who]'),function(b){
-        b.onclick=function(){var v=b.getAttribute('data-who');whoFilter=(v==='__all')?null:v;paint()};
+        b.onclick=function(){var v=b.getAttribute('data-who');whoFilter=(v==='__all')?null:v;saveFilter();paint()};
       });
       var pa=document.getElementById('shPersonAdd');
       if(pa)pa.onclick=function(){
@@ -386,7 +388,7 @@ function bind(){
           if(!v){paint();return}
           var ps=loadPeople();
           if(ps.indexOf(v)<0){ps.push(v);savePeople(ps)}
-          whoFilter=v;paint();
+          whoFilter=v;saveFilter();paint();
         }
         ei.onblur=commit;
         ei.onkeydown=function(e){if(e.key==='Enter'){ei.onblur=null;commit()}if(e.key==='Escape'){paint()}};
@@ -407,7 +409,7 @@ function bind(){
           else if(ps.indexOf(v)<0)ps.push(v);
           savePeople(ps);
           var l3=load();l3.forEach(function(x){if((x.who||'')===old)x.who=v});save(l3);
-          if(whoFilter===old)whoFilter=v;
+          if(whoFilter===old){whoFilter=v;saveFilter()}
           paint();
         }
         ei.onblur=commit;
@@ -439,7 +441,7 @@ function bind(){
         var prevP=loadPeople(),prevL=load();
         savePeople(prevP.filter(function(w){return w!==who}));
         var l3=load();l3.forEach(function(x){if((x.who||'')===who)x.who=''});save(l3);
-        if(whoFilter===who)whoFilter=null;
+        if(whoFilter===who){whoFilter=null;saveFilter()}
         paint();
         if(undoBar){
           undoBar.hidden=false;
