@@ -102,7 +102,7 @@ function html(){
     '.shwnm2{font-weight:900;font-size:12.5px;color:var(--muted)}'+
     '.shwcnt{font-size:11.5px;font-weight:800;color:var(--muted)}'+
     '.shwadd{min-height:32px;font-size:11.5px}'+
-    '.shwdel{margin-inline-start:auto;font-size:11px;min-height:30px;color:var(--muted)}'+
+    '.shwdel{background:none;border:0;padding:4px 2px;min-height:0;font-size:11px;font-weight:800;color:var(--muted);text-decoration:underline}'+
     '.shwedit,.shwnew{font:inherit;font-size:13px;padding:6px 9px;border-radius:9px;border:1px solid var(--line);background:var(--field);color:var(--text);min-width:120px}'+
     '</style>'+
     '<div class="card"><div class="ttl">قائمة التسوق</div>'+
