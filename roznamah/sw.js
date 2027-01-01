@@ -1,4 +1,4 @@
-const CACHE='roznamah-v119';
+const CACHE='roznamah-v120';
 const SHELL=['./','./index.html','./tools.js','./games.js','./settings.js','./cards.js','./gif.js','./duas.js','./names99.js','./manifest.webmanifest','./chime.mp3'];
 self.addEventListener('install',e=>{
   e.waitUntil(caches.open(CACHE).then(c=>Promise.all(SHELL.map(u=>c.add(new Request(u,{cache:'reload'})).catch(()=>{})))).then(()=>self.skipWaiting()));
@@ -12,8 +12,10 @@ self.addEventListener('fetch',e=>{
   const u=new URL(r.url);
   if(u.origin!==location.origin)return;
   if(!u.pathname.startsWith('/-/roznamah/'))return;
+  var _nav=(r.mode==='navigate')||(r.destination==='document');
+  var _req=_nav?new Request(r.url,{cache:'reload',credentials:'same-origin'}):r;
   e.respondWith(
-    fetch(r).then(res=>{const cp=res.clone();caches.open(CACHE).then(c=>c.put(r,cp)).catch(()=>{});return res})
+    fetch(_req).then(res=>{const cp=res.clone();caches.open(CACHE).then(c=>c.put(r,cp)).catch(()=>{});return res})
       .catch(()=>caches.match(r).then(m=>m||caches.match('./index.html')))
   );
 });
