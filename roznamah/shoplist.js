@@ -292,7 +292,6 @@ function bind(){
       if(whoFilter){
         hdr='<tr class="shwho"><td colspan="6"><div class="shwhd">'+
           '<button class="shwnm" data-wr="'+he(whoFilter)+'">'+he(whoFilter)+'</button>'+
-          '<span class="shwcnt">مفيش أصناف</span>'+
           '<button class="shchip shwadd" data-wa="'+he(whoFilter)+'">+ صنف</button>'+
           '<button class="shchip shwdel" data-wd="'+he(whoFilter)+'">شيل الفرد</button>'+
           '</div></td></tr>';
@@ -311,13 +310,11 @@ function bind(){
       var out='';
       groups.concat([other]).forEach(function(g){
         if(g.who===''&&!g.items.length)return;
-        var tot=g.items.length,rem=g.items.filter(function(x){return !x.done}).length;
         var remSum=0,anyPriced=false;
         g.items.forEach(function(x){if(!x.done&&x.price!=null){remSum+=x.price*x.qty;anyPriced=true}});
         var remTxt=anyPriced?fmtNum(remSum):'—';
         out+='<tr class="shwho"><td colspan="6"><div class="shwhd">'+
           (g.who?'<button class="shwnm" data-wr="'+he(g.who)+'">'+he(g.who)+'</button>':'<span class="shwnm2">من غير فرد</span>')+
-          '<span class="shwcnt">'+(tot?(rem?'فاضل <span dir="ltr" style="unicode-bidi:isolate;font-variant-numeric:tabular-nums">'+ad(rem)+' / '+ad(tot)+'</span>':'خلص كله · <span dir="ltr" style="unicode-bidi:isolate">'+ad(tot)+'</span>'):'مفيش أصناف')+'</span>'+
           '<span class="shwsum" title="إجمالي اللي فاضل على الفرد">'+remTxt+'</span>'+
           (g.who?'<button class="shchip shwadd" data-wa="'+he(g.who)+'">+ صنف</button><button class="shchip shwdel" data-wd="'+he(g.who)+'">شيل الفرد</button>':'')+
           '</div></td></tr>';
