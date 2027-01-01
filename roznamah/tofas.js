@@ -227,6 +227,31 @@ var QS=[
     'مفيش قاعدة بيانات إجابات جاهزة بيسترجع منها؛ اللي عنده أوزان اتعلمها من النصوص.']}
 ];
 
+/* توزيع الإجابة الصح على أ/ب/ج/د: كل موضع ٥ أسئلة بدل ما ١٦ سؤال إجابتهم على ب.
+   بننقل الاختيار الصح لمكانه الجديد وبنعيد ترتيب اختيارات الغلط ومعاها تفسيرها في x
+   عشان «ليه اختيارك غلط» يفضل مربوط بالاختيار اللي الطالب داس عليه. */
+var BAL=[2,0,3,1,3,1,0,2,0,3,2,1,1,2,3,0,3,0,1,2];
+(function(){
+  for(var i=0;i<QS.length;i++){
+    var q=QS[i],t=BAL[i%BAL.length];
+    if(t==null||t===q.c||!q.o||q.o.length<2)continue;
+    var c=q.c,o=q.o.slice(),x=(q.x||[]).slice();
+    var correct=o[c],wrongs=[],wx=[];
+    for(var k=0;k<o.length;k++){
+      if(k===c)continue;
+      wrongs.push(o[k]);
+      if(x.length)wx.push(x[(k>c?k-1:k)]);
+    }
+    var no=[],nx=[];
+    for(var p=0;p<o.length;p++){
+      if(p===t){no.push(correct)}
+      else{no.push(wrongs.shift());if(x.length)nx.push(wx.shift())}
+    }
+    q.o=no;q.c=t;
+    if(x.length)q.x=nx;
+  }
+})();
+
 /* ---------- الحالة ---------- */
 var HKEY='roznamah.tofas.hist', EKEY='roznamah.tofas.exam';
 var S={screen:'home',mode:'timed',answers:{},i:0,deadline:0,started:0,feedback:false};
