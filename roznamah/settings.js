@@ -159,6 +159,7 @@ function settingsHTML(){
     '<div class="muted" style="margin-top:8px">لون الخط بيتظبط لوحده حسب الخلفية (غامق على الفاتح، فاتح على الغامق) عشان مايحصلش نص مش مقروء. الألوان بتتحفظ على الجهاز وبتشتغل في كل الشاشات والألعاب.</div></div>'+
    '<div class="card"><div class="ttl">عن التطبيق</div>'+
     '<div class="muted">روزنمكس — مواقيت الصلاة والتاريخ الهجري والتقويم والأدوات، عربي بالكامل.</div>'+
+    '<div class="muted" style="margin-top:4px">النسخة: <span dir="ltr" style="unicode-bidi:isolate">v120</span></div>'+
     '<div class="muted" style="margin-top:6px">بيشتغل من غير إنترنت بعد أول فتح: التطبيق وأدواته والألعاب متخزنين على الجهاز، والقرآن هيتخزن معاهم لما ينزل.</div>'+
     '<div class="ttl" style="margin-top:12px">المصادر</div>'+
     '<div class="muted">• المواقيت: محسوبة في الجهاز بمعادلات فلكية (زوايا الفجر والعشاء حسب الطريقة اللي فوق). طريقة الهيئة المصرية الافتراضية اتأكدنا منها مقابل Aladhan API (method=5) لبني سويف والقاهرة.<br>'+
