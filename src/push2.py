@@ -27,7 +27,6 @@ FILES=[
  ('roznamah/farmcal.js','/workspace/g/roznamah/farmcal.js'),
  ('roznamah/steps.js','/workspace/g/roznamah/steps.js'),
  ('roznamah/firstaid.js','/workspace/g/roznamah/firstaid.js'),
- ('roznamah/tofas.js','/workspace/g/roznamah/tofas.js'),
  ('roznamah/barcode.js','/workspace/g/roznamah/barcode.js'),
  ('roznamah/jsbarcode.min.js','/workspace/g/roznamah/jsbarcode.min.js'),
  ('roznamah/cards.js','/workspace/g/roznamah/cards.js'),
